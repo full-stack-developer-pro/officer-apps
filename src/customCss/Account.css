@@ -1,0 +1,22 @@
+.accDetailsSec {
+  background: #fff;
+  margin: 15px auto;
+  padding: 25px 20px;
+  border-radius: 10px;
+}
+.profileImage {
+  padding: 20px;
+  border: 1px solid #dfdfdf;
+  border-radius: 50%;
+  height: 250px;
+  width: 250px;
+  margin: auto;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.profileImage img {
+  width: 80%;
+}

@@ -1,0 +1,93 @@
+import React, { useState, useEffect } from "react";
+import moment from "moment";
+import Profile from "../images/profile.png";
+import ProfileInner from "../images/profileInner.png";
+
+const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
+  const [time, setTime] = useState(moment());
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTime(moment());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <>
+      <div className="topBarSec">
+        <div className="row align-items-center">
+          <div className="col-sm-5 d-flex align-items-center">
+            <i className="fas fa-bars me-2" onClick={toggleSidebar} />
+            <div className="breadcrumbSec">
+              <span>
+                <i className="fas fa-home" /> Home
+              </span>
+              <span>{menu ? " / " + menu : ""}</span>
+              <span>{subMenu ? " / " + subMenu : ""}</span>
+              <span>{title ? " / " + title : ""}</span>
+            </div>
+          </div>
+          <div className="col-sm-4 text-center">
+            <span className="runningTime">
+              <i className="far fa-clock" />{" "}
+              {time.format("MMM D, YYYY, h:mm:ss A")}
+            </span>
+          </div>
+          <div className="col-sm-3">
+            <div className="userSec">
+              <div className="notiBell">
+                <i className="far fa-bell"></i>
+                <span className="notiBubble">0</span>
+              </div>
+              <div
+                className="userButton"
+                onClick={() => setProfileOpen(!profileOpen)}
+              >
+                <img src={Profile} alt="profile" className="profile_image" />
+                <span>securitybasegroup</span>
+                <i className="fas fa-chevron-down" />
+                {profileOpen && (
+                  <div className="profileOpen">
+                    <div className="row align-items-start mb-3">
+                      <div className="col-sm-3 col-3">
+                        <img
+                          src={ProfileInner}
+                          alt="profileInner"
+                          className="profileInner"
+                        />
+                      </div>
+                      <div className="col-sm-9 col-9">
+                        <h5 className="colorHeadFive">
+                          <strong>securitybasegroup</strong>
+                        </h5>
+                        <p className="mb-3">info@securitybasegroup.com</p>
+                        <p className="m-0">Account # 60282</p>
+                      </div>
+                    </div>
+                    <div className="row">
+                      <div className="col-6">
+                        <button className="btn btn-primary w-100">
+                          My Profile
+                        </button>
+                      </div>
+                      <div className="col-6">
+                        <button className="btn btn-primary w-100">
+                          Logout
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default TopBar;

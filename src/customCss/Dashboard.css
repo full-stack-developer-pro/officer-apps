@@ -1,0 +1,31 @@
+.countText {
+  font-size: 48px;
+  color: #e90402;
+  margin-bottom: 0px;
+  line-height: 50px;
+}
+.dashCountSec {
+  background: #fff;
+  padding: 20px;
+  border-radius: 15px;
+  border: 1px solid #dfdfdf;
+  transition: 0.4s;
+}
+.dashCountSec:hover {
+  box-shadow: 0px 0px 15px -5px rgba(0, 0, 0, 0.5);
+}
+.countIco {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.subTitleCount.m-0 {
+  font-size: 15px;
+  margin-top: 10px !important;
+  color: rgb(61, 62, 63);
+}
+.noData {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+}

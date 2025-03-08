@@ -1,0 +1,551 @@
+import React, { useState, useEffect, useRef } from "react";
+import Sidebar from "../sections/Sidebar";
+import TopBar from "../sections/TopBar";
+import LoadingBar from "react-top-loading-bar";
+import { TextField, Checkbox, FormControlLabel } from "@mui/material";
+import { toast } from "react-toastify";
+import DataService from "../services/data.service";
+import "../customCss/Clients.css";
+import NotFound from "../images/no-data-found.jpeg";
+import moment from "moment";
+import bootstrap from "bootstrap/dist/js/bootstrap.bundle.min";
+import Spinner from "../sections/Spinner";
+import { Modal } from "react-bootstrap";
+
+const ClientSite = () => {
+  const ref = useRef();
+  const userID = JSON.parse(localStorage.getItem("userId"));
+  useEffect(() => {
+    document.title = "Clients & Sites || Officer Apps";
+    window.scrollTo(0, 0);
+    getAllClients();
+  }, []);
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    handleResize();
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [allClients, setAllClients] = useState([]);
+  const [allSites, setAllSites] = useState([]);
+  const [selectedClient, setSelectedClient] = useState({});
+  const [editClient, setEditClient] = useState({});
+  const [sortOrder, setSortOrder] = useState("asc");
+  const [filterClients, setFilterClients] = useState([]);
+  const [btnLoading, setBtnLoading] = useState(false);
+  const [companyName, setCompanyName] = useState("");
+  const [editClientPop, setEditClientPop] = useState(false);
+  const [addClientPop, setAddClientPop] = useState(false);
+  const [deleteClientPop, setDeleteClientPop] = useState(false);
+  const [email, setEmail] = useState("");
+  const [emailIncident, setEmailIncident] = useState(false);
+  const toggleSidebar = () => {
+    setIsSidebarOpen((prev) => !prev);
+  };
+  const getAllClients = () => {
+    ref.current.continuousStart();
+    DataService.getClients()
+      .then((data) => {
+        setAllClients(data?.data?.data);
+        setFilterClients(data?.data?.data);
+        if (data?.data?.data?.length > 0) {
+          getSitesById(data?.data?.data?.[0]?._id);
+          setSelectedClient(data?.data?.data?.[0]);
+        }
+        ref.current.complete();
+      })
+      .catch((error) => {
+        toast.error("Failed to fetch Client Details");
+        console.error("Failed to fetch client details", error);
+        ref.current.complete();
+      });
+  };
+  const getSitesById = (id) => {
+    if (id) {
+      ref.current.continuousStart();
+      DataService.getSitesByClientId(id)
+        .then((data) => {
+          setAllSites(data?.data?.data);
+          ref.current.complete();
+        })
+        .catch((error) => {
+          toast.error("Failed to fetch Site Details");
+          console.error("Failed to fetch site details", error);
+          ref.current.complete();
+        });
+    }
+  };
+  const handleSort = () => {
+    const newOrder = sortOrder === "asc" ? "desc" : "asc";
+    setSortOrder(newOrder);
+    const sortedClients = [...allClients].sort((a, b) => {
+      if (newOrder === "asc") {
+        return a.companyName.localeCompare(b.companyName);
+      } else {
+        return b.companyName.localeCompare(a.companyName);
+      }
+    });
+    setAllClients(sortedClients);
+    setFilterClients(sortedClients);
+  };
+  const filterData = (e) => {
+    const searchTerm = e?.toLowerCase().trim();
+    if (!searchTerm) {
+      setFilterClients(allClients);
+      return;
+    }
+    const results = allClients?.filter((client) =>
+      client?.companyName?.toLowerCase().includes(searchTerm)
+    );
+    setFilterClients(results);
+  };
+  const handleAddClient = (e) => {
+    e.preventDefault();
+    setBtnLoading(true);
+    if (!companyName) {
+      toast.error("Company Name is required.");
+      setBtnLoading(false);
+      return;
+    }
+    if (!email) {
+      toast.error("Email is required.");
+      setBtnLoading(false);
+      return;
+    }
+    const data = {
+      adminId: userID,
+      companyName: companyName,
+      emailAddress: email,
+      emailIncidentsToUsers: emailIncident ? true : false,
+    };
+    setBtnLoading(true);
+    DataService.addClient(data)
+      .then(() => {
+        getAllClients();
+        resetFields();
+        toast.success("Client Added Successfully!");
+        setBtnLoading(false);
+        setAddClientPop(false);
+      })
+      .catch((error) => {
+        const resMessage = error?.response?.data?.message;
+        setBtnLoading(false);
+        toast.error(resMessage, {});
+      });
+  };
+  const resetFields = () => {
+    setCompanyName("");
+    setEmail("");
+    setEmailIncident(false);
+    setEditClient({});
+  };
+  const handleUpdate = (e) => {
+    e.preventDefault();
+    setBtnLoading(true);
+    if (!editClient) return;
+
+    const data = {
+      companyName: companyName,
+      emailAddress: email,
+      emailIncidentsToUsers: emailIncident ? true : false,
+    };
+    setBtnLoading(true);
+    DataService.updateClient(editClient._id, data)
+      .then(() => {
+        setEditClientPop(false);
+        setBtnLoading(false);
+        resetFields();
+        toast.success("Client Updated Successfully!");
+        getAllClients();
+      })
+      .catch((error) => {
+        const resMessage = error?.response?.data?.message;
+        setBtnLoading(false);
+        toast.error(resMessage, {});
+      });
+  };
+  const handleDeleteClient = () => {
+    setBtnLoading(true);
+    DataService.deleteClient(editClient._id).then(
+      () => {
+        toast.success(`Client Deleted Successfully`);
+        resetFields();
+        getAllClients();
+        setDeleteClientPop(false);
+        setBtnLoading(false);
+      },
+      (error) => {
+        const resMessage = error?.response?.data?.message;
+        setBtnLoading(false);
+        toast.error(resMessage, {
+          position: toast.POSITION.TOP_RIGHT,
+        });
+      }
+    );
+  };
+  return (
+    <>
+      <LoadingBar color="#084e8a" ref={ref} height={5} />
+      <div
+        className={`main_layout ${
+          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+        }`}
+      >
+        <Sidebar isSidebarOpen={isSidebarOpen} />
+        <div className="innerRight">
+          <TopBar title="Client & Site" toggleSidebar={toggleSidebar} />
+          <div className="clientOuterSec my-4">
+            <h4 className="colorHeadFour">Client Listing</h4>
+            <div className="row my-3">
+              <div className="col-sm-4">
+                <TextField
+                  label="Search Client"
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  sx={{ background: "#fff" }}
+                  type="search"
+                  onChange={(e) => filterData(e.target.value)}
+                />
+              </div>
+              <div className="col-sm-8 d-flex align-items-center justify-content-end">
+                <button
+                  className="btn btn-primary me-3"
+                  onClick={() => setAddClientPop(true)}
+                >
+                  <i className="far me-2 fa-user-circle" />
+                  Add New Client
+                </button>
+                <button className="btn btn-primary">
+                  <i class="fas me-2 fa-map-marker-alt" />
+                  Add New Site
+                </button>
+              </div>
+            </div>
+            <div className="row my-3 mt-5 align-items-stretch">
+              <div className="col-sm-5">
+                <div className="allClientsSec">
+                  <p className="filterText" onClick={handleSort}>
+                    Sort: {sortOrder === "asc" ? "A-Z" : "Z-A"}
+                  </p>
+                  {filterClients &&
+                    filterClients?.length > 0 &&
+                    filterClients?.map((item, i) => (
+                      <div
+                        className={`clientInner ${
+                          selectedClient?._id === item?._id ? "activated" : ""
+                        }`}
+                        key={i}
+                        onClick={() => {
+                          setSelectedClient(item);
+                          setAllSites([]);
+                          getSitesById(item?._id);
+                        }}
+                      >
+                        <div className="row">
+                          <div className="col-sm-2">
+                            <label className="tLabel">Actions</label>
+                            <div className="tIco">
+                              <i
+                                className="fas fa-trash-alt me-2"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  setEditClient(item);
+                                  setDeleteClientPop(true);
+                                }}
+                              />{" "}
+                              <i
+                                className="fas fa-pencil-alt"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  setEditClient(item);
+                                  setCompanyName(item?.companyName || "");
+                                  setEmail(item?.emailAddress || "");
+                                  setEmailIncident(
+                                    item?.emailIncidentsToUsers || false
+                                  );
+                                  setEditClientPop(true);
+                                }}
+                              />
+                            </div>
+                          </div>
+                          <div className="col-sm-4">
+                            <label className="tLabel">Client Name</label>
+                            <p className="tData">{item?.companyName}</p>
+                          </div>
+                          <div className="col-sm-3">
+                            <label className="tLabel">No. of Sites</label>
+                            <p className="tData">{item?.siteCount}</p>
+                          </div>
+                          <div className="col-sm-3">
+                            <label className="tLabel">Client Users</label>
+                            <p className="tData">N/A API</p>
+                          </div>
+                        </div>
+                        {selectedClient?._id === item?._id && (
+                          <i className="fas fa-caret-right" />
+                        )}
+                      </div>
+                    ))}
+                </div>
+              </div>
+              <div className="col-sm-7">
+                <div className="singleSite">
+                  <h3 className="colorHeadThree">
+                    {selectedClient?.companyName}
+                  </h3>
+                  {allSites?.length > 0 ? (
+                    <div className="tableScroller">
+                      <table className="table table-striped">
+                        <thead style={{ whiteSpace: "nowrap" }}>
+                          <tr>
+                            <th scope="col">Action</th>
+                            <th scope="col">Site Name</th>
+                            <th scope="col">IR Approval</th>
+                            <th scope="col">DAR Approval</th>
+                            <th scope="col">Site Users</th>
+                            <th scope="col">Tour Stops</th>
+                            <th scope="col">Added On</th>
+                          </tr>
+                        </thead>
+                        <tbody style={{ whiteSpace: "nowrap" }}>
+                          {allSites &&
+                            allSites?.length > 0 &&
+                            allSites?.map((item, i) => (
+                              <>
+                                <tr key={i}>
+                                  <td>
+                                    <div className="tIco">
+                                      <i className="fas fa-trash-alt me-2" />{" "}
+                                      <i className="fas fa-pencil-alt" />
+                                    </div>
+                                  </td>
+                                  <td>
+                                    <p className="tData">{item?.siteName}</p>
+                                  </td>
+                                  <td>
+                                    <p className="tData">
+                                      {item?.DARApprovalRequired ? "Y" : "N"}
+                                    </p>
+                                  </td>
+                                  <td>
+                                    <p className="tData">
+                                      {item?.IRApprovalRequired ? "Y" : "N"}
+                                    </p>
+                                  </td>
+                                  <td>
+                                    <p className="tData">N/A API</p>
+                                  </td>
+                                  <td>
+                                    <p className="tData">N/A API</p>
+                                  </td>
+                                  <td>
+                                    <p className="tData">
+                                      {moment(item?.createdAt).format(
+                                        "DD/MM/YYYY hh:mm A"
+                                      )}
+                                    </p>
+                                  </td>
+                                </tr>
+                              </>
+                            ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <div className="text-center mt-4">
+                      <img
+                        src={NotFound}
+                        alt="noData"
+                        className="noData mb-2"
+                      />
+                      <p className="m-0">No Sites Found.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+          <Modal
+            show={addClientPop}
+            onHide={() => {
+              resetFields();
+              setAddClientPop(false);
+            }}
+            centered
+          >
+            <Modal.Header closeButton>
+              <Modal.Title>Add Client</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <div className="mb-4">
+                <TextField
+                  label="Client Company Name*"
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                />
+              </div>
+              <div className="mb-3">
+                <TextField
+                  label="Email*"
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div className="mb-0 ms-2">
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={emailIncident}
+                      onChange={(e) => setEmailIncident(e.target.checked)}
+                    />
+                  }
+                  label="Email Incidents to Users*"
+                />
+              </div>
+            </Modal.Body>
+            <Modal.Footer>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleAddClient}
+                disabled={btnLoading}
+              >
+                {btnLoading ? <Spinner /> : "Submit"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={() => {
+                  setAddClientPop(false);
+                  resetFields();
+                }}
+              >
+                Cancel
+              </button>
+            </Modal.Footer>
+          </Modal>
+          <Modal
+            show={editClientPop}
+            onHide={() => {
+              resetFields();
+              setEditClientPop(false);
+            }}
+            centered
+          >
+            <Modal.Header closeButton>
+              <Modal.Title>Edit Client</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <div className="mb-4">
+                <TextField
+                  label="Client Company Name*"
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                />
+              </div>
+              <div className="mb-3">
+                <TextField
+                  label="Email*"
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div className="mb-0 ms-2">
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={emailIncident}
+                      onChange={(e) => setEmailIncident(e.target.checked)}
+                    />
+                  }
+                  label="Email Incidents to Users*"
+                />
+              </div>
+            </Modal.Body>
+            <Modal.Footer>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleUpdate}
+                disabled={btnLoading}
+              >
+                {btnLoading ? <Spinner /> : "Update"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={() => {
+                  setEditClientPop(false);
+                  resetFields();
+                }}
+              >
+                Cancel
+              </button>
+            </Modal.Footer>
+          </Modal>
+          <Modal
+            show={deleteClientPop}
+            onHide={() => {
+              resetFields();
+              setDeleteClientPop(false);
+            }}
+            centered
+          >
+            <Modal.Header closeButton>
+              <Modal.Title>{editClient?.companyName}</Modal.Title>
+            </Modal.Header>
+            <Modal.Body>
+              <div className="text-center">
+                <p className="mb-0">
+                  Are you sure you want to Delete this Client?
+                </p>
+              </div>
+            </Modal.Body>
+            <Modal.Footer>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleDeleteClient}
+                disabled={btnLoading}
+              >
+                {btnLoading ? <Spinner /> : "Delete"}
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={() => {
+                  setDeleteClientPop(false);
+                  resetFields();
+                }}
+              >
+                Cancel
+              </button>
+            </Modal.Footer>
+          </Modal>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default ClientSite;

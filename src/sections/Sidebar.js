@@ -1,0 +1,268 @@
+import React, { useState } from "react";
+import Logo from "../images/sbg_logo.webp";
+import DashboardIcon from "../images/dashboard-icon.svg";
+import SetupIcon from "../images/setup.svg";
+import ClientIcon from "../images/client.svg";
+import OfficerIcon from "../images/officers.svg";
+import ReportIcon from "../images/reports.svg";
+import MessageIcon from "../images/messagin.svg";
+import TimeIcon from "../images/time.svg";
+import LoneIcon from "../images/lone.svg";
+import HelpIcon from "../images/help.svg";
+import { Link } from "react-router-dom";
+
+const Sidebar = ({ isSidebarOpen }) => {
+  const [openMenus, setOpenMenus] = useState([]);
+  const [openInnerMenus, setOpenInnerMenus] = useState([]);
+  const url = window.location.href;
+
+  const handleToggle = (menuName) => {
+    setOpenMenus((prev) =>
+      prev.includes(menuName)
+        ? prev.filter((m) => m !== menuName)
+        : [...prev, menuName]
+    );
+  };
+
+  const handleInnerToggle = (menuName) => {
+    setOpenInnerMenus((prev) =>
+      prev.includes(menuName)
+        ? prev.filter((m) => m !== menuName)
+        : [...prev, menuName]
+    );
+  };
+
+  const menuItems = [
+    {
+      title: "Dashboard",
+      icon: DashboardIcon,
+      link: "/dashboard",
+      submenu: [],
+    },
+    {
+      title: "Setup",
+      icon: SetupIcon,
+      link: "#",
+      submenu: [
+        {
+          title: "Account",
+          link: "#",
+          submenu: [
+            { title: "Payment Authorization", link: "#" },
+            { title: "Company Info", link: "/setup/account/company-info" },
+            { title: "Invoices", link: "#" },
+          ],
+        },
+        { title: "Policy Manual", link: "#" },
+        { title: "Manage Roles", link: "#" },
+        { title: "Mobile Bundle Order", link: "#" },
+        { title: "Custom Website Order", link: "#" },
+        { title: "Order Supplies", link: "#" },
+        { title: "Call Center Reps", link: "#" },
+        { title: "Manage Access", link: "#" },
+      ],
+    },
+    {
+      title: "Client & Site",
+      icon: ClientIcon,
+      link: "/clients-site",
+      submenu: [],
+    },
+    {
+      title: "Officers",
+      icon: OfficerIcon,
+      link: "#",
+      submenu: [
+        {
+          title: "Manage Officers",
+          link: "#",
+        },
+        {
+          title: "Vacation Request",
+          link: "#",
+        },
+      ],
+    },
+    {
+      title: "Reports",
+      icon: ReportIcon,
+      link: "#",
+      submenu: [
+        { title: "Site Activity Summary", link: "#" },
+        {
+          title: "Smart Feature Summary",
+          link: "#",
+          submenu: [
+            { title: "Clock In/Out", link: "#" },
+            { title: "Tour Stops", link: "#" },
+          ],
+        },
+        { title: "Daily Activity Reports", link: "#" },
+        { title: "Field Inspections", link: "#" },
+        { title: "Incident Analysis", link: "#" },
+        { title: "Incident Reports", link: "#" },
+        { title: "Maintenance Requests", link: "#" },
+        { title: "Parking Violations", link: "#" },
+        { title: "Pass On Logs", link: "#" },
+        { title: "Sign In Log", link: "#" },
+        { title: "SOS Logs", link: "#" },
+        { title: "Temperature Logs", link: "#" },
+        { title: "Truck Logs", link: "#" },
+        { title: "Visitor Logs", link: "#" },
+      ],
+    },
+    {
+      title: "Tour Tracking",
+      icon: ReportIcon,
+      link: "#",
+      submenu: [
+        {
+          title: "Active Security Officer Tracker",
+          link: "#",
+          submenu: [
+            { title: "Live Feed", link: "#" },
+            { title: "Historical", link: "#" },
+          ],
+        },
+        { title: "Tour Exception Report", link: "#" },
+        { title: "Tour Stop Report", link: "#" },
+      ],
+    },
+    {
+      title: "Messaging",
+      icon: MessageIcon,
+      link: "#",
+      submenu: [
+        { title: "Site", link: "#" },
+        { title: "Officer", link: "#" },
+      ],
+    },
+    {
+      title: "Time & Attendance",
+      icon: TimeIcon,
+      link: "#",
+      submenu: [
+        { title: "Schedule", link: "#" },
+        { title: "Clock In / Out Records", link: "#" },
+        { title: "Time Clock Summary Reports", link: "#" },
+        { title: "Payroll", link: "#" },
+      ],
+    },
+    {
+      title: "Lone Worker Check",
+      icon: LoneIcon,
+      link: "#",
+      submenu: [],
+    },
+    {
+      title: "Help",
+      icon: HelpIcon,
+      link: "#",
+      submenu: [
+        { title: "Support Center", link: "#" },
+        { title: "Contact Us", link: "#" },
+        { title: "Schedule Help", link: "#" },
+      ],
+    },
+  ];
+
+  return (
+    <div className={`innerLeft ${isSidebarOpen ? "open" : "closed"}`}>
+      <div
+        className={`sidebarSec ${
+          isSidebarOpen ? "sidebar-visible" : "sidebar-hidden"
+        }`}
+      >
+        <img src={Logo} alt="logo" className="sidebar_logo" />
+        <ul className="main_menu">
+          {menuItems.map((item, index) => (
+            <li
+              key={index}
+              onClick={() =>
+                item?.submenu?.length > 0 && handleToggle(item?.title)
+              }
+              className={
+                openMenus.includes(item?.title) || url?.includes(item?.link)
+                  ? "active"
+                  : ""
+              }
+            >
+              <Link to={item?.link} className="outerLink">
+                <span className="icon">
+                  <img src={item?.icon} alt="sidebarIcon" />
+                </span>
+                <span className="title">{item?.title}</span>
+                {item?.submenu?.length > 0 && (
+                  <span className="down_arrow">
+                    <i
+                      className={`fas ${
+                        openMenus.includes(item?.title)
+                          ? "fa-chevron-up"
+                          : "fa-chevron-down"
+                      }`}
+                    />
+                  </span>
+                )}
+              </Link>
+              {item?.submenu?.length > 0 && (
+                <ul
+                  className={`submenuSec ${
+                    openMenus.includes(item?.title) ? "open" : ""
+                  }`}
+                >
+                  {item?.submenu?.map((sub, subIndex) => (
+                    <li
+                      key={subIndex}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (sub?.submenu) handleInnerToggle(sub?.title);
+                      }}
+                      className={
+                        openInnerMenus.includes(sub?.title) ? "activeInner" : ""
+                      }
+                    >
+                      <Link to={sub?.link}>
+                        {sub?.title}
+                        {sub?.submenu && (
+                          <span className="down_arrow">
+                            <i
+                              className={`fas ${
+                                openInnerMenus.includes(sub?.title)
+                                  ? "fa-chevron-up"
+                                  : "fa-chevron-down"
+                              }`}
+                            />
+                          </span>
+                        )}
+                      </Link>
+                      {sub?.submenu && (
+                        <ul
+                          className={`innerSubmenuSec ${
+                            openInnerMenus.includes(sub?.title) ? "open" : ""
+                          }`}
+                        >
+                          {sub?.submenu?.map((inner, innerIndex) => (
+                            <li key={innerIndex}>
+                              <Link to={inner?.link}>{inner?.title}</Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+          <li className="last_menu">
+            <button className="btn btn-primary">
+              Switch to officer Portal
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+};
+
+export default Sidebar;
