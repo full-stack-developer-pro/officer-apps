@@ -11,6 +11,12 @@ import Spinner from "../sections/Spinner";
 const Login = () => {
   const ref = useRef(null);
   const navigate = useNavigate();
+  useEffect(() => {
+    const auth = AuthService.getCurrentUser();
+    if (auth) {
+      navigate("/dashboard");
+    }
+  }, [navigate]);
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);

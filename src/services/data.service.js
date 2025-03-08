@@ -19,11 +19,13 @@ axios.interceptors.response.use(
     return response;
   },
   function (error) {
-    // if (error.response && error.response.status === 401) {
-    //   localStorage.removeItem("user");
-    //   window.location.href = "/";
-    // }
-    // return Promise.reject(error);
+    if (error.response && error.response.status === 401) {
+      localStorage.removeItem("user");
+      localStorage.removeItem("userId");
+      localStorage.removeItem("token");
+      window.location.href = "/";
+    }
+    return Promise.reject(error);
   }
 );
 const forgetUserName = (data) => {

@@ -2,8 +2,10 @@ import React, { useState, useEffect } from "react";
 import moment from "moment";
 import Profile from "../images/profile.png";
 import ProfileInner from "../images/profileInner.png";
+import { useNavigate } from "react-router-dom";
 
 const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
+  const navigate = useNavigate();
   const [time, setTime] = useState(moment());
   const [profileOpen, setProfileOpen] = useState(false);
 
@@ -14,6 +16,12 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
 
     return () => clearInterval(timer);
   }, []);
+  const logMeOut = () => {
+    localStorage.removeItem("user");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("token");
+    navigate("/");
+  };
 
   return (
     <>
@@ -74,7 +82,10 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                         </button>
                       </div>
                       <div className="col-6">
-                        <button className="btn btn-primary w-100">
+                        <button
+                          className="btn btn-primary w-100"
+                          onClick={logMeOut}
+                        >
                           Logout
                         </button>
                       </div>

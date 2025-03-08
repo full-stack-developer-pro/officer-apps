@@ -40,7 +40,7 @@ const logout = () => {
 };
 
 const getCurrentUser = () => {
-  return JSON.parse(localStorage.getItem("token"));
+  return JSON.parse(localStorage.getItem("user"));
 };
 const getCurrentUserTokken = () => {
   return JSON.parse(localStorage.getItem("token"));
