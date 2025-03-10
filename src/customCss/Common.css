@@ -112,6 +112,9 @@
   height: fit-content;
   margin-top: 15px;
 }
+.submenuSec.open .activeInner > a {
+  color: #084e8a;
+}
 .innerSubmenuSec {
   height: 0px;
   overflow: hidden;
@@ -128,6 +131,9 @@
 .innerSubmenuSec li a {
   font-size: 14px;
   color: #605f5d;
+}
+.innerSubmenuSec.open li.bottomActive a {
+  color: #084e8a;
 }
 .main_menu li.active a span.title {
   color: #084e8a;
@@ -290,7 +296,7 @@ span.runningTime {
 .table thead {
   border-top: 1px solid #dfdfdf;
 }
-.table thead th{
+.table thead th {
   font-size: 15px;
   padding: 12px 0px;
 }

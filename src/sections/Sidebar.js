@@ -75,11 +75,11 @@ const Sidebar = ({ isSidebarOpen }) => {
       submenu: [
         {
           title: "Manage Officers",
-          link: "#",
+          link: "/officers/manage-officers",
         },
         {
           title: "Vacation Request",
-          link: "#",
+          link: "/officers/vacation-request",
         },
       ],
     },
@@ -182,7 +182,14 @@ const Sidebar = ({ isSidebarOpen }) => {
                 item?.submenu?.length > 0 && handleToggle(item?.title)
               }
               className={
-                openMenus.includes(item?.title) || url?.includes(item?.link)
+                openMenus.includes(item?.title) ||
+                url?.includes(item?.link) ||
+                item?.submenu?.some((sub) => url?.includes(sub?.link)) ||
+                item?.submenu?.some((sub) =>
+                  sub?.submenu?.some((subInner) =>
+                    url?.includes(subInner?.link)
+                  )
+                )
                   ? "active"
                   : ""
               }
@@ -196,7 +203,15 @@ const Sidebar = ({ isSidebarOpen }) => {
                   <span className="down_arrow">
                     <i
                       className={`fas ${
-                        openMenus.includes(item?.title)
+                        openMenus.includes(item?.title) ||
+                        item?.submenu?.some((sub) =>
+                          url?.includes(sub?.link)
+                        ) ||
+                        item?.submenu?.some((sub) =>
+                          sub?.submenu?.some((subInner) =>
+                            url?.includes(subInner?.link)
+                          )
+                        )
                           ? "fa-chevron-up"
                           : "fa-chevron-down"
                       }`}
@@ -207,7 +222,15 @@ const Sidebar = ({ isSidebarOpen }) => {
               {item?.submenu?.length > 0 && (
                 <ul
                   className={`submenuSec ${
-                    openMenus.includes(item?.title) ? "open" : ""
+                    openMenus.includes(item?.title) ||
+                    item?.submenu?.some((sub) => url?.includes(sub?.link)) ||
+                    item?.submenu?.some((sub) =>
+                      sub?.submenu?.some((subInner) =>
+                        url?.includes(subInner?.link)
+                      )
+                    )
+                      ? "open"
+                      : ""
                   }`}
                 >
                   {item?.submenu?.map((sub, subIndex) => (
@@ -218,7 +241,13 @@ const Sidebar = ({ isSidebarOpen }) => {
                         if (sub?.submenu) handleInnerToggle(sub?.title);
                       }}
                       className={
-                        openInnerMenus.includes(sub?.title) ? "activeInner" : ""
+                        openInnerMenus.includes(sub?.title) ||
+                        url?.includes(sub?.link) ||
+                        sub?.submenu?.some((subInner) =>
+                          url?.includes(subInner?.link)
+                        )
+                          ? "activeInner"
+                          : ""
                       }
                     >
                       <Link to={sub?.link}>
@@ -227,7 +256,10 @@ const Sidebar = ({ isSidebarOpen }) => {
                           <span className="down_arrow">
                             <i
                               className={`fas ${
-                                openInnerMenus.includes(sub?.title)
+                                openInnerMenus.includes(sub?.title) ||
+                                sub?.submenu?.some((subInner) =>
+                                  url?.includes(subInner?.link)
+                                )
                                   ? "fa-chevron-up"
                                   : "fa-chevron-down"
                               }`}
@@ -238,11 +270,21 @@ const Sidebar = ({ isSidebarOpen }) => {
                       {sub?.submenu && (
                         <ul
                           className={`innerSubmenuSec ${
-                            openInnerMenus.includes(sub?.title) ? "open" : ""
+                            openInnerMenus.includes(sub?.title) ||
+                            sub?.submenu?.some((subInner) =>
+                              url?.includes(subInner?.link)
+                            )
+                              ? "open"
+                              : ""
                           }`}
                         >
                           {sub?.submenu?.map((inner, innerIndex) => (
-                            <li key={innerIndex}>
+                            <li
+                              key={innerIndex}
+                              className={`${
+                                url?.includes(inner?.link) ? "bottomActive" : ""
+                              }`}
+                            >
                               <Link to={inner?.link}>{inner?.title}</Link>
                             </li>
                           ))}

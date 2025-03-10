@@ -1,0 +1,55 @@
+.officersSec {
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 20px;
+}
+.addOfficerSec {
+  background: #fff;
+  border-radius: 10px;
+  padding: 10px 10px;
+  margin-top: 20px;
+}
+.tabOfficeSec {
+  border-bottom: 2px solid #dfdfdf;
+}
+.tabOfficeSec ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: -2px;
+}
+.tabOfficeSec ul li {
+  color: #2b2a2a;
+  font-size: 16px;
+  padding: 10px;
+  cursor: pointer;
+  border-bottom: 4px solid transparent;
+}
+.tabOfficeSec ul li.tabActivated {
+  color: var(--blue);
+  border-bottom: 4px solid var(--blue);
+}
+.tabProfileSec {
+  padding: 20px 10px;
+}
+.tabPayrollSec {
+  padding: 20px 10px;
+}
+.officerProfile {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.officerProfile img {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-bottom: 15px;
+}
