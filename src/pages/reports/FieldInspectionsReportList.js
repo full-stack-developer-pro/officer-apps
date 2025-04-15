@@ -251,7 +251,7 @@ const FieldInspectionsReportList = () => {
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
           <TopBar
-            title="Daily Activity Reports"
+            title="Field Inspections"
             toggleSidebar={toggleSidebar}
           />
       {preLoader && <Loader />}

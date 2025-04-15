@@ -18,14 +18,24 @@ import VisitorIdTypeList from "./pages/setup/listTypes/VisitorIdTypeList";
 import PolicyManualList from "./pages/setup/PolicyManualList";
 import SiteActivityList from "./pages/reports/SiteActivityList";
 import DailyActivityReportsList from "./pages/reports/DailyActivityReportsList";
-import FieldInspectionsReportList from "./pages/reports/FieldInspectionsReportList"
+import FieldInspectionsReportList from "./pages/reports/FieldInspectionsReportList";
 import IncidentReportsList from "./pages/reports/IncidentReportsList";
-import Sites from "./pages/setup/SitesList/SitesList"
-import CheckinoutCodesList from "./pages/setup/SitesList/CheckinoutCodesList"
-import IncidentChecklistDetails from "./pages/setup/SitesList/IncidentChecklistDetails"
-import PostOrderList from "./pages/setup/SitesList/PostOrderList"
-import SiteTourStopsList from "./pages/setup/SitesList/SiteTourStopsList"
-import SiteUserList from "./pages/setup/SitesList/SiteUserList"
+import MaintenanceRequestList from "./pages/reports/MaintenanceRequest/MaintenanceRequestList";
+import ParkingViolationsList from "./pages/reports/ParkingViolations/ParkingViolationsList";
+import PassOnLogList from "./pages/reports/PassOnLogList/PassOnLogList";
+import Sites from "./pages/setup/SitesList/SitesList";
+import CheckinoutCodesList from "./pages/setup/SitesList/CheckinoutCodesList";
+import IncidentChecklistDetails from "./pages/setup/SitesList/IncidentChecklistDetails";
+import PostOrderList from "./pages/setup/SitesList/PostOrderList";
+import SiteTourStopsList from "./pages/setup/SitesList/SiteTourStopsList";
+import SiteUserList from "./pages/setup/SitesList/SiteUserList";
+import SignInLogList from "./pages/reports/SignInLogList/SignInLogList";
+import SosLogList from "./pages/reports/SosLogsList/SosLogList";
+import TemperatureLogList from "./pages/reports/TemperatureLogList/TemperatureLogList";
+import TruckLogList from "./pages/reports/TruckLogList/TruckLogList";
+import VisitorLogList from "./pages/reports/VisitorLogList/VisitorLogList";
+import IncidentAnalysisList from "./pages/reports/IncidentAnalysisList/IncidentAnalysisList";
+import ScheduleList from "./pages/timeAndAttendance/ScheduleList/ScheduleList";
 
 const App = () => {
   return (
@@ -60,66 +70,67 @@ const App = () => {
             path="/officers/vacation-request"
             element={<VacationRequests />}
           />
-           <Route
-            exact
-            path="/equipment-type"
-            element={<EquipmentTypes />}
-          />
+          <Route exact path="/equipment-type" element={<EquipmentTypes />} />
+          <Route exact path="/incident-type" element={<IncidentTypeList />} />
           <Route
-            exact
-            path="/incident-type"
-            element={<IncidentTypeList />}
-          />
-           <Route
             exact
             path="/maintenance-type"
             element={<MaintenanceTypeList />}
           />
-           <Route
+          <Route
             exact
             path="/observation-type"
             element={<ObservationTypeList />}
           />
-           <Route
+          <Route
             exact
             path="/parking-violation-type"
             element={<ParkingViolationTypeList />}
           />
+          <Route exact path="/visitorid-type" element={<VisitorIdTypeList />} />
+          <Route exact path="/policy-manual" element={<PolicyManualList />} />
+          <Route exact path="/site-activity" element={<SiteActivityList />} />
           <Route
-            exact
-            path="/visitorid-type"
-            element={<VisitorIdTypeList />}
-          />
-          <Route
-            exact
-            path="/policy-manual"
-            element={<PolicyManualList />}
-          />
-           <Route
-            exact
-            path="/site-activity"
-            element={<SiteActivityList />}
-          />
-           <Route
             exact
             path="/daily-activity-reports"
             element={<DailyActivityReportsList />}
           />
-           <Route
+          <Route
             exact
             path="/field-inspections"
             element={<FieldInspectionsReportList />}
           />
-           <Route
+          <Route
             exact
             path="/incident-reports"
             element={<IncidentReportsList />}
           />
-           <Route
+          <Route
             exact
-            path="/sites"
-            element={<Sites />}
+            path="/maintenance-requests"
+            element={<MaintenanceRequestList />}
           />
+          <Route
+            exact
+            path="/parking-violations"
+            element={<ParkingViolationsList />}
+          />
+          <Route exact path="/pass-on-logs" element={<PassOnLogList />} />
+          <Route exact path="/sign-in-log" element={<SignInLogList />} />
+          <Route exact path="/sos-logs" element={<SosLogList />} />
+          <Route
+            exact
+            path="/temperature-log"
+            element={<TemperatureLogList />}
+          />
+          <Route exact path="/truck-logs" element={<TruckLogList />} />
+          <Route exact path="/visitor-logs" element={<VisitorLogList />} />
+          <Route
+            exact
+            path="/incident-analysis"
+            element={<IncidentAnalysisList />}
+          />
+          <Route exact path="/sites" element={<Sites />} />
           <Route exact path="/site-users/:id" element={<SiteUserList />} />
           <Route exact path="/post-order/:id" element={<PostOrderList />} />
           <Route
@@ -136,6 +147,11 @@ const App = () => {
             exact
             path="/site-tour-stops/:id"
             element={<SiteTourStopsList />}
+          />
+           <Route
+            exact
+            path="/schedule"
+            element={<ScheduleList />}
           />
         </Route>
       </Routes>
