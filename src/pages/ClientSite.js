@@ -11,6 +11,7 @@ import moment from "moment";
 import bootstrap from "bootstrap/dist/js/bootstrap.bundle.min";
 import Spinner from "../sections/Spinner";
 import { Modal } from "react-bootstrap";
+import { Link } from 'react-router-dom'
 
 const ClientSite = () => {
   const ref = useRef();
@@ -223,10 +224,10 @@ const ClientSite = () => {
                   <i className="far me-2 fa-user-circle" />
                   Add New Client
                 </button>
-                <button className="btn btn-primary">
+                <Link className="btn btn-primary" to="/sites">
                   <i class="fas me-2 fa-map-marker-alt" />
-                  Add New Site
-                </button>
+                 All Sites
+                </Link>
               </div>
             </div>
             <div className="row my-3 mt-5 align-items-stretch">

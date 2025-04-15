@@ -9,6 +9,23 @@ import ManageOfficers from "./pages/officers/ManageOfficers";
 import AddOfficer from "./pages/officers/AddOfficer";
 import EditOfficer from "./pages/officers/EditOfficer";
 import VacationRequests from "./pages/VacationRequests";
+import EquipmentTypes from "./pages/setup/listTypes/EquipmentTypes";
+import IncidentTypeList from "./pages/setup/listTypes/IncidentTypeList";
+import MaintenanceTypeList from "./pages/setup/listTypes/MaintenanceTypeList";
+import ObservationTypeList from "./pages/setup/listTypes/ObservationTypeList";
+import ParkingViolationTypeList from "./pages/setup/listTypes/ParkingViolationTypeList";
+import VisitorIdTypeList from "./pages/setup/listTypes/VisitorIdTypeList";
+import PolicyManualList from "./pages/setup/PolicyManualList";
+import SiteActivityList from "./pages/reports/SiteActivityList";
+import DailyActivityReportsList from "./pages/reports/DailyActivityReportsList";
+import FieldInspectionsReportList from "./pages/reports/FieldInspectionsReportList"
+import IncidentReportsList from "./pages/reports/IncidentReportsList";
+import Sites from "./pages/setup/SitesList/SitesList"
+import CheckinoutCodesList from "./pages/setup/SitesList/CheckinoutCodesList"
+import IncidentChecklistDetails from "./pages/setup/SitesList/IncidentChecklistDetails"
+import PostOrderList from "./pages/setup/SitesList/PostOrderList"
+import SiteTourStopsList from "./pages/setup/SitesList/SiteTourStopsList"
+import SiteUserList from "./pages/setup/SitesList/SiteUserList"
 
 const App = () => {
   return (
@@ -42,6 +59,83 @@ const App = () => {
             exact
             path="/officers/vacation-request"
             element={<VacationRequests />}
+          />
+           <Route
+            exact
+            path="/equipment-type"
+            element={<EquipmentTypes />}
+          />
+          <Route
+            exact
+            path="/incident-type"
+            element={<IncidentTypeList />}
+          />
+           <Route
+            exact
+            path="/maintenance-type"
+            element={<MaintenanceTypeList />}
+          />
+           <Route
+            exact
+            path="/observation-type"
+            element={<ObservationTypeList />}
+          />
+           <Route
+            exact
+            path="/parking-violation-type"
+            element={<ParkingViolationTypeList />}
+          />
+          <Route
+            exact
+            path="/visitorid-type"
+            element={<VisitorIdTypeList />}
+          />
+          <Route
+            exact
+            path="/policy-manual"
+            element={<PolicyManualList />}
+          />
+           <Route
+            exact
+            path="/site-activity"
+            element={<SiteActivityList />}
+          />
+           <Route
+            exact
+            path="/daily-activity-reports"
+            element={<DailyActivityReportsList />}
+          />
+           <Route
+            exact
+            path="/field-inspections"
+            element={<FieldInspectionsReportList />}
+          />
+           <Route
+            exact
+            path="/incident-reports"
+            element={<IncidentReportsList />}
+          />
+           <Route
+            exact
+            path="/sites"
+            element={<Sites />}
+          />
+          <Route exact path="/site-users/:id" element={<SiteUserList />} />
+          <Route exact path="/post-order/:id" element={<PostOrderList />} />
+          <Route
+            exact
+            path="/incident-checklist/:id"
+            element={<IncidentChecklistDetails />}
+          />
+          <Route
+            exact
+            path="/check-in-out-codes/:id"
+            element={<CheckinoutCodesList />}
+          />
+          <Route
+            exact
+            path="/site-tour-stops/:id"
+            element={<SiteTourStopsList />}
           />
         </Route>
       </Routes>
