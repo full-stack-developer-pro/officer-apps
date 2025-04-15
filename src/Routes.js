@@ -35,7 +35,6 @@ import TemperatureLogList from "./pages/reports/TemperatureLogList/TemperatureLo
 import TruckLogList from "./pages/reports/TruckLogList/TruckLogList";
 import VisitorLogList from "./pages/reports/VisitorLogList/VisitorLogList";
 import IncidentAnalysisList from "./pages/reports/IncidentAnalysisList/IncidentAnalysisList";
-import ScheduleList from "./pages/timeAndAttendance/ScheduleList/ScheduleList";
 
 const App = () => {
   return (
@@ -148,11 +147,11 @@ const App = () => {
             path="/site-tour-stops/:id"
             element={<SiteTourStopsList />}
           />
-           <Route
+           {/* <Route
             exact
             path="/schedule"
             element={<ScheduleList />}
-          />
+          /> */}
         </Route>
       </Routes>
     </BrowserRouter>

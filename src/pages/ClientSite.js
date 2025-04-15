@@ -11,7 +11,7 @@ import moment from "moment";
 import bootstrap from "bootstrap/dist/js/bootstrap.bundle.min";
 import Spinner from "../sections/Spinner";
 import { Modal } from "react-bootstrap";
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom";
 
 const ClientSite = () => {
   const ref = useRef();
@@ -226,7 +226,7 @@ const ClientSite = () => {
                 </button>
                 <Link className="btn btn-primary" to="/sites">
                   <i class="fas me-2 fa-map-marker-alt" />
-                 All Sites
+                  All Sites
                 </Link>
               </div>
             </div>
@@ -307,7 +307,6 @@ const ClientSite = () => {
                       <table className="table table-striped">
                         <thead style={{ whiteSpace: "nowrap" }}>
                           <tr>
-                            <th scope="col">Action</th>
                             <th scope="col">Site Name</th>
                             <th scope="col">IR Approval</th>
                             <th scope="col">DAR Approval</th>
@@ -322,12 +321,6 @@ const ClientSite = () => {
                             allSites?.map((item, i) => (
                               <>
                                 <tr key={i}>
-                                  <td>
-                                    <div className="tIco">
-                                      <i className="fas fa-trash-alt me-2" />{" "}
-                                      <i className="fas fa-pencil-alt" />
-                                    </div>
-                                  </td>
                                   <td>
                                     <p className="tData">{item?.siteName}</p>
                                   </td>
