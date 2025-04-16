@@ -8,7 +8,7 @@ import ClientSite from "./pages/ClientSite";
 import ManageOfficers from "./pages/officers/ManageOfficers";
 import AddOfficer from "./pages/officers/AddOfficer";
 import EditOfficer from "./pages/officers/EditOfficer";
-import VacationRequests from "./pages/VacationRequests";
+import VacationRequestsList from "./pages/officers/VacationRequestsList";
 import EquipmentTypes from "./pages/setup/listTypes/EquipmentTypes";
 import IncidentTypeList from "./pages/setup/listTypes/IncidentTypeList";
 import MaintenanceTypeList from "./pages/setup/listTypes/MaintenanceTypeList";
@@ -35,6 +35,11 @@ import TemperatureLogList from "./pages/reports/TemperatureLogList/TemperatureLo
 import TruckLogList from "./pages/reports/TruckLogList/TruckLogList";
 import VisitorLogList from "./pages/reports/VisitorLogList/VisitorLogList";
 import IncidentAnalysisList from "./pages/reports/IncidentAnalysisList/IncidentAnalysisList";
+import ClockInOutTimesList from "./pages/timeAndAttendance/ClockInOutTimesList/ClockInOutTimesList";
+import TimeClockSummaryReportsList from "./pages/timeAndAttendance/TimeClockSummaryReportsList/TimeClockSummaryReportsList";
+import PayrollList from "./pages/timeAndAttendance/PayrollList/PayrollList";
+import LiveFeed from "./pages/timeAndAttendance/LiveFeed";
+import CheckInOutLogsList from "./pages/reports/CheckInLogs/CheckInOutLogsList";
 
 const App = () => {
   return (
@@ -67,7 +72,7 @@ const App = () => {
           <Route
             exact
             path="/officers/vacation-request"
-            element={<VacationRequests />}
+            element={<VacationRequestsList />}
           />
           <Route exact path="/equipment-type" element={<EquipmentTypes />} />
           <Route exact path="/incident-type" element={<IncidentTypeList />} />
@@ -146,6 +151,31 @@ const App = () => {
             exact
             path="/site-tour-stops/:id"
             element={<SiteTourStopsList />}
+          />
+          <Route
+            exact
+            path="/clock-in-out-records"
+            element={<ClockInOutTimesList />}
+          />
+           <Route
+            exact
+            path="/time-clock-summary-reports"
+            element={<TimeClockSummaryReportsList />}
+          />
+          <Route
+            exact
+            path="/payroll"
+            element={<PayrollList />}
+          />
+          <Route
+            exact
+            path="/live-feed"
+            element={<LiveFeed />}
+          />
+          <Route
+            exact
+            path="/check-in-out-logs"
+            element={<CheckInOutLogsList />}
           />
            {/* <Route
             exact

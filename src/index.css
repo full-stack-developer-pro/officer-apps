@@ -204,6 +204,11 @@ h6.colorHeadSix {
   -webkit-animation-delay: 0.845s;
   -moz-animation-delay: 0.845s;
 }
+.top-bar-sec-flex h1{
+  margin: 20px 0px;
+  color: #084E8A;
+  font-size: 32px;
+}
 
 @keyframes f_fadeG {
   0% {
@@ -726,10 +731,12 @@ span {
   position: fixed;
   top: 0;
   left: 0;
+  padding: 30px;
+  z-index: 9999;
 }
 .singleDetailsInner {
-  max-width: 90%;
-  min-width: 90%;
+  max-width: 80%;
+  min-width: 80%;
   margin: auto;
   background: #fff;
   border-radius: 10px;

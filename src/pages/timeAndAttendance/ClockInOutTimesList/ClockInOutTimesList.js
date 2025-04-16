@@ -1,0 +1,1336 @@
+import React, { useEffect, useState, useRef } from "react";
+import { Link } from "react-router-dom";
+import DataService from "../../../services/data.service";
+import Loader from "../../../common/Loader";
+import ShiftIcon from "../../../images/IconShift.png";
+import LunchIcon from "../../../images/IconLunch.png";
+import BreakIcon from "../../../images/IconBreak.png";
+import icon from "../../../images/excel.png";
+import moment from "moment";
+import { toast } from "react-toastify";
+import {
+  GoogleMap,
+  LoadScript,
+  Marker,
+  useJsApiLoader,
+} from "@react-google-maps/api";
+import axios from "axios";
+import Sidebar from "../../../sections/Sidebar";
+import TopBar from "../../../sections/TopBar";
+
+const ClockInOutTimesList = () => {
+  const filterRef = useRef(null);
+  const [selectedOption, setSelectedOption] = useState("");
+  const [openSections, setOpenSections] = useState({ 0: true });
+  const [isFilterVisible, setIsFilterVisible] = useState(true);
+  const [clockEntry, setClockEntry] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    handleResize();
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+  const toggleSidebar = () => {
+    setIsSidebarOpen((prev) => !prev);
+  };
+  const { isLoaded } = useJsApiLoader({
+    id: "google-map-script",
+    googleMapsApiKey: "AIzaSyAGeP0s481plfCUamvgq-K2TclHOqMb5qY",
+  });
+  const toggleFilter = () => {
+    setIsFilterVisible(!isFilterVisible);
+  };
+  const handleStatusChange = (event) => {
+    setSelectedOption(event.target.value);
+  };
+
+  const handleToggle = (sectionIndex) => {
+    setOpenSections((prevState) => ({
+      ...prevState,
+      [sectionIndex]: !prevState[sectionIndex],
+    }));
+  };
+
+  useEffect(() => {
+    document.title = "Dashboard";
+    getAllClients();
+    getOfficers();
+  }, []);
+  useEffect(() => {
+    if (isFilterVisible) {
+      const scrollHeight = filterRef.current.scrollHeight;
+      filterRef.current.style.height = `${scrollHeight}px`;
+    } else {
+      filterRef.current.style.height = "0px";
+    }
+  }, [isFilterVisible]);
+  const [preLoader, setPreLoader] = useState(false);
+  const [data, setData] = useState([]);
+  const [count, setCount] = useState("");
+  const [filterData, setFilterData] = useState([]);
+  const timeClockSummaryList = () => {
+    setPreLoader(true);
+    DataService.timeClockSummary()
+      .then((data) => {
+        setData(data?.data?.data);
+        setCount(data?.data?.count);
+        setPreLoader(false);
+      })
+      .catch((error) => {
+        console.error("Error fetching Daily Activity eport:", error);
+        setPreLoader(false);
+      });
+  };
+  useEffect(() => {
+    timeClockSummaryList();
+  }, []);
+  const [clients, setClients] = useState([]);
+  const [sites, setSites] = useState([]);
+  const [selectedClient, setSelectedClient] = useState("");
+  const [selectedSite, setSelectedSite] = useState("");
+  const [officerData, setOfficerData] = useState([]);
+  const [selectedOfficer, setSelectedOfficer] = useState("");
+  const [selectedEnterFrom, setSelectedEnterFrom] = useState("");
+  const [selectedEnterTo, setSelectdEnterTo] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [detailsPopup, setDetailsPopup] = useState(false);
+  const [editPopup, setEditPopup] = useState(false);
+  const [selectedReport, setSelectedReport] = useState(null);
+  const getAllClients = () => {
+    DataService.getClients()
+      .then((data) => {
+        setClients(data?.data?.data);
+      })
+      .catch((error) => {
+        console.error("Error fetching clients:", error);
+      });
+  };
+  const getSites = (id) => {
+    DataService.getSitesByClientId(id)
+      .then((data) => {
+        setSites(data?.data?.data);
+      })
+      .catch((error) => {
+        console.error("Failed to fetch client details", error);
+      });
+  };
+  const getOfficers = () => {
+    DataService.getOfficers()
+      .then((data) => {
+        setOfficerData(data?.data?.data);
+      })
+      .catch((error) => {
+        console.error("Failed to fetch client details", error);
+      });
+  };
+  const getFilter = (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setPreLoader(true);
+    const data = {
+      clientId: selectedClient,
+      clientSiteId: selectedSite,
+      userId: selectedOfficer,
+      fromDate: selectedEnterFrom,
+      toDate: selectedEnterTo,
+    };
+    DataService.trackFilter(data)
+      .then((res) => {
+        setLoading(false);
+        setPreLoader(false);
+        if (res?.data?.clockInOutData?.length > 0) {
+          toast.success("Data Filtered Successfully!!");
+        } else {
+          toast.error("No Data Found for Selected Options!!");
+        }
+        setFilterData(res?.data?.clockInOutData);
+        setCount(res?.data?.clockInOutData?.length);
+      })
+      .catch((error) => {
+        setLoading(false);
+        setPreLoader(false);
+        const resMessage =
+          (error.response &&
+            error.response.data &&
+            error.response.data.message) ||
+          error.message ||
+          error.toString();
+        toast.error(resMessage);
+      });
+  };
+  const [coordinates, setCoordinates] = useState({
+    in: { lat: 37.7749, lng: -122.4194 },
+    out: { lat: 37.7849, lng: -122.4294 },
+  });
+  const containerStyle = {
+    width: "100%",
+    height: "400px",
+  };
+
+  const center = {
+    lat: (coordinates.in.lat + coordinates.out.lat) / 2,
+    lng: (coordinates.in.lng + coordinates.out.lng) / 2,
+  };
+  const handleDeleteEntry = (id) => {
+    const userConfirmed = window.confirm(
+      "Are you sure you want to delete this entry?"
+    );
+    if (userConfirmed) {
+      setLoading(true);
+      setPreLoader(true);
+      DataService.deleteClockSummary(id).then(
+        () => {
+          toast.success(`Entry Deleted Successfully!!`);
+          timeClockSummaryList();
+          setLoading(false);
+          setPreLoader(false);
+        },
+        (error) => {
+          const resMessage =
+            (error.response &&
+              error.response.data &&
+              error.response.data.msg) ||
+            error.message ||
+            error.toString();
+          toast.error(resMessage, {});
+          setLoading(false);
+          setPreLoader(false);
+        }
+      );
+    }
+  };
+  const [inTime, setInTime] = useState("");
+  const [outTime, setOutTime] = useState("");
+  const [inType, setInType] = useState("");
+  const [outType, setOutType] = useState("");
+  const [comments, setComments] = useState("");
+  const settingData = (item) => {
+    const momentIn = moment(item?.inDateLocal);
+    const momentOut = moment(item?.outDateLocal);
+    setInTime(momentIn?.format("YYYY-MM-DDTHH:mm"));
+    setOutTime(momentOut?.format("YYYY-MM-DDTHH:mm"));
+    setInType(item?.clockInType);
+    setOutType(item?.clockOutType);
+    setComments(item?.comment);
+    setSelectedReport(item);
+    setEditPopup(true);
+  };
+  const handleUpdate = (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setPreLoader(true);
+    console.log(selectedReport);
+    const date = new Date(inTime);
+    const dayNames = [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+    ];
+    const day = dayNames[date.getDay()];
+    const data = {
+      inDateLocal: inTime,
+      outDateLocal: outTime,
+      day: day,
+      comment: comments,
+      clockInType: Number(inType),
+      clockOutType: Number(outType),
+    };
+    DataService.updateClockSummary(selectedReport?._id, data)
+      .then((res) => {
+        toast.success("Entry Updated Successfully!!");
+        setLoading(false);
+        setPreLoader(false);
+        setEditPopup(false);
+        setSelectedReport(null);
+        timeClockSummaryList();
+      })
+      .catch((error) => {
+        setLoading(false);
+        setPreLoader(false);
+        const resMessage =
+          (error.response &&
+            error.response.data &&
+            error.response.data.message) ||
+          error.message ||
+          error.toString();
+        toast.error(resMessage);
+      });
+  };
+  const DownloadTrackReportsXl = async () => {
+    setPreLoader(true);
+    try {
+      const response = await axios({
+        url: "https://officer-reports-backend.onrender.com/api/clockInOut/download-file",
+        method: "POST",
+        responseType: "blob",
+      });
+      const blob = new Blob([response.data], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", "Clock_In_Out_Report.xlsx");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      setPreLoader(false);
+    } catch (error) {
+      console.error("Error downloading file:", error);
+      alert("An error occurred while downloading the file.");
+      setPreLoader(false);
+    }
+  };
+  return (
+    <>
+      <div
+        className={`main_layout ${
+          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+        }`}
+      >
+        <Sidebar isSidebarOpen={isSidebarOpen} />
+        <div className="innerRight">
+          <TopBar title="Clock In/Out Times" toggleSidebar={toggleSidebar} />
+          {preLoader && <Loader />}
+          <div className="main-sec-allpage">
+            <div className="top-bar-sec-flex">
+              <h1>Clock In/Out Times</h1>
+              <button className="filter-btn" onClick={toggleFilter}>
+                <i
+                  className={` filter-icon fas fa-caret-${
+                    isFilterVisible ? "up" : "down"
+                  }`}
+                ></i>
+                {isFilterVisible ? " Hide Filter" : " Show Filter"}
+              </button>
+            </div>
+            <div
+              ref={filterRef}
+              className={`${
+                isFilterVisible ? "" : "activated"
+              } filter-main-sec`}
+            >
+              <div className="inner-sec-filter-sec">
+                <div className="left-side-filter-sec">
+                  <div className="left-side-inner-filter">
+                    <div className="label-filter-sec">
+                      <label> Officer </label>
+                    </div>
+                    <div className="select-filter-sec">
+                      <select
+                        onChange={(e) => setSelectedOfficer(e.target.value)}
+                        value={selectedOfficer}
+                      >
+                        <option value="" disabled>
+                          --All Officers--
+                        </option>
+                        {officerData && officerData.length > 0 ? (
+                          officerData.map((item) => {
+                            return (
+                              <>
+                                <option key={item?._id} value={item?._id}>
+                                  {item?.firstName}
+                                </option>
+                              </>
+                            );
+                          })
+                        ) : (
+                          <option>--No data Found--</option>
+                        )}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="left-side-inner-filter">
+                    <div className="label-filter-sec">
+                      <label> Client </label>
+                    </div>
+                    <div className="select-filter-sec">
+                      <select
+                        value={selectedClient}
+                        onChange={(e) => {
+                          setSelectedClient(e.target.value);
+                          getSites(e.target.value);
+                        }}
+                      >
+                        <option value="" disabled>
+                          --All Clients--
+                        </option>
+                        {clients && clients.length > 0 ? (
+                          clients?.map((item) => {
+                            return (
+                              <>
+                                <option key={item?._id} value={item?._id}>
+                                  {item?.companyName}
+                                </option>
+                              </>
+                            );
+                          })
+                        ) : (
+                          <option>--No data Found--</option>
+                        )}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="left-side-inner-filter">
+                    <div className="label-filter-sec">
+                      <label> Site </label>
+                    </div>
+                    <div className="select-filter-sec">
+                      <select
+                        value={selectedSite}
+                        onChange={(e) => setSelectedSite(e.target.value)}
+                        disabled={sites?.length < 1}
+                      >
+                        <option value="" disabled>
+                          --All Sites--
+                        </option>
+                        {sites && sites.length > 0 ? (
+                          sites?.map((item) => {
+                            return (
+                              <>
+                                <option key={item?._id} value={item?._id}>
+                                  {item?.siteName}
+                                </option>
+                              </>
+                            );
+                          })
+                        ) : (
+                          <option>--No data Found--</option>
+                        )}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div className="left-side-filter-sec">
+                  <div className="left-side-inner-filter">
+                    <div className="label-filter-sec">
+                      <label> From: </label>
+                    </div>
+                    <div className="select-filter-sec">
+                      <input
+                        type="date"
+                        value={selectedEnterFrom}
+                        onChange={(e) => setSelectedEnterFrom(e.target.value)}
+                        className="main-section"
+                      />
+                    </div>
+                  </div>
+                  <div className="left-side-inner-filter">
+                    <div className="label-filter-sec">
+                      <label> To: </label>
+                    </div>
+                    <div className="select-filter-sec">
+                      <input
+                        type="date"
+                        value={selectedEnterTo}
+                        onChange={(e) => setSelectdEnterTo(e.target.value)}
+                        className="main-section"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="left-side-filter-sec">
+                  <div className="left-side-inner-filter">
+                    <button className="filter-button" onClick={getFilter}>
+                      {" "}
+                      Apply Filter
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="middle-sec-home">
+            <div className="inner-sec-middle-home flex-sec">
+              <button
+                className="filter-button"
+                onClick={DownloadTrackReportsXl}
+                disabled={preLoader}
+              >
+                <img src={icon} alt="icon" className="me-1" />
+                Export
+              </button>
+              <button
+                className="filter-button"
+                onClick={() => setClockEntry(true)}
+              >
+                <i class="fas fa-plus-circle"></i> Add Time Clock Entry
+              </button>
+              <p>Record Count: {count}</p>
+            </div>
+            <table class="table table-bordered table-margin">
+              <thead>
+                <tr>
+                  <th className="common-col-clock" scope="col">
+                    Officer
+                  </th>
+                  <th className="common-col-clock" scope="col">
+                    Site
+                  </th>
+                  <th className="common-col-clock" scope="col">
+                    Time In
+                  </th>
+                  <th className="common-col-clock" scope="col">
+                    Time Out
+                  </th>
+                  <th className="common-col-clock" scope="col">
+                    Location Rating In
+                  </th>
+                  <th className="common-col-clock" scope="col">
+                    Location Rating Out
+                  </th>
+                  <th className="common-col-clock" scope="col">
+                    Minutes
+                  </th>
+                  <th className="common-col-clock" scope="col">
+                    Hours
+                  </th>
+                  <th className="common-col-clock" scope="col">
+                    Modifications
+                  </th>
+                  <th className="last-col-clock" scope="col"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filterData?.length > 0 &&
+                  filterData?.map((item) => (
+                    <>
+                      <tr>
+                        <td>{item?.officerDetails?.firstName}</td>
+                        <td>{item?.siteDetails?.siteName}</td>
+                        <td>
+                          <div className="inOut">
+                            <div className="inOutL">
+                              {item?.clockInType && (
+                                <img
+                                  src={
+                                    item.clockInType === 1
+                                      ? ShiftIcon
+                                      : item.clockInType === 2
+                                      ? LunchIcon
+                                      : item.clockInType === 3
+                                      ? BreakIcon
+                                      : undefined
+                                  }
+                                  alt="Clock In Type Icon"
+                                />
+                              )}
+                            </div>
+                            <div className="inOutR">
+                              {item?.inDateLocal &&
+                                moment(item?.inDateLocal).format(
+                                  "DD/MM/YYYY, HH:mm"
+                                )}
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div className="inOut">
+                            <div className="inOutL">
+                              {item?.clockOutType && (
+                                <img
+                                  src={
+                                    item.clockOutType === 1
+                                      ? ShiftIcon
+                                      : item.clockOutType === 2
+                                      ? LunchIcon
+                                      : item.clockOutType === 3
+                                      ? BreakIcon
+                                      : undefined
+                                  }
+                                  alt="Clock Out Type Icon"
+                                />
+                              )}
+                            </div>
+                            <div className="inOutR">
+                              {item?.outDateLocal &&
+                                moment(item?.outDateLocal).format(
+                                  "DD/MM/YYYY, HH:mm"
+                                )}
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <span
+                            className={`locationIn ${
+                              item?.locationRatingIn === "Very Good"
+                                ? "vg"
+                                : item?.locationRatingIn === "Good"
+                                ? "g"
+                                : item?.locationRatingIn === "Average"
+                                ? "a"
+                                : ""
+                            }`}
+                          ></span>
+                          {item?.locationRatingIn}
+                        </td>
+                        <td>
+                          <span
+                            className={`locationIn ${
+                              item?.locationRatingOut === "Very Good"
+                                ? "vg"
+                                : item?.locationRatingOut === "Good"
+                                ? "g"
+                                : item?.locationRatingOut === "Average"
+                                ? "a"
+                                : ""
+                            }`}
+                          ></span>
+                          {item?.locationRatingOut}
+                        </td>
+                        <td>{item?.minutesBetween}</td>
+                        <td>{item?.hoursBetween}</td>
+                        <td>0</td>
+                        <td>
+                          <button
+                            className="filter-button table-btn-margin"
+                            onClick={() => {
+                              settingData(item);
+                            }}
+                          >
+                            <i class="fas fa-pencil-alt"></i> Edit
+                          </button>
+                          <button
+                            className="filter-button table-btn-margin"
+                            onClick={() => handleDeleteEntry(item?._id)}
+                          >
+                            <i class="far fa-times-circle"></i> Delete
+                          </button>
+                          <button
+                            className="filter-button table-btn-margin"
+                            onClick={() => {
+                              setDetailsPopup(true);
+                              setSelectedReport(item);
+                              setCoordinates({
+                                in: {
+                                  lat: item?.latitude,
+                                  lng: item?.longitude,
+                                },
+                                out: {
+                                  lat: item?.outLatitude,
+                                  lng: item?.outLongitude,
+                                },
+                              });
+                            }}
+                          >
+                            Details
+                          </button>
+                        </td>
+                      </tr>
+                    </>
+                  ))}
+                {preLoader ? (
+                  <Loader />
+                ) : (
+                  data &&
+                  data.length > 0 &&
+                  filterData?.length === 0 &&
+                  data.map((item) =>
+                    item?.records?.map((itemIn) => (
+                      <>
+                        <tr>
+                          <td>{itemIn?.userId?.firstName}</td>
+                          <td>{itemIn?.clientSiteId?.siteName}</td>
+                          <td>
+                            <div className="inOut">
+                              <div className="inOutL">
+                                {itemIn?.clockInType && (
+                                  <img
+                                    src={
+                                      itemIn.clockInType === 1
+                                        ? ShiftIcon
+                                        : itemIn.clockInType === 2
+                                        ? LunchIcon
+                                        : itemIn.clockInType === 3
+                                        ? BreakIcon
+                                        : undefined
+                                    }
+                                    alt="Clock In Type Icon"
+                                  />
+                                )}
+                              </div>
+                              <div className="inOutR">
+                                {itemIn?.inDateLocal &&
+                                  moment(itemIn?.inDateLocal).format(
+                                    "DD/MM/YYYY, HH:mm"
+                                  )}
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div className="inOut">
+                              <div className="inOutL">
+                                {itemIn?.clockOutType && (
+                                  <img
+                                    src={
+                                      itemIn.clockOutType === 1
+                                        ? ShiftIcon
+                                        : itemIn.clockOutType === 2
+                                        ? LunchIcon
+                                        : itemIn.clockOutType === 3
+                                        ? BreakIcon
+                                        : undefined
+                                    }
+                                    alt="Clock Out Type Icon"
+                                  />
+                                )}
+                              </div>
+                              <div className="inOutR">
+                                {itemIn?.outDateLocal &&
+                                  moment(itemIn?.outDateLocal).format(
+                                    "DD/MM/YYYY, HH:mm"
+                                  )}
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <span
+                              className={`locationIn ${
+                                itemIn?.locationRatingIn === "Very Good"
+                                  ? "vg"
+                                  : itemIn?.locationRatingIn === "Good"
+                                  ? "g"
+                                  : itemIn?.locationRatingIn === "Average"
+                                  ? "a"
+                                  : ""
+                              }`}
+                            ></span>
+                            {itemIn?.locationRatingIn}
+                          </td>
+
+                          <td>
+                            <span
+                              className={`locationIn ${
+                                itemIn?.locationRatingOut === "Very Good"
+                                  ? "vg"
+                                  : itemIn?.locationRatingOut === "Good"
+                                  ? "g"
+                                  : itemIn?.locationRatingOut === "Average"
+                                  ? "a"
+                                  : ""
+                              }`}
+                            ></span>
+                            {itemIn?.locationRatingOut}
+                          </td>
+                          <td>{itemIn?.minutesBetween}</td>
+                          <td>{itemIn?.hoursBetween}</td>
+                          <td>0</td>
+                          <td>
+                            <button
+                              className="filter-button table-btn-margin"
+                              onClick={() => {
+                                settingData(itemIn);
+                              }}
+                            >
+                              <i class="fas fa-pencil-alt"></i> Edit
+                            </button>
+                            <button
+                              className="filter-button table-btn-margin"
+                              onClick={() => handleDeleteEntry(itemIn?._id)}
+                            >
+                              <i class="far fa-times-circle"></i> Delete
+                            </button>
+                            <button
+                              className="filter-button table-btn-margin"
+                              onClick={() => {
+                                setDetailsPopup(true);
+                                setSelectedReport(itemIn);
+                                setCoordinates({
+                                  in: {
+                                    lat: itemIn?.latitude,
+                                    lng: itemIn?.longitude,
+                                  },
+                                  out: {
+                                    lat: itemIn?.outLatitude,
+                                    lng: itemIn?.outLongitude,
+                                  },
+                                });
+                              }}
+                            >
+                              Details
+                            </button>
+                          </td>
+                        </tr>
+                      </>
+                    ))
+                  )
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      {detailsPopup && (
+        <>
+          <div className="detPopupOuter">
+            <div className="detPopupInner">
+              <div className="detTopBar">
+                <h5>Clock In/Out Details</h5>
+                <i
+                  className="fas fa-times"
+                  onClick={() => {
+                    setSelectedReport(null);
+                    setDetailsPopup(false);
+                  }}
+                />
+              </div>
+              <div className="detInnerFlex">
+                <div className="detInnerFlexL">
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Officer:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>
+                        {selectedReport?.officerDetails?.firstName ||
+                          selectedReport?.userId?.firstName}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="secBar">
+                    <h5>Clock In</h5>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Clock In Date:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>
+                        {selectedReport?.inDateLocal &&
+                          moment(selectedReport?.inDateLocal).format(
+                            "DD/MM/YYYY, HH:mm"
+                          )}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Client:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>
+                        {selectedReport?.userId?.clientId?.companyName ||
+                          selectedReport?.clientDetails?.companyName}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Site:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>
+                        {selectedReport?.clientSiteId?.siteName ||
+                          selectedReport?.siteDetails?.siteName}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Type:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>
+                        {selectedReport?.clockInType === 1 && (
+                          <>
+                            <img src={ShiftIcon} alt="Shift Icon" /> Site
+                          </>
+                        )}
+                        {selectedReport?.clockInType === 2 && (
+                          <>
+                            <img src={LunchIcon} alt="Lunch Icon" /> Lunch
+                          </>
+                        )}
+                        {selectedReport?.clockInType === 3 && (
+                          <>
+                            <img src={BreakIcon} alt="Break Icon" /> Break
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Distance From Site:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>Test</p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Accuracy:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>Test</p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Distance:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>Test</p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Rating:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>
+                        {" "}
+                        <span
+                          className={`locationIn ${
+                            selectedReport?.locationRatingIn === "Very Good"
+                              ? "vg"
+                              : selectedReport?.locationRatingIn === "Good"
+                              ? "g"
+                              : selectedReport?.locationRatingIn === "Average"
+                              ? "a"
+                              : ""
+                          }`}
+                        ></span>
+                        {selectedReport?.locationRatingIn}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="secBar">
+                    <h5>Clock Out</h5>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Clock Out Date:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>
+                        {selectedReport?.outDateLocal &&
+                          moment(selectedReport?.outDateLocal).format(
+                            "DD/MM/YYYY, HH:mm"
+                          )}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Client:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>
+                        {selectedReport?.userId?.clientId?.companyName ||
+                          selectedReport?.clientDetails?.companyName}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Site:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>
+                        {selectedReport?.clientSiteId?.siteName ||
+                          selectedReport?.siteDetails?.siteName}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Type:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>
+                        {selectedReport?.clockOutType === 1 && (
+                          <>
+                            <img src={ShiftIcon} alt="Shift Icon" /> Site
+                          </>
+                        )}
+                        {selectedReport?.clockOutType === 2 && (
+                          <>
+                            <img src={LunchIcon} alt="Lunch Icon" /> Lunch
+                          </>
+                        )}
+                        {selectedReport?.clockOutType === 3 && (
+                          <>
+                            <img src={BreakIcon} alt="Break Icon" /> Break
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Distance from site:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>Test</p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Accuracy:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>Test</p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Distance:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>Test</p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Rating:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>
+                        {" "}
+                        <span
+                          className={`locationIn ${
+                            selectedReport?.locationRatingOut === "Very Good"
+                              ? "vg"
+                              : selectedReport?.locationRatingOut === "Good"
+                              ? "g"
+                              : selectedReport?.locationRatingOut === "Average"
+                              ? "a"
+                              : ""
+                          }`}
+                        ></span>
+                        {selectedReport?.locationRatingOut}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="detInnerFlexR">
+                  {isLoaded && (
+                    <GoogleMap
+                      mapContainerStyle={containerStyle}
+                      center={center}
+                      zoom={15}
+                      mapTypeId="satellite"
+                    >
+                      {/* Marker for 'In' */}
+                      <Marker
+                        position={coordinates.in}
+                        label={{
+                          text: "In",
+                          color: "white",
+                          fontSize: "12px",
+                          fontWeight: "bold",
+                        }}
+                      />
+
+                      {/* Marker for 'Out' */}
+                      <Marker
+                        position={coordinates.out}
+                        label={{
+                          text: "Out",
+                          color: "white",
+                          fontSize: "12px",
+                          fontWeight: "bold",
+                        }}
+                      />
+                    </GoogleMap>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+      {editPopup && (
+        <>
+          <div className="detPopupOuter">
+            <div className="detPopupInner">
+              <div className="detTopBar">
+                <h5>Edit Time Clock Entry</h5>
+                <i
+                  className="fas fa-times"
+                  onClick={() => {
+                    setSelectedReport(null);
+                    setEditPopup(false);
+                  }}
+                />
+              </div>
+              <div className="editOuter">
+                <div className="editFlex">
+                  <div className="editFlexL">
+                    <label>Clock In Date</label>
+                    <input
+                      type="datetime-local"
+                      value={inTime}
+                      onChange={(e) => setInTime(e.target.value)}
+                      className="main-section"
+                    />
+                  </div>
+                  <div className="editFlexR">
+                    <label>Type</label>
+                    <select
+                      value={inType}
+                      onChange={(e) => setInType(e.target.value)}
+                    >
+                      <option value={1}>Shift</option>
+                      <option value={2}>Lunch</option>
+                      <option value={3}>Break</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="editFlex">
+                  <div className="editFlexL">
+                    <label>Clock Out Date</label>
+                    <input
+                      type="datetime-local"
+                      value={outTime}
+                      onChange={(e) => console.log(e.target.value)}
+                      className="main-section"
+                    />
+                  </div>
+                  <div className="editFlexR">
+                    <label>Type</label>
+                    <select
+                      value={outType}
+                      onChange={(e) => setOutType(e.target.value)}
+                    >
+                      <option value={1}>Shift</option>
+                      <option value={2}>Lunch</option>
+                      <option value={3}>Break</option>
+                    </select>
+                  </div>
+                </div>
+                <label>Comments</label>
+                <br />
+                <textarea
+                  value={comments}
+                  onChange={(e) => setComments(e.target.value)}
+                />
+                <div className="editBottom">
+                  <button disabled={preLoader} onClick={handleUpdate}>
+                    <i className="fas fa-check"></i>Update
+                  </button>
+                  <button
+                    onClick={() => {
+                      setSelectedReport(null);
+                      setEditPopup(false);
+                    }}
+                  >
+                    <i className="fas fa-times"></i>Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+      {clockEntry && (
+        <div className="main-sec-popup ">
+          <div
+            className="inner-sec-popup add-clock-pop-width"
+            data-aos="zoom-in"
+          >
+            <div className="top-bar-sec-pop-up top-bar-flex">
+              <h4>Add Time Clock Entry</h4>
+              <i class="fas fa-times" onClick={() => setClockEntry(false)}></i>
+            </div>
+            <div className="pop-up-label-sec">
+              <div className="clock-edit-time-pop-sec">
+                <div className="left-sec-clock-edit-time-pop">
+                  <div className="label-sec-clock-edit">
+                    <div>
+                      <label>Officer</label>
+                    </div>
+
+                    <select
+                      value={selectedOption}
+                      onChange={handleStatusChange}
+                      className="main-select-btn"
+                    >
+                      <option value="">--All Officers--</option>
+                      <option value="all">All</option>
+                      <option value="sent">Sent</option>
+                      <option value="scheduled">Scheduled</option>
+                      <option value="draft">Draft</option>
+                    </select>
+                  </div>
+                  <div className="label-sec-clock-edit">
+                    <div>
+                      <label>Client</label>
+                    </div>
+
+                    <select
+                      value={selectedOption}
+                      onChange={handleStatusChange}
+                      className="main-select-btn"
+                    >
+                      <option value="">--All Clients--</option>
+                      <option value="all">All</option>
+                      <option value="sent">Sent</option>
+                      <option value="scheduled">Scheduled</option>
+                      <option value="draft">Draft</option>
+                    </select>
+                  </div>
+                  <div className="label-sec-clock-edit">
+                    <div>
+                      <label>Site</label>
+                    </div>
+
+                    <select
+                      value={selectedOption}
+                      onChange={handleStatusChange}
+                      className="main-select-btn"
+                    >
+                      <option value="">--All Clients--</option>
+                      <option value="all">All</option>
+                      <option value="sent">Sent</option>
+                      <option value="scheduled">Scheduled</option>
+                      <option value="draft">Draft</option>
+                    </select>
+                  </div>
+                  <div className="edit-clock-middle-sec-pop">
+                    <div className="flex-sec">
+                      <div className="left-side-middle-edit-clock">
+                        <div>
+                          <label>Clock In Date</label>
+                        </div>
+                        <input type="datetime-local" className="main-section" />
+                      </div>
+                      <div className="right-side-middle-edit-clock">
+                        <div className="label-sec-clock-edit">
+                          <div>
+                            <label>Type :</label>
+                          </div>
+
+                          <select
+                            value={selectedOption}
+                            onChange={handleStatusChange}
+                            className="main-select-btn"
+                          >
+                            <option value="">--All Types--</option>
+                            <option value="all">All</option>
+                            <option value="sent">Sent</option>
+                            <option value="scheduled">Scheduled</option>
+                            <option value="draft">Draft</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex-sec">
+                      <div className="left-side-middle-edit-clock">
+                        <div>
+                          <label>Clock Out Date</label>
+                        </div>
+                        <input type="datetime-local" className="main-section" />
+                      </div>
+                      <div className="right-side-middle-edit-clock">
+                        <div className="label-sec-clock-edit">
+                          <div>
+                            <label>Type :</label>
+                          </div>
+
+                          <select
+                            value={selectedOption}
+                            onChange={handleStatusChange}
+                            className="main-select-btn"
+                          >
+                            <option value="">--All Types--</option>
+                            <option value="all">All</option>
+                            <option value="sent">Sent</option>
+                            <option value="scheduled">Scheduled</option>
+                            <option value="draft">Draft</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="label-sec-clock-edit">
+                      <div>
+                        <label>Administrative Notes:</label>
+                      </div>
+                      <textarea className="main-select-btn" />
+                    </div>
+                  </div>
+                </div>
+                <div className="right-sec-clock-edit-time-pop">
+                  <div className="label-sec-clock-edit">
+                    <div>
+                      <label>Clock In Note:</label>
+                    </div>
+                    <textarea className="main-select-btn" />
+                  </div>
+                  <div className="label-sec-clock-edit">
+                    <div>
+                      <label>Clock Out Note:</label>
+                    </div>
+                    <textarea className="main-select-btn" />
+                  </div>
+                </div>
+              </div>
+              <div className="bottom-sec-pop-btn">
+                <div className="btn-sec-pop-up">
+                  <button className="filter-button padding-btn-pop">
+                    <i class="far fa-check-circle"></i> Submit
+                  </button>
+                  <button
+                    className="filter-button padding-btn-pop"
+                    onClick={() => setClockEntry(false)}
+                  >
+                    <i class="far fa-times-circle"></i> Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+export default ClockInOutTimesList;

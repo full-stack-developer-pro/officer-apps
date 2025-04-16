@@ -68,7 +68,7 @@ const Sidebar = ({ isSidebarOpen }) => {
             { title: "Visitor ID Types", link: "/visitorid-type" },
           ],
         },
-        { title: "Sites", link: "/sites" },
+
         { title: "Policy Manual", link: "/policy-manual" },
         { title: "Manage Roles", link: "#" },
         { title: "Mobile Bundle Order", link: "#" },
@@ -81,8 +81,15 @@ const Sidebar = ({ isSidebarOpen }) => {
     {
       title: "Client & Site",
       icon: ClientIcon,
-      link: "/clients-site",
-      submenu: [],
+      link: "#",
+      submenu: [
+        {
+          title: "Clients",
+          link: "/clients-site",
+        },
+
+        { title: "Sites", link: "/sites" },
+      ],
     },
     {
       title: "Officers",
@@ -125,6 +132,7 @@ const Sidebar = ({ isSidebarOpen }) => {
         { title: "Temperature Logs", link: "/temperature-log" },
         { title: "Truck Logs", link: "/truck-logs" },
         { title: "Visitor Logs", link: "/visitor-logs" },
+        { title: "Check In/Out Logs", link: "/check-in-out-logs" }
       ],
     },
     {
@@ -136,7 +144,7 @@ const Sidebar = ({ isSidebarOpen }) => {
           title: "Active Security Officer Tracker",
           link: "#",
           submenu: [
-            { title: "Live Feed", link: "#" },
+            { title: "Live Feed", link: "/live-feed" },
             { title: "Historical", link: "#" },
           ],
         },
@@ -159,9 +167,9 @@ const Sidebar = ({ isSidebarOpen }) => {
       link: "#",
       submenu: [
         { title: "Schedule", link: "/schedule" },
-        { title: "Clock In / Out Records", link: "#" },
-        { title: "Time Clock Summary Reports", link: "#" },
-        { title: "Payroll", link: "#" },
+        { title: "Clock In / Out Records", link: "/clock-in-out-records" },
+        { title: "Time Clock Summary Reports", link: "/time-clock-summary-reports" },
+        { title: "Payroll", link: "/payroll" },
       ],
     },
     {
