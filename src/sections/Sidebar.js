@@ -48,9 +48,9 @@ const Sidebar = ({ isSidebarOpen }) => {
           title: "Account",
           link: "#",
           submenu: [
-            { title: "Payment Authorization", link: "#" },
+            // { title: "Payment Authorization", link: "#" },
             { title: "Company Info", link: "/setup/account/company-info" },
-            { title: "Invoices", link: "#" },
+            // { title: "Invoices", link: "#" },
           ],
         },
         {
@@ -70,12 +70,12 @@ const Sidebar = ({ isSidebarOpen }) => {
         },
 
         { title: "Policy Manual", link: "/policy-manual" },
-        { title: "Manage Roles", link: "#" },
-        { title: "Mobile Bundle Order", link: "#" },
-        { title: "Custom Website Order", link: "#" },
-        { title: "Order Supplies", link: "#" },
-        { title: "Call Center Reps", link: "#" },
-        { title: "Manage Access", link: "#" },
+        // { title: "Manage Roles", link: "#" },
+        // { title: "Mobile Bundle Order", link: "#" },
+        // { title: "Custom Website Order", link: "#" },
+        // { title: "Order Supplies", link: "#" },
+        { title: "Call Center Reps", link: "/call-center-reps" },
+        // { title: "Manage Access", link: "#" },
       ],
     },
     {
@@ -172,20 +172,20 @@ const Sidebar = ({ isSidebarOpen }) => {
         { title: "Payroll", link: "/payroll" },
       ],
     },
-    {
-      title: "Lone Worker Check",
-      icon: LoneIcon,
-      link: "#",
-      submenu: [],
-    },
+    // {
+    //   title: "Lone Worker Check",
+    //   icon: LoneIcon,
+    //   link: "#",
+    //   submenu: [],
+    // },
     {
       title: "Help",
       icon: HelpIcon,
       link: "#",
       submenu: [
-        { title: "Support Center", link: "#" },
-        { title: "Contact Us", link: "#" },
-        { title: "Schedule Help", link: "#" },
+        // { title: "Support Center", link: "#" },
+        { title: "Contact Us", link: "https://www.securitybasegroup.com/contact-us/" },
+        // { title: "Schedule Help", link: "#" },
       ],
     },
   ];
@@ -320,11 +320,11 @@ const Sidebar = ({ isSidebarOpen }) => {
               )}
             </li>
           ))}
-          <li className="last_menu">
+          {/* <li className="last_menu">
             <button className="btn btn-primary">
               Switch to officer Portal
             </button>
-          </li>
+          </li> */}
         </ul>
       </div>
     </div>

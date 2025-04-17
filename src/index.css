@@ -784,3 +784,6 @@ span {
   padding-left: 5px;
   margin-bottom: 5px;
 }
+.rbc-day-slot .rbc-event-content{
+  font-size: 14px;
+}

@@ -40,6 +40,8 @@ import TimeClockSummaryReportsList from "./pages/timeAndAttendance/TimeClockSumm
 import PayrollList from "./pages/timeAndAttendance/PayrollList/PayrollList";
 import LiveFeed from "./pages/timeAndAttendance/LiveFeed";
 import CheckInOutLogsList from "./pages/reports/CheckInLogs/CheckInOutLogsList";
+import ScheduleList from "./pages/timeAndAttendance/ScheduleList/ScheduleList";
+import CallCenterRepsList from "./pages/setup/CallCenterRepsList/CallCenterrepsList";
 
 const App = () => {
   return (
@@ -177,11 +179,16 @@ const App = () => {
             path="/check-in-out-logs"
             element={<CheckInOutLogsList />}
           />
-           {/* <Route
+           <Route
             exact
             path="/schedule"
             element={<ScheduleList />}
-          /> */}
+          />
+           <Route
+            exact
+            path="/call-center-reps"
+            element={<CallCenterRepsList />}
+          />
         </Route>
       </Routes>
     </BrowserRouter>

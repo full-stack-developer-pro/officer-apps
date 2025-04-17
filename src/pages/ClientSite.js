@@ -46,6 +46,7 @@ const ClientSite = () => {
   const [addClientPop, setAddClientPop] = useState(false);
   const [deleteClientPop, setDeleteClientPop] = useState(false);
   const [email, setEmail] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [emailIncident, setEmailIncident] = useState(false);
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
@@ -124,6 +125,7 @@ const ClientSite = () => {
       adminId: userID,
       companyName: companyName,
       emailAddress: email,
+      phoneNumber: phoneNumber,
       emailIncidentsToUsers: emailIncident ? true : false,
     };
     setBtnLoading(true);
@@ -144,6 +146,7 @@ const ClientSite = () => {
   const resetFields = () => {
     setCompanyName("");
     setEmail("");
+    setPhoneNumber("")
     setEmailIncident(false);
     setEditClient({});
   };
@@ -155,6 +158,7 @@ const ClientSite = () => {
     const data = {
       companyName: companyName,
       emailAddress: email,
+      phoneNumber: phoneNumber,
       emailIncidentsToUsers: emailIncident ? true : false,
     };
     setBtnLoading(true);
@@ -269,6 +273,7 @@ const ClientSite = () => {
                                   setEditClient(item);
                                   setCompanyName(item?.companyName || "");
                                   setEmail(item?.emailAddress || "");
+                                  setPhoneNumber(item?.phoneNumber || "");
                                   setEmailIncident(
                                     item?.emailIncidentsToUsers || false
                                   );
@@ -379,7 +384,7 @@ const ClientSite = () => {
               <Modal.Title>Add Client</Modal.Title>
             </Modal.Header>
             <Modal.Body>
-              <div className="mb-4">
+              <div className="mb-3">
                 <TextField
                   label="Client Company Name*"
                   variant="outlined"
@@ -397,6 +402,17 @@ const ClientSite = () => {
                   size="small"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div className="mb-3">
+                <TextField
+                  label="Phone No."
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  type="number"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
                 />
               </div>
               <div className="mb-0 ms-2">
@@ -444,7 +460,7 @@ const ClientSite = () => {
               <Modal.Title>Edit Client</Modal.Title>
             </Modal.Header>
             <Modal.Body>
-              <div className="mb-4">
+              <div className="mb-3">
                 <TextField
                   label="Client Company Name*"
                   variant="outlined"
@@ -462,6 +478,17 @@ const ClientSite = () => {
                   size="small"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div className="mb-3">
+                <TextField
+                  label="Phone No."
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  type="number"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
                 />
               </div>
               <div className="mb-0 ms-2">

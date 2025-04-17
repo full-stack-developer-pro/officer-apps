@@ -59,7 +59,7 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                 <i className="fas fa-chevron-down" />
                 {profileOpen && (
                   <div className="profileOpen">
-                    <div className="row align-items-start mb-3">
+                    <div className="row align-items-start mb-1">
                       <div className="col-sm-3 col-3">
                         <img
                           src={ProfileInner}
@@ -71,15 +71,11 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                         <h5 className="colorHeadFive">
                           <strong>securitybasegroup</strong>
                         </h5>
-                        <p className="mb-3">info@securitybasegroup.com</p>
-                        <p className="m-0">Account # 60282</p>
+                        <p className="mb-1">info@securitybasegroup.com</p>
                       </div>
                     </div>
                     <div className="row">
                       <div className="col-6">
-                        <button className="btn btn-primary w-100">
-                          My Profile
-                        </button>
                       </div>
                       <div className="col-6">
                         <button
