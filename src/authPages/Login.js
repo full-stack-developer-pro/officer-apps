@@ -87,7 +87,7 @@ const Login = () => {
                       onChange={(e) => setPassword(e.target.value)}
                     />
                   </div>
-                  <div className="row mb-3">
+                  {/* <div className="row mb-3">
                     <div className="col-6">
                       <p className="m-0" style={{ textAlign: "left" }}>
                         Forgot Password
@@ -98,7 +98,7 @@ const Login = () => {
                         Forgot Username
                       </p>
                     </div>
-                  </div>
+                  </div> */}
                   <div className="row">
                     <div className="col-sm-12">
                       <button

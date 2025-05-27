@@ -149,18 +149,18 @@ const Sidebar = ({ isSidebarOpen }) => {
           ],
         },
         { title: "Tour Exception Report", link: "#" },
-        { title: "Tour Stop Report", link: "#" },
+        { title: "Tour Stop Report", link: "/tour-stop-scans" },
       ],
     },
-    {
-      title: "Messaging",
-      icon: MessageIcon,
-      link: "#",
-      submenu: [
-        { title: "Site", link: "#" },
-        { title: "Officer", link: "#" },
-      ],
-    },
+    // {
+    //   title: "Messaging",
+    //   icon: MessageIcon,
+    //   link: "#",
+    //   submenu: [
+    //     { title: "Site", link: "#" },
+    //     { title: "Officer", link: "#" },
+    //   ],
+    // },
     {
       title: "Time & Attendance",
       icon: TimeIcon,

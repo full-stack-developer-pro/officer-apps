@@ -3,8 +3,8 @@ import AuthService from "../services/auth.service";
 
 const API_URL =
   process.env.NODE_ENV != "production"
-    ? "https://officer-reports-backend.onrender.com/"
-    : "https://officer-reports-backend.onrender.com/";
+    ? "https://officer-reports-backend-k26z.onrender.com/"
+    : "https://officer-reports-backend-k26z.onrender.com/";
 
 axios.interceptors.request.use(function (config) {
   const token = AuthService.getCurrentUserTokken();
@@ -626,7 +626,11 @@ const siteActivityFilter = (data) => {
 const getCountries = () => {
   return axios.get("https://restcountries.com/v3.1/all?fields=name");
 };
+const getTourStopScans = () => {
+  return axios.get(API_URL + "api/tour-stop-scan/getAll");
+};
 const DataService = {
+  getTourStopScans,
   getCountries,
   siteActivityFilter,
   singlePayroll,

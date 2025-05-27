@@ -13,6 +13,7 @@ const AddSite = ({ setAddSitePopUp }) => {
   const [clients, setClients] = useState([]);
   const [supervisorData, setSupervisorData] = useState([]);
   const [equipmentTypeData, setEquipmentTypeData] = useState([]);
+  const [reportDuration, setReportDuration] = useState("8_hours");
   const [incidentTypeData, setIncidentTypeData] = useState([]);
   const [observationType, setObservationType] = useState([]);
   const [maintenanceType, setMaintenanceType] = useState([]);
@@ -194,6 +195,7 @@ const AddSite = ({ setAddSitePopUp }) => {
       clockInWindowAfter: Number(afterStartTime),
       clockInWindowBefore: Number(beforeStartTime),
       incidentEnabled: incidentEnabled,
+      emailSendingDuration: reportDuration,
       incidentEditable: incidentEditable,
       dailyActivityEnabled: dailyActivityEnabled,
       dailyActivityEditable: dailyActivityEditable,
@@ -362,8 +364,8 @@ const AddSite = ({ setAddSitePopUp }) => {
                 <div className="label_input-inner">
                   <select onChange={handleChange}>
                     <option>--Select Client--</option>
-                    {clients.length > 0 ? (
-                      clients.map((item) => {
+                    {clients?.length > 0 ? (
+                      clients?.map((item) => {
                         return (
                           <>
                             <option key={item._id} value={item._id}>
@@ -391,6 +393,26 @@ const AddSite = ({ setAddSitePopUp }) => {
                     value={siteName}
                     onChange={(e) => setSiteName(e.target.value)}
                   />
+                </div>
+              </div>
+              <div className="label_main">
+                <div className="left-side-label">
+                  <label>
+                    {" "}
+                    <span className="red-icon">*</span> Reports Email Duration:
+                  </label>
+                </div>
+                <div className="label_input-inner">
+                  <select
+                    value={reportDuration}
+                    onChange={(e) => setReportDuration(e.target.value)}
+                  >
+                    <option>--Select Report Email Time--</option>
+                    <option value="8_hours">8 Hours</option>
+                    <option value="1_day">1 Day</option>
+                    <option value="1_week">1 Week</option>
+                    <option value="1_month">1 Month</option>
+                  </select>
                 </div>
               </div>
             </div>

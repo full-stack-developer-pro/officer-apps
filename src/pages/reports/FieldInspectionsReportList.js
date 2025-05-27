@@ -218,7 +218,7 @@ const FieldInspectionsReportList = () => {
     setPreLoader(true);
     try {
       const response = await axios({
-        url: "https://officer-reports-backend.onrender.com/api/field-inspection/download",
+        url: "https://officer-reports-backend-k26z.onrender.com/api/field-inspection/download",
         method: "POST",
         responseType: "blob",
       });

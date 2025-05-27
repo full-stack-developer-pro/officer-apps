@@ -20,6 +20,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
   const [selectedClientId, setSelectedClientId] = useState("");
   const [siteName, setSiteName] = useState("");
   const [reportingEnable, setReportingEnable] = useState("");
+  const [reportDuration, setReportDuration] = useState("8_hours");
   const [tourTracking, setTourTracking] = useState("");
   const [hipaaComplaint, setHipaaComplaint] = useState("");
   const [loading, setLoading] = useState(false);
@@ -175,6 +176,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         const siteData = data?.data?.data;
         setSelectedClientId(siteData?.clientId);
         setSiteName(siteData?.siteName);
+        setReportDuration(siteData?.emailSendingDuration);
         setReportingEnable(siteData?.reportingEnabled);
         setTourTracking(siteData?.tourTrackingEnabled);
         setHipaaComplaint(siteData?.HIPAACompliant);
@@ -258,6 +260,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
     const data = {
       clientId: selectedClientId,
       siteName: siteName,
+      emailSendingDuration: reportDuration,
       reportingEnabled: reportingEnable ? true : false,
       tourTrackingEnabled: tourTracking ? true : false,
       HIPAACompliant: hipaaComplaint ? true : false,
@@ -422,7 +425,6 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
           center: { lat: location.lat(), lng: location.lng() },
           // radius: 402.336,
           radius: 2000.336,
-
         });
       } else {
         console.error(
@@ -538,6 +540,26 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                     value={siteName}
                     onChange={(e) => setSiteName(e.target.value)}
                   />
+                </div>
+              </div>
+              <div className="label_main">
+                <div className="left-side-label">
+                  <label>
+                    {" "}
+                    <span className="red-icon">*</span> Reports Email Duration:
+                  </label>
+                </div>
+                <div className="label_input-inner">
+                  <select
+                    value={reportDuration}
+                    onChange={(e) => setReportDuration(e.target.value)}
+                  >
+                    <option>--Select Report Email Time--</option>
+                    <option value="8_hours">8 Hours</option>
+                    <option value="1_day">1 Day</option>
+                    <option value="1_week">1 Week</option>
+                    <option value="1_month">1 Month</option>
+                  </select>
                 </div>
               </div>
             </div>

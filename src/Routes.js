@@ -42,6 +42,7 @@ import LiveFeed from "./pages/timeAndAttendance/LiveFeed";
 import CheckInOutLogsList from "./pages/reports/CheckInLogs/CheckInOutLogsList";
 import ScheduleList from "./pages/timeAndAttendance/ScheduleList/ScheduleList";
 import CallCenterRepsList from "./pages/setup/CallCenterRepsList/CallCenterrepsList";
+import TourStopsList from "./pages/tourTracking/TourStopsList";
 
 const App = () => {
   return (
@@ -188,6 +189,11 @@ const App = () => {
             exact
             path="/call-center-reps"
             element={<CallCenterRepsList />}
+          />
+          <Route
+            exact
+            path="/tour-stop-scans"
+            element={<TourStopsList />}
           />
         </Route>
       </Routes>

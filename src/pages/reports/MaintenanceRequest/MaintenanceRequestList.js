@@ -212,7 +212,7 @@ const MaintenanceRequestList = () => {
     setPreLoader(true);
     try {
       const response = await axios({
-        url: "https://officer-reports-backend.onrender.com/api/maintenance-report/download",
+        url: "https://officer-reports-backend-k26z.onrender.com/api/maintenance-report/download",
         method: "POST",
         responseType: "blob",
       });

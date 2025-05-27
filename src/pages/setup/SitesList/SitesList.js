@@ -42,7 +42,9 @@ const SitesList = () => {
       setSites(data?.data?.data);
       setSiteLength(data.data.data.length);
       setPreLoader(false);
-    });
+    }).catch((error) => {
+      setPreLoader(false);
+    })
   };
   useEffect(() => {
     getAllClients();

@@ -136,7 +136,7 @@ const VacationRequestsList = () => {
     setPreLoader(true);
     try {
       const response = await axios({
-        url: "https://officer-reports-backend.onrender.com/api/vacation/file-download",
+        url: "https://officer-reports-backend-k26z.onrender.com/api/vacation/file-download",
         method: "POST",
         responseType: "blob",
       });
