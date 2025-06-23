@@ -7,7 +7,15 @@ import {
   Autocomplete,
   FormControlLabel,
   Checkbox,
+  Button,
+  Typography,
+  Stack,
+  Card,
+  CardContent,
 } from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import DataService from "../../services/data.service";
 import { Link } from "react-router-dom";
 import ProfilePhoto from "../../images/profile_img.png";
@@ -187,6 +195,38 @@ const AddOfficer = () => {
       setBtnLoading(false);
       return;
     }
+    if (!documents.license.file) {
+      toast.error("Driving License document is required.");
+      setBtnLoading(false);
+      return;
+    }
+    if (!documents.license.expiry) {
+      toast.error("Driving License expiry date is required.");
+      setBtnLoading(false);
+      return;
+    }
+
+    if (!documents.firearm.file) {
+      toast.error("Firearm Permit document is required.");
+      setBtnLoading(false);
+      return;
+    }
+    if (!documents.firearm.expiry) {
+      toast.error("Firearm Permit expiry date is required.");
+      setBtnLoading(false);
+      return;
+    }
+
+    if (!documents.guard.file) {
+      toast.error("Security Guard Card document is required.");
+      setBtnLoading(false);
+      return;
+    }
+    if (!documents.guard.expiry) {
+      toast.error("Security Guard Card expiry date is required.");
+      setBtnLoading(false);
+      return;
+    }
     const data = {
       firstName: firstName,
       lastName: lastName,
@@ -237,6 +277,86 @@ const AddOfficer = () => {
         ref.current.complete();
       });
   };
+  const [documents, setDocuments] = useState({
+    license: { file: null, url: "", expiry: null },
+    firearm: { file: null, url: "", expiry: null },
+    guard: { file: null, url: "", expiry: null },
+  });
+
+  const fileInputRefs = {
+    license: useRef(null),
+    firearm: useRef(null),
+    guard: useRef(null),
+  };
+
+  const handleUploadClick = (key) => {
+    fileInputRefs[key].current.click();
+  };
+
+  const onDocChangeCapture = (e, key) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = (event) => {
+      setDocuments((prev) => ({
+        ...prev,
+        [key]: {
+          ...prev[key],
+          file,
+          url: event.target.result,
+        },
+      }));
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  const handleDateChange = (date, key) => {
+    setDocuments((prev) => ({
+      ...prev,
+      [key]: {
+        ...prev[key],
+        expiry: date,
+      },
+    }));
+  };
+
+  const renderPreview = (file, url) => {
+    if (!file) return null;
+    const isImage = file.type.startsWith("image/");
+    return isImage ? (
+      <img
+        src={url}
+        alt="preview"
+        style={{
+          width: "100%",
+          height: 150,
+          objectFit: "contain",
+          marginBottom: 10,
+        }}
+      />
+    ) : (
+      <div
+        style={{
+          fontSize: 40,
+          textAlign: "center",
+          color: "#dc3545",
+          marginBottom: 10,
+        }}
+      >
+        <i className="far fa-file-pdf"></i>
+        <div style={{ fontSize: 14, color: "#333" }}>{file.name}</div>
+      </div>
+    );
+  };
+
+  const docList = [
+    { key: "license", label: "Driving License" },
+    { key: "firearm", label: "Firearm Permit" },
+    { key: "guard", label: "Security Guard Card" },
+  ];
+
   return (
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
@@ -523,6 +643,76 @@ const AddOfficer = () => {
                         )}
                       />
                     </div>
+                  </div>
+                </div>
+                <div className="row">
+                  {docList.map(({ key, label }) => (
+                    <div className="col-sm-4" key={key}>
+                      <Card
+                        variant="outlined"
+                        style={{ padding: 8, marginBottom: 16 }}
+                      >
+                        <CardContent>
+                          <Typography
+                            variant="h6"
+                            gutterBottom
+                            sx={{ textAlign: "center" }}
+                          >
+                            {label}
+                          </Typography>
+
+                          <input
+                            type="file"
+                            ref={fileInputRefs[key]}
+                            onChange={(e) => onDocChangeCapture(e, key)}
+                            accept=".pdf"
+                            style={{ display: "none" }}
+                          />
+
+                          {renderPreview(
+                            documents[key].file,
+                            documents[key].url
+                          )}
+
+                          <Button
+                            variant="contained"
+                            onClick={() => handleUploadClick(key)}
+                            fullWidth
+                            sx={{ mb: 2 }}
+                          >
+                            Upload File
+                          </Button>
+                          <LocalizationProvider dateAdapter={AdapterDayjs}>
+                            <DatePicker
+                              label="Expiry Date"
+                              disablePast
+                              sx={{ width: "100%" }}
+                              value={documents[key].expiry}
+                              onChange={(date) => handleDateChange(date, key)}
+                              slotProps={{
+                                textField: {
+                                  fullWidth: true,
+                                  size: "small",
+                                  sx: {
+                                    fontSize: "0.875rem", 
+                                    "& .MuiInputBase-input": {
+                                      padding: "8px 10px", 
+                                    },
+                                  },
+                                },
+                              }}
+                              renderInput={(params) => (
+                                <TextField {...params} fullWidth size="small" />
+                              )}
+                            />
+                          </LocalizationProvider>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  ))}
+                </div>
+                <div className="row">
+                  <div className="col-sm-4">
                     <div className="mb-0">
                       <FormControlLabel
                         control={
