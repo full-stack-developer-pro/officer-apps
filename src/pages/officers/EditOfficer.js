@@ -7,7 +7,15 @@ import {
   Autocomplete,
   FormControlLabel,
   Checkbox,
+  Button,
+  Typography,
+  Stack,
+  Card,
+  CardContent,
 } from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import DataService from "../../services/data.service";
 import { Link } from "react-router-dom";
 import ProfilePhoto from "../../images/profile_img.png";
@@ -16,6 +24,7 @@ import moment from "moment-timezone";
 import { toast } from "react-toastify";
 import { useNavigate, useParams } from "react-router-dom";
 import Spinner from "../../sections/Spinner";
+import dayjs from "dayjs";
 
 const EditOfficer = () => {
   const timeZones = moment.tz.names();
@@ -124,6 +133,39 @@ const EditOfficer = () => {
         setRegularRate(officerData?.payRate);
         setOverTimeRate(officerData?.payRateOvertime);
         setOverTimeTwoRate(officerData?.payRateOvertime2);
+        setDocuments({
+          license: {
+            file: null,
+            url: officerData?.drivingLicense
+              ? "https://officer-reports-backend-6o1u.onrender.com/" +
+                officerData?.drivingLicense?.path
+              : "",
+            expiry: officerData?.licenseExpiryDate
+              ? dayjs(officerData.licenseExpiryDate)
+              : null,
+          },
+          firearm: {
+            file: null,
+            url: officerData?.firearmPermit
+              ? "https://officer-reports-backend-6o1u.onrender.com/" +
+                officerData?.firearmPermit?.path
+              : "",
+            expiry: officerData?.permitExpiryDate
+              ? dayjs(officerData.permitExpiryDate)
+              : null,
+          },
+          guard: {
+            file: null,
+            url: officerData?.securityGuardCard
+              ? "https://officer-reports-backend-6o1u.onrender.com/" +
+                officerData?.securityGuardCard?.path
+              : "",
+            expiry: officerData?.cardExpiryDate
+              ? dayjs(officerData.cardExpiryDate)
+              : null,
+          },
+        });
+
         ref.current.complete();
       })
       .catch((error) => {
@@ -227,41 +269,118 @@ const EditOfficer = () => {
       setBtnLoading(false);
       return;
     }
-    const data = {
-      firstName: firstName,
-      lastName: lastName,
-      employeeNumber: empId,
-      isSupervisor: isSuper,
-      emailAddress: email,
-      phoneNumber: phoneNumber,
-      //   pushoverKey: pushoverKey,
-      address1: addressOne,
-      address2: addressTwo,
-      city: city,
-      state: addState,
-      postalCode: postalCode,
-      country: countryName,
-      userName: userName,
-      assignSiteIds: selectedSites,
-      timeZoneId: selectedTimeZone,
-      payrollEmployeeNumber: empNumber,
-      overtimePaidWeekly: overTimeWeeklyDis,
-      overtimeWeeklyAfterHrs: overTimeWeeklyVal,
-      overtimePaidDaily: overTimeDailyDis,
-      overtimeDailyAfterHrs: overTimeDailyVal,
-      overtime2PaidDaily: overTimeDailyTwoDis,
-      overtime2DailyAfterHrs: overTimeDailyTwoVal,
-      //   apply7ConsecDayRule: consecutiveRule,
-      payRate: regularRate,
-      payRateOvertime: overTimeRate,
-      payRateOvertime2: overTimeTwoRate,
-      clientId: userID,
-    };
+    if (!documents.license.file && !documents.license.url) {
+      toast.error("Driving License document is required.");
+      setBtnLoading(false);
+      return;
+    }
+    if (!documents.license.expiry) {
+      toast.error("Driving License expiry date is required.");
+      setBtnLoading(false);
+      return;
+    }
 
-    DataService.updateOfficerById(params?.id, data)
+    if (!documents.firearm.file && !documents.firearm.url) {
+      toast.error("Firearm Permit document is required.");
+      setBtnLoading(false);
+      return;
+    }
+    if (!documents.firearm.expiry) {
+      toast.error("Firearm Permit expiry date is required.");
+      setBtnLoading(false);
+      return;
+    }
+
+    if (!documents.guard.file && !documents.guard.url) {
+      toast.error("Security Guard Card document is required.");
+      setBtnLoading(false);
+      return;
+    }
+    if (!documents.guard.expiry) {
+      toast.error("Security Guard Card expiry date is required.");
+      setBtnLoading(false);
+      return;
+    }
+
+    // const data = {
+    //   firstName: firstName,
+    //   lastName: lastName,
+    //   employeeNumber: empId,
+    //   isSupervisor: isSuper,
+    //   emailAddress: email,
+    //   phoneNumber: phoneNumber,
+    //   address1: addressOne,
+    //   address2: addressTwo,
+    //   city: city,
+    //   state: addState,
+    //   postalCode: postalCode,
+    //   country: countryName,
+    //   userName: userName,
+    //   assignSiteIds: selectedSites,
+    //   timeZoneId: selectedTimeZone,
+    //   payrollEmployeeNumber: empNumber,
+    //   overtimePaidWeekly: overTimeWeeklyDis,
+    //   overtimeWeeklyAfterHrs: overTimeWeeklyVal,
+    //   overtimePaidDaily: overTimeDailyDis,
+    //   overtimeDailyAfterHrs: overTimeDailyVal,
+    //   overtime2PaidDaily: overTimeDailyTwoDis,
+    //   overtime2DailyAfterHrs: overTimeDailyTwoVal,
+    //   payRate: regularRate,
+    //   payRateOvertime: overTimeRate,
+    //   payRateOvertime2: overTimeTwoRate,
+    //   clientId: userID,
+    // };
+    const formData = new FormData();
+    formData.append("firstName", firstName);
+    formData.append("lastName", lastName);
+    formData.append("employeeNumber", empId || "");
+    formData.append("isSupervisor", isSuper);
+    formData.append("emailAddress", email || "");
+    formData.append("phoneNumber", phoneNumber || "");
+    formData.append("address1", addressOne || "");
+    formData.append("address2", addressTwo || "");
+    formData.append("city", city || "");
+    formData.append("state", addState || "");
+    formData.append("postalCode", postalCode || "");
+    formData.append("country", countryName || "");
+    formData.append("userName", userName);
+    formData.append("timeZoneId", selectedTimeZone);
+    formData.append("payrollEmployeeNumber", empNumber || "");
+    formData.append("overtimePaidWeekly", overTimeWeeklyDis);
+    formData.append("overtimeWeeklyAfterHrs", overTimeWeeklyVal || "");
+    formData.append("overtimePaidDaily", overTimeDailyDis);
+    formData.append("overtimeDailyAfterHrs", overTimeDailyVal || "");
+    formData.append("overtime2PaidDaily", overTimeDailyTwoDis);
+    formData.append("overtime2DailyAfterHrs", overTimeDailyTwoVal || "");
+    formData.append("payRate", regularRate || "");
+    formData.append("payRateOvertime", overTimeRate || "");
+    formData.append("payRateOvertime2", overTimeTwoRate || "");
+    formData.append("clientId", userID);
+
+    // Site IDs - convert array to JSON string
+    (selectedSites || []).forEach((siteId, index) => {
+      formData.append(`assignSiteIds[${index}]`, siteId);
+    });
+
+    if (documents.license.file) {
+      formData.append("drivingLicense", documents.license.file);
+    }
+    formData.append("licenseExpiryDate", documents.license.expiry);
+
+    if (documents.firearm.file) {
+      formData.append("firearmPermit", documents.firearm.file);
+    }
+    formData.append("permitExpiryDate", documents.firearm.expiry);
+
+    if (documents.guard.file) {
+      formData.append("securityGuardCard", documents.guard.file);
+    }
+    formData.append("cardExpiryDate", documents.guard.expiry);
+
+    DataService.updateOfficerById(params?.id, formData)
       .then(() => {
         setTimeout(() => {
-          navigate("/officers");
+          navigate("/officers/manage-officers");
         }, 1000);
         toast.success("Officer Updated Successfully!");
         setBtnLoading(false);
@@ -272,6 +391,91 @@ const EditOfficer = () => {
         toast.error(resMessage);
       });
   };
+  const [documents, setDocuments] = useState({
+    license: { file: null, url: "", expiry: null },
+    firearm: { file: null, url: "", expiry: null },
+    guard: { file: null, url: "", expiry: null },
+  });
+
+  const fileInputRefs = {
+    license: useRef(null),
+    firearm: useRef(null),
+    guard: useRef(null),
+  };
+
+  const handleUploadClick = (key) => {
+    fileInputRefs[key].current.click();
+  };
+
+  const onDocChangeCapture = (e, key) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = (event) => {
+      setDocuments((prev) => ({
+        ...prev,
+        [key]: {
+          ...prev[key],
+          file,
+          url: event.target.result,
+        },
+      }));
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  const handleDateChange = (date, key) => {
+    setDocuments((prev) => ({
+      ...prev,
+      [key]: {
+        ...prev[key],
+        expiry: date,
+      },
+    }));
+  };
+
+  const renderPreview = (file, url) => {
+    if (file) {
+      return (
+        <div
+          style={{
+            fontSize: 40,
+            textAlign: "center",
+            color: "#dc3545",
+            marginBottom: 10,
+          }}
+        >
+          <i className="far fa-file-pdf"></i>
+          <div style={{ fontSize: 14, color: "#333" }}>{file.name}</div>
+        </div>
+      );
+    } else if (url) {
+      return (
+        <div style={{ textAlign: "center", marginBottom: 10 }}>
+          <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            className="text-decoration-none"
+            style={{ color: "#1976d2" }}
+          >
+            <i className="far fa-file-pdf" style={{ marginRight: 8 }}></i>
+            View Existing File
+          </a>
+        </div>
+      );
+    }
+
+    return null;
+  };
+
+  const docList = [
+    { key: "license", label: "Driving License" },
+    { key: "firearm", label: "Firearm Permit" },
+    { key: "guard", label: "Security Guard Card" },
+  ];
   return (
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
@@ -532,29 +736,100 @@ const EditOfficer = () => {
                         )}
                       />
                     </div>
-                    <div className="mb-0">
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={permission}
-                            onChange={(e) => setPermission(e.target.checked)}
-                          />
-                        }
-                        label="Apply Permission for Officer to Access Customer Portal*"
-                      />
-                    </div>
-                    <div className="mb-4">
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={isSuper}
-                            onChange={(e) => setIsSuper(e.target.checked)}
-                          />
-                        }
-                        label="Is supervisor*"
-                      />
-                    </div>
                   </div>
+                  <div className="row">
+                    {docList.map(({ key, label }) => (
+                      <div className="col-sm-4" key={key}>
+                        <Card
+                          variant="outlined"
+                          style={{ padding: 8, marginBottom: 16 }}
+                        >
+                          <CardContent>
+                            <Typography
+                              variant="h6"
+                              gutterBottom
+                              sx={{ textAlign: "center" }}
+                            >
+                              {label}
+                            </Typography>
+
+                            <input
+                              type="file"
+                              ref={fileInputRefs[key]}
+                              onChange={(e) => onDocChangeCapture(e, key)}
+                              accept=".pdf"
+                              style={{ display: "none" }}
+                            />
+
+                            {renderPreview(
+                              documents[key].file,
+                              documents[key].url
+                            )}
+
+                            <Button
+                              variant="contained"
+                              onClick={() => handleUploadClick(key)}
+                              fullWidth
+                              sx={{ mb: 2 }}
+                            >
+                              Upload File
+                            </Button>
+                            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                              <DatePicker
+                                label="Expiry Date"
+                                disablePast
+                                sx={{ width: "100%" }}
+                                value={documents[key].expiry}
+                                onChange={(date) => handleDateChange(date, key)}
+                                slotProps={{
+                                  textField: {
+                                    fullWidth: true,
+                                    size: "small",
+                                    sx: {
+                                      fontSize: "0.875rem",
+                                      "& .MuiInputBase-input": {
+                                        padding: "8px 10px",
+                                      },
+                                    },
+                                  },
+                                }}
+                                renderInput={(params) => (
+                                  <TextField
+                                    {...params}
+                                    fullWidth
+                                    size="small"
+                                  />
+                                )}
+                              />
+                            </LocalizationProvider>
+                          </CardContent>
+                        </Card>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mb-0">
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={permission}
+                          onChange={(e) => setPermission(e.target.checked)}
+                        />
+                      }
+                      label="Apply Permission for Officer to Access Customer Portal*"
+                    />
+                  </div>
+                  <div className="mb-4">
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={isSuper}
+                          onChange={(e) => setIsSuper(e.target.checked)}
+                        />
+                      }
+                      label="Is supervisor*"
+                    />
+                  </div>
+
                   <div className="col-sm-12">
                     {isSuper &&
                       (allSites?.length > 0 ? (

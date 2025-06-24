@@ -227,50 +227,53 @@ const AddOfficer = () => {
       setBtnLoading(false);
       return;
     }
-    const data = {
-      firstName: firstName,
-      lastName: lastName,
-      employeeNumber: empId,
-      isSupervisor: isSuper,
-      emailAddress: email,
-      phoneNumber: phoneNumber,
-      //   pushoverKey: pushoverKey,
-      address1: addressOne,
-      address2: addressTwo,
-      city: city,
-      state: addState,
-      postalCode: postalCode,
-      country: countryName,
-      userName: userName,
-      password: password,
-      confirmPassword: confPassword,
-      assignSiteIds: selectedSites,
-      timeZoneId: selectedTimeZone,
-      payrollEmployeeNumber: empNumber,
-      overtimePaidWeekly: overTimeWeeklyDis,
-      overtimeWeeklyAfterHrs: overTimeWeeklyVal,
-      overtimePaidDaily: overTimeDailyDis,
-      overtimeDailyAfterHrs: overTimeDailyVal,
-      overtime2PaidDaily: overTimeDailyTwoDis,
-      overtime2DailyAfterHrs: overTimeDailyTwoVal,
-      //   apply7ConsecDayRule: consecutiveRule,
-      payRate: regularRate,
-      payRateOvertime: overTimeRate,
-      payRateOvertime2: overTimeTwoRate,
-      clientId: userID,
-      drivingLicense: documents?.license?.file,
-      licenseExpiryDate: documents?.license?.expiry,
-      firearmPermit: documents?.firearm?.file,
-      permitExpiryDate: documents?.firearm?.expiry,
-      securityGuardCard: documents?.guard?.file,
-      cardExpiryDate: documents?.guard?.expiry,
-    };
+    const formData = new FormData();
+    formData.append("firstName", firstName);
+    formData.append("lastName", lastName);
+    formData.append("employeeNumber", empId || "");
+    formData.append("isSupervisor", isSuper);
+    formData.append("emailAddress", email || "");
+    formData.append("phoneNumber", phoneNumber || "");
+    formData.append("address1", addressOne || "");
+    formData.append("address2", addressTwo || "");
+    formData.append("city", city || "");
+    formData.append("state", addState || "");
+    formData.append("postalCode", postalCode || "");
+    formData.append("country", countryName || "");
+    formData.append("userName", userName);
+    formData.append("password", password);
+    formData.append("confirmPassword", confPassword);
+    formData.append("timeZoneId", selectedTimeZone);
+    formData.append("payrollEmployeeNumber", empNumber || "");
+    formData.append("overtimePaidWeekly", overTimeWeeklyDis);
+    formData.append("overtimeWeeklyAfterHrs", overTimeWeeklyVal || "");
+    formData.append("overtimePaidDaily", overTimeDailyDis);
+    formData.append("overtimeDailyAfterHrs", overTimeDailyVal || "");
+    formData.append("overtime2PaidDaily", overTimeDailyTwoDis);
+    formData.append("overtime2DailyAfterHrs", overTimeDailyTwoVal || "");
+    formData.append("payRate", regularRate || "");
+    formData.append("payRateOvertime", overTimeRate || "");
+    formData.append("payRateOvertime2", overTimeTwoRate || "");
+    formData.append("clientId", userID);
 
-    DataService.CreateOfficer(data)
+    // Site IDs - convert array to JSON string
+    (selectedSites || []).forEach((siteId, index) => {
+      formData.append(`assignSiteIds[${index}]`, siteId);
+    });
+
+    // Documents and Expiry Dates
+    formData.append("drivingLicense", documents.license.file);
+    formData.append("licenseExpiryDate", documents.license.expiry);
+    formData.append("firearmPermit", documents.firearm.file);
+    formData.append("permitExpiryDate", documents.firearm.expiry);
+    formData.append("securityGuardCard", documents.guard.file);
+    formData.append("cardExpiryDate", documents.guard.expiry);
+
+    DataService.CreateOfficer(formData)
       .then(() => {
         ref.current.continuousStart();
         setTimeout(() => {
-          navigate("/officers");
+          navigate("/officers/manage-officers");
         }, 1000);
         toast.success("Officer Added Successfully!");
         setBtnLoading(false);

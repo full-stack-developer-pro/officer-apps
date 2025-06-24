@@ -249,6 +249,7 @@ th {
 td {
   font-size: 12px;
   font-weight: 400;
+  align-content: center;
   color: #676767;
   /* padding: 2px 5px !important; */
 }
@@ -786,4 +787,8 @@ span {
 }
 .rbc-day-slot .rbc-event-content{
   font-size: 14px;
+}
+.tableScroller{
+  overflow-y: scroll;
+  max-width: 100%;
 }

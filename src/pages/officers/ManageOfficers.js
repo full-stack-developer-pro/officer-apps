@@ -11,6 +11,7 @@ import Spinner from "../../sections/Spinner";
 import { TextField } from "@mui/material";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
+import moment from "moment";
 
 const ManageOfficers = () => {
   const ref = useRef();
@@ -151,11 +152,13 @@ const ManageOfficers = () => {
                     <tr>
                       <th scope="col">Action</th>
                       <th scope="col">User Name</th>
-                      <th scope="col">First Name</th>
-                      <th scope="col">Last Name</th>
+                      <th scope="col">Name</th>
+                      <th scope="col">Email</th>
+                      <th scope="col">Phone</th>
                       <th scope="col">Is Supervisor</th>
-                      <th scope="col">Hours Worked</th>
-                      <th scope="col">Status</th>
+                      <th scope="col">Driving License</th>
+                      <th scope="col">Firearm Permit</th>
+                      <th scope="col">Security Guard Card</th>
                     </tr>
                   </thead>
                   <tbody style={{ whiteSpace: "nowrap" }}>
@@ -196,10 +199,15 @@ const ManageOfficers = () => {
                               <p className="tData">{item?.userName}</p>
                             </td>
                             <td>
-                              <p className="tData">{item?.firstName}</p>
+                              <p className="tData">
+                                {item?.firstName} {item?.lastName}
+                              </p>
                             </td>
                             <td>
-                              <p className="tData">{item?.lastName}</p>
+                              <p className="tData">{item?.emailAddress}</p>
+                            </td>
+                            <td>
+                              <p className="tData">{item?.phoneNumber}</p>
                             </td>
                             <td>
                               <p className="tData">
@@ -207,10 +215,85 @@ const ManageOfficers = () => {
                               </p>
                             </td>
                             <td>
-                              <p className="tData">N/A API</p>
+                              <p className="tData">
+                                {item?.drivingLicense ? (
+                                  <>
+                                    <a
+                                      href={
+                                        "https://officer-reports-backend-6o1u.onrender.com/" +
+                                        item?.drivingLicense?.path
+                                      }
+                                      rel="noreferrer"
+                                      target="_blank"
+                                      className="text-decoration-none fs-5"
+                                    >
+                                      <i className="far fa-file-pdf text-danger"></i>
+
+                                      <span className="d-inline ms-2">
+                                        (Exp. {moment(item?.licenseExpiryDate).format(
+                                          "MM/DD/YYYY"
+                                        )})
+                                      </span>
+                                    </a>
+                                  </>
+                                ) : (
+                                  "N/A"
+                                )}
+                              </p>
                             </td>
                             <td>
-                              <p className="tData">N/A API</p>
+                              <p className="tData">
+                                {item?.firearmPermit ? (
+                                  <>
+                                    <a
+                                      href={
+                                        "https://officer-reports-backend-6o1u.onrender.com/" +
+                                        item?.firearmPermit?.path
+                                      }
+                                      rel="noreferrer"
+                                      target="_blank"
+                                      className="text-decoration-none fs-5"
+                                    >
+                                      <i className="far fa-file-pdf text-danger"></i>
+
+                                      <span className="d-inline ms-2">
+                                        (Exp. {moment(item?.permitExpiryDate).format(
+                                          "MM/DD/YYYY"
+                                        )})
+                                      </span>
+                                    </a>
+                                  </>
+                                ) : (
+                                  "N/A"
+                                )}
+                              </p>
+                            </td>
+                             <td>
+                              <p className="tData">
+                                {item?.securityGuardCard ? (
+                                  <>
+                                    <a
+                                      href={
+                                        "https://officer-reports-backend-6o1u.onrender.com/" +
+                                        item?.securityGuardCard?.path
+                                      }
+                                      rel="noreferrer"
+                                      target="_blank"
+                                      className="text-decoration-none fs-5"
+                                    >
+                                      <i className="far fa-file-pdf text-danger"></i>
+
+                                      <span className="d-inline ms-2">
+                                        (Exp. {moment(item?.cardExpiryDate).format(
+                                          "MM/DD/YYYY"
+                                        )})
+                                      </span>
+                                    </a>
+                                  </>
+                                ) : (
+                                  "N/A"
+                                )}
+                              </p>
                             </td>
                           </tr>
                         </>
