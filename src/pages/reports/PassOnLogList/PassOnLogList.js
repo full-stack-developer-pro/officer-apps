@@ -194,7 +194,7 @@ const PassOnLogList = () => {
     setPreLoader(true);
     try {
       const response = await axios({
-        url: "https://officer-reports-backend-k26z.onrender.com/api/passOnLogWrite/download",
+        url: "https://officer-reports-backend-6o1u.onrender.com/api/passOnLogWrite/download",
         method: "POST",
         responseType: "blob",
       });

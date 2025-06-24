@@ -214,7 +214,7 @@ const ParkingViolationsList = () => {
     setPreLoader(true);
     try {
       const response = await axios({
-        url: "https://officer-reports-backend-k26z.onrender.com/api/parking-violation/download",
+        url: "https://officer-reports-backend-6o1u.onrender.com/api/parking-violation/download",
         method: "POST",
         responseType: "blob",
       });

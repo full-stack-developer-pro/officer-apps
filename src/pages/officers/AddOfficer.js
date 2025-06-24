@@ -258,6 +258,12 @@ const AddOfficer = () => {
       payRateOvertime: overTimeRate,
       payRateOvertime2: overTimeTwoRate,
       clientId: userID,
+      drivingLicense: documents?.license?.file,
+      licenseExpiryDate: documents?.license?.expiry,
+      firearmPermit: documents?.firearm?.file,
+      permitExpiryDate: documents?.firearm?.expiry,
+      securityGuardCard: documents?.guard?.file,
+      cardExpiryDate: documents?.guard?.expiry,
     };
 
     DataService.CreateOfficer(data)
@@ -694,9 +700,9 @@ const AddOfficer = () => {
                                   fullWidth: true,
                                   size: "small",
                                   sx: {
-                                    fontSize: "0.875rem", 
+                                    fontSize: "0.875rem",
                                     "& .MuiInputBase-input": {
-                                      padding: "8px 10px", 
+                                      padding: "8px 10px",
                                     },
                                   },
                                 },

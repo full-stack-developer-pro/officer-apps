@@ -209,7 +209,7 @@ const TemperatureLogList = () => {
     setPreLoader(true);
     try {
       const response = await axios({
-        url: "https://officer-reports-backend-k26z.onrender.com/api/temperatureLog/download",
+        url: "https://officer-reports-backend-6o1u.onrender.com/api/temperatureLog/download",
         method: "POST",
         responseType: "blob",
       });
