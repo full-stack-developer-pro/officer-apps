@@ -43,6 +43,8 @@ import CheckInOutLogsList from "./pages/reports/CheckInLogs/CheckInOutLogsList";
 import ScheduleList from "./pages/timeAndAttendance/ScheduleList/ScheduleList";
 import CallCenterRepsList from "./pages/setup/CallCenterRepsList/CallCenterrepsList";
 import TourStopsList from "./pages/tourTracking/TourStopsList";
+import ServicePurchased from "./pages/servicesPurchased/ServicesPurchased";
+import ManageProfile from "./pages/manageProfile/ManageProfile";
 
 const App = () => {
   return (
@@ -51,6 +53,8 @@ const App = () => {
         <Route exact path="/" element={<Login />} />
         <Route element={<RestrictedAccess />}>
           <Route exact path="/dashboard" element={<Dashobard />} />
+          <Route exact path="/tools-purchased" element={<ServicePurchased />} />
+           <Route exact path="/manage-profile" element={<ManageProfile />} />
           <Route
             exact
             path="/setup/account/company-info"

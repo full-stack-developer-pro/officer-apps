@@ -629,7 +629,23 @@ const getCountries = () => {
 const getTourStopScans = () => {
   return axios.get(API_URL + "api/tour-stop-scan/getAll");
 };
+const getToolDetails = () => {
+  return axios.get(API_URL + "api/tool/getAll");
+};
+const addNewTool = (data) => {
+  return axios.post(API_URL + "api/tool/add", data);
+};
+const deleteTool = (id) => {
+  return axios.delete(API_URL + `api/tool/delete/${id}`);
+};
+const updateTool = (id, data) => {
+  return axios.put(API_URL + "api/tool/update/" + id, data);
+};
 const DataService = {
+  addNewTool,
+  deleteTool,
+  updateTool,
+  getToolDetails,
   getTourStopScans,
   getCountries,
   siteActivityFilter,

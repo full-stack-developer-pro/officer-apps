@@ -39,6 +39,21 @@ const Sidebar = ({ isSidebarOpen }) => {
       link: "/dashboard",
       submenu: [],
     },
+     {
+      title: "My Profile",
+      icon: OfficerIcon,
+      link: "#",
+      submenu: [
+        {
+          title: "Manage Profile",
+          link: "/manage-profile",
+        },
+        {
+          title: "Tools Purchased",
+          link: "/tools-purchased",
+        },
+      ],
+    },
     {
       title: "Setup",
       icon: SetupIcon,
@@ -188,6 +203,7 @@ const Sidebar = ({ isSidebarOpen }) => {
         // { title: "Schedule Help", link: "#" },
       ],
     },
+
   ];
 
   return (

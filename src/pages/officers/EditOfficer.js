@@ -137,8 +137,7 @@ const EditOfficer = () => {
           license: {
             file: null,
             url: officerData?.drivingLicense
-              ? "https://officer-reports-backend-6o1u.onrender.com/" +
-                officerData?.drivingLicense?.path
+              ? officerData?.drivingLicense?.path
               : "",
             expiry: officerData?.licenseExpiryDate
               ? dayjs(officerData.licenseExpiryDate)
@@ -147,8 +146,7 @@ const EditOfficer = () => {
           firearm: {
             file: null,
             url: officerData?.firearmPermit
-              ? "https://officer-reports-backend-6o1u.onrender.com/" +
-                officerData?.firearmPermit?.path
+              ? officerData?.firearmPermit?.path
               : "",
             expiry: officerData?.permitExpiryDate
               ? dayjs(officerData.permitExpiryDate)
@@ -157,8 +155,7 @@ const EditOfficer = () => {
           guard: {
             file: null,
             url: officerData?.securityGuardCard
-              ? "https://officer-reports-backend-6o1u.onrender.com/" +
-                officerData?.securityGuardCard?.path
+              ? officerData?.securityGuardCard?.path
               : "",
             expiry: officerData?.cardExpiryDate
               ? dayjs(officerData.cardExpiryDate)

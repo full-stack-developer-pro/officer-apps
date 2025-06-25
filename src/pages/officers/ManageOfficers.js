@@ -219,10 +219,7 @@ const ManageOfficers = () => {
                                 {item?.drivingLicense ? (
                                   <>
                                     <a
-                                      href={
-                                        "https://officer-reports-backend-6o1u.onrender.com/" +
-                                        item?.drivingLicense?.path
-                                      }
+                                      href={item?.drivingLicense?.path}
                                       rel="noreferrer"
                                       target="_blank"
                                       className="text-decoration-none fs-5"
@@ -230,9 +227,11 @@ const ManageOfficers = () => {
                                       <i className="far fa-file-pdf text-danger"></i>
 
                                       <span className="d-inline ms-2">
-                                        (Exp. {moment(item?.licenseExpiryDate).format(
+                                        (Exp.{" "}
+                                        {moment(item?.licenseExpiryDate).format(
                                           "MM/DD/YYYY"
-                                        )})
+                                        )}
+                                        )
                                       </span>
                                     </a>
                                   </>
@@ -246,10 +245,7 @@ const ManageOfficers = () => {
                                 {item?.firearmPermit ? (
                                   <>
                                     <a
-                                      href={
-                                        "https://officer-reports-backend-6o1u.onrender.com/" +
-                                        item?.firearmPermit?.path
-                                      }
+                                      href={item?.firearmPermit?.path}
                                       rel="noreferrer"
                                       target="_blank"
                                       className="text-decoration-none fs-5"
@@ -257,9 +253,11 @@ const ManageOfficers = () => {
                                       <i className="far fa-file-pdf text-danger"></i>
 
                                       <span className="d-inline ms-2">
-                                        (Exp. {moment(item?.permitExpiryDate).format(
+                                        (Exp.{" "}
+                                        {moment(item?.permitExpiryDate).format(
                                           "MM/DD/YYYY"
-                                        )})
+                                        )}
+                                        )
                                       </span>
                                     </a>
                                   </>
@@ -268,15 +266,12 @@ const ManageOfficers = () => {
                                 )}
                               </p>
                             </td>
-                             <td>
+                            <td>
                               <p className="tData">
                                 {item?.securityGuardCard ? (
                                   <>
                                     <a
-                                      href={
-                                        "https://officer-reports-backend-6o1u.onrender.com/" +
-                                        item?.securityGuardCard?.path
-                                      }
+                                      href={item?.securityGuardCard?.path}
                                       rel="noreferrer"
                                       target="_blank"
                                       className="text-decoration-none fs-5"
@@ -284,9 +279,11 @@ const ManageOfficers = () => {
                                       <i className="far fa-file-pdf text-danger"></i>
 
                                       <span className="d-inline ms-2">
-                                        (Exp. {moment(item?.cardExpiryDate).format(
+                                        (Exp.{" "}
+                                        {moment(item?.cardExpiryDate).format(
                                           "MM/DD/YYYY"
-                                        )})
+                                        )}
+                                        )
                                       </span>
                                     </a>
                                   </>
