@@ -792,3 +792,44 @@ span {
   overflow-y: scroll;
   max-width: 100%;
 }
+.docInner{
+  position: relative;
+  overflow: visible !important;
+  height: 100%;
+}
+.docInner .fa-times{
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  height: 30px;
+  width: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #333;
+  background: #fafafa;
+  cursor: pointer;
+  font-size: 16px !important;
+}
+.addMoreSec{
+  border: 4px dashed #dfdfdf;
+  border-radius: 10px;
+  height: 100%;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+.addMoreSec .fa-plus{
+  font-size: 52px;
+  margin-bottom: 15px;
+  color: #6b6b6b;
+}
+.addMoreSec p{
+  margin-bottom: 0;
+  font-size: 22px;
+  color: #6b6b6b;
+}

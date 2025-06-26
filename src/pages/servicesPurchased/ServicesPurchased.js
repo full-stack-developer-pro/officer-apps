@@ -42,11 +42,13 @@ const ServicePurchased = () => {
   const [editing, setEditing] = useState(false);
   const [addNewPopup, setAddNewPopup] = useState(false);
   const [toolName, setToolName] = useState("");
+  const [startDate, setStartDate] = useState(null);
   const [planDuration, setPlanDuration] = useState(null);
   const [expiryDate, setExpiryDate] = useState(null);
   const [toolCost, setToolCost] = useState("");
   const [contactName, setContactName] = useState("");
   const [contactPhone, setContactPhone] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
   const [btnLoading, setBtnLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   useEffect(() => {
@@ -90,9 +92,11 @@ const ServicePurchased = () => {
     setToolName("");
     setPlanDuration(null);
     setExpiryDate(null);
+    setStartDate(null);
     setToolCost("");
     setContactName("");
     setContactPhone("");
+    setContactEmail("");
     setSelectedService({});
     setEditing(false);
   };
@@ -104,10 +108,12 @@ const ServicePurchased = () => {
       plans?.find((planInner) => planInner?.value === item?.planDuration) ||
         null
     );
-    setExpiryDate(dayjs(item?.expiryDate) || null);
+    setStartDate(item?.startDate ? dayjs(item?.startDate) : null);
+    setExpiryDate(item?.expiryDate ? dayjs(item?.expiryDate) : null);
     setToolCost(item?.cost || "");
     setContactName(item?.name || "");
-    setContactPhone(item?.email || "");
+    setContactPhone(item?.phoneNo || "");
+    setContactEmail(item?.email || "");
     setAddNewPopup(true);
   };
   const handleDeleteOfficer = () => {
@@ -133,7 +139,7 @@ const ServicePurchased = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setBtnLoading(true);
-    if (!toolName || !planDuration || !expiryDate || !toolCost) {
+    if (!toolName || !planDuration || !expiryDate || !toolCost || !startDate) {
       toast.error("Tool details are Required!");
       setBtnLoading(false);
       return;
@@ -142,13 +148,17 @@ const ServicePurchased = () => {
       toolName,
       planDuration: planDuration?.value,
       expiryDate,
+      startDate,
       cost: toolCost,
     };
     if (contactName) {
       data.name = contactName;
     }
+    if (contactEmail) {
+      data.email = contactEmail;
+    }
     if (contactPhone) {
-      data.email = contactPhone;
+      data.phoneNo = contactPhone;
     }
     DataService.addNewTool(data)
       .then(() => {
@@ -176,13 +186,17 @@ const ServicePurchased = () => {
       toolName,
       planDuration: planDuration?.value,
       expiryDate,
+      startDate,
       cost: toolCost,
     };
     if (contactName) {
       data.name = contactName;
     }
+    if (contactEmail) {
+      data.email = contactEmail;
+    }
     if (contactPhone) {
-      data.email = contactPhone;
+      data.phoneNo = contactPhone;
     }
     DataService.updateTool(selectedService?._id, data)
       .then(() => {
@@ -243,32 +257,60 @@ const ServicePurchased = () => {
                     )}
                   />
                 </div>
-                <div className="mb-4">
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <DatePicker
-                      label="Expiry Date*"
-                      disablePast
-                      required
-                      sx={{ width: "100%" }}
-                      value={expiryDate}
-                      onChange={(newValue) => setExpiryDate(newValue)}
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          size: "small",
-                          sx: {
-                            fontSize: "0.875rem",
-                            "& .MuiInputBase-input": {
-                              padding: "8px 10px",
+                <div className="row mb-4">
+                  <div className="col-sm-6">
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      <DatePicker
+                        label="Start Date*"
+                        required
+                        sx={{ width: "100%" }}
+                        value={startDate}
+                        onChange={(newValue) => setStartDate(newValue)}
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            size: "small",
+                            sx: {
+                              fontSize: "0.875rem",
+                              "& .MuiInputBase-input": {
+                                padding: "8px 10px",
+                              },
                             },
                           },
-                        },
-                      }}
-                      renderInput={(params) => (
-                        <TextField {...params} fullWidth size="small" />
-                      )}
-                    />
-                  </LocalizationProvider>
+                        }}
+                        renderInput={(params) => (
+                          <TextField {...params} fullWidth size="small" />
+                        )}
+                      />
+                    </LocalizationProvider>
+                  </div>
+                  <div className="col-sm-6">
+                    <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      <DatePicker
+                        label="Expiry Date*"
+                        disablePast
+                        required
+                        sx={{ width: "100%" }}
+                        value={expiryDate}
+                        onChange={(newValue) => setExpiryDate(newValue)}
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            size: "small",
+                            sx: {
+                              fontSize: "0.875rem",
+                              "& .MuiInputBase-input": {
+                                padding: "8px 10px",
+                              },
+                            },
+                          },
+                        }}
+                        renderInput={(params) => (
+                          <TextField {...params} fullWidth size="small" />
+                        )}
+                      />
+                    </LocalizationProvider>
+                  </div>
                 </div>
                 <div className="mb-3">
                   <TextField
@@ -283,9 +325,9 @@ const ServicePurchased = () => {
                 </div>
                 <h5 className="mb-3">Contact Person Details</h5>
                 <div className="row">
-                  <div className="col-sm-6">
+                  <div className="col-sm-4">
                     <TextField
-                      label="Name*"
+                      label="Name"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -294,9 +336,20 @@ const ServicePurchased = () => {
                       onChange={(e) => setContactName(e.target.value)}
                     />
                   </div>
-                  <div className="col-sm-6">
+                  <div className="col-sm-4">
                     <TextField
-                      label="Email or Phone*"
+                      label="Email"
+                      variant="outlined"
+                      fullWidth
+                      type="text"
+                      size="small"
+                      value={contactEmail}
+                      onChange={(e) => setContactEmail(e.target.value)}
+                    />
+                  </div>
+                  <div className="col-sm-4">
+                    <TextField
+                      label="Phone"
                       variant="outlined"
                       fullWidth
                       type="text"
@@ -355,10 +408,12 @@ const ServicePurchased = () => {
                       <th scope="col">Action</th>
                       <th scope="col">Tool Name</th>
                       <th scope="col">Plan Duration</th>
+                      <th scope="col">Start Date</th>
                       <th scope="col">Expiry Date</th>
                       <th scope="col">Tool Cost</th>
                       <th scope="col">Contact Name</th>
-                      <th scope="col">Contact Email or Phone</th>
+                      <th scope="col">Contact Email</th>
+                      <th scope="col">Contact Phone</th>
                     </tr>
                   </thead>
                   <tbody style={{ whiteSpace: "nowrap" }}>
@@ -414,7 +469,18 @@ const ServicePurchased = () => {
                             </td>
                             <td>
                               <p className="tData">
-                                {moment(item?.expiryDate).format("MM/DD/YYYY")}
+                                {item?.startDate
+                                  ? moment(item?.startDate).format("MM/DD/YYYY")
+                                  : "-"}
+                              </p>
+                            </td>
+                            <td>
+                              <p className="tData">
+                                {item?.expiryDate
+                                  ? moment(item?.expiryDate).format(
+                                      "MM/DD/YYYY"
+                                    )
+                                  : "-"}
                               </p>
                             </td>
                             <td>
@@ -425,6 +491,9 @@ const ServicePurchased = () => {
                             </td>
                             <td>
                               <p className="tData">{item?.email || "-"}</p>
+                            </td>
+                            <td>
+                              <p className="tData">{item?.phoneNo || "-"}</p>
                             </td>
                           </tr>
                         </>

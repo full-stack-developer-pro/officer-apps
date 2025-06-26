@@ -156,9 +156,6 @@ const ManageOfficers = () => {
                       <th scope="col">Email</th>
                       <th scope="col">Phone</th>
                       <th scope="col">Is Supervisor</th>
-                      <th scope="col">Driving License</th>
-                      <th scope="col">Firearm Permit</th>
-                      <th scope="col">Security Guard Card</th>
                     </tr>
                   </thead>
                   <tbody style={{ whiteSpace: "nowrap" }}>
@@ -212,84 +209,6 @@ const ManageOfficers = () => {
                             <td>
                               <p className="tData">
                                 {item?.isSupervisor ? "Y" : "N"}
-                              </p>
-                            </td>
-                            <td>
-                              <p className="tData">
-                                {item?.drivingLicense ? (
-                                  <>
-                                    <a
-                                      href={item?.drivingLicense?.path}
-                                      rel="noreferrer"
-                                      target="_blank"
-                                      className="text-decoration-none fs-5"
-                                    >
-                                      <i className="far fa-file-pdf text-danger"></i>
-
-                                      <span className="d-inline ms-2">
-                                        (Exp.{" "}
-                                        {moment(item?.licenseExpiryDate).format(
-                                          "MM/DD/YYYY"
-                                        )}
-                                        )
-                                      </span>
-                                    </a>
-                                  </>
-                                ) : (
-                                  "N/A"
-                                )}
-                              </p>
-                            </td>
-                            <td>
-                              <p className="tData">
-                                {item?.firearmPermit ? (
-                                  <>
-                                    <a
-                                      href={item?.firearmPermit?.path}
-                                      rel="noreferrer"
-                                      target="_blank"
-                                      className="text-decoration-none fs-5"
-                                    >
-                                      <i className="far fa-file-pdf text-danger"></i>
-
-                                      <span className="d-inline ms-2">
-                                        (Exp.{" "}
-                                        {moment(item?.permitExpiryDate).format(
-                                          "MM/DD/YYYY"
-                                        )}
-                                        )
-                                      </span>
-                                    </a>
-                                  </>
-                                ) : (
-                                  "N/A"
-                                )}
-                              </p>
-                            </td>
-                            <td>
-                              <p className="tData">
-                                {item?.securityGuardCard ? (
-                                  <>
-                                    <a
-                                      href={item?.securityGuardCard?.path}
-                                      rel="noreferrer"
-                                      target="_blank"
-                                      className="text-decoration-none fs-5"
-                                    >
-                                      <i className="far fa-file-pdf text-danger"></i>
-
-                                      <span className="d-inline ms-2">
-                                        (Exp.{" "}
-                                        {moment(item?.cardExpiryDate).format(
-                                          "MM/DD/YYYY"
-                                        )}
-                                        )
-                                      </span>
-                                    </a>
-                                  </>
-                                ) : (
-                                  "N/A"
-                                )}
                               </p>
                             </td>
                           </tr>

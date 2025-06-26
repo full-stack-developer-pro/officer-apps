@@ -13,6 +13,7 @@ import {
   Card,
   CardContent,
 } from "@mui/material";
+import { v4 as uuidv4 } from "uuid";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -58,7 +59,6 @@ const EditOfficer = () => {
   const [permission, setPermission] = useState(false);
   const [printedLogo, setPrintedLogo] = useState(true);
   const [selectedSites, setSelectedSites] = useState([]);
-  const [selectedTimeZone, setSelectedTimeZone] = useState("");
   const [empNumber, setEmpNumber] = useState("");
   const [maxWeeks, setMaxWeeks] = useState("");
   const [overTimeWeeklyDis, setOverTimeWeeklyDis] = useState(true);
@@ -70,6 +70,17 @@ const EditOfficer = () => {
   const [regularRate, setRegularRate] = useState(0);
   const [overTimeRate, setOverTimeRate] = useState(0);
   const [overTimeTwoRate, setOverTimeTwoRate] = useState(0);
+  const [documentDetails, setDocumentDetails] = useState([
+    {
+      id: uuidv4(),
+      documentName: "",
+      documentNumber: "",
+      documentFile: null,
+      documentUrl: "",
+      startDate: null,
+      expiryDate: null,
+    },
+  ]);
 
   useEffect(() => {
     document.title = "Edit Officer || Officer Apps";
@@ -119,10 +130,6 @@ const EditOfficer = () => {
         setCountryName(officerData?.country);
         setUserName(officerData?.userName);
         // setConsecutiveRule(officerData?.apply7ConsecDayRule);
-        const foundTimeZone = timeZones?.find(
-          (item) => item === officerData?.timeZoneId
-        );
-        setSelectedTimeZone(foundTimeZone);
         setEmpNumber(officerData?.payrollEmployeeNumber);
         setOverTimeWeeklyDis(officerData?.overtimePaidWeekly);
         setOverTimeWeeklyVal(officerData?.overtimeWeeklyAfterHrs);
@@ -133,35 +140,29 @@ const EditOfficer = () => {
         setRegularRate(officerData?.payRate);
         setOverTimeRate(officerData?.payRateOvertime);
         setOverTimeTwoRate(officerData?.payRateOvertime2);
-        setDocuments({
-          license: {
-            file: null,
-            url: officerData?.drivingLicense
-              ? officerData?.drivingLicense?.path
-              : "",
-            expiry: officerData?.licenseExpiryDate
-              ? dayjs(officerData.licenseExpiryDate)
-              : null,
-          },
-          firearm: {
-            file: null,
-            url: officerData?.firearmPermit
-              ? officerData?.firearmPermit?.path
-              : "",
-            expiry: officerData?.permitExpiryDate
-              ? dayjs(officerData.permitExpiryDate)
-              : null,
-          },
-          guard: {
-            file: null,
-            url: officerData?.securityGuardCard
-              ? officerData?.securityGuardCard?.path
-              : "",
-            expiry: officerData?.cardExpiryDate
-              ? dayjs(officerData.cardExpiryDate)
-              : null,
-          },
-        });
+        setDocumentDetails(
+          officerData?.documentDetails?.length > 0
+            ? officerData?.documentDetails?.map((doc) => ({
+                id: uuidv4(),
+                documentName: doc.documentName || "",
+                documentNumber: doc.documentNumber || "",
+                documentFile: null,
+                documentUrl: doc.documentFile?.url || "",
+                startDate: doc.startDate ? dayjs(doc.startDate) : null,
+                expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
+              }))
+            : [
+                {
+                  id: uuidv4(),
+                  documentName: "",
+                  documentNumber: "",
+                  documentFile: null,
+                  documentUrl: "",
+                  startDate: null,
+                  expiryDate: null,
+                },
+              ]
+        );
 
         ref.current.complete();
       })
@@ -235,11 +236,6 @@ const EditOfficer = () => {
       setBtnLoading(false);
       return;
     }
-    if (!selectedTimeZone) {
-      toast.error("Time Zone  is Required.");
-      setBtnLoading(false);
-      return;
-    }
     if (overTimeWeeklyDis && !overTimeWeeklyVal) {
       toast.error(
         "Weekly Paid Value is Required when Overtime Paid Weekly is checked."
@@ -266,35 +262,17 @@ const EditOfficer = () => {
       setBtnLoading(false);
       return;
     }
-    if (!documents.license.file && !documents.license.url) {
-      toast.error("Driving License document is required.");
-      setBtnLoading(false);
-      return;
-    }
-    if (!documents.license.expiry) {
-      toast.error("Driving License expiry date is required.");
-      setBtnLoading(false);
-      return;
-    }
+    const isFormValid = documentDetails.every(
+      (doc) =>
+        doc.documentName.trim() &&
+        doc.documentNumber.trim() &&
+        (doc.documentFile || doc.documentUrl) &&
+        doc.startDate &&
+        doc.expiryDate
+    );
 
-    if (!documents.firearm.file && !documents.firearm.url) {
-      toast.error("Firearm Permit document is required.");
-      setBtnLoading(false);
-      return;
-    }
-    if (!documents.firearm.expiry) {
-      toast.error("Firearm Permit expiry date is required.");
-      setBtnLoading(false);
-      return;
-    }
-
-    if (!documents.guard.file && !documents.guard.url) {
-      toast.error("Security Guard Card document is required.");
-      setBtnLoading(false);
-      return;
-    }
-    if (!documents.guard.expiry) {
-      toast.error("Security Guard Card expiry date is required.");
+    if (!isFormValid) {
+      toast.error("Please fill out all fields for each document.");
       setBtnLoading(false);
       return;
     }
@@ -314,7 +292,6 @@ const EditOfficer = () => {
     //   country: countryName,
     //   userName: userName,
     //   assignSiteIds: selectedSites,
-    //   timeZoneId: selectedTimeZone,
     //   payrollEmployeeNumber: empNumber,
     //   overtimePaidWeekly: overTimeWeeklyDis,
     //   overtimeWeeklyAfterHrs: overTimeWeeklyVal,
@@ -341,7 +318,6 @@ const EditOfficer = () => {
     formData.append("postalCode", postalCode || "");
     formData.append("country", countryName || "");
     formData.append("userName", userName);
-    formData.append("timeZoneId", selectedTimeZone);
     formData.append("payrollEmployeeNumber", empNumber || "");
     formData.append("overtimePaidWeekly", overTimeWeeklyDis);
     formData.append("overtimeWeeklyAfterHrs", overTimeWeeklyVal || "");
@@ -358,22 +334,16 @@ const EditOfficer = () => {
     (selectedSites || []).forEach((siteId, index) => {
       formData.append(`assignSiteIds[${index}]`, siteId);
     });
+    documentDetails.forEach((doc) => {
+      formData.append("documentName[]", doc.documentName);
+      formData.append("documentNumber[]", doc.documentNumber);
+      formData.append("startDate[]", doc.startDate.toISOString());
+      formData.append("expiryDate[]", doc.expiryDate.toISOString());
 
-    if (documents.license.file) {
-      formData.append("drivingLicense", documents.license.file);
-    }
-    formData.append("licenseExpiryDate", documents.license.expiry);
-
-    if (documents.firearm.file) {
-      formData.append("firearmPermit", documents.firearm.file);
-    }
-    formData.append("permitExpiryDate", documents.firearm.expiry);
-
-    if (documents.guard.file) {
-      formData.append("securityGuardCard", documents.guard.file);
-    }
-    formData.append("cardExpiryDate", documents.guard.expiry);
-
+      if (doc.documentFile) {
+        formData.append("documentFile", doc.documentFile);
+      }
+    });
     DataService.updateOfficerById(params?.id, formData)
       .then(() => {
         setTimeout(() => {
@@ -388,91 +358,48 @@ const EditOfficer = () => {
         toast.error(resMessage);
       });
   };
-  const [documents, setDocuments] = useState({
-    license: { file: null, url: "", expiry: null },
-    firearm: { file: null, url: "", expiry: null },
-    guard: { file: null, url: "", expiry: null },
-  });
-
-  const fileInputRefs = {
-    license: useRef(null),
-    firearm: useRef(null),
-    guard: useRef(null),
+  const removeDocument = (idToRemove) => {
+    setDocumentDetails((prev) => prev.filter((doc) => doc.id !== idToRemove));
   };
 
-  const handleUploadClick = (key) => {
-    fileInputRefs[key].current.click();
+  const handleInputChange = (id, key, value) => {
+    setDocumentDetails((prev) =>
+      prev.map((doc) => (doc.id === id ? { ...doc, [key]: value } : doc))
+    );
   };
 
-  const onDocChangeCapture = (e, key) => {
+  const handleFileChange = (e, id) => {
     const file = e.target.files[0];
     if (!file) return;
 
     const reader = new FileReader();
     reader.onloadend = (event) => {
-      setDocuments((prev) => ({
-        ...prev,
-        [key]: {
-          ...prev[key],
-          file,
-          url: event.target.result,
-        },
-      }));
+      setDocumentDetails((prev) =>
+        prev.map((doc) =>
+          doc.id === id
+            ? { ...doc, documentFile: file, documentUrl: event.target.result }
+            : doc
+        )
+      );
     };
 
     reader.readAsDataURL(file);
   };
-
-  const handleDateChange = (date, key) => {
-    setDocuments((prev) => ({
+  const addNewDocument = () => {
+    setDocumentDetails((prev) => [
       ...prev,
-      [key]: {
-        ...prev[key],
-        expiry: date,
+      {
+        id: uuidv4(),
+        documentName: "",
+        documentNumber: "",
+        documentFile: null,
+        documentUrl: "",
+        startDate: null,
+        expiryDate: null,
       },
-    }));
+    ]);
   };
 
-  const renderPreview = (file, url) => {
-    if (file) {
-      return (
-        <div
-          style={{
-            fontSize: 40,
-            textAlign: "center",
-            color: "#dc3545",
-            marginBottom: 10,
-          }}
-        >
-          <i className="far fa-file-pdf"></i>
-          <div style={{ fontSize: 14, color: "#333" }}>{file.name}</div>
-        </div>
-      );
-    } else if (url) {
-      return (
-        <div style={{ textAlign: "center", marginBottom: 10 }}>
-          <a
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-            className="text-decoration-none"
-            style={{ color: "#1976d2" }}
-          >
-            <i className="far fa-file-pdf" style={{ marginRight: 8 }}></i>
-            View Existing File
-          </a>
-        </div>
-      );
-    }
-
-    return null;
-  };
-
-  const docList = [
-    { key: "license", label: "Driving License" },
-    { key: "firearm", label: "Firearm Permit" },
-    { key: "guard", label: "Security Guard Card" },
-  ];
   return (
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
@@ -512,7 +439,7 @@ const EditOfficer = () => {
             </div>
             {selectedTab === "profile" && (
               <div className="tabProfileSec">
-                <div className="row align-items-center">
+                <div className="row align-items-start">
                   <div className="col-sm-3">
                     <div className="officerProfile mb-4">
                       <input
@@ -543,7 +470,7 @@ const EditOfficer = () => {
                   </div>
                   <div className="col-sm-9">
                     <di className="row">
-                      <div className="col-sm-6">
+                      <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
                             label="First Name*"
@@ -556,7 +483,7 @@ const EditOfficer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-sm-6">
+                      <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
                             label="Last Name*"
@@ -569,7 +496,7 @@ const EditOfficer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-sm-6">
+                      <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
                             label="Email*"
@@ -582,7 +509,7 @@ const EditOfficer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-sm-6">
+                      <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
                             label="Phone Number*"
@@ -595,7 +522,7 @@ const EditOfficer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-sm-6">
+                      <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
                             label="Employee ID*"
@@ -608,7 +535,7 @@ const EditOfficer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-sm-6">
+                      <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
                             label="Username*"
@@ -621,273 +548,365 @@ const EditOfficer = () => {
                           />
                         </div>
                       </div>
+                      <div className="col-sm-4">
+                        <div className="mb-4">
+                          <TextField
+                            label="Address1*"
+                            variant="outlined"
+                            fullWidth
+                            type="text"
+                            size="small"
+                            value={addressOne}
+                            onChange={(e) => setAddressOne(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-sm-4">
+                        <div className="mb-4">
+                          <TextField
+                            label="Address2"
+                            variant="outlined"
+                            fullWidth
+                            type="text"
+                            size="small"
+                            value={addressTwo}
+                            onChange={(e) => setAddressTwo(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-sm-4">
+                        <div className="mb-4">
+                          <TextField
+                            label="City*"
+                            variant="outlined"
+                            fullWidth
+                            type="text"
+                            size="small"
+                            value={city}
+                            onChange={(e) => setCity(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-sm-4">
+                        <div className="mb-4">
+                          <TextField
+                            label="State / Province / Region*"
+                            variant="outlined"
+                            fullWidth
+                            type="text"
+                            size="small"
+                            value={addState}
+                            onChange={(e) => setAddState(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-sm-4">
+                        <div className="mb-4">
+                          <Autocomplete
+                            options={allCountry}
+                            getOptionLabel={(option) => option?.name?.common}
+                            value={country}
+                            size="small"
+                            sx={{ width: "100%", background: "#fff" }}
+                            onChange={(event, newValue) => {
+                              setCountry(newValue);
+                              setCountryName(newValue?.name?.common);
+                            }}
+                            renderInput={(params) => (
+                              <TextField
+                                {...params}
+                                label="Country*"
+                                variant="outlined"
+                              />
+                            )}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-sm-4">
+                        <div className="mb-4">
+                          <TextField
+                            label="Postal Code*"
+                            variant="outlined"
+                            fullWidth
+                            type="text"
+                            size="small"
+                            value={postalCode}
+                            onChange={(e) => setPostalCode(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-sm-4">
+                        <div className="mb-4">
+                          <Autocomplete
+                            options={[]}
+                            //   getOptionLabel={(option) => option?.name?.common}
+                            //   value={country}
+                            size="small"
+                            sx={{ width: "100%", background: "#fff" }}
+                            //   onChange={(event, newValue) => {
+                            //     setCountry(newValue);
+                            //     setCountryName(newValue?.name?.common);
+                            //   }}
+                            renderInput={(params) => (
+                              <TextField
+                                {...params}
+                                label="Branch*"
+                                variant="outlined"
+                              />
+                            )}
+                          />
+                        </div>
+                      </div>
                     </di>
                   </div>
                 </div>
-                <div className="row">
-                  <div className="col-sm-4">
-                    <div className="mb-4">
-                      <TextField
-                        label="Address1*"
+                <div className="row align-items-stretch g-4 mb-3">
+                  {documentDetails.map((doc, index) => (
+                    <div className="col-sm-4" key={doc.id}>
+                      <Card
                         variant="outlined"
-                        fullWidth
-                        type="text"
-                        size="small"
-                        value={addressOne}
-                        onChange={(e) => setAddressOne(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <div className="col-sm-4">
-                    <div className="mb-4">
-                      <TextField
-                        label="Address2*"
-                        variant="outlined"
-                        fullWidth
-                        type="text"
-                        size="small"
-                        value={addressTwo}
-                        onChange={(e) => setAddressTwo(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <div className="col-sm-4">
-                    <div className="mb-4">
-                      <TextField
-                        label="City*"
-                        variant="outlined"
-                        fullWidth
-                        type="text"
-                        size="small"
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <div className="col-sm-4">
-                    <div className="mb-4">
-                      <TextField
-                        label="State / Province / Region*"
-                        variant="outlined"
-                        fullWidth
-                        type="text"
-                        size="small"
-                        value={addState}
-                        onChange={(e) => setAddState(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <div className="col-sm-4">
-                    <div className="mb-4">
-                      <Autocomplete
-                        options={allCountry}
-                        getOptionLabel={(option) => option?.name?.common}
-                        value={country}
-                        size="small"
-                        sx={{ width: "100%", background: "#fff" }}
-                        onChange={(event, newValue) => {
-                          setCountry(newValue);
-                          setCountryName(newValue?.name?.common);
-                        }}
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            label="Country*"
-                            variant="outlined"
+                        className="docInner"
+                        style={{ padding: 8 }}
+                      >
+                        {index !== 0 && (
+                          <i
+                            className="fas fa-times"
+                            onClick={() => removeDocument(doc.id)}
                           />
                         )}
-                      />
-                    </div>
-                  </div>
-                  <div className="col-sm-4">
-                    <div className="mb-4">
-                      <TextField
-                        label="Postal Code*"
-                        variant="outlined"
-                        fullWidth
-                        type="text"
-                        size="small"
-                        value={postalCode}
-                        onChange={(e) => setPostalCode(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <div className="col-sm-4">
-                    <div className="mb-4">
-                      <Autocomplete
-                        options={[]}
-                        //   getOptionLabel={(option) => option?.name?.common}
-                        //   value={country}
-                        size="small"
-                        sx={{ width: "100%", background: "#fff" }}
-                        //   onChange={(event, newValue) => {
-                        //     setCountry(newValue);
-                        //     setCountryName(newValue?.name?.common);
-                        //   }}
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            label="Branch*"
-                            variant="outlined"
+                        <CardContent>
+                          <Typography
+                            variant="h6"
+                            gutterBottom
+                            sx={{ textAlign: "left", marginBottom: "20px" }}
+                          >
+                            Document {index + 1}
+                          </Typography>
+                          <div className="row">
+                            <div className="col-sm-6">
+                              <TextField
+                                label="Document Name*"
+                                fullWidth
+                                size="small"
+                                value={doc.documentName}
+                                onChange={(e) =>
+                                  handleInputChange(
+                                    doc.id,
+                                    "documentName",
+                                    e.target.value
+                                  )
+                                }
+                                sx={{ mb: 2 }}
+                              />
+                            </div>
+                            <div className="col-sm-6">
+                              <TextField
+                                label="Document Number*"
+                                fullWidth
+                                size="small"
+                                value={doc.documentNumber}
+                                onChange={(e) =>
+                                  handleInputChange(
+                                    doc.id,
+                                    "documentNumber",
+                                    e.target.value
+                                  )
+                                }
+                                sx={{ mb: 2 }}
+                              />
+                            </div>
+                          </div>
+                          <LocalizationProvider dateAdapter={AdapterDayjs}>
+                            <div className="row mb-3">
+                              <div className="col-sm-6">
+                                <DatePicker
+                                  label="Start Date*"
+                                  value={doc.startDate}
+                                  onChange={(date) =>
+                                    handleInputChange(doc.id, "startDate", date)
+                                  }
+                                  slotProps={{
+                                    textField: {
+                                      fullWidth: true,
+                                      size: "small",
+                                    },
+                                  }}
+                                />
+                              </div>
+                              <div className="col-sm-6">
+                                <DatePicker
+                                  label="Expiry Date*"
+                                  value={doc.expiryDate}
+                                  disablePast
+                                  onChange={(date) =>
+                                    handleInputChange(
+                                      doc.id,
+                                      "expiryDate",
+                                      date
+                                    )
+                                  }
+                                  slotProps={{
+                                    textField: {
+                                      fullWidth: true,
+                                      size: "small",
+                                    },
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          </LocalizationProvider>
+                          <input
+                            type="file"
+                            accept=".pdf,.doc,.docx,image/*"
+                            style={{ display: "none" }}
+                            id={`file-input-${doc.id}`}
+                            onChange={(e) => handleFileChange(e, doc.id)}
                           />
-                        )}
-                      />
-                    </div>
-                  </div>
-                  <div className="row">
-                    {docList.map(({ key, label }) => (
-                      <div className="col-sm-4" key={key}>
-                        <Card
-                          variant="outlined"
-                          style={{ padding: 8, marginBottom: 16 }}
-                        >
-                          <CardContent>
-                            <Typography
-                              variant="h6"
-                              gutterBottom
-                              sx={{ textAlign: "center" }}
+
+                          {doc.documentFile ? (
+                            <div
+                              style={{
+                                fontSize: 40,
+                                textAlign: "center",
+                                color: "#dc3545",
+                                marginBottom: 10,
+                              }}
                             >
-                              {label}
-                            </Typography>
+                              <i className="far fa-file-pdf"></i>
+                              <div style={{ fontSize: 14, color: "#333" }}>
+                                {doc.documentFile.name}
+                              </div>
+                            </div>
+                          ) : doc.documentUrl ? (
+                            <div
+                              style={{ textAlign: "center", marginBottom: 10 }}
+                            >
+                              <a
+                                href={doc.documentUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-decoration-none"
+                                style={{ color: "#1976d2" }}
+                              >
+                                <i
+                                  className="far fa-file-pdf"
+                                  style={{ marginRight: 8 }}
+                                ></i>
+                                View Existing File
+                              </a>
+                            </div>
+                          ) : null}
 
-                            <input
-                              type="file"
-                              ref={fileInputRefs[key]}
-                              onChange={(e) => onDocChangeCapture(e, key)}
-                              accept=".pdf"
-                              style={{ display: "none" }}
-                            />
-
-                            {renderPreview(
-                              documents[key].file,
-                              documents[key].url
-                            )}
-
+                          <label
+                            className="d-block"
+                            htmlFor={`file-input-${doc.id}`}
+                          >
                             <Button
                               variant="contained"
-                              onClick={() => handleUploadClick(key)}
+                              component="span"
                               fullWidth
-                              sx={{ mb: 2 }}
+                              sx={{ width: "100%" }}
                             >
                               Upload File
                             </Button>
-                            <LocalizationProvider dateAdapter={AdapterDayjs}>
-                              <DatePicker
-                                label="Expiry Date"
-                                disablePast
-                                sx={{ width: "100%" }}
-                                value={documents[key].expiry}
-                                onChange={(date) => handleDateChange(date, key)}
-                                slotProps={{
-                                  textField: {
-                                    fullWidth: true,
-                                    size: "small",
-                                    sx: {
-                                      fontSize: "0.875rem",
-                                      "& .MuiInputBase-input": {
-                                        padding: "8px 10px",
-                                      },
-                                    },
-                                  },
-                                }}
-                                renderInput={(params) => (
-                                  <TextField
-                                    {...params}
-                                    fullWidth
-                                    size="small"
-                                  />
-                                )}
-                              />
-                            </LocalizationProvider>
-                          </CardContent>
-                        </Card>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mb-0">
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={permission}
-                          onChange={(e) => setPermission(e.target.checked)}
-                        />
-                      }
-                      label="Apply Permission for Officer to Access Customer Portal*"
-                    />
-                  </div>
-                  <div className="mb-4">
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={isSuper}
-                          onChange={(e) => setIsSuper(e.target.checked)}
-                        />
-                      }
-                      label="Is supervisor*"
-                    />
-                  </div>
-
-                  <div className="col-sm-12">
-                    {isSuper &&
-                      (allSites?.length > 0 ? (
-                        <div className="tableScroller">
-                          <h5 className="colorHeadFive mb-2">
-                            Supervisor Site Assignment
-                          </h5>
-                          <table className="table table-striped">
-                            <thead style={{ whiteSpace: "nowrap" }}>
-                              <tr>
-                                <th scope="col">Assigned</th>
-                                <th scope="col">Site Name</th>
-                              </tr>
-                            </thead>
-                            <tbody style={{ whiteSpace: "nowrap" }}>
-                              {allSites &&
-                                allSites?.length > 0 &&
-                                allSites?.map((item, i) => (
-                                  <>
-                                    <tr key={i}>
-                                      <td>
-                                        <FormControlLabel
-                                          control={
-                                            <Checkbox
-                                              sx={{
-                                                padding: "0px 0px 0px 15px",
-                                              }}
-                                              checked={selectedSites?.includes(
-                                                item?._id
-                                              )}
-                                              onChange={() =>
-                                                handleCheckboxChange(item._id)
-                                              }
-                                            />
-                                          }
-                                          // label="Is supervisor*"
-                                        />
-                                      </td>
-                                      <td>
-                                        <p className="tData">
-                                          {item?.siteName}
-                                        </p>
-                                      </td>
-                                    </tr>
-                                  </>
-                                ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      ) : (
-                        <div className="text-center mt-4">
-                          <img
-                            src={NotFound}
-                            alt="noData"
-                            className="noData mb-2"
-                          />
-                          <p className="m-0">No Sites Found.</p>
-                        </div>
-                      ))}
+                          </label>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  ))}
+                  <div className="col-sm-4">
+                    <div className="addMoreSec" onClick={addNewDocument}>
+                      <i className="fas fa-plus" />
+                      <p>Add Document</p>
+                    </div>
                   </div>
                 </div>
+                <div className="row">
+                                  <div className="col-sm-4">
+                                    <div className="mb-0">
+                                      <FormControlLabel
+                                        control={
+                                          <Checkbox
+                                            checked={permission}
+                                            onChange={(e) => setPermission(e.target.checked)}
+                                          />
+                                        }
+                                        label="Apply Permission for Officer to Access Customer Portal*"
+                                      />
+                                    </div>
+                                    <div className="mb-4">
+                                      <FormControlLabel
+                                        control={
+                                          <Checkbox
+                                            checked={isSuper}
+                                            onChange={(e) => setIsSuper(e.target.checked)}
+                                          />
+                                        }
+                                        label="Is supervisor*"
+                                      />
+                                    </div>
+                                  </div>
+                                  <div className="col-sm-12">
+                                    {isSuper &&
+                                      (allSites?.length > 0 ? (
+                                        <div className="tableScroller">
+                                          <h5 className="colorHeadFive mb-2">
+                                            Supervisor Site Assignment
+                                          </h5>
+                                          <table className="table table-striped">
+                                            <thead style={{ whiteSpace: "nowrap" }}>
+                                              <tr>
+                                                <th scope="col">Assigned</th>
+                                                <th scope="col">Site Name</th>
+                                              </tr>
+                                            </thead>
+                                            <tbody style={{ whiteSpace: "nowrap" }}>
+                                              {allSites &&
+                                                allSites?.length > 0 &&
+                                                allSites?.map((item, i) => (
+                                                  <>
+                                                    <tr key={i}>
+                                                      <td>
+                                                        <FormControlLabel
+                                                          control={
+                                                            <Checkbox
+                                                              sx={{
+                                                                padding: "0px 0px 0px 15px",
+                                                              }}
+                                                              checked={selectedSites?.includes(
+                                                                item?._id
+                                                              )}
+                                                              onChange={() =>
+                                                                handleCheckboxChange(item._id)
+                                                              }
+                                                            />
+                                                          }
+                                                          // label="Is supervisor*"
+                                                        />
+                                                      </td>
+                                                      <td>
+                                                        <p className="tData">
+                                                          {item?.siteName}
+                                                        </p>
+                                                      </td>
+                                                    </tr>
+                                                  </>
+                                                ))}
+                                            </tbody>
+                                          </table>
+                                        </div>
+                                      ) : (
+                                        <div className="text-center mt-4">
+                                          <img
+                                            src={NotFound}
+                                            alt="noData"
+                                            className="noData mb-2"
+                                          />
+                                          <p className="m-0">No Sites Found.</p>
+                                        </div>
+                                      ))}
+                                  </div>
+                                </div>
               </div>
             )}
             {selectedTab === "payroll" && (
@@ -897,27 +916,7 @@ const EditOfficer = () => {
                     <h4 className="colorHeadFour">Officer Info</h4>
                     <hr className="mb-4" />
                   </div>
-                  <div className="col-sm-4">
-                    <div className="mb-4">
-                      <Autocomplete
-                        options={timeZones || []}
-                        getOptionLabel={(option) => option}
-                        value={selectedTimeZone}
-                        size="small"
-                        sx={{ width: "100%", background: "#fff" }}
-                        onChange={(event, newValue) => {
-                          setSelectedTimeZone(newValue);
-                        }}
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            label="Time Zone*"
-                            variant="outlined"
-                          />
-                        )}
-                      />
-                    </div>
-                  </div>
+
                   <div className="col-sm-4">
                     <div className="mb-4">
                       <TextField

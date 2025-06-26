@@ -19,6 +19,7 @@ import {
   Card,
   CardContent,
 } from "@mui/material";
+import { v4 as uuidv4 } from "uuid";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -34,6 +35,17 @@ const ManageProfile = () => {
   const userId = JSON.parse(localStorage.getItem("userId"));
   const [btnLoading, setBtnLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [documentDetails, setDocumentDetails] = useState([
+    {
+      id: uuidv4(),
+      documentName: "",
+      documentNumber: "",
+      documentFile: null,
+      documentUrl: "",
+      startDate: null,
+      expiryDate: null,
+    },
+  ]);
   useEffect(() => {
     document.title = "Manage Profile || Officer Apps";
     window.scrollTo(0, 0);
@@ -65,35 +77,29 @@ const ManageProfile = () => {
       .then((data) => {
         ref.current.continuousStart();
         const officerData = data?.data?.data;
-        setDocuments({
-          license: {
-            file: null,
-            url: officerData?.drivingLicense
-              ? officerData?.drivingLicense?.path
-              : "",
-            expiry: officerData?.licenseExpiryDate
-              ? dayjs(officerData.licenseExpiryDate)
-              : null,
-          },
-          firearm: {
-            file: null,
-            url: officerData?.firearmPermit
-              ? officerData?.firearmPermit?.path
-              : "",
-            expiry: officerData?.permitExpiryDate
-              ? dayjs(officerData.permitExpiryDate)
-              : null,
-          },
-          guard: {
-            file: null,
-            url: officerData?.securityGuardCard
-              ? officerData?.securityGuardCard?.path
-              : "",
-            expiry: officerData?.cardExpiryDate
-              ? dayjs(officerData.cardExpiryDate)
-              : null,
-          },
-        });
+        setDocumentDetails(
+          officerData?.documentDetails?.length > 0
+            ? officerData?.documentDetails?.map((doc) => ({
+                id: uuidv4(),
+                documentName: doc.documentName || "",
+                documentNumber: doc.documentNumber || "",
+                documentFile: null,
+                documentUrl: doc.documentFile?.url || "",
+                startDate: doc.startDate ? dayjs(doc.startDate) : null,
+                expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
+              }))
+            : [
+                {
+                  id: uuidv4(),
+                  documentName: "",
+                  documentNumber: "",
+                  documentFile: null,
+                  documentUrl: "",
+                  startDate: null,
+                  expiryDate: null,
+                },
+              ]
+        );
 
         ref.current.complete();
       })
@@ -102,142 +108,77 @@ const ManageProfile = () => {
         ref.current.complete();
       });
   };
-  const [documents, setDocuments] = useState({
-    license: { file: null, url: "", expiry: null },
-    firearm: { file: null, url: "", expiry: null },
-    guard: { file: null, url: "", expiry: null },
-  });
-
-  const fileInputRefs = {
-    license: useRef(null),
-    firearm: useRef(null),
-    guard: useRef(null),
+  const removeDocument = (idToRemove) => {
+    setDocumentDetails((prev) => prev.filter((doc) => doc.id !== idToRemove));
   };
 
-  const handleUploadClick = (key) => {
-    fileInputRefs[key].current.click();
+  const handleInputChange = (id, key, value) => {
+    setDocumentDetails((prev) =>
+      prev.map((doc) => (doc.id === id ? { ...doc, [key]: value } : doc))
+    );
   };
 
-  const onDocChangeCapture = (e, key) => {
+  const handleFileChange = (e, id) => {
     const file = e.target.files[0];
     if (!file) return;
 
     const reader = new FileReader();
     reader.onloadend = (event) => {
-      setDocuments((prev) => ({
-        ...prev,
-        [key]: {
-          ...prev[key],
-          file,
-          url: event.target.result,
-        },
-      }));
+      setDocumentDetails((prev) =>
+        prev.map((doc) =>
+          doc.id === id
+            ? { ...doc, documentFile: file, documentUrl: event.target.result }
+            : doc
+        )
+      );
     };
 
     reader.readAsDataURL(file);
   };
-
-  const handleDateChange = (date, key) => {
-    setDocuments((prev) => ({
+  const addNewDocument = () => {
+    setDocumentDetails((prev) => [
       ...prev,
-      [key]: {
-        ...prev[key],
-        expiry: date,
+      {
+        id: uuidv4(),
+        documentName: "",
+        documentNumber: "",
+        documentFile: null,
+        documentUrl: "",
+        startDate: null,
+        expiryDate: null,
       },
-    }));
+    ]);
   };
-
-  const renderPreview = (file, url) => {
-    if (file) {
-      return (
-        <div
-          style={{
-            fontSize: 40,
-            textAlign: "center",
-            color: "#dc3545",
-            marginBottom: 10,
-          }}
-        >
-          <i className="far fa-file-pdf"></i>
-          <div style={{ fontSize: 14, color: "#333" }}>{file.name}</div>
-        </div>
-      );
-    } else if (url) {
-      return (
-        <div style={{ textAlign: "center", marginBottom: 10 }}>
-          <a
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-            className="text-decoration-none"
-            style={{ color: "#1976d2" }}
-          >
-            <i className="far fa-file-pdf" style={{ marginRight: 8 }}></i>
-            View Existing File
-          </a>
-        </div>
-      );
-    }
-
-    return null;
-  };
-
-  const docList = [
-    { key: "license", label: "Driving License" },
-    { key: "firearm", label: "Firearm Permit" },
-    { key: "guard", label: "Security Guard Card" },
-  ];
   const handleSubmit = (e) => {
     e.preventDefault();
     setBtnLoading(true);
-    if (!documents.license.file && !documents.license.url) {
-      toast.error("Driving License document is required.");
-      setBtnLoading(false);
-      return;
-    }
-    if (!documents.license.expiry) {
-      toast.error("Driving License expiry date is required.");
+    const isFormValid = documentDetails.every(
+      (doc) =>
+        doc.documentName.trim() &&
+        doc.documentNumber.trim() &&
+        (doc.documentFile || doc.documentUrl) &&
+        doc.startDate &&
+        doc.expiryDate
+    );
+
+    if (!isFormValid) {
+      toast.error("Please fill out all fields for each document.");
       setBtnLoading(false);
       return;
     }
 
-    if (!documents.firearm.file && !documents.firearm.url) {
-      toast.error("Firearm Permit document is required.");
-      setBtnLoading(false);
-      return;
-    }
-    if (!documents.firearm.expiry) {
-      toast.error("Firearm Permit expiry date is required.");
-      setBtnLoading(false);
-      return;
-    }
-
-    if (!documents.guard.file && !documents.guard.url) {
-      toast.error("Security Guard Card document is required.");
-      setBtnLoading(false);
-      return;
-    }
-    if (!documents.guard.expiry) {
-      toast.error("Security Guard Card expiry date is required.");
-      setBtnLoading(false);
-      return;
-    }
     const formData = new FormData();
 
-    if (documents.license.file) {
-      formData.append("drivingLicense", documents.license.file);
-    }
-    formData.append("licenseExpiryDate", documents.license.expiry);
+    documentDetails.forEach((doc) => {
+      formData.append("documentName[]", doc.documentName);
+      formData.append("documentNumber[]", doc.documentNumber);
+      formData.append("startDate[]", doc.startDate.toISOString());
+      formData.append("expiryDate[]", doc.expiryDate.toISOString());
 
-    if (documents.firearm.file) {
-      formData.append("firearmPermit", documents.firearm.file);
-    }
-    formData.append("permitExpiryDate", documents.firearm.expiry);
-
-    if (documents.guard.file) {
-      formData.append("securityGuardCard", documents.guard.file);
-    }
-    formData.append("cardExpiryDate", documents.guard.expiry);
+      if (doc.documentFile) {
+        formData.append("documentFile", doc.documentFile);
+      }
+    });
 
     DataService.updateOfficerById(userId, formData)
       .then(() => {
@@ -318,71 +259,162 @@ const ManageProfile = () => {
             </div>
             <hr />
             <h5>Manage Documents</h5>
-            <div className="row">
-              {docList.map(({ key, label }) => (
-                <div className="col-sm-4" key={key}>
+            <div className="row align-items-stretch g-4 mb-3">
+              {documentDetails.map((doc, index) => (
+                <div className="col-sm-4" key={doc.id}>
                   <Card
                     variant="outlined"
-                    style={{ padding: 8, marginBottom: 16 }}
+                    className="docInner"
+                    style={{ padding: 8 }}
                   >
+                    {index !== 0 && (
+                      <i
+                        className="fas fa-times"
+                        onClick={() => removeDocument(doc.id)}
+                      />
+                    )}
                     <CardContent>
                       <Typography
                         variant="h6"
                         gutterBottom
-                        sx={{ textAlign: "center" }}
+                        sx={{ textAlign: "left", marginBottom: "20px" }}
                       >
-                        {label}
+                        Document {index + 1}
                       </Typography>
-
+                      <div className="row">
+                        <div className="col-sm-6">
+                          <TextField
+                            label="Document Name*"
+                            fullWidth
+                            size="small"
+                            value={doc.documentName}
+                            onChange={(e) =>
+                              handleInputChange(
+                                doc.id,
+                                "documentName",
+                                e.target.value
+                              )
+                            }
+                            sx={{ mb: 2 }}
+                          />
+                        </div>
+                        <div className="col-sm-6">
+                          <TextField
+                            label="Document Number*"
+                            fullWidth
+                            size="small"
+                            value={doc.documentNumber}
+                            onChange={(e) =>
+                              handleInputChange(
+                                doc.id,
+                                "documentNumber",
+                                e.target.value
+                              )
+                            }
+                            sx={{ mb: 2 }}
+                          />
+                        </div>
+                      </div>
+                      <LocalizationProvider dateAdapter={AdapterDayjs}>
+                        <div className="row mb-3">
+                          <div className="col-sm-6">
+                            <DatePicker
+                              label="Start Date*"
+                              value={doc.startDate}
+                              onChange={(date) =>
+                                handleInputChange(doc.id, "startDate", date)
+                              }
+                              slotProps={{
+                                textField: {
+                                  fullWidth: true,
+                                  size: "small",
+                                },
+                              }}
+                            />
+                          </div>
+                          <div className="col-sm-6">
+                            <DatePicker
+                              label="Expiry Date*"
+                              value={doc.expiryDate}
+                              disablePast
+                              onChange={(date) =>
+                                handleInputChange(doc.id, "expiryDate", date)
+                              }
+                              slotProps={{
+                                textField: {
+                                  fullWidth: true,
+                                  size: "small",
+                                },
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </LocalizationProvider>
                       <input
                         type="file"
-                        ref={fileInputRefs[key]}
-                        onChange={(e) => onDocChangeCapture(e, key)}
-                        accept=".pdf"
+                        accept=".pdf,.doc,.docx,image/*"
                         style={{ display: "none" }}
+                        id={`file-input-${doc.id}`}
+                        onChange={(e) => handleFileChange(e, doc.id)}
                       />
-
-                      {renderPreview(documents[key].file, documents[key].url)}
-
-                      <Button
-                        variant="contained"
-                        onClick={() => handleUploadClick(key)}
-                        fullWidth
-                        sx={{ mb: 2 }}
-                      >
-                        Upload File
-                      </Button>
-                      <LocalizationProvider dateAdapter={AdapterDayjs}>
-                        <DatePicker
-                          label="Expiry Date"
-                          disablePast
-                          sx={{ width: "100%" }}
-                          value={documents[key].expiry}
-                          onChange={(date) => handleDateChange(date, key)}
-                          slotProps={{
-                            textField: {
-                              fullWidth: true,
-                              size: "small",
-                              sx: {
-                                fontSize: "0.875rem",
-                                "& .MuiInputBase-input": {
-                                  padding: "8px 10px",
-                                },
-                              },
-                            },
+                      {doc.documentFile ? (
+                        <div
+                          style={{
+                            fontSize: 40,
+                            textAlign: "center",
+                            color: "#dc3545",
+                            marginBottom: 10,
                           }}
-                          renderInput={(params) => (
-                            <TextField {...params} fullWidth size="small" />
-                          )}
-                        />
-                      </LocalizationProvider>
+                        >
+                          <i className="far fa-file-pdf"></i>
+                          <div style={{ fontSize: 14, color: "#333" }}>
+                            {doc.documentFile.name}
+                          </div>
+                        </div>
+                      ) : doc.documentUrl ? (
+                        <div style={{ textAlign: "center", marginBottom: 10 }}>
+                          <a
+                            href={doc.documentUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-decoration-none"
+                            style={{ color: "#1976d2" }}
+                          >
+                            <i
+                              className="far fa-file-pdf"
+                              style={{ marginRight: 8 }}
+                            ></i>
+                            View Existing File
+                          </a>
+                        </div>
+                      ) : null}
+
+                      <label
+                        className="d-block"
+                        htmlFor={`file-input-${doc.id}`}
+                      >
+                        <Button
+                          variant="contained"
+                          component="span"
+                          fullWidth
+                          sx={{ width: "100%" }}
+                        >
+                          Upload File
+                        </Button>
+                      </label>
                     </CardContent>
                   </Card>
                 </div>
               ))}
+              <div className="col-sm-4">
+                <div className="addMoreSec" onClick={addNewDocument}>
+                  <i className="fas fa-plus" />
+                  <p>Add Document</p>
+                </div>
+              </div>
             </div>
             <div className="row mb-2">
-              <div className="col-sm-12 d-flex justify-content-center align-items-center">
+              <div className="col-sm-12 d-flex justify-content-end align-items-center">
                 <button
                   className="btn btn-primary"
                   disabled={btnLoading}
