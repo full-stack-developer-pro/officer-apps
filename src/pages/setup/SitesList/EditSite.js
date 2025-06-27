@@ -34,13 +34,13 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
   const [fieldInspectionE, setFieldInspectionE] = useState(false);
   const [tourStopScanEmail, setTourStopScanEmail] = useState(false);
   const [tourExceptionEmail, setTourExceptionEmail] = useState(false);
-  const [selectedIncidentType, setSelectedIncidentType] = useState("");
-  const [selectedObserVationType, setSelectedObserVationType] = useState("");
-  const [selectedMaintenanceType, setSelectedMaintenanceType] = useState("");
-  const [selectedParkingType, setSelectedParkingType] = useState("");
-  const [selectedEquipmentType, setSelectedEquipmentType] = useState("");
-  const [timeSendDaily, setTimeSendDaily] = useState("");
-  const [selectedVisitorIDType, setSelectedVisitorIDType] = useState("");
+  const [selectedIncidentType, setSelectedIncidentType] = useState(null);
+  const [selectedObserVationType, setSelectedObserVationType] = useState(null);
+  const [selectedMaintenanceType, setSelectedMaintenanceType] = useState(null);
+  const [selectedParkingType, setSelectedParkingType] = useState(null);
+  const [selectedEquipmentType, setSelectedEquipmentType] = useState(null);
+  const [timeSendDaily, setTimeSendDaily] = useState(null);
+  const [selectedVisitorIDType, setSelectedVisitorIDType] = useState(null);
   const [landlineOnly, setLandlineOnly] = useState(false);
   const [phoneLandLineOne, setPhoneLandLineOne] = useState("");
   const [phoneLandLineTwo, setPhoneLandLineTwo] = useState("");
@@ -191,13 +191,13 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         setFieldInspectionE(siteData?.fieldInspectionEditable);
         setTourStopScanEmail(siteData?.tourStopScansEmail);
         setTourExceptionEmail(siteData?.tourException);
-        setSelectedIncidentType(siteData?.incidentTypeListId);
-        setSelectedObserVationType(siteData?.observationTypeListId);
-        setSelectedMaintenanceType(siteData?.maintenanceTypeListId);
-        setSelectedParkingType(siteData?.parkingViolationTypeListId);
-        setSelectedEquipmentType(siteData?.equipmentTypeListId);
-        setTimeSendDaily(siteData?.tourStopTimeToSendDaily);
-        setSelectedVisitorIDType(siteData?.visitorIdTypeListId);
+        setSelectedIncidentType(siteData?.incidentTypeListId || null);
+        setSelectedObserVationType(siteData?.observationTypeListId || null);
+        setSelectedMaintenanceType(siteData?.maintenanceTypeListId || null);
+        setSelectedParkingType(siteData?.parkingViolationTypeListId || null);
+        setSelectedEquipmentType(siteData?.equipmentTypeListId || null);
+        setTimeSendDaily(siteData?.tourStopTimeToSendDaily || null);
+        setSelectedVisitorIDType(siteData?.visitorIdTypeListId || null);
         setLandlineOnly(siteData?.landlineOnly);
         setTourTrackerScan(siteData?.checkTourTrackerScanActivity);
         setMinuteChecks(siteData?.scansCheckInterval);
@@ -261,9 +261,9 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
       clientId: selectedClientId,
       siteName: siteName,
       emailSendingDuration: reportDuration,
-      reportingEnabled: reportingEnable ? true : false,
-      tourTrackingEnabled: tourTracking ? true : false,
-      HIPAACompliant: hipaaComplaint ? true : false,
+      reportingEnabled: true,
+      tourTrackingEnabled: true,
+      HIPAACompliant: true,
       checkForClockIn: checkForClockIn ? true : false,
       clockInWindowAfter: Number(afterStartTime),
       clockInWindowBefore: Number(beforeStartTime),
@@ -276,13 +276,13 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
       fieldInspectionEditable: fieldInspectionEditable,
       tourStopScansEmail: tourStopScanEmail ? true : false,
       tourException: tourExceptionEmail ? true : false,
-      incidentTypeListId: selectedIncidentType,
-      observationTypeListId: selectedObserVationType,
-      maintenanceTypeListId: selectedMaintenanceType,
-      parkingViolationTypeListId: selectedParkingType,
-      equipmentTypeListId: selectedEquipmentType,
-      tourStopTimeToSendDaily: timeSendDaily,
-      visitorIdTypeListId: selectedVisitorIDType,
+      incidentTypeListId: selectedIncidentType || null,
+      observationTypeListId: selectedObserVationType || null,
+      maintenanceTypeListId: selectedMaintenanceType || null,
+      parkingViolationTypeListId: selectedParkingType || null,
+      equipmentTypeListId: selectedEquipmentType || null,
+      tourStopTimeToSendDaily: timeSendDaily || null,
+      visitorIdTypeListId: selectedVisitorIDType || null,
       checkForClockOut: checkForClockOut ? true : false,
       clockOutWindowBefore: minuteEndTime,
       clockOutWindowAfter: afterEndTime,
@@ -405,7 +405,10 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
   //     });
   // };
 
-  const [center, setCenter] = useState();
+  const [center, setCenter] = useState({
+    lat: 39.8283,
+    lng: -98.5795,
+  });
   const [geofence, setGeofence] = useState({ center: null, radius: 0 });
   const inputRef = useRef(null);
   const [isMapVisible, setIsMapVisible] = useState(false);
@@ -564,7 +567,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
               </div>
             </div>
             <div className="Site_second_inner">
-              <div className="label_main">
+              {/* <div className="label_main">
                 <div className="left-side-label">
                   <label>Reporting Enabled</label>
                 </div>
@@ -587,10 +590,10 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                     onChange={(e) => setTourTracking(e.target.checked)}
                   />
                 </div>
-              </div>
+              </div> */}
             </div>
             <div className="Site_third_inner">
-              <div className="label_main">
+              {/* <div className="label_main">
                 <div className="left-side-label">
                   <label>HIPAA Compliant</label>
                 </div>
@@ -601,7 +604,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                     onChange={(e) => setHipaaComplaint(e.target.checked)}
                   />
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
 

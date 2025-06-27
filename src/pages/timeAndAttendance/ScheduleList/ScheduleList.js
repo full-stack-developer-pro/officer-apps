@@ -24,6 +24,8 @@ const ScheduleList = () => {
   const [scheduled, setScheduled] = useState([]);
   const [events, setEvents] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [selectedEvent, setSelectedEvent] = useState(null);
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
@@ -54,10 +56,16 @@ const ScheduleList = () => {
     }));
   };
 
+  const handleEventClick = (event) => {
+    setSelectedEvent(event); // store clicked event
+  };
+
   useEffect(() => {
     document.title = "Schedule";
   }, []);
   useEffect(() => {
+    if (!filterRef.current) return;
+
     if (isFilterVisible) {
       const scrollHeight = filterRef.current.scrollHeight;
       filterRef.current.style.height = `${scrollHeight}px`;
@@ -77,27 +85,62 @@ const ScheduleList = () => {
   }, []);
 
   useEffect(() => {
-    const formattedEvents = scheduled?.flatMap((item) =>
-      item.dates.map((dateItem) => {
-        const startDateTime = moment(
-          `${dateItem.date} ${dateItem.startTime}`,
-          "DD/MM/YYYY HH:mm"
-        ).toDate();
-        const endDateTime = moment(
-          `${dateItem.date} ${dateItem.endTime}`,
-          "DD/MM/YYYY HH:mm"
-        ).toDate();
-        return {
-          // title: `Schedule for ${item.officerId.firstName}`,
-          title: `Schedule for ${item?.officerId?.firstName},\n${item?.officerId?.emailAddress},\n${item?.officerId?.phoneNumber}`,
-          start: startDateTime,
-          end: endDateTime,
-          allDay: false,
-          resourceId: item._id,
-        };
-      })
+    // const formattedEvents = scheduled?.flatMap((item) =>
+    //   item.dates.map((dateItem) => {
+    //     const startDateTime = moment(
+    //       `${dateItem.date} ${dateItem.startTime}`,
+    //       "DD/MM/YYYY HH:mm"
+    //     ).toDate();
+    //     const endDateTime = moment(
+    //       `${dateItem.date} ${dateItem.endTime}`,
+    //       "DD/MM/YYYY HH:mm"
+    //     ).toDate();
+    //     return {
+
+    //       title: `Schedule for ${item?.officerId?.firstName},\n${item?.officerId?.emailAddress},\n${item?.officerId?.phoneNumber}`,
+    //       start: startDateTime,
+    //       end: endDateTime,
+    //       allDay: false,
+    //       resourceId: item._id,
+    //     };
+    //   })
+    // );
+const formattedEvents = scheduled.flatMap((item) =>
+  item.dates.map((dateItem) => {
+    // Step 1: Parse base date
+    const baseDate = moment(dateItem.date);
+
+    // Step 2: Combine with start time
+    const start = moment(
+      `${baseDate.format("YYYY-MM-DD")} ${dateItem.startTime}`,
+      "YYYY-MM-DD hh:mm A"
     );
-    setEvents(formattedEvents);
+
+    // Step 3: Combine with end time
+    let end = moment(
+      `${baseDate.format("YYYY-MM-DD")} ${dateItem.endTime}`,
+      "YYYY-MM-DD hh:mm A"
+    );
+
+    // Step 4: If end is earlier than start, it means shift ends next day
+    if (end.isSameOrBefore(start)) {
+      end.add(1, "day");
+    }
+
+    return {
+      title: `Officer: ${item?.officerId?.firstName} | Site: ${item?.siteId?.siteName}`,
+      start: start.toDate(),
+      end: end.toDate(),
+      allDay: false,
+      resourceId: item._id,
+    };
+  })
+);
+
+setEvents(formattedEvents);
+console.log(formattedEvents)
+
+
   }, [scheduled]);
 
   return (
@@ -114,9 +157,6 @@ const ScheduleList = () => {
             <div className="top-bar-sec-flex">
               <div className="schedule-sec-top-bar">
                 <h1>Schedule</h1>
-                <p>
-                  Display Timezone: <b>{timezone}</b>
-                </p>
               </div>
               <div className="top-bar-schedule-sec">
                 <label>Show open shifts only</label>
@@ -139,7 +179,7 @@ const ScheduleList = () => {
                 </button>
               </div>
             </div>
-            <div
+            {/* <div
               ref={filterRef}
               className={`${
                 isFilterVisible ? "" : "activated"
@@ -361,7 +401,7 @@ const ScheduleList = () => {
                   </div>
                 </div>
               )}
-            </div>
+            </div> */}
           </div>
           <div className="middle-sec-home">
             <Calendar
@@ -371,17 +411,57 @@ const ScheduleList = () => {
               startAccessor="start"
               endAccessor="end"
               defaultView="week"
-              defaultDate={new Date(2024, 7, 24)}
+              defaultDate={new Date()}
               style={{ height: 500 }}
               view={view}
               date={date}
               onNavigate={(newDate) => setDate(newDate)}
               onView={(newView) => setView(newView)}
               views={["month", "week", "day", "agenda"]}
+              onSelectEvent={(event) => handleEventClick(event)}
             />
           </div>
         </div>
       </div>
+      {selectedEvent && (
+        <div className="popupOuter">
+          <div className="popupInner">
+            <i
+              className="fas fa-times"
+              onClick={() => setSelectedEvent(null)}
+            />
+            <div className="popupHeader">
+              <h3>Shift Details</h3>
+            </div>
+            <div className="popupBody py-4">
+              <h5 className="text-center mb-3 fw-bold">
+                {selectedEvent.title}
+              </h5>
+              <table className="table table-bordered mb-0">
+                <tbody>
+                  <tr>
+                    <td>
+                      {" "}
+                      <h6 className="mb-0">
+                        Shift Start: {moment(selectedEvent.start).format("LLL")}
+                      </h6>
+                    </td>
+                    <td className="text-end">
+                      <h6 className="mb-0">
+                        Shift End: {moment(selectedEvent.end).format("LLL")}
+                      </h6>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div className="popupFooter d-flex justify-content-end">
+              <button className="btn btn-danger">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {addClientPop && <AddSchedule setAddClientPop={setAddClientPop} />}
     </>

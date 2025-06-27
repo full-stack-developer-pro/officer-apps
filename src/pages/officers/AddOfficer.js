@@ -144,16 +144,16 @@ const AddOfficer = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setBtnLoading(true);
-    if (!firstName) {
-      toast.error("First Name is Required.");
-      setBtnLoading(false);
-      return;
-    }
-    if (!lastName) {
-      toast.error("Last Name is Required.");
-      setBtnLoading(false);
-      return;
-    }
+    // if (!firstName) {
+    //   toast.error("First Name is Required.");
+    //   setBtnLoading(false);
+    //   return;
+    // }
+    // if (!lastName) {
+    //   toast.error("Last Name is Required.");
+    //   setBtnLoading(false);
+    //   return;
+    // }
 
     if (!userName) {
       toast.error("User Name is Required.");
@@ -170,51 +170,51 @@ const AddOfficer = () => {
       setBtnLoading(false);
       return;
     }
-    if (overTimeWeeklyDis && !overTimeWeeklyVal) {
-      toast.error(
-        "Weekly Paid Value is Required when Overtime Paid Weekly is checked."
-      );
-      setBtnLoading(false);
-      return;
-    }
-    if (overTimeDailyDis && !overTimeDailyVal) {
-      toast.error(
-        "Overtime Paid Daily Value is Required when Overtime Paid Daily is checked."
-      );
-      setBtnLoading(false);
-      return;
-    }
-    if (overTimeDailyTwoDis && !overTimeDailyTwoVal) {
-      toast.error(
-        "Overtime2 Paid Daily Value is Required when Overtime2 Paid Daily is checked."
-      );
-      setBtnLoading(false);
-      return;
-    }
+    // if (overTimeWeeklyDis && !overTimeWeeklyVal) {
+    //   toast.error(
+    //     "Weekly Paid Value is Required when Overtime Paid Weekly is checked."
+    //   );
+    //   setBtnLoading(false);
+    //   return;
+    // }
+    // if (overTimeDailyDis && !overTimeDailyVal) {
+    //   toast.error(
+    //     "Overtime Paid Daily Value is Required when Overtime Paid Daily is checked."
+    //   );
+    //   setBtnLoading(false);
+    //   return;
+    // }
+    // if (overTimeDailyTwoDis && !overTimeDailyTwoVal) {
+    //   toast.error(
+    //     "Overtime2 Paid Daily Value is Required when Overtime2 Paid Daily is checked."
+    //   );
+    //   setBtnLoading(false);
+    //   return;
+    // }
     if (password !== confPassword) {
       toast.error("Passwords should be matched.");
       setBtnLoading(false);
       return;
     }
-    if (isSuper && selectedSites?.length < 1) {
-      toast.error("Please Choose Site(s) if you checked Is Supervisor");
-      setBtnLoading(false);
-      return;
-    }
-    const isFormValid = documentDetails.every(
-      (doc) =>
-        doc.documentName.trim() &&
-        doc.documentNumber.trim() &&
-        doc.documentFile &&
-        doc.startDate &&
-        doc.expiryDate
-    );
+    // if (isSuper && selectedSites?.length < 1) {
+    //   toast.error("Please Choose Site(s) if you checked Is Supervisor");
+    //   setBtnLoading(false);
+    //   return;
+    // }
+    // const isFormValid = documentDetails.every(
+    //   (doc) =>
+    //     doc.documentName.trim() &&
+    //     doc.documentNumber.trim() &&
+    //     doc.documentFile &&
+    //     doc.startDate &&
+    //     doc.expiryDate
+    // );
 
-    if (!isFormValid) {
-      toast.error("Please fill out all fields for each document.");
-      setBtnLoading(false);
-      return;
-    }
+    // if (!isFormValid) {
+    //   toast.error("Please fill out all fields for each document.");
+    //   setBtnLoading(false);
+    //   return;
+    // }
     const formData = new FormData();
     formData.append("firstName", firstName);
     formData.append("lastName", lastName);
@@ -390,7 +390,7 @@ const AddOfficer = () => {
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
-                            label="First Name*"
+                            label="First Name"
                             variant="outlined"
                             fullWidth
                             type="text"
@@ -403,7 +403,7 @@ const AddOfficer = () => {
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
-                            label="Last Name*"
+                            label="Last Name"
                             variant="outlined"
                             fullWidth
                             type="text"
@@ -416,7 +416,7 @@ const AddOfficer = () => {
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
-                            label="Email*"
+                            label="Email"
                             variant="outlined"
                             fullWidth
                             type="email"
@@ -429,7 +429,7 @@ const AddOfficer = () => {
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
-                            label="Phone Number*"
+                            label="Phone Number"
                             variant="outlined"
                             fullWidth
                             type="text"
@@ -442,7 +442,7 @@ const AddOfficer = () => {
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
-                            label="Employee ID*"
+                            label="Employee ID"
                             variant="outlined"
                             fullWidth
                             type="text"
@@ -506,7 +506,7 @@ const AddOfficer = () => {
                             renderInput={(params) => (
                               <TextField
                                 {...params}
-                                label="Branch*"
+                                label="Branch"
                                 variant="outlined"
                               />
                             )}
@@ -520,7 +520,7 @@ const AddOfficer = () => {
                   <div className="col-sm-4">
                     <div className="mb-4">
                       <TextField
-                        label="Address1*"
+                        label="Address1"
                         variant="outlined"
                         fullWidth
                         type="text"
@@ -546,7 +546,7 @@ const AddOfficer = () => {
                   <div className="col-sm-4">
                     <div className="mb-4">
                       <TextField
-                        label="City*"
+                        label="City"
                         variant="outlined"
                         fullWidth
                         type="text"
@@ -559,7 +559,7 @@ const AddOfficer = () => {
                   <div className="col-sm-4">
                     <div className="mb-4">
                       <TextField
-                        label="State / Province / Region*"
+                        label="State / Province / Region"
                         variant="outlined"
                         fullWidth
                         type="text"
@@ -584,7 +584,7 @@ const AddOfficer = () => {
                         renderInput={(params) => (
                           <TextField
                             {...params}
-                            label="Country*"
+                            label="Country"
                             variant="outlined"
                           />
                         )}
@@ -594,7 +594,7 @@ const AddOfficer = () => {
                   <div className="col-sm-4">
                     <div className="mb-4">
                       <TextField
-                        label="Postal Code*"
+                        label="Postal Code"
                         variant="outlined"
                         fullWidth
                         type="text"
@@ -630,7 +630,7 @@ const AddOfficer = () => {
                           <div className="row">
                             <div className="col-sm-6">
                               <TextField
-                                label="Document Name*"
+                                label="Document Name"
                                 fullWidth
                                 size="small"
                                 value={doc.documentName}
@@ -646,7 +646,7 @@ const AddOfficer = () => {
                             </div>
                             <div className="col-sm-6">
                               <TextField
-                                label="Document Number*"
+                                label="Document Number"
                                 fullWidth
                                 size="small"
                                 value={doc.documentNumber}
@@ -665,7 +665,7 @@ const AddOfficer = () => {
                             <div className="row mb-3">
                               <div className="col-sm-6">
                                 <DatePicker
-                                  label="Start Date*"
+                                  label="Start Date"
                                   value={doc.startDate}
                                   onChange={(date) =>
                                     handleInputChange(doc.id, "startDate", date)
@@ -680,7 +680,7 @@ const AddOfficer = () => {
                               </div>
                               <div className="col-sm-6">
                                 <DatePicker
-                                  label="Expiry Date*"
+                                  label="Expiry Date"
                                   value={doc.expiryDate}
                                   disablePast
                                   onChange={(date) =>
@@ -756,7 +756,7 @@ const AddOfficer = () => {
                             onChange={(e) => setPermission(e.target.checked)}
                           />
                         }
-                        label="Apply Permission for Officer to Access Customer Portal*"
+                        label="Apply Permission for Officer to Access Customer Portal"
                       />
                     </div>
                     <div className="mb-4">
@@ -767,7 +767,7 @@ const AddOfficer = () => {
                             onChange={(e) => setIsSuper(e.target.checked)}
                           />
                         }
-                        label="Is supervisor*"
+                        label="Is supervisor"
                       />
                     </div>
                   </div>
@@ -845,7 +845,7 @@ const AddOfficer = () => {
                   <div className="col-sm-4">
                     <div className="mb-4">
                       <TextField
-                        label="Payroll Employee Number*"
+                        label="Payroll Employee Number"
                         variant="outlined"
                         fullWidth
                         type="text"
@@ -871,7 +871,7 @@ const AddOfficer = () => {
                     <div className="col-sm-2">
                       <div className="mb-0">
                         <TextField
-                          label="Hours*"
+                          label="Hours"
                           variant="outlined"
                           fullWidth
                           type="number"
@@ -907,7 +907,7 @@ const AddOfficer = () => {
                     <div className="col-sm-2">
                       <div className="mb-0">
                         <TextField
-                          label="Hours*"
+                          label="Hours"
                           variant="outlined"
                           fullWidth
                           disabled={!overTimeWeeklyDis}
@@ -944,7 +944,7 @@ const AddOfficer = () => {
                     <div className="col-sm-2">
                       <div className="mb-0">
                         <TextField
-                          label="Hours*"
+                          label="Hours"
                           variant="outlined"
                           fullWidth
                           disabled={!overTimeDailyDis}
@@ -981,7 +981,7 @@ const AddOfficer = () => {
                     <div className="col-sm-2">
                       <div className="mb-0">
                         <TextField
-                          label="Hours*"
+                          label="Hours"
                           variant="outlined"
                           fullWidth
                           disabled={!overTimeDailyTwoDis}

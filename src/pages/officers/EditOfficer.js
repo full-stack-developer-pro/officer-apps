@@ -220,48 +220,48 @@ const EditOfficer = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setBtnLoading(true);
-    if (!firstName) {
-      toast.error("First Name is Required.");
-      setBtnLoading(false);
-      return;
-    }
-    if (!lastName) {
-      toast.error("Last Name is Required.");
-      setBtnLoading(false);
-      return;
-    }
+    // if (!firstName) {
+    //   toast.error("First Name is Required.");
+    //   setBtnLoading(false);
+    //   return;
+    // }
+    // if (!lastName) {
+    //   toast.error("Last Name is Required.");
+    //   setBtnLoading(false);
+    //   return;
+    // }
 
     if (!userName) {
       toast.error("User Name is Required.");
       setBtnLoading(false);
       return;
     }
-    if (overTimeWeeklyDis && !overTimeWeeklyVal) {
-      toast.error(
-        "Weekly Paid Value is Required when Overtime Paid Weekly is checked."
-      );
-      setBtnLoading(false);
-      return;
-    }
-    if (overTimeDailyDis && !overTimeDailyVal) {
-      toast.error(
-        "Overtime Paid Daily Value is Required when Overtime Paid Daily is checked."
-      );
-      setBtnLoading(false);
-      return;
-    }
-    if (overTimeDailyTwoDis && !overTimeDailyTwoVal) {
-      toast.error(
-        "Overtime2 Paid Daily Value is Required when Overtime2 Paid Daily is checked."
-      );
-      setBtnLoading(false);
-      return;
-    }
-    if (isSuper && selectedSites?.length < 1) {
-      toast.error("Please Choose Site(s) if you checked Is Supervisor");
-      setBtnLoading(false);
-      return;
-    }
+    // if (overTimeWeeklyDis && !overTimeWeeklyVal) {
+    //   toast.error(
+    //     "Weekly Paid Value is Required when Overtime Paid Weekly is checked."
+    //   );
+    //   setBtnLoading(false);
+    //   return;
+    // }
+    // if (overTimeDailyDis && !overTimeDailyVal) {
+    //   toast.error(
+    //     "Overtime Paid Daily Value is Required when Overtime Paid Daily is checked."
+    //   );
+    //   setBtnLoading(false);
+    //   return;
+    // }
+    // if (overTimeDailyTwoDis && !overTimeDailyTwoVal) {
+    //   toast.error(
+    //     "Overtime2 Paid Daily Value is Required when Overtime2 Paid Daily is checked."
+    //   );
+    //   setBtnLoading(false);
+    //   return;
+    // }
+    // if (isSuper && selectedSites?.length < 1) {
+    //   toast.error("Please Choose Site(s) if you checked Is Supervisor");
+    //   setBtnLoading(false);
+    //   return;
+    // }
     const isFormValid = documentDetails.every(
       (doc) =>
         doc.documentName.trim() &&
@@ -277,33 +277,6 @@ const EditOfficer = () => {
       return;
     }
 
-    // const data = {
-    //   firstName: firstName,
-    //   lastName: lastName,
-    //   employeeNumber: empId,
-    //   isSupervisor: isSuper,
-    //   emailAddress: email,
-    //   phoneNumber: phoneNumber,
-    //   address1: addressOne,
-    //   address2: addressTwo,
-    //   city: city,
-    //   state: addState,
-    //   postalCode: postalCode,
-    //   country: countryName,
-    //   userName: userName,
-    //   assignSiteIds: selectedSites,
-    //   payrollEmployeeNumber: empNumber,
-    //   overtimePaidWeekly: overTimeWeeklyDis,
-    //   overtimeWeeklyAfterHrs: overTimeWeeklyVal,
-    //   overtimePaidDaily: overTimeDailyDis,
-    //   overtimeDailyAfterHrs: overTimeDailyVal,
-    //   overtime2PaidDaily: overTimeDailyTwoDis,
-    //   overtime2DailyAfterHrs: overTimeDailyTwoVal,
-    //   payRate: regularRate,
-    //   payRateOvertime: overTimeRate,
-    //   payRateOvertime2: overTimeTwoRate,
-    //   clientId: userID,
-    // };
     const formData = new FormData();
     formData.append("firstName", firstName);
     formData.append("lastName", lastName);
@@ -329,8 +302,6 @@ const EditOfficer = () => {
     formData.append("payRateOvertime", overTimeRate || "");
     formData.append("payRateOvertime2", overTimeTwoRate || "");
     formData.append("clientId", userID);
-
-    // Site IDs - convert array to JSON string
     (selectedSites || []).forEach((siteId, index) => {
       formData.append(`assignSiteIds[${index}]`, siteId);
     });
@@ -473,7 +444,7 @@ const EditOfficer = () => {
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
-                            label="First Name*"
+                            label="First Name"
                             variant="outlined"
                             fullWidth
                             type="text"
@@ -486,7 +457,7 @@ const EditOfficer = () => {
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
-                            label="Last Name*"
+                            label="Last Name"
                             variant="outlined"
                             fullWidth
                             type="text"
@@ -499,7 +470,7 @@ const EditOfficer = () => {
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
-                            label="Email*"
+                            label="Email"
                             variant="outlined"
                             fullWidth
                             type="email"
@@ -512,7 +483,7 @@ const EditOfficer = () => {
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
-                            label="Phone Number*"
+                            label="Phone Number"
                             variant="outlined"
                             fullWidth
                             type="text"
@@ -525,7 +496,7 @@ const EditOfficer = () => {
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
-                            label="Employee ID*"
+                            label="Employee ID"
                             variant="outlined"
                             fullWidth
                             type="text"
@@ -551,7 +522,7 @@ const EditOfficer = () => {
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
-                            label="Address1*"
+                            label="Address1"
                             variant="outlined"
                             fullWidth
                             type="text"
@@ -577,7 +548,7 @@ const EditOfficer = () => {
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
-                            label="City*"
+                            label="City"
                             variant="outlined"
                             fullWidth
                             type="text"
@@ -590,7 +561,7 @@ const EditOfficer = () => {
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
-                            label="State / Province / Region*"
+                            label="State / Province / Region"
                             variant="outlined"
                             fullWidth
                             type="text"
@@ -625,7 +596,7 @@ const EditOfficer = () => {
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
-                            label="Postal Code*"
+                            label="Postal Code"
                             variant="outlined"
                             fullWidth
                             type="text"
@@ -650,7 +621,7 @@ const EditOfficer = () => {
                             renderInput={(params) => (
                               <TextField
                                 {...params}
-                                label="Branch*"
+                                label="Branch"
                                 variant="outlined"
                               />
                             )}
@@ -685,7 +656,7 @@ const EditOfficer = () => {
                           <div className="row">
                             <div className="col-sm-6">
                               <TextField
-                                label="Document Name*"
+                                label="Document Name"
                                 fullWidth
                                 size="small"
                                 value={doc.documentName}
@@ -701,7 +672,7 @@ const EditOfficer = () => {
                             </div>
                             <div className="col-sm-6">
                               <TextField
-                                label="Document Number*"
+                                label="Document Number"
                                 fullWidth
                                 size="small"
                                 value={doc.documentNumber}
@@ -720,7 +691,7 @@ const EditOfficer = () => {
                             <div className="row mb-3">
                               <div className="col-sm-6">
                                 <DatePicker
-                                  label="Start Date*"
+                                  label="Start Date"
                                   value={doc.startDate}
                                   onChange={(date) =>
                                     handleInputChange(doc.id, "startDate", date)
@@ -735,7 +706,7 @@ const EditOfficer = () => {
                               </div>
                               <div className="col-sm-6">
                                 <DatePicker
-                                  label="Expiry Date*"
+                                  label="Expiry Date"
                                   value={doc.expiryDate}
                                   disablePast
                                   onChange={(date) =>
@@ -822,91 +793,91 @@ const EditOfficer = () => {
                   </div>
                 </div>
                 <div className="row">
-                                  <div className="col-sm-4">
-                                    <div className="mb-0">
-                                      <FormControlLabel
-                                        control={
-                                          <Checkbox
-                                            checked={permission}
-                                            onChange={(e) => setPermission(e.target.checked)}
-                                          />
-                                        }
-                                        label="Apply Permission for Officer to Access Customer Portal*"
-                                      />
-                                    </div>
-                                    <div className="mb-4">
-                                      <FormControlLabel
-                                        control={
-                                          <Checkbox
-                                            checked={isSuper}
-                                            onChange={(e) => setIsSuper(e.target.checked)}
-                                          />
-                                        }
-                                        label="Is supervisor*"
-                                      />
-                                    </div>
-                                  </div>
-                                  <div className="col-sm-12">
-                                    {isSuper &&
-                                      (allSites?.length > 0 ? (
-                                        <div className="tableScroller">
-                                          <h5 className="colorHeadFive mb-2">
-                                            Supervisor Site Assignment
-                                          </h5>
-                                          <table className="table table-striped">
-                                            <thead style={{ whiteSpace: "nowrap" }}>
-                                              <tr>
-                                                <th scope="col">Assigned</th>
-                                                <th scope="col">Site Name</th>
-                                              </tr>
-                                            </thead>
-                                            <tbody style={{ whiteSpace: "nowrap" }}>
-                                              {allSites &&
-                                                allSites?.length > 0 &&
-                                                allSites?.map((item, i) => (
-                                                  <>
-                                                    <tr key={i}>
-                                                      <td>
-                                                        <FormControlLabel
-                                                          control={
-                                                            <Checkbox
-                                                              sx={{
-                                                                padding: "0px 0px 0px 15px",
-                                                              }}
-                                                              checked={selectedSites?.includes(
-                                                                item?._id
-                                                              )}
-                                                              onChange={() =>
-                                                                handleCheckboxChange(item._id)
-                                                              }
-                                                            />
-                                                          }
-                                                          // label="Is supervisor*"
-                                                        />
-                                                      </td>
-                                                      <td>
-                                                        <p className="tData">
-                                                          {item?.siteName}
-                                                        </p>
-                                                      </td>
-                                                    </tr>
-                                                  </>
-                                                ))}
-                                            </tbody>
-                                          </table>
-                                        </div>
-                                      ) : (
-                                        <div className="text-center mt-4">
-                                          <img
-                                            src={NotFound}
-                                            alt="noData"
-                                            className="noData mb-2"
-                                          />
-                                          <p className="m-0">No Sites Found.</p>
-                                        </div>
-                                      ))}
-                                  </div>
-                                </div>
+                  <div className="col-sm-4">
+                    <div className="mb-0">
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={permission}
+                            onChange={(e) => setPermission(e.target.checked)}
+                          />
+                        }
+                        label="Apply Permission for Officer to Access Customer Portal"
+                      />
+                    </div>
+                    <div className="mb-4">
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={isSuper}
+                            onChange={(e) => setIsSuper(e.target.checked)}
+                          />
+                        }
+                        label="Is supervisor"
+                      />
+                    </div>
+                  </div>
+                  <div className="col-sm-12">
+                    {isSuper &&
+                      (allSites?.length > 0 ? (
+                        <div className="tableScroller">
+                          <h5 className="colorHeadFive mb-2">
+                            Supervisor Site Assignment
+                          </h5>
+                          <table className="table table-striped">
+                            <thead style={{ whiteSpace: "nowrap" }}>
+                              <tr>
+                                <th scope="col">Assigned</th>
+                                <th scope="col">Site Name</th>
+                              </tr>
+                            </thead>
+                            <tbody style={{ whiteSpace: "nowrap" }}>
+                              {allSites &&
+                                allSites?.length > 0 &&
+                                allSites?.map((item, i) => (
+                                  <>
+                                    <tr key={i}>
+                                      <td>
+                                        <FormControlLabel
+                                          control={
+                                            <Checkbox
+                                              sx={{
+                                                padding: "0px 0px 0px 15px",
+                                              }}
+                                              checked={selectedSites?.includes(
+                                                item?._id
+                                              )}
+                                              onChange={() =>
+                                                handleCheckboxChange(item._id)
+                                              }
+                                            />
+                                          }
+                                          // label="Is supervisor*"
+                                        />
+                                      </td>
+                                      <td>
+                                        <p className="tData">
+                                          {item?.siteName}
+                                        </p>
+                                      </td>
+                                    </tr>
+                                  </>
+                                ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ) : (
+                        <div className="text-center mt-4">
+                          <img
+                            src={NotFound}
+                            alt="noData"
+                            className="noData mb-2"
+                          />
+                          <p className="m-0">No Sites Found.</p>
+                        </div>
+                      ))}
+                  </div>
+                </div>
               </div>
             )}
             {selectedTab === "payroll" && (
@@ -920,7 +891,7 @@ const EditOfficer = () => {
                   <div className="col-sm-4">
                     <div className="mb-4">
                       <TextField
-                        label="Payroll Employee Number*"
+                        label="Payroll Employee Number"
                         variant="outlined"
                         fullWidth
                         type="text"
@@ -946,7 +917,7 @@ const EditOfficer = () => {
                     <div className="col-sm-2">
                       <div className="mb-0">
                         <TextField
-                          label="Hours*"
+                          label="Hours"
                           variant="outlined"
                           fullWidth
                           type="number"
@@ -982,7 +953,7 @@ const EditOfficer = () => {
                     <div className="col-sm-2">
                       <div className="mb-0">
                         <TextField
-                          label="Hours*"
+                          label="Hours"
                           variant="outlined"
                           fullWidth
                           disabled={!overTimeWeeklyDis}
@@ -1019,7 +990,7 @@ const EditOfficer = () => {
                     <div className="col-sm-2">
                       <div className="mb-0">
                         <TextField
-                          label="Hours*"
+                          label="Hours"
                           variant="outlined"
                           fullWidth
                           disabled={!overTimeDailyDis}
@@ -1056,7 +1027,7 @@ const EditOfficer = () => {
                     <div className="col-sm-2">
                       <div className="mb-0">
                         <TextField
-                          label="Hours*"
+                          label="Hours"
                           variant="outlined"
                           fullWidth
                           disabled={!overTimeDailyTwoDis}

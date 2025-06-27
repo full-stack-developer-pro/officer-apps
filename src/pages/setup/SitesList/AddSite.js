@@ -35,13 +35,13 @@ const AddSite = ({ setAddSitePopUp }) => {
   const [fieldInspectionE, setFieldInspectionE] = useState(false);
   const [tourStopScanEmail, setTourStopScanEmail] = useState(false);
   const [tourExceptionEmail, setTourExceptionEmail] = useState(false);
-  const [selectedIncidentType, setSelectedIncidentType] = useState("");
-  const [selectedObserVationType, setSelectedObserVationType] = useState("");
-  const [selectedMaintenanceType, setSelectedMaintenanceType] = useState("");
-  const [selectedParkingType, setSelectedParkingType] = useState("");
-  const [selectedEquipmentType, setSelectedEquipmentType] = useState("");
-  const [timeSendDaily, setTimeSendDaily] = useState("");
-  const [selectedVisitorIDType, setSelectedVisitorIDType] = useState("");
+  const [selectedIncidentType, setSelectedIncidentType] = useState(null);
+  const [selectedObserVationType, setSelectedObserVationType] = useState(null);
+  const [selectedMaintenanceType, setSelectedMaintenanceType] = useState(null);
+  const [selectedParkingType, setSelectedParkingType] = useState(null);
+  const [selectedEquipmentType, setSelectedEquipmentType] = useState(null);
+  const [timeSendDaily, setTimeSendDaily] = useState(null);
+  const [selectedVisitorIDType, setSelectedVisitorIDType] = useState(null);
   const [landlineOnly, setLandlineOnly] = useState(false);
   const [phoneLandLineOne, setPhoneLandLineOne] = useState("");
   const [phoneLandLineTwo, setPhoneLandLineTwo] = useState("");
@@ -188,9 +188,9 @@ const AddSite = ({ setAddSitePopUp }) => {
     const data = {
       clientId: selectedClientId,
       siteName: siteName,
-      reportingEnabled: reportingEnable ? true : false,
-      tourTrackingEnabled: tourTracking ? true : false,
-      HIPAACompliant: hipaaComplaint ? true : false,
+      reportingEnabled: true,
+      tourTrackingEnabled: true,
+      HIPAACompliant: true,
       checkForClockIn: checkForClockIn ? true : false,
       clockInWindowAfter: Number(afterStartTime),
       clockInWindowBefore: Number(beforeStartTime),
@@ -204,13 +204,13 @@ const AddSite = ({ setAddSitePopUp }) => {
       fieldInspectionEditable: fieldInspectionEditable,
       tourStopScansEmail: tourStopScanEmail ? true : false,
       tourException: tourExceptionEmail ? true : false,
-      incidentTypeListId: selectedIncidentType,
-      observationTypeListId: selectedObserVationType,
-      maintenanceTypeListId: selectedMaintenanceType,
-      parkingViolationTypeListId: selectedParkingType,
-      equipmentTypeListId: selectedEquipmentType,
-      tourStopTimeToSendDaily: timeSendDaily,
-      visitorIdTypeListId: selectedVisitorIDType,
+      incidentTypeListId: selectedIncidentType || null,
+      observationTypeListId: selectedObserVationType || null,
+      maintenanceTypeListId: selectedMaintenanceType || null,
+      parkingViolationTypeListId: selectedParkingType || null,
+      equipmentTypeListId: selectedEquipmentType || null,
+      tourStopTimeToSendDaily: timeSendDaily || null,
+      visitorIdTypeListId: selectedVisitorIDType || null,
       checkForClockOut: checkForClockOut ? true : false,
       clockOutWindowBefore: minuteEndTime,
       clockOutWindowAfter: afterEndTime,
@@ -417,7 +417,7 @@ const AddSite = ({ setAddSitePopUp }) => {
               </div>
             </div>
             <div className="Site_second_inner">
-              <div className="label_main">
+              {/* <div className="label_main">
                 <div className="left-side-label">
                   <label>Reporting Enabled</label>
                 </div>
@@ -438,10 +438,10 @@ const AddSite = ({ setAddSitePopUp }) => {
                     onChange={(e) => setTourTracking(e.target.value)}
                   />
                 </div>
-              </div>
+              </div> */}
             </div>
             <div className="Site_third_inner">
-              <div className="label_main">
+              {/* <div className="label_main">
                 <div className="left-side-label">
                   <label>HIPAA Compliant</label>
                 </div>
@@ -451,7 +451,7 @@ const AddSite = ({ setAddSitePopUp }) => {
                     onChange={(e) => setHipaaComplaint(e.target.value)}
                   />
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
 

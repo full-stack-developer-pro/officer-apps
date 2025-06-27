@@ -20,6 +20,7 @@ const Login = () => {
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   useEffect(() => {
     document.title = "Officer App || Login";
     window.scrollTo(0, 0);
@@ -77,28 +78,32 @@ const Login = () => {
                       onChange={(e) => setUserName(e.target.value)}
                     />
                   </div>
-                  <div className="mb-4">
+                  <div className="mb-4 position-relative">
                     <TextField
                       label="Password*"
                       variant="outlined"
-                      type="password"
+                      type={showPassword ? "text" : "password"}
                       fullWidth
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                     />
+                    <i
+                      className={`fa ${
+                        showPassword ? "fa-eye-slash" : "fa-eye"
+                      }`}
+                      onClick={() => setShowPassword(!showPassword)}
+                      style={{
+                        position: "absolute",
+                        fontSize: "20px",
+                        right: 20,
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        cursor: "pointer",
+                        color: "#333",
+                      }}
+                    />
                   </div>
-                  {/* <div className="row mb-3">
-                    <div className="col-6">
-                      <p className="m-0" style={{ textAlign: "left" }}>
-                        Forgot Password
-                      </p>
-                    </div>
-                    <div className="col-6 text-right">
-                      <p className="m-0" style={{ textAlign: "right" }}>
-                        Forgot Username
-                      </p>
-                    </div>
-                  </div> */}
+
                   <div className="row">
                     <div className="col-sm-12">
                       <button
@@ -108,9 +113,6 @@ const Login = () => {
                       >
                         {loading ? <Spinner /> : "Sign In"}
                       </button>
-                      {/* <p className="mb-0 mt-4">
-                        Not Registered ? <span>Sign Up</span>
-                      </p> */}
                     </div>
                   </div>
                 </form>

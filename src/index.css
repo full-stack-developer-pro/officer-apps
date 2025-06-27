@@ -833,3 +833,21 @@ span {
   font-size: 22px;
   color: #6b6b6b;
 }
+.preLoader{
+  background: #fff;
+}
+.event-popup {
+  position: fixed;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -30%);
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.3);
+  z-index: 9999;
+}
+
+.popup-content h3 {
+  margin-top: 0;
+}

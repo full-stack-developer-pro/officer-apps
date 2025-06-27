@@ -39,21 +39,6 @@ const Sidebar = ({ isSidebarOpen }) => {
       link: "/dashboard",
       submenu: [],
     },
-     {
-      title: "My Profile",
-      icon: OfficerIcon,
-      link: "#",
-      submenu: [
-        {
-          title: "Manage Profile",
-          link: "/manage-profile",
-        },
-        {
-          title: "Tools Purchased",
-          link: "/tools-purchased",
-        },
-      ],
-    },
     {
       title: "Setup",
       icon: SetupIcon,
@@ -147,7 +132,7 @@ const Sidebar = ({ isSidebarOpen }) => {
         { title: "Temperature Logs", link: "/temperature-log" },
         { title: "Truck Logs", link: "/truck-logs" },
         { title: "Visitor Logs", link: "/visitor-logs" },
-        { title: "Check In/Out Logs", link: "/check-in-out-logs" }
+        { title: "Check In/Out Logs", link: "/check-in-out-logs" },
       ],
     },
     {
@@ -183,7 +168,10 @@ const Sidebar = ({ isSidebarOpen }) => {
       submenu: [
         { title: "Schedule", link: "/schedule" },
         { title: "Clock In / Out Records", link: "/clock-in-out-records" },
-        { title: "Time Clock Summary Reports", link: "/time-clock-summary-reports" },
+        {
+          title: "Time Clock Summary Reports",
+          link: "/time-clock-summary-reports",
+        },
         { title: "Payroll", link: "/payroll" },
       ],
     },
@@ -199,11 +187,13 @@ const Sidebar = ({ isSidebarOpen }) => {
       link: "#",
       submenu: [
         // { title: "Support Center", link: "#" },
-        { title: "Contact Us", link: "https://www.securitybasegroup.com/contact-us/" },
+        {
+          title: "Contact Us",
+          link: "https://www.securitybasegroup.com/contact-us/",
+        },
         // { title: "Schedule Help", link: "#" },
       ],
     },
-
   ];
 
   return (

@@ -111,22 +111,24 @@ const ClientSite = () => {
   const handleAddClient = (e) => {
     e.preventDefault();
     setBtnLoading(true);
-    if (!companyName) {
-      toast.error("Company Name is required.");
-      setBtnLoading(false);
-      return;
-    }
-    if (!email) {
-      toast.error("Email is required.");
-      setBtnLoading(false);
-      return;
-    }
+    // if (!companyName) {
+    //   toast.error("Company Name is required.");
+    //   setBtnLoading(false);
+    //   return;
+    // }
+    // if (!email) {
+    //   toast.error("Email is required.");
+    //   setBtnLoading(false);
+    //   return;
+    // }
     const data = {
-      adminId: userID,
-      companyName: companyName,
-      emailAddress: email,
-      phoneNumber: phoneNumber,
-      emailIncidentsToUsers: emailIncident ? true : false,
+      ...(userID && { adminId: userID }),
+      ...(companyName && { companyName }),
+      ...(email && { emailAddress: email }),
+      ...(phoneNumber && { phoneNumber }),
+      ...(emailIncident !== undefined && {
+        emailIncidentsToUsers: !!emailIncident,
+      }),
     };
     setBtnLoading(true);
     DataService.addClient(data)
@@ -146,7 +148,7 @@ const ClientSite = () => {
   const resetFields = () => {
     setCompanyName("");
     setEmail("");
-    setPhoneNumber("")
+    setPhoneNumber("");
     setEmailIncident(false);
     setEditClient({});
   };
@@ -156,11 +158,14 @@ const ClientSite = () => {
     if (!editClient) return;
 
     const data = {
-      companyName: companyName,
-      emailAddress: email,
-      phoneNumber: phoneNumber,
-      emailIncidentsToUsers: emailIncident ? true : false,
+      ...(companyName && { companyName }),
+      ...(email && { emailAddress: email }),
+      ...(phoneNumber && { phoneNumber }),
+      ...(emailIncident !== undefined && {
+        emailIncidentsToUsers: !!emailIncident,
+      }),
     };
+
     setBtnLoading(true);
     DataService.updateClient(editClient._id, data)
       .then(() => {
@@ -386,7 +391,7 @@ const ClientSite = () => {
             <Modal.Body>
               <div className="mb-3">
                 <TextField
-                  label="Client Company Name*"
+                  label="Client Company Name"
                   variant="outlined"
                   fullWidth
                   size="small"
@@ -396,7 +401,7 @@ const ClientSite = () => {
               </div>
               <div className="mb-3">
                 <TextField
-                  label="Email*"
+                  label="Email"
                   variant="outlined"
                   fullWidth
                   size="small"
@@ -423,7 +428,7 @@ const ClientSite = () => {
                       onChange={(e) => setEmailIncident(e.target.checked)}
                     />
                   }
-                  label="Email Incidents to Users*"
+                  label="Email Incidents to Users"
                 />
               </div>
             </Modal.Body>
@@ -462,7 +467,7 @@ const ClientSite = () => {
             <Modal.Body>
               <div className="mb-3">
                 <TextField
-                  label="Client Company Name*"
+                  label="Client Company Name"
                   variant="outlined"
                   fullWidth
                   size="small"
@@ -472,7 +477,7 @@ const ClientSite = () => {
               </div>
               <div className="mb-3">
                 <TextField
-                  label="Email*"
+                  label="Email"
                   variant="outlined"
                   fullWidth
                   size="small"
@@ -499,7 +504,7 @@ const ClientSite = () => {
                       onChange={(e) => setEmailIncident(e.target.checked)}
                     />
                   }
-                  label="Email Incidents to Users*"
+                  label="Email Incidents to Users"
                 />
               </div>
             </Modal.Body>
