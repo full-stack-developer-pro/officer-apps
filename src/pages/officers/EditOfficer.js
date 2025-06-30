@@ -147,7 +147,7 @@ const EditOfficer = () => {
                 documentName: doc.documentName || "",
                 documentNumber: doc.documentNumber || "",
                 documentFile: null,
-                documentUrl: doc.documentFile?.url || "",
+                documentUrl: doc.documentFile?.path || "",
                 startDate: doc.startDate ? dayjs(doc.startDate) : null,
                 expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
               }))
@@ -305,16 +305,17 @@ const EditOfficer = () => {
     (selectedSites || []).forEach((siteId, index) => {
       formData.append(`assignSiteIds[${index}]`, siteId);
     });
-    documentDetails.forEach((doc) => {
-      formData.append("documentName[]", doc.documentName);
-      formData.append("documentNumber[]", doc.documentNumber);
-      formData.append("startDate[]", doc.startDate.toISOString());
-      formData.append("expiryDate[]", doc.expiryDate.toISOString());
+    documentDetails.forEach((doc, index) => {
+      formData.append(`documentName[${index}]`, doc.documentName);
+      formData.append(`documentNumber[${index}]`, doc.documentNumber);
+      formData.append(`startDate[${index}]`, doc.startDate.toISOString());
+      formData.append(`expiryDate[${index}]`, doc.expiryDate.toISOString());
 
       if (doc.documentFile) {
-        formData.append("documentFile", doc.documentFile);
+        formData.append(`documentFile[${index}]`, doc.documentFile);
       }
     });
+
     DataService.updateOfficerById(params?.id, formData)
       .then(() => {
         setTimeout(() => {

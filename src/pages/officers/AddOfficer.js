@@ -68,7 +68,7 @@ const AddOfficer = () => {
   const [regularRate, setRegularRate] = useState(0);
   const [overTimeRate, setOverTimeRate] = useState(0);
   const [overTimeTwoRate, setOverTimeTwoRate] = useState(0);
-    const [documentDetails, setDocumentDetails] = useState([
+  const [documentDetails, setDocumentDetails] = useState([
     {
       id: uuidv4(),
       documentName: "",
@@ -247,12 +247,12 @@ const AddOfficer = () => {
     (selectedSites || []).forEach((siteId, index) => {
       formData.append(`assignSiteIds[${index}]`, siteId);
     });
-    documentDetails.forEach((doc) => {
-      formData.append("documentName[]", doc.documentName);
-      formData.append("documentNumber[]", doc.documentNumber);
-      formData.append("startDate[]", doc.startDate);
-      formData.append("expiryDate[]", doc.expiryDate);
-      formData.append("documentFile", doc.documentFile);
+    documentDetails.forEach((doc, index) => {
+      formData.append(`documentName[${index}]`, doc.documentName);
+      formData.append(`documentNumber[${index}]`, doc.documentNumber);
+      formData.append(`startDate[${index}]`, doc.startDate);
+      formData.append(`expiryDate[${index}]`, doc.expiryDate);
+      formData.append(`documentFile[${index}]`, doc.documentFile);
     });
 
     DataService.CreateOfficer(formData)
@@ -272,7 +272,6 @@ const AddOfficer = () => {
         ref.current.complete();
       });
   };
-
 
   const addNewDocument = () => {
     setDocumentDetails((prev) => [
@@ -623,7 +622,7 @@ const AddOfficer = () => {
                           <Typography
                             variant="h6"
                             gutterBottom
-                            sx={{ textAlign: "left", marginBottom: '20px' }}
+                            sx={{ textAlign: "left", marginBottom: "20px" }}
                           >
                             Document {index + 1}
                           </Typography>
@@ -702,7 +701,7 @@ const AddOfficer = () => {
                           </LocalizationProvider>
                           <input
                             type="file"
-                             accept=".pdf,.doc,.docx,image/*"
+                            accept=".pdf,.doc,.docx,image/*"
                             style={{ display: "none" }}
                             id={`file-input-${doc.id}`}
                             onChange={(e) => handleFileChange(e, doc.id)}

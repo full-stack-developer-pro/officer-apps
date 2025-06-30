@@ -179,7 +179,7 @@ console.log(formattedEvents)
                 </button>
               </div>
             </div>
-            {/* <div
+            <div
               ref={filterRef}
               className={`${
                 isFilterVisible ? "" : "activated"
@@ -401,7 +401,7 @@ console.log(formattedEvents)
                   </div>
                 </div>
               )}
-            </div> */}
+            </div>
           </div>
           <div className="middle-sec-home">
             <Calendar
