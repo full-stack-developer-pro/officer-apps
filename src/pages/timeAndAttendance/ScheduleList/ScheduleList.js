@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Link } from "react-router-dom";
 import { Calendar, momentLocalizer, Views } from "react-big-calendar";
 import moment from "moment-timezone";
 import "react-big-calendar/lib/css/react-big-calendar.css";
@@ -7,24 +6,67 @@ import AddSchedule from "./AddSchedule";
 import DataService from "../../../services/data.service";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
+import Loader from "../../../common/Loader";
+import { toast } from "react-toastify";
 const localizer = momentLocalizer(moment);
 
 const ScheduleList = () => {
-  const timezone = moment.tz.guess();
   const filterRef = useRef(null);
-  const [data, setData] = useState({});
-  const [selectedOption, setSelectedOption] = useState("");
-  const [openSections, setOpenSections] = useState({ 0: true });
   const [view, setView] = useState(Views.WEEK);
   const [date, setDate] = useState();
   const [isFilterVisible, setIsFilterVisible] = useState(false);
   const [activeSection, setActiveSection] = useState("site");
   const [addClientPop, setAddClientPop] = useState(false);
-  const [color, SetColor] = useState("#000000");
   const [scheduled, setScheduled] = useState([]);
   const [events, setEvents] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [sites, setSites] = useState([]);
+  const [officers, setOfficers] = useState([]);
+  const [selectedSiteId, setSelectedSiteId] = useState("");
+  const [selectedOfficerId, setSelectedOfficerId] = useState("");
+  const [dataLoading, setDataLoading] = useState(false);
+
+  const getAllSites = async () => {
+    setDataLoading(true);
+    try {
+      const response = await DataService.getSites();
+      if (response?.data?.data) {
+        setSites(response.data.data);
+        setDataLoading(false);
+      } else {
+        toast.warn("No Sites Found.");
+        setDataLoading(false);
+      }
+    } catch (error) {
+      console.error("Error fetching sites:", error);
+      setDataLoading(false);
+      toast.error("Failed to load sites. Please try again.");
+    }
+  };
+
+  const getAllOfficers = async () => {
+    setDataLoading(true);
+    try {
+      const response = await DataService.getOfficers();
+      if (response?.data?.data) {
+        setOfficers(response.data.data);
+        setDataLoading(false);
+      } else {
+        toast.warn("No Officers Found.");
+        setDataLoading(false);
+      }
+    } catch (error) {
+      console.error("Error fetching officers:", error);
+      toast.error("Failed to load officers. Please try again.");
+      setDataLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    getAllSites();
+    getAllOfficers();
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -45,19 +87,9 @@ const ScheduleList = () => {
   const toggleFilter = () => {
     setIsFilterVisible(!isFilterVisible);
   };
-  const handleStatusChange = (event) => {
-    setSelectedOption(event.target.value);
-  };
-
-  const handleToggle = (sectionIndex) => {
-    setOpenSections((prevState) => ({
-      ...prevState,
-      [sectionIndex]: !prevState[sectionIndex],
-    }));
-  };
 
   const handleEventClick = (event) => {
-    setSelectedEvent(event); // store clicked event
+    setSelectedEvent(event);
   };
 
   useEffect(() => {
@@ -74,77 +106,75 @@ const ScheduleList = () => {
     }
   }, [isFilterVisible]);
 
-  const getAllSchedule = () => {
-    DataService.Getschedule().then((data) => {
-      setScheduled(data?.data?.data);
-    });
+  const getAllSchedule = async () => {
+    setDataLoading(true);
+    try {
+      const response = await DataService.Getschedule();
+      if (response?.data?.data) {
+        setScheduled(response.data.data);
+        setDataLoading(false);
+      } else {
+        toast.warn("No schedule data found.");
+        setDataLoading(false);
+      }
+    } catch (error) {
+      console.error("Error fetching schedule:", error);
+      toast.error("Failed to load schedule. Please try again.");
+      setDataLoading(false);
+    }
+  };
+  const getAllFilterSchedule = async (siteId, officerId) => {
+    setDataLoading(true);
+    try {
+      const response = await DataService.Getfilterschedule(siteId, officerId);
+      if (response?.data?.data) {
+        setScheduled(response.data.data);
+        setDataLoading(false);
+      } else {
+        toast.warn("No schedule found.");
+        setDataLoading(false);
+      }
+    } catch (error) {
+      console.error("Error fetching filtered schedule:", error);
+      toast.error("Failed to load filtered schedule. Please try again.");
+      setDataLoading(false);
+    }
   };
 
   useEffect(() => {
     getAllSchedule();
   }, []);
 
+useEffect(() => {
+  const formattedEvents = scheduled?.flatMap((item) =>
+    item.dates.map((dateItem) => {
+      const start = moment.utc(dateItem.startDateTime).toDate();
+      const end = moment.utc(dateItem.endDateTime).toDate();
+
+      return {
+        title: `Officer: ${item?.officerId?.firstName} | Site: ${item?.siteId?.siteName}`,
+        start,
+        end,
+        allDay: false,
+        resourceId: item._id,
+      };
+    })
+  );
+
+  setEvents(formattedEvents);
+  console.log(formattedEvents);
+}, [scheduled]);
+
+
   useEffect(() => {
-    // const formattedEvents = scheduled?.flatMap((item) =>
-    //   item.dates.map((dateItem) => {
-    //     const startDateTime = moment(
-    //       `${dateItem.date} ${dateItem.startTime}`,
-    //       "DD/MM/YYYY HH:mm"
-    //     ).toDate();
-    //     const endDateTime = moment(
-    //       `${dateItem.date} ${dateItem.endTime}`,
-    //       "DD/MM/YYYY HH:mm"
-    //     ).toDate();
-    //     return {
-
-    //       title: `Schedule for ${item?.officerId?.firstName},\n${item?.officerId?.emailAddress},\n${item?.officerId?.phoneNumber}`,
-    //       start: startDateTime,
-    //       end: endDateTime,
-    //       allDay: false,
-    //       resourceId: item._id,
-    //     };
-    //   })
-    // );
-const formattedEvents = scheduled.flatMap((item) =>
-  item.dates.map((dateItem) => {
-    // Step 1: Parse base date
-    const baseDate = moment(dateItem.date);
-
-    // Step 2: Combine with start time
-    const start = moment(
-      `${baseDate.format("YYYY-MM-DD")} ${dateItem.startTime}`,
-      "YYYY-MM-DD hh:mm A"
-    );
-
-    // Step 3: Combine with end time
-    let end = moment(
-      `${baseDate.format("YYYY-MM-DD")} ${dateItem.endTime}`,
-      "YYYY-MM-DD hh:mm A"
-    );
-
-    // Step 4: If end is earlier than start, it means shift ends next day
-    if (end.isSameOrBefore(start)) {
-      end.add(1, "day");
+    if (selectedSiteId || selectedOfficerId) {
+      getAllFilterSchedule(selectedSiteId, selectedOfficerId);
     }
-
-    return {
-      title: `Officer: ${item?.officerId?.firstName} | Site: ${item?.siteId?.siteName}`,
-      start: start.toDate(),
-      end: end.toDate(),
-      allDay: false,
-      resourceId: item._id,
-    };
-  })
-);
-
-setEvents(formattedEvents);
-console.log(formattedEvents)
-
-
-  }, [scheduled]);
+  }, [selectedSiteId, selectedOfficerId]);
 
   return (
     <>
+      {dataLoading && <Loader />}
       <div
         className={`main_layout ${
           isSidebarOpen ? "sidebar-open" : "sidebar-closed"
@@ -159,17 +189,15 @@ console.log(formattedEvents)
                 <h1>Schedule</h1>
               </div>
               <div className="top-bar-schedule-sec">
-                <label>Show open shifts only</label>
-                <input type="checkbox" />
                 <button
-                  className="filter-button"
+                  className="filter-button py-2"
                   onClick={() => setAddClientPop(true)}
                   style={{ background: "#EF671A", color: "#fff" }}
                 >
                   New Open Shift
                 </button>
-                <button className="filter-button">Print</button>
-                <button className="filter-btn" onClick={toggleFilter}>
+
+                <button className="filter-btn py-2" onClick={toggleFilter}>
                   <i
                     className={` filter-icon fas fa-caret-${
                       isFilterVisible ? "up" : "down"
@@ -185,222 +213,155 @@ console.log(formattedEvents)
                 isFilterVisible ? "" : "activated"
               } filter-main-sec`}
             >
-              <div className="inner-sec-filter-sec">
+              <div className="inner-sec-filter-sec mb-2">
                 <div className="inner-sec-filter-schedule">
                   <p>Group By:</p>
-                  <label className="label-filed-schedule">
-                    <input
-                      type="radio"
-                      checked={activeSection === "site"}
-                      onChange={() => setActiveSection("site")}
-                    />
-                    <label>Site</label>
+                  <input
+                    type="radio"
+                    id="activeSite"
+                    className="ms-2"
+                    checked={activeSection === "site"}
+                    onChange={() => setActiveSection("site")}
+                  />
+                  <label for="activeSite" className="ms-1">
+                    Site
                   </label>
-                  <label className="label-filed-schedule">
-                    <input
-                      type="radio"
-                      checked={activeSection === "officer"}
-                      onChange={() => setActiveSection("officer")}
-                    />
-                    <label>Officer</label>
+
+                  <input
+                    type="radio"
+                    id="activeOfficer"
+                    className="ms-2"
+                    checked={activeSection === "officer"}
+                    onChange={() => setActiveSection("officer")}
+                  />
+                  <label for="activeOfficer" className="ms-1">
+                    Officer
                   </label>
                 </div>
               </div>
-              {activeSection === "site" && (
-                <div className="site-schedule-box">
-                  <div className="inner-sec-site-schedule-box">
-                    <div className="sub-inner-sec-site-schedule-box">
-                      <p>Sites</p>
-                    </div>
-                    <table className="table table-bordered table-margin ">
-                      <thead>
-                        <tr>
-                          <th scope="col">
-                            {" "}
-                            <input
-                              type="checkbox"
-                              className="checkbox-sie-sch"
-                            />{" "}
-                          </th>
-                          <th className="schedule-table-col" scope="col">
-                            Client
-                          </th>
-                          <th className="schedule-table-col" scope="col">
-                            Site
-                          </th>
-                          <th className="schedule-table-col" scope="col">
-                            Color
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="schedule-table-height">
-                        <tr>
-                          <td>
-                            <input
-                              type="checkbox"
-                              className="checkbox-sie-sch"
-                            />
-                          </td>
-                          <td className="schedule-table-col">fgr</td>
-                          <td className="schedule-table-col">asdcsa</td>
-                          <td className="schedule-table-col">
-                            <input
-                              type="color"
-                              className="color-picker-sch"
-                              value={color}
-                              onChange={(e) => SetColor(e.target.value)}
-                            />
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>
-                            <input
-                              type="checkbox"
-                              className="checkbox-sie-sch"
-                            />
-                          </td>
-                          <td className="schedule-table-col">fgr</td>
-                          <td className="schedule-table-col">asdcsa</td>
-                          <td className="schedule-table-col">
-                            <input type="color" className="color-picker-sch" />
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>
-                            <input
-                              type="checkbox"
-                              className="checkbox-sie-sch"
-                            />
-                          </td>
-                          <td className="schedule-table-col">fgr</td>
-                          <td className="schedule-table-col">asdcsa</td>
-                          <td className="schedule-table-col">
-                            <input type="color" className="color-picker-sch" />
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>
-                            <input
-                              type="checkbox"
-                              className="checkbox-sie-sch"
-                            />
-                          </td>
-                          <td className="schedule-table-col">fgr</td>
-                          <td className="schedule-table-col">asdcsa</td>
-                          <td className="schedule-table-col">
-                            <input type="color" className="color-picker-sch" />
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>
-                            <input
-                              type="checkbox"
-                              className="checkbox-sie-sch"
-                            />
-                          </td>
-                          <td className="schedule-table-col">fgr</td>
-                          <td className="schedule-table-col">asdcsa</td>
-                          <td className="schedule-table-col">
-                            <input type="color" className="color-picker-sch" />
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
+
+              <div
+                className={`site-schedule-box transition-box ${
+                  activeSection === "site" ? "active" : "hidden"
+                }`}
+              >
+                <div className="inner-sec-site-schedule-box">
+                  <div className="sub-inner-sec-site-schedule-box">
+                    <p>Sites</p>
                   </div>
+                  <table className="table table-bordered table-margin ">
+                    <thead>
+                      <tr>
+                        <th
+                          className="schedule-table-col"
+                          scope="col"
+                          style={{ width: "10%" }}
+                        >
+                          #
+                        </th>
+                        <th className="schedule-table-col" scope="col">
+                          Site Name
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="schedule-table-height">
+                      {sites?.length > 0 &&
+                        sites?.map((siteInner, ind) => {
+                          return (
+                            <>
+                              <tr key={ind}>
+                                <td style={{ width: "10%" }}>
+                                  <input
+                                    type="radio"
+                                    className="radio-sie-sch"
+                                    name="site"
+                                    id={siteInner?._id}
+                                    onChange={() => {
+                                      setSelectedSiteId(siteInner._id);
+                                    }}
+                                  />
+                                </td>
+                                <td
+                                  className="schedule-table-col"
+                                  style={{ cursor: "pointer" }}
+                                >
+                                  <label
+                                    for={siteInner?._id}
+                                    className="d-block"
+                                  >
+                                    {siteInner?.siteName}
+                                  </label>
+                                </td>
+                              </tr>
+                            </>
+                          );
+                        })}
+                    </tbody>
+                  </table>
                 </div>
-              )}
-              {activeSection === "officer" && (
-                <div className="office-schedule-box">
-                  <div className="inner-sec-site-schedule-box">
-                    <div className="sub-inner-sec-site-schedule-box">
-                      <p>Officer</p>
-                    </div>
-                    <table className="table table-bordered table-margin ">
-                      <thead>
-                        <tr>
-                          <th scope="col"></th>
-                          <th className="schedule-table-col" scope="col">
-                            Client
-                          </th>
-                          <th className="schedule-table-col" scope="col">
-                            Site
-                          </th>
-                          <th className="schedule-table-col" scope="col">
-                            Color
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="schedule-table-height">
-                        <tr>
-                          <td>
-                            <input
-                              type="checkbox"
-                              className="checkbox-sie-sch"
-                            />
-                          </td>
-                          <td className="schedule-table-col">fgr</td>
-                          <td className="schedule-table-col">asdcsa</td>
-                          <td className="schedule-table-col">
-                            <input type="color" className="color-picker-sch" />
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>
-                            <input
-                              type="checkbox"
-                              className="checkbox-sie-sch"
-                            />
-                          </td>
-                          <td className="schedule-table-col">fgr</td>
-                          <td className="schedule-table-col">asdcsa</td>
-                          <td className="schedule-table-col">
-                            <input type="color" className="color-picker-sch" />
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>
-                            <input
-                              type="checkbox"
-                              className="checkbox-sie-sch"
-                            />
-                          </td>
-                          <td className="schedule-table-col">fgr</td>
-                          <td className="schedule-table-col">asdcsa</td>
-                          <td className="schedule-table-col">
-                            <input type="color" className="color-picker-sch" />
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>
-                            <input
-                              type="checkbox"
-                              className="checkbox-sie-sch"
-                            />
-                          </td>
-                          <td className="schedule-table-col">fgr</td>
-                          <td className="schedule-table-col">asdcsa</td>
-                          <td className="schedule-table-col">
-                            <input type="color" className="color-picker-sch" />
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>
-                            <input
-                              type="checkbox"
-                              className="checkbox-sie-sch"
-                            />
-                          </td>
-                          <td className="schedule-table-col">fgr</td>
-                          <td className="schedule-table-col">asdcsa</td>
-                          <td className="schedule-table-col">
-                            <input type="color" className="color-picker-sch" />
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
+              </div>
+
+              <div
+                className={`office-schedule-box transition-box ${
+                  activeSection === "officer" ? "active" : "hidden"
+                }`}
+              >
+                <div className="inner-sec-site-schedule-box">
+                  <div className="sub-inner-sec-site-schedule-box">
+                    <p>Officer</p>
                   </div>
+                  <table className="table table-bordered table-margin ">
+                    <thead>
+                      <tr>
+                        <th
+                          className="schedule-table-col"
+                          scope="col"
+                          style={{ width: "10%" }}
+                        >
+                          #
+                        </th>
+                        <th className="schedule-table-col" scope="col">
+                          Officer Name
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="schedule-table-height">
+                      {officers?.length > 0 &&
+                        officers?.map((officerInner, ind) => {
+                          return (
+                            <>
+                              <tr key={ind}>
+                                <td style={{ width: "10%" }}>
+                                  <input
+                                    type="radio"
+                                    className="radio-sie-sch"
+                                    name="officer"
+                                    id={officerInner?._id}
+                                    onChange={() => {
+                                      setSelectedOfficerId(officerInner._id);
+                                    }}
+                                  />
+                                </td>
+                                <td
+                                  className="schedule-table-col"
+                                  style={{ cursor: "pointer" }}
+                                >
+                                  <label
+                                    for={officerInner?._id}
+                                    className="d-block"
+                                  >
+                                    {officerInner?.firstName}{" "}
+                                    {officerInner?.lastName}
+                                  </label>
+                                </td>
+                              </tr>
+                            </>
+                          );
+                        })}
+                    </tbody>
+                  </table>
                 </div>
-              )}
+              </div>
             </div>
           </div>
           <div className="middle-sec-home">
@@ -411,6 +372,7 @@ console.log(formattedEvents)
               startAccessor="start"
               endAccessor="end"
               defaultView="week"
+              showMultiDayTimes={true}
               defaultDate={new Date()}
               style={{ height: 500 }}
               view={view}
@@ -457,7 +419,12 @@ console.log(formattedEvents)
             </div>
 
             <div className="popupFooter d-flex justify-content-end">
-              <button className="btn btn-danger">Close</button>
+              <button
+                className="btn btn-danger"
+                onClick={() => setSelectedEvent(null)}
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>

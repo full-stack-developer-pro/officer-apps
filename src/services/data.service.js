@@ -641,7 +641,13 @@ const deleteTool = (id) => {
 const updateTool = (id, data) => {
   return axios.put(API_URL + "api/tool/update/" + id, data);
 };
+const Getfilterschedule = (sId, oId) => {
+  return axios.get(
+    API_URL + "api/schedule/filter?siteId=" + sId + "&officerId=" + oId
+  );
+};
 const DataService = {
+  Getfilterschedule,
   addNewTool,
   deleteTool,
   updateTool,

@@ -137,7 +137,7 @@ const AddSchedule = ({ setAddClientPop }) => {
   const buildFinalScheduleArray = () => {
     const formatTime = (value) => {
       if (!value) return "";
-      return dayjs(value).format("hh:mm A"); // 12-hour with AM/PM
+      return dayjs(value).format("HH:mm");
     };
 
     const weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday"];
