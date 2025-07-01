@@ -145,11 +145,16 @@ const ScheduleList = () => {
     getAllSchedule();
   }, []);
 
-useEffect(() => {
-  const formattedEvents = scheduled?.flatMap((item) =>
+  useEffect(() => {
+    const formattedEvents = scheduled?.flatMap((item) =>
     item.dates.map((dateItem) => {
-      const start = moment.utc(dateItem.startDateTime).toDate();
-      const end = moment.utc(dateItem.endDateTime).toDate();
+      const rawStart = dateItem.startDateTime.replace(/Z$/, '');
+      const rawEnd = dateItem.endDateTime.replace(/Z$/, '');
+
+      const start = new Date(rawStart);
+      const end = new Date(rawEnd);
+
+      console.log("Event start:", start.toString());
 
       return {
         title: `Officer: ${item?.officerId?.firstName} | Site: ${item?.siteId?.siteName}`,
@@ -161,10 +166,9 @@ useEffect(() => {
     })
   );
 
-  setEvents(formattedEvents);
-  console.log(formattedEvents);
-}, [scheduled]);
-
+    setEvents(formattedEvents);
+    console.log(formattedEvents);
+  }, [scheduled]);
 
   useEffect(() => {
     if (selectedSiteId || selectedOfficerId) {
