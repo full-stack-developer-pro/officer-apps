@@ -71,15 +71,15 @@ const EditOfficer = () => {
   const [overTimeRate, setOverTimeRate] = useState(0);
   const [overTimeTwoRate, setOverTimeTwoRate] = useState(0);
   const [documentDetails, setDocumentDetails] = useState([
-    {
-      id: uuidv4(),
-      documentName: "",
-      documentNumber: "",
-      documentFile: null,
-      documentUrl: "",
-      startDate: null,
-      expiryDate: null,
-    },
+    // {
+    //   id: uuidv4(),
+    //   documentName: "",
+    //   documentNumber: "",
+    //   documentFile: null,
+    //   documentUrl: "",
+    //   startDate: null,
+    //   expiryDate: null,
+    // },
   ]);
 
   useEffect(() => {
@@ -640,12 +640,11 @@ const EditOfficer = () => {
                         className="docInner"
                         style={{ padding: 8 }}
                       >
-                        {index !== 0 && (
-                          <i
-                            className="fas fa-times"
-                            onClick={() => removeDocument(doc.id)}
-                          />
-                        )}
+                        <i
+                          className="fas fa-times"
+                          onClick={() => removeDocument(doc.id)}
+                        />
+
                         <CardContent>
                           <Typography
                             variant="h6"
