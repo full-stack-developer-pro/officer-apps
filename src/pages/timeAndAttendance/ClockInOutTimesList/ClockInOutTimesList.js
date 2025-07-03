@@ -40,10 +40,7 @@ const ClockInOutTimesList = () => {
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
-  const { isLoaded } = useJsApiLoader({
-    id: "google-map-script",
-    googleMapsApiKey: "AIzaSyAGeP0s481plfCUamvgq-K2TclHOqMb5qY",
-  });
+
   const toggleFilter = () => {
     setIsFilterVisible(!isFilterVisible);
   };
@@ -1051,36 +1048,34 @@ const ClockInOutTimesList = () => {
                   </div>
                 </div>
                 <div className="detInnerFlexR">
-                  {isLoaded && (
-                    <GoogleMap
-                      mapContainerStyle={containerStyle}
-                      center={center}
-                      zoom={15}
-                      mapTypeId="satellite"
-                    >
-                      {/* Marker for 'In' */}
-                      <Marker
-                        position={coordinates.in}
-                        label={{
-                          text: "In",
-                          color: "white",
-                          fontSize: "12px",
-                          fontWeight: "bold",
-                        }}
-                      />
+                  <GoogleMap
+                    mapContainerStyle={containerStyle}
+                    center={center}
+                    zoom={15}
+                    mapTypeId="satellite"
+                  >
+                    {/* Marker for 'In' */}
+                    <Marker
+                      position={coordinates.in}
+                      label={{
+                        text: "In",
+                        color: "white",
+                        fontSize: "12px",
+                        fontWeight: "bold",
+                      }}
+                    />
 
-                      {/* Marker for 'Out' */}
-                      <Marker
-                        position={coordinates.out}
-                        label={{
-                          text: "Out",
-                          color: "white",
-                          fontSize: "12px",
-                          fontWeight: "bold",
-                        }}
-                      />
-                    </GoogleMap>
-                  )}
+                    {/* Marker for 'Out' */}
+                    <Marker
+                      position={coordinates.out}
+                      label={{
+                        text: "Out",
+                        color: "white",
+                        fontSize: "12px",
+                        fontWeight: "bold",
+                      }}
+                    />
+                  </GoogleMap>
                 </div>
               </div>
             </div>

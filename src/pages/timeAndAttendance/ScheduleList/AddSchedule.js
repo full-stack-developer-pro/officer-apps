@@ -249,6 +249,9 @@ const AddSchedule = ({ setAddClientPop }) => {
                         textField: {
                           fullWidth: true,
                           size: "small",
+                          inputProps: {
+                            readOnly: true,
+                          },
                         },
                       }}
                     />
@@ -266,6 +269,9 @@ const AddSchedule = ({ setAddClientPop }) => {
                         textField: {
                           fullWidth: true,
                           size: "small",
+                          inputProps: {
+                            readOnly: true,
+                          },
                         },
                       }}
                     />

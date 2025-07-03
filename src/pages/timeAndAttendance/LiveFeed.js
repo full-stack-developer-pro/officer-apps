@@ -54,10 +54,7 @@ const LiveFeed = () => {
     lat: 30.7334421,
     lng: 76.7797143,
   };
-  const { isLoaded } = useJsApiLoader({
-    id: "google-map-script",
-    googleMapsApiKey: "AIzaSyAGeP0s481plfCUamvgq-K2TclHOqMb5qY",
-  });
+
   const getSites = () => {
     DataService.getSites()
       .then((data) => {
@@ -80,10 +77,7 @@ const LiveFeed = () => {
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
-          <TopBar
-            title="Live Feed"
-            toggleSidebar={toggleSidebar}
-          />
+          <TopBar title="Live Feed" toggleSidebar={toggleSidebar} />
           <div className="Right-side-tarcking">
             <div className="inner-right-side-tracking">
               <div className="real_topBar">
@@ -103,38 +97,37 @@ const LiveFeed = () => {
                   <button>Clear</button>
                 </div>
               </div>
-              {isLoaded && (
-                <GoogleMap
-                  mapContainerStyle={mapStyles}
-                  zoom={7}
-                  center={defaultCenter}
-                  mapTypeId="satellite"
-                >
-                  {sitesData &&
-                    sitesData?.map((site, index) => (
-                      <Marker
-                        key={index}
-                        position={{
-                          lat: site?.geofenceCenter?.latitude,
-                          lng: site?.geofenceCenter?.longitude,
-                        }}
-                        icon={{
-                          url: Icon,
-                          scaledSize:
-                            window.google?.maps?.Size &&
-                            new window.google.maps.Size(32, 32),
-                        }}
-                        onClick={() => handleMarkerClick(index)}
-                      >
-                        {activeMarker === index && (
-                          <InfoWindow onCloseClick={handleCloseClick}>
-                            <div>{site?.siteName}</div>
-                          </InfoWindow>
-                        )}
-                      </Marker>
-                    ))}
-                </GoogleMap>
-              )}
+
+              <GoogleMap
+                mapContainerStyle={mapStyles}
+                zoom={7}
+                center={defaultCenter}
+                mapTypeId="satellite"
+              >
+                {sitesData &&
+                  sitesData?.map((site, index) => (
+                    <Marker
+                      key={index}
+                      position={{
+                        lat: site?.geofenceCenter?.latitude,
+                        lng: site?.geofenceCenter?.longitude,
+                      }}
+                      icon={{
+                        url: Icon,
+                        scaledSize:
+                          window.google?.maps?.Size &&
+                          new window.google.maps.Size(32, 32),
+                      }}
+                      onClick={() => handleMarkerClick(index)}
+                    >
+                      {activeMarker === index && (
+                        <InfoWindow onCloseClick={handleCloseClick}>
+                          <div>{site?.siteName}</div>
+                        </InfoWindow>
+                      )}
+                    </Marker>
+                  ))}
+              </GoogleMap>
             </div>
           </div>
         </div>

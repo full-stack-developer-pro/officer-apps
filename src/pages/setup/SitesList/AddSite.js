@@ -304,7 +304,7 @@ const AddSite = ({ setAddSitePopUp }) => {
 
   const handleCancelPopUp = () => {
     setAddSitePopUp(false);
-    window.location.reload();
+    // window.location.reload();
   };
 
   const handleCheckboxChange = (id) => {
@@ -490,167 +490,82 @@ const AddSite = ({ setAddSitePopUp }) => {
             </div>
 
             <div className="tab-content">
-              {/* {activeTab === "Site Location" && (
-                <div>
-                  <div className="main_tabs_maps">
-                    <LoadScript googleMapsApiKey="AIzaSyAGeP0s481plfCUamvgq-K2TclHOqMb5qY">
-                      <div style={{ padding: "10px" }}>
-                        <label
-                          style={{
-                            marginRight: "10px",
-                          }}
-                        >
-                          Address of Site:
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="Enter a location"
-                          ref={inputRef}
-                          style={{
-                            width: "300px",
-                            padding: "8px",
-                            marginRight: "10px",
-                            borderRadius: "5px",
-                            border: "1px solid #ccc",
-                          }}
-                        />
-                        <button
-                          onClick={handleSearchLocation}
-                          style={{
-                            padding: "8px 12px",
-                            borderRadius: "5px",
-                            backgroundColor: "#f3f3f4",
-                            color: "#515967",
-                            border: "none",
-                            cursor: "pointer",
-                            fontSize: "16px",
-                          }}
-                        >
-                          Go
-                        </button>
-                      </div>
-                      <div className="text_area_map">
-                        <p>
-                          To get started, enter the full address of the Site
-                          below, click "GO". Geofence Instructions: Drag the
-                          circle until it is centered over the approximate
-                          center point of the Site. Then drag the edge of the
-                          circle to size the geofence. VERY IMPORTANT: Make the
-                          geofence larger than the actual Site to allow for
-                          device location inaccuracies. We recommend a 1/4 mile
-                          cushion. Otherwise, officers may not be able to sign
-                          into the Site or perform Tour Stop scans. More
-                          information..
-                        </p>
-                      </div>
-                      <GoogleMap
-                        mapContainerStyle={{ height: "500px", width: "100%" }}
-                        zoom={14}
-                        center={center}
-                        onLoad={(map) => setMap(map)}
-                      >
-                        {center && (
-                          <>
-                            <Marker position={center} />
-                            <Circle
-                              center={geofence.center || center}
-                              radius={geofence.radius}
-                              options={{
-                                fillColor: "blue",
-                                fillOpacity: 0.1,
-                                strokeColor: "blue",
-                                strokeOpacity: 0.4,
-                                strokeWeight: 2,
-                                draggable: true, // Allow dragging the geofence circle
-                                editable: true, // Allow resizing the geofence circle
-                              }}
-                            />
-                          </>
-                        )}
-                      </GoogleMap>
-                    </LoadScript>
+              {activeTab === "Site Location" && (
+                <div className="main_tabs_maps">
+                  <div style={{ padding: "10px" }}>
+                    <label style={{ marginRight: "10px" }}>
+                      Address of Site:
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Enter a location"
+                      ref={inputRef}
+                      style={{
+                        width: "300px",
+                        padding: "8px",
+                        marginRight: "10px",
+                        borderRadius: "5px",
+                        border: "1px solid #ccc",
+                      }}
+                    />
+                    <button
+                      onClick={handleSearchLocation}
+                      style={{
+                        padding: "8px 12px",
+                        borderRadius: "5px",
+                        backgroundColor: "#f3f3f4",
+                        color: "#515967",
+                        border: "none",
+                        cursor: "pointer",
+                        fontSize: "16px",
+                      }}
+                    >
+                      Go
+                    </button>
                   </div>
+                  <div className="text_area_map">
+                    <p>
+                      To get started, enter the full address of the Site below,
+                      click "GO". Geofence Instructions: Drag the circle until
+                      it is centered over the approximate center point of the
+                      Site. Then drag the edge of the circle to size the
+                      geofence. VERY IMPORTANT: Make the geofence larger than
+                      the actual Site to allow for device location inaccuracies.
+                      We recommend a 1/4 mile cushion. Otherwise, officers may
+                      not be able to sign into the Site or perform Tour Stop
+                      scans. More information..
+                    </p>
+                  </div>
+                  {isMapVisible && (
+                    <GoogleMap
+                      key={isMapVisible ? "mapVisible" : "mapHidden"} // Change the key to force re-render
+                      mapContainerStyle={{ height: "500px", width: "100%" }}
+                      zoom={14}
+                      center={center}
+                      onLoad={handleMapLoad}
+                    >
+                      {geofence.center && (
+                        <>
+                          <Marker position={geofence.center} />
+                          <Circle
+                            center={geofence.center}
+                            radius={geofence.radius}
+                            options={{
+                              fillColor: "blue",
+                              fillOpacity: 0.1,
+                              strokeColor: "blue",
+                              strokeOpacity: 0.4,
+                              strokeWeight: 2,
+                              draggable: true,
+                              editable: true,
+                            }}
+                          />
+                        </>
+                      )}
+                    </GoogleMap>
+                  )}
                 </div>
-              )} */}
-              <LoadScript googleMapsApiKey="AIzaSyAGeP0s481plfCUamvgq-K2TclHOqMb5qY">
-                {activeTab === "Site Location" && (
-                  <div className="main_tabs_maps">
-                    <div style={{ padding: "10px" }}>
-                      <label style={{ marginRight: "10px" }}>
-                        Address of Site:
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="Enter a location"
-                        ref={inputRef}
-                        style={{
-                          width: "300px",
-                          padding: "8px",
-                          marginRight: "10px",
-                          borderRadius: "5px",
-                          border: "1px solid #ccc",
-                        }}
-                      />
-                      <button
-                        onClick={handleSearchLocation}
-                        style={{
-                          padding: "8px 12px",
-                          borderRadius: "5px",
-                          backgroundColor: "#f3f3f4",
-                          color: "#515967",
-                          border: "none",
-                          cursor: "pointer",
-                          fontSize: "16px",
-                        }}
-                      >
-                        Go
-                      </button>
-                    </div>
-                    <div className="text_area_map">
-                      <p>
-                        To get started, enter the full address of the Site
-                        below, click "GO". Geofence Instructions: Drag the
-                        circle until it is centered over the approximate center
-                        point of the Site. Then drag the edge of the circle to
-                        size the geofence. VERY IMPORTANT: Make the geofence
-                        larger than the actual Site to allow for device location
-                        inaccuracies. We recommend a 1/4 mile cushion.
-                        Otherwise, officers may not be able to sign into the
-                        Site or perform Tour Stop scans. More information..
-                      </p>
-                    </div>
-                    {isMapVisible && (
-                      <GoogleMap
-                        key={isMapVisible ? "mapVisible" : "mapHidden"} // Change the key to force re-render
-                        mapContainerStyle={{ height: "500px", width: "100%" }}
-                        zoom={14}
-                        center={center}
-                        onLoad={handleMapLoad}
-                      >
-                        {geofence.center && (
-                          <>
-                            <Marker position={geofence.center} />
-                            <Circle
-                              center={geofence.center}
-                              radius={geofence.radius}
-                              options={{
-                                fillColor: "blue",
-                                fillOpacity: 0.1,
-                                strokeColor: "blue",
-                                strokeOpacity: 0.4,
-                                strokeWeight: 2,
-                                draggable: true,
-                                editable: true,
-                              }}
-                            />
-                          </>
-                        )}
-                      </GoogleMap>
-                    )}
-                  </div>
-                )}
-              </LoadScript>
-
+              )}
               {activeTab === "Report Options" && (
                 <div>
                   <div className="report-settings">

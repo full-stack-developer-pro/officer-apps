@@ -20,31 +20,33 @@ const SitesList = () => {
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [selectedSiteId, setSelectedSiteId] = useState(null);
   const [preLoader, setPreLoader] = useState(false);
-   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-    useEffect(() => {
-      const handleResize = () => {
-        if (window.innerWidth < 768) {
-          setIsSidebarOpen(false);
-        }
-      };
-  
-      window.addEventListener("resize", handleResize);
-      handleResize();
-  
-      return () => window.removeEventListener("resize", handleResize);
-    }, []);
-    const toggleSidebar = () => {
-      setIsSidebarOpen((prev) => !prev);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768) {
+        setIsSidebarOpen(false);
+      }
     };
+
+    window.addEventListener("resize", handleResize);
+    handleResize();
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+  const toggleSidebar = () => {
+    setIsSidebarOpen((prev) => !prev);
+  };
   const getAllClients = () => {
     setPreLoader(true);
-    DataService.getSites().then((data) => {
-      setSites(data?.data?.data);
-      setSiteLength(data.data.data.length);
-      setPreLoader(false);
-    }).catch((error) => {
-      setPreLoader(false);
-    })
+    DataService.getSites()
+      .then((data) => {
+        setSites(data?.data?.data);
+        setSiteLength(data.data.data.length);
+        setPreLoader(false);
+      })
+      .catch((error) => {
+        setPreLoader(false);
+      });
   };
   useEffect(() => {
     getAllClients();
@@ -88,121 +90,127 @@ const SitesList = () => {
 
   return (
     <>
-    <div
+      <div
         className={`main_layout ${
           isSidebarOpen ? "sidebar-open" : "sidebar-closed"
         }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
-          <TopBar
-            title="Sites"
-            toggleSidebar={toggleSidebar}
-          />
-      {preLoader && <Loader />}
-      <div className="main-sec-allpage">
-        <div className="top-bar-sec-flex">
-          <h1>Sites</h1>
-        </div>
-      </div>
-      <div className="inner-sec-middle-home">
-        <button className="filter-button" onClick={() => setAddSitePopUp(true)}>
-          <i class="fas fa-plus-circle client-add-icon"></i> Add Site
-        </button>
-        <span style={{ marginLeft: "10px" }}>Record Count: {siteLength}</span>
-      </div>
-
-      <table class="table table-bordered table-margin">
-        <thead>
-          <tr class="client-table-border">
-            <th class="site-col-tabel-1" scope="col">
-              Client
-            </th>
-            <th class="site-col-tabel-1" scope="col">
-              Site
-            </th>
-            <th class="site-col-tabel-1" scope="col">
-              Reporting Enabled
-            </th>
-            <th class="site-col-tabel-1" scope="col">
-              Tour Tracking Enabled
-            </th>
-            <th class="site-col-tabel-1" scope="col">
-              IR Approval Required
-            </th>
-            <th class="site-col-tabel-1" scope="col">
-              DAR Approval Required
-            </th>
-            <th class="site-col-tabel-1" scope="col">
-              Date Entered
-            </th>
-            <th class="site-col-tabel-2" scope="col"></th>
-          </tr>
-        </thead>
-        <tbody>
-          {preLoader ? (
-            <Loader />
-          ) : sites && sites.length > 0 ? (
-            sites.map((item) => {
-              return (
-                <>
-                  <tr className="padding-client-table">
-                    <td>{item?.clientId?.companyName}</td>
-                    <td>{item?.siteName}</td>
-                    <td className="td_item_center">
-                      {item.tourTrackingEnabled ? (
-                        <i class="fas fa-check"></i>
-                      ) : (
-                        <i class="fas fa-times"></i>
-                      )}
-                    </td>
-                    <td className="td_item_center">
-                      {item.reportingEnabled ? (
-                        <i class="fas fa-check"></i>
-                      ) : (
-                        <i class="fas fa-times"></i>
-                      )}
-                    </td>
-                    <td className="td_item_center">
-                      {item.IRApprovalRequired ? "Yes" : "No"}
-                    </td>
-                    <td className="td_item_center">
-                      {item.DARApprovalRequired ? "Yes" : "No"}
-                    </td>
-                    <td>{moment(item.updatedAt).format("DD/MM/YYYY HH:mm")}</td>
-                    <td>
-                      <button
-                        className="filter-button site-btn-padding site-margin-btn"
-                        onClick={() => handleEditClick(item?._id)}
-                      >
-                        <i class="far fa-clock"></i> Edit
-                      </button>
-
-                      <button
-                        className="filter-button"
-                        onClick={() => handleOptionClick(item)}
-                      >
-                        Option
-                      </button>
-                      <button
-                        className="filter-button site-btn-padding site-margin-btn"
-                        onClick={() => handleDeleteId(item)}
-                      >
-                        Remove
-                      </button>
-                    </td>
-                  </tr>
-                </>
-              );
-            })
-          ) : (
-            <div className="not_data_found">
-              <p>No data found</p>
+          <TopBar title="Sites" toggleSidebar={toggleSidebar} />
+          {preLoader && <Loader />}
+          <div className="main-sec-allpage">
+            <div className="top-bar-sec-flex">
+              <h1>Sites</h1>
             </div>
-          )}
-        </tbody>
-      </table>
-      </div>
+          </div>
+          <div className="inner-sec-middle-home">
+            <button
+              className="filter-button"
+              onClick={() => setAddSitePopUp(true)}
+            >
+              <i className="fas fa-plus-circle client-add-icon"></i> Add Site
+            </button>
+            <span style={{ marginLeft: "10px" }}>
+              Record Count: {siteLength}
+            </span>
+          </div>
+
+          <table className="table table-bordered table-margin">
+            <thead>
+              <tr className="client-table-border">
+                <th className="site-col-tabel-1" scope="col">
+                  Client
+                </th>
+                <th className="site-col-tabel-1" scope="col">
+                  Site
+                </th>
+                <th className="site-col-tabel-1" scope="col">
+                  Reporting Enabled
+                </th>
+                <th className="site-col-tabel-1" scope="col">
+                  Tour Tracking Enabled
+                </th>
+                <th className="site-col-tabel-1" scope="col">
+                  IR Approval Required
+                </th>
+                <th className="site-col-tabel-1" scope="col">
+                  DAR Approval Required
+                </th>
+                <th className="site-col-tabel-1" scope="col">
+                  Date Entered
+                </th>
+                <th className="site-col-tabel-2" scope="col"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {preLoader ? (
+                <tr>
+                  <td>
+                    <Loader />
+                  </td>
+                </tr>
+              ) : sites && sites.length > 0 ? (
+                sites.map((item, i) => {
+                  return (
+                    <tr className="padding-client-table" key={i}>
+                      <td>{item?.clientId?.companyName}</td>
+                      <td>{item?.siteName}</td>
+                      <td className="td_item_center">
+                        {item.tourTrackingEnabled ? (
+                          <i className="fas fa-check"></i>
+                        ) : (
+                          <i className="fas fa-times"></i>
+                        )}
+                      </td>
+                      <td className="td_item_center">
+                        {item.reportingEnabled ? (
+                          <i className="fas fa-check"></i>
+                        ) : (
+                          <i className="fas fa-times"></i>
+                        )}
+                      </td>
+                      <td className="td_item_center">
+                        {item.IRApprovalRequired ? "Yes" : "No"}
+                      </td>
+                      <td className="td_item_center">
+                        {item.DARApprovalRequired ? "Yes" : "No"}
+                      </td>
+                      <td>
+                        {moment(item.updatedAt).format("DD/MM/YYYY HH:mm")}
+                      </td>
+                      <td>
+                        <button
+                          className="filter-button site-btn-padding site-margin-btn"
+                          onClick={() => handleEditClick(item?._id)}
+                        >
+                          <i className="far fa-clock"></i> Edit
+                        </button>
+
+                        <button
+                          className="filter-button"
+                          onClick={() => handleOptionClick(item)}
+                        >
+                          Option
+                        </button>
+                        <button
+                          className="filter-button site-btn-padding site-margin-btn"
+                          onClick={() => handleDeleteId(item)}
+                        >
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr className="not_data_found">
+                  <td>No data found</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* ###################### add client pop up ############################################## */}
@@ -226,7 +234,7 @@ const SitesList = () => {
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Edit Site</h4>
               <i
-                class="fas fa-times"
+                className="fas fa-times"
                 onClick={() => setOptionSitePop(false)}
               ></i>
             </div>
@@ -262,7 +270,7 @@ const SitesList = () => {
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Reset Site</h4>
               <i
-                class="fas fa-times"
+                className="fas fa-times"
                 onClick={() => setRemoveSitePop(false)}
               ></i>
             </div>
@@ -280,13 +288,13 @@ const SitesList = () => {
                     className="filter-button padding-btn-pop"
                     onClick={handleDelete}
                   >
-                    <i class="far fa-check-circle"></i> ok
+                    <i className="far fa-check-circle"></i> ok
                   </button>
                   <button
                     className="filter-button padding-btn-pop"
                     onClick={() => setRemoveSitePop(false)}
                   >
-                    <i class="far fa-times-circle"></i> Cancel
+                    <i className="far fa-times-circle"></i> Cancel
                   </button>
                 </div>
               </div>

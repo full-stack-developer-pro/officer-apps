@@ -145,10 +145,7 @@ const Dashboard = () => {
     lat: 30.7334421,
     lng: 76.7797143,
   };
-  const { isLoaded } = useJsApiLoader({
-    id: "google-map-script",
-    googleMapsApiKey: "AIzaSyAGeP0s481plfCUamvgq-K2TclHOqMb5qY",
-  });
+
   const getSites = () => {
     DataService.getSites()
       .then((data) => {
@@ -199,7 +196,7 @@ const Dashboard = () => {
                     onChange={(event, newValue) => {
                       setSelectedClient(newValue);
                       getSitesById(newValue?._id);
-                      setSelectedSite(null)
+                      setSelectedSite(null);
                     }}
                     renderInput={(params) => (
                       <TextField
@@ -218,7 +215,9 @@ const Dashboard = () => {
                     options={allSites}
                     getOptionLabel={(option) => option?.siteName}
                     value={selectedSite}
-                    disabled={!allSites || allSites?.length < 1 || !selectedClient}
+                    disabled={
+                      !allSites || allSites?.length < 1 || !selectedClient
+                    }
                     size="small"
                     sx={{ width: "100%", background: "#fff" }}
                     onChange={(event, newValue) => setSelectedSite(newValue)}
@@ -240,40 +239,38 @@ const Dashboard = () => {
           <div className="row align-items-stretch g-4">
             {countSec?.map((countInner, countIndex) => {
               return (
-                <>
-                  <div
-                    className="col-lg-3 col-md-4 col-sm-12 col-12"
-                    key={countIndex}
-                  >
-                    <div className="dashCountSec">
-                      <div className="row align-items-center justify-content-between mb-3">
-                        <div className="col-sm-6">
-                          <h2 className="countText">{countInner?.count}</h2>
-                        </div>
-                        <div className="col-sm-6 text-right">
-                          <img
-                            src={countInner?.img}
-                            alt="countIcon"
-                            className="countIco"
-                          />
-                        </div>
+                <div
+                  className="col-lg-3 col-md-4 col-sm-12 col-12"
+                  key={countIndex}
+                >
+                  <div className="dashCountSec">
+                    <div className="row align-items-center justify-content-between mb-3">
+                      <div className="col-sm-6">
+                        <h2 className="countText">{countInner?.count}</h2>
                       </div>
-                      <div className="row align-items-center justify-content-between">
-                        <div className="col-sm-8">
-                          <h5 className="colorHeadFive m-0">
-                            {countInner?.title}
-                          </h5>
-                          <h5 className="subTitleCount m-0">
-                            {countInner?.subTitle}
-                          </h5>
-                        </div>
-                        <div className="col-sm-4 text-right">
-                          <i className="fas fa-redo-alt" />
-                        </div>
+                      <div className="col-sm-6 text-right">
+                        <img
+                          src={countInner?.img}
+                          alt="countIcon"
+                          className="countIco"
+                        />
+                      </div>
+                    </div>
+                    <div className="row align-items-center justify-content-between">
+                      <div className="col-sm-8">
+                        <h5 className="colorHeadFive m-0">
+                          {countInner?.title}
+                        </h5>
+                        <h5 className="subTitleCount m-0">
+                          {countInner?.subTitle}
+                        </h5>
+                      </div>
+                      <div className="col-sm-4 text-right">
+                        <i className="fas fa-redo-alt" />
                       </div>
                     </div>
                   </div>
-                </>
+                </div>
               );
             })}
           </div>
@@ -286,38 +283,36 @@ const Dashboard = () => {
               </div>
             </div>
             <div className="col-sm-8">
-              {isLoaded && (
-                <GoogleMap
-                  mapContainerStyle={mapStyles}
-                  zoom={7}
-                  center={defaultCenter}
-                  mapTypeId="satellite"
-                >
-                  {sitesData &&
-                    sitesData?.map((site, index) => (
-                      <Marker
-                        key={index}
-                        position={{
-                          lat: site?.geofenceCenter?.latitude,
-                          lng: site?.geofenceCenter?.longitude,
-                        }}
-                        icon={{
-                          url: Icon,
-                          scaledSize:
-                            window.google?.maps?.Size &&
-                            new window.google.maps.Size(32, 32),
-                        }}
-                        onClick={() => handleMarkerClick(index)}
-                      >
-                        {activeMarker === index && (
-                          <InfoWindow onCloseClick={handleCloseClick}>
-                            <div>{site?.siteName}</div>
-                          </InfoWindow>
-                        )}
-                      </Marker>
-                    ))}
-                </GoogleMap>
-              )}
+              <GoogleMap
+                mapContainerStyle={mapStyles}
+                zoom={7}
+                center={defaultCenter}
+                mapTypeId="satellite"
+              >
+                {sitesData &&
+                  sitesData?.map((site, index) => (
+                    <Marker
+                      key={index}
+                      position={{
+                        lat: site?.geofenceCenter ? site?.geofenceCenter?.latitude : 0,
+                        lng: site?.geofenceCenter ? site?.geofenceCenter?.longitude : 0,
+                      }}
+                      icon={{
+                        url: Icon,
+                        scaledSize:
+                          window.google?.maps?.Size &&
+                          new window.google.maps.Size(32, 32),
+                      }}
+                      onClick={() => handleMarkerClick(index)}
+                    >
+                      {activeMarker === index && (
+                        <InfoWindow onCloseClick={handleCloseClick}>
+                          <div>{site?.siteName}</div>
+                        </InfoWindow>
+                      )}
+                    </Marker>
+                  ))}
+              </GoogleMap>
             </div>
           </div>
         </div>
