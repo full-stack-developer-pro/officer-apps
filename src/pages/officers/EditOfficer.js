@@ -185,6 +185,7 @@ const EditOfficer = () => {
       })
       .catch((error) => {
         console.error("Failed to fetch country details", error);
+        getOfficersById([])
       });
   };
   const handleButtonClick = () => {
