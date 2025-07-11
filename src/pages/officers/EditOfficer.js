@@ -295,8 +295,8 @@ const EditOfficer = () => {
     documentDetails.forEach((doc, index) => {
       formData.append(`documentName[${index}]`, doc?.documentName);
       formData.append(`documentNumber[${index}]`, doc?.documentNumber);
-      formData.append(`startDate[${index}]`, doc?.startDate?.toISOString());
-      formData.append(`expiryDate[${index}]`, doc?.expiryDate?.toISOString());
+      formData.append(`startDate[${index}]`, doc?.startDate ? doc?.startDate?.toISOString() : "");
+      formData.append(`expiryDate[${index}]`, doc?.expiryDate ? doc?.expiryDate?.toISOString() : "");
 
       if (doc?.documentFile) {
         formData.append(`documentFile[${index}]`, doc?.documentFile);
