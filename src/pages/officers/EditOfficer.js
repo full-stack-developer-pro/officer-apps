@@ -151,17 +151,7 @@ const EditOfficer = () => {
                 startDate: doc.startDate ? dayjs(doc.startDate) : null,
                 expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
               }))
-            : [
-                {
-                  id: uuidv4(),
-                  documentName: "",
-                  documentNumber: "",
-                  documentFile: null,
-                  documentUrl: "",
-                  startDate: null,
-                  expiryDate: null,
-                },
-              ]
+            : []
         );
 
         ref.current.complete();
@@ -185,7 +175,7 @@ const EditOfficer = () => {
       })
       .catch((error) => {
         console.error("Failed to fetch country details", error);
-        getOfficersById([])
+        getOfficersById([]);
       });
   };
   const handleButtonClick = () => {
@@ -263,21 +253,17 @@ const EditOfficer = () => {
     //   setBtnLoading(false);
     //   return;
     // }
-    const isFormValid = documentDetails.every(
-      (doc) =>
-        doc.documentName.trim() &&
-        doc.documentNumber.trim() &&
-        (doc.documentFile || doc.documentUrl) &&
-        doc.startDate &&
-        doc.expiryDate
+    const docsValid = documentDetails.every(
+      (d) => d.documentName?.trim() && d.documentNumber?.trim()
     );
 
-    if (!isFormValid) {
-      toast.error("Please fill out all fields for each document.");
+    if (!docsValid) {
+      toast.error(
+        "Please provide both Document Name and Document Number for every document."
+      );
       setBtnLoading(false);
       return;
     }
-
     const formData = new FormData();
     formData.append("firstName", firstName);
     formData.append("lastName", lastName);
@@ -307,15 +293,20 @@ const EditOfficer = () => {
       formData.append(`assignSiteIds[${index}]`, siteId);
     });
     documentDetails.forEach((doc, index) => {
-      formData.append(`documentName[${index}]`, doc.documentName);
-      formData.append(`documentNumber[${index}]`, doc.documentNumber);
-      formData.append(`startDate[${index}]`, doc.startDate.toISOString());
-      formData.append(`expiryDate[${index}]`, doc.expiryDate.toISOString());
+      formData.append(`documentName[${index}]`, doc?.documentName);
+      formData.append(`documentNumber[${index}]`, doc?.documentNumber);
+      formData.append(`startDate[${index}]`, doc?.startDate?.toISOString());
+      formData.append(`expiryDate[${index}]`, doc?.expiryDate?.toISOString());
 
-      if (doc.documentFile) {
-        formData.append(`documentFile[${index}]`, doc.documentFile);
+      if (doc?.documentFile) {
+        formData.append(`documentFile[${index}]`, doc?.documentFile);
       }
     });
+    if (documentDetails?.length > 0) {
+      formData.append("keepExistingDocuments", true);
+    } else {
+      formData.append("keepExistingDocuments", false);
+    }
 
     DataService.updateOfficerById(params?.id, formData)
       .then(() => {

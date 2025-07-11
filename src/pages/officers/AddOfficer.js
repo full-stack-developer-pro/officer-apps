@@ -215,6 +215,17 @@ const AddOfficer = () => {
     //   setBtnLoading(false);
     //   return;
     // }
+    const docsValid = documentDetails.every(
+      (d) => d.documentName?.trim() && d.documentNumber?.trim()
+    );
+
+    if (!docsValid) {
+      toast.error(
+        "Please provide both Document Name and Document Number for every document."
+      );
+      setBtnLoading(false);
+      return;
+    }
     const formData = new FormData();
     formData.append("firstName", firstName);
     formData.append("lastName", lastName);
@@ -247,12 +258,13 @@ const AddOfficer = () => {
     (selectedSites || []).forEach((siteId, index) => {
       formData.append(`assignSiteIds[${index}]`, siteId);
     });
+
     documentDetails.forEach((doc, index) => {
-      formData.append(`documentName[${index}]`, doc.documentName);
-      formData.append(`documentNumber[${index}]`, doc.documentNumber);
-      formData.append(`startDate[${index}]`, doc.startDate);
-      formData.append(`expiryDate[${index}]`, doc.expiryDate);
-      formData.append(`documentFile[${index}]`, doc.documentFile);
+      formData.append(`documentName[${index}]`, doc?.documentName);
+      formData.append(`documentNumber[${index}]`, doc?.documentNumber);
+      formData.append(`startDate[${index}]`, doc?.startDate);
+      formData.append(`expiryDate[${index}]`, doc?.expiryDate);
+      formData.append(`documentFile[${index}]`, doc?.documentFile);
     });
 
     DataService.CreateOfficer(formData)
@@ -280,10 +292,10 @@ const AddOfficer = () => {
         id: uuidv4(),
         documentName: "",
         documentNumber: "",
-        documentFile: null,
+        documentFile: "",
         documentUrl: "",
-        startDate: null,
-        expiryDate: null,
+        startDate: "",
+        expiryDate: "",
       },
     ]);
   };
@@ -568,7 +580,7 @@ const AddOfficer = () => {
                       />
                     </div>
                   </div>
-                  <div className="col-sm-4">
+                  {/* <div className="col-sm-4">
                     <div className="mb-4">
                       <Autocomplete
                         options={allCountry}
@@ -589,7 +601,7 @@ const AddOfficer = () => {
                         )}
                       />
                     </div>
-                  </div>
+                  </div> */}
                   <div className="col-sm-4">
                     <div className="mb-4">
                       <TextField
@@ -631,7 +643,7 @@ const AddOfficer = () => {
                                 label="Document Name"
                                 fullWidth
                                 size="small"
-                                value={doc.documentName}
+                                value={doc.documentName || ""}
                                 onChange={(e) =>
                                   handleInputChange(
                                     doc.id,
@@ -647,7 +659,7 @@ const AddOfficer = () => {
                                 label="Document Number"
                                 fullWidth
                                 size="small"
-                                value={doc.documentNumber}
+                                value={doc.documentNumber || ""}
                                 onChange={(e) =>
                                   handleInputChange(
                                     doc.id,
@@ -664,7 +676,7 @@ const AddOfficer = () => {
                               <div className="col-sm-6">
                                 <DatePicker
                                   label="Start Date"
-                                  value={doc.startDate}
+                                  value={doc.startDate || null}
                                   onChange={(date) =>
                                     handleInputChange(doc.id, "startDate", date)
                                   }
@@ -679,7 +691,7 @@ const AddOfficer = () => {
                               <div className="col-sm-6">
                                 <DatePicker
                                   label="Expiry Date"
-                                  value={doc.expiryDate}
+                                  value={doc.expiryDate || null}
                                   disablePast
                                   onChange={(date) =>
                                     handleInputChange(

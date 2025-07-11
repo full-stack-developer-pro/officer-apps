@@ -12,6 +12,7 @@ import { TextField } from "@mui/material";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import moment from "moment";
+import * as XLSX from "xlsx";
 
 const ManageOfficers = () => {
   const ref = useRef();
@@ -43,6 +44,32 @@ const ManageOfficers = () => {
 
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+  const exportToExcel = () => {
+  if (!allOfficers || allOfficers.length === 0) {
+    toast.error("No Data Available to Print");
+    return;
+  }
+
+  setLoading(true);
+  setTimeout(() => {
+    const formattedData = allOfficers.map((item, index) => ({
+      "S. No.": index + 1,
+      "User Name": item?.userName || "-",
+      Name: `${item?.firstName || ""} ${item?.lastName || ""}`.trim() || "-",
+      Email: item?.emailAddress || "-",
+      Phone: item?.phoneNumber || "-",
+      "Is Supervisor": item?.isSupervisor ? "Y" : "N",
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(formattedData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Officers");
+    XLSX.writeFile(workbook, "All_Officers.xlsx");
+
+    setLoading(false);
+  }, 1500);
+};
+
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
@@ -143,6 +170,7 @@ const ManageOfficers = () => {
                   <i className="fas fa-user-circle me-2" />
                   Add Officer
                 </Link>
+                <button className="btn btn-primary ms-3" onClick={exportToExcel} disabled={loading}>Download Sheet <i class="far fa-file-excel ms-2" /></button>
               </div>
             </div>
             {allOfficers?.length > 0 ? (
