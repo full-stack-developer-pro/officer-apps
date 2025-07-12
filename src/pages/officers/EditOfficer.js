@@ -564,7 +564,7 @@ const EditOfficer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-sm-4">
+                      {/* <div className="col-sm-4">
                         <div className="mb-4">
                           <Autocomplete
                             options={allCountry}
@@ -585,7 +585,7 @@ const EditOfficer = () => {
                             )}
                           />
                         </div>
-                      </div>
+                      </div> */}
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
