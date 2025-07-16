@@ -646,8 +646,12 @@ const Getfilterschedule = (sId, oId) => {
     API_URL + "api/schedule/filter?siteId=" + sId + "&officerId=" + oId
   );
 };
+const getAllTimeSheets = () => {
+  return axios.get(API_URL + "api/time-sheet/getAll");
+};
 const DataService = {
   Getfilterschedule,
+  getAllTimeSheets,
   addNewTool,
   deleteTool,
   updateTool,
