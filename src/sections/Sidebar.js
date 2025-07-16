@@ -104,6 +104,10 @@ const Sidebar = ({ isSidebarOpen }) => {
           title: "Vacation Request",
           link: "/officers/vacation-request",
         },
+        {
+          title: "Time Sheets",
+          link: "/officers/time-sheets",
+        },
       ],
     },
     {
