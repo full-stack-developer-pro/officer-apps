@@ -32,13 +32,8 @@ const TimeSheets = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [allTimeSheets, setAllTimeSheets] = useState([]);
   const [selectedOfficer, setSelectedOfficer] = useState({});
-  const [deleteOfficerPop, setDeleteOfficerPop] = useState(false);
-  const [passOfficerPop, setPassOfficerPop] = useState(false);
   const [btnLoading, setBtnLoading] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [oldPassword, setOldPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confPassword, setConfPassword] = useState("");
 
   const [addSheetPopUp, setAddSheetPopUp] = useState(false);
   const [comment, setComment] = useState("");
@@ -88,24 +83,24 @@ const TimeSheets = () => {
       });
   };
 
-  const handleDeleteOfficer = () => {
-    setBtnLoading(true);
-    DataService.deleteClientUser(selectedOfficer._id).then(
-      () => {
-        toast.success(`Officer Deleted Successfully`);
-        getAllTimeSheets();
-        setDeleteOfficerPop(false);
-        setBtnLoading(false);
-      },
-      (error) => {
-        const resMessage = error?.response?.data?.message;
-        setBtnLoading(false);
-        toast.error(resMessage, {
-          position: toast.POSITION.TOP_RIGHT,
-        });
-      }
-    );
-  };
+  // const handleDeleteOfficer = () => {
+  //   setBtnLoading(true);
+  //   DataService.deleteClientUser(selectedOfficer._id).then(
+  //     () => {
+  //       toast.success(`Officer Deleted Successfully`);
+  //       getAllTimeSheets();
+  //       setDeleteOfficerPop(false);
+  //       setBtnLoading(false);
+  //     },
+  //     (error) => {
+  //       const resMessage = error?.response?.data?.message;
+  //       setBtnLoading(false);
+  //       toast.error(resMessage, {
+  //         position: toast.POSITION.TOP_RIGHT,
+  //       });
+  //     }
+  //   );
+  // };
 
   // 1️⃣  Pass the officer’s full name in
   const prefillUserDetails = async (pdfBytes, officerName = "") => {
@@ -424,7 +419,7 @@ const TimeSheets = () => {
                                   onClick={(event) => {
                                     event.stopPropagation();
                                     setSelectedOfficer(item);
-                                    setDeleteOfficerPop(true);
+                                    // setDeleteOfficerPop(true);
                                   }}
                                 />{" "}
                                 <i
@@ -432,7 +427,7 @@ const TimeSheets = () => {
                                   onClick={(event) => {
                                     event.stopPropagation();
                                     setSelectedOfficer(item);
-                                    setPassOfficerPop(true);
+                                    // setPassOfficerPop(true);
                                   }}
                                 />
                               </div>
@@ -500,104 +495,115 @@ const TimeSheets = () => {
         </div>
       </div>
 
-      {addSheetPopUp && (
+      {/* {addSheetPopUp && (
         <Modal
           open={addSheetPopUp}
-          onClose={setAddSheetPopUp}
+          onClose={() => setAddSheetPopUp(false)}
           aria-labelledby="modal-modal-title"
           aria-describedby="modal-modal-description"
         >
-          <Box sx={style}>
+          <Box
+            sx={{
+              ...style,
+              outline: "none",
+              borderRadius: "16px",
+              backgroundColor: "#fff",
+              boxShadow: 24,
+              maxWidth: "500px",
+              width: "100%",
+              mx: "auto",
+              mt: "5%",
+              p: 3,
+            }}
+          >
             <div
               onClick={() => setAddSheetPopUp(false)}
-              className="outer-popUp"
-            >
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="inner-popUp p-3"
-              >
-                <div className="popup-top">
-                  <h5>Add a time sheet</h5>
+              className="fixed inset-0 z-40"
+            ></div>
 
-                  <IoClose
-                    style={{ cursor: "pointer" }}
-                    className="fs-4 text-danger"
-                    onClick={() => setAddSheetPopUp(false)}
-                  />
-                </div>
+            <div onClick={(e) => e.stopPropagation()} className="relative z-50">
+              <div className="d-flex align-items-center justify-content-between pb-2">
+                <h2 className="fs-5 font-semibold text-gray-800">
+                  Add a Time Sheet
+                </h2>
 
-                <div className="details-middle">
-                  <div className="details-middle-inner">
-                    <TextField
-                      id="accept-comment"
-                      label="Leave a comment"
-                      value={comment}
-                      onChange={(e) => setComment(e.target.value)}
-                      variant="outlined"
-                      size="small"
-                      style={{ width: "100%" }}
+                <IoClose
+                  onClick={() => setAddSheetPopUp(false)}
+                  className="text-gray-500 hover:text-red-500 transition-colors cursor-pointer fs-2 pb-2 text-danger"
+                />
+              </div>
+
+              <div className="space-y-4">
+                <TextField
+                  id="accept-comment"
+                  label="Leave a comment"
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  variant="outlined"
+                  size="small"
+                  fullWidth
+                />
+
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DemoContainer components={["DateTimePicker"]}>
+                    <DateTimePicker
+                      value={startDateTime}
+                      onChange={(dateTime) => setStartDateTime(dateTime)}
+                      format="DD-MM-YYYY, hh:mm"
+                      label="Start date and time"
+                      slotProps={{
+                        textField: {
+                          fullWidth: true,
+                          size: "small",
+                          sx: {
+                            fontSize: "0.875rem",
+                            "& .MuiInputBase-input": {
+                              padding: "8px 10px",
+                            },
+                          },
+                        },
+                      }}
                     />
+                  </DemoContainer>
+                </LocalizationProvider>
 
-                    <LocalizationProvider dateAdapter={AdapterDayjs}>
-                      <DemoContainer components={["DateTimePicker"]}>
-                        <DateTimePicker
-                          value={startDateTime}
-                          onChange={(dateTime) => setStartDateTime(dateTime)}
-                          format="DD-MM-YYYY, hh:mm"
-                          slotProps={{
-                            textField: {
-                              fullWidth: true,
-                              size: "small",
-                              sx: {
-                                fontSize: "0.875rem",
-                                "& .MuiInputBase-input": {
-                                  padding: "8px 10px",
-                                },
-                              },
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DemoContainer components={["DateTimePicker"]}>
+                    <DateTimePicker
+                      value={endDateTime}
+                      onChange={(dateTime) => setEndDateTime(dateTime)}
+                      format="DD-MM-YYYY, hh:mm"
+                      label="End date and time"
+                      slotProps={{
+                        textField: {
+                          fullWidth: true,
+                          size: "small",
+                          sx: {
+                            fontSize: "0.875rem",
+                            "& .MuiInputBase-input": {
+                              padding: "8px 10px",
                             },
-                          }}
-                          label="Start date and time"
-                        />
-                      </DemoContainer>
-                    </LocalizationProvider>
+                          },
+                        },
+                      }}
+                    />
+                  </DemoContainer>
+                </LocalizationProvider>
+              </div>
 
-                    <LocalizationProvider dateAdapter={AdapterDayjs}>
-                      <DemoContainer components={["DateTimePicker"]}>
-                        <DateTimePicker
-                          value={endDateTime}
-                          onChange={(dateTime) => setEndDateTime(dateTime)}
-                          format="DD-MM-YYYY, hh:mm"
-                          slotProps={{
-                            textField: {
-                              fullWidth: true,
-                              size: "small",
-                              sx: {
-                                fontSize: "0.875rem",
-                                "& .MuiInputBase-input": {
-                                  padding: "8px 10px",
-                                },
-                              },
-                            },
-                          }}
-                          label="End date and time"
-                        />
-                      </DemoContainer>
-                    </LocalizationProvider>
-
-                    <Button
-                      className="mt-2"
-                      onClick={handleAddTimeSheet}
-                      variant="contained"
-                    >
-                      Submit
-                    </Button>
-                  </div>
-                </div>
+              <div className="pt-2">
+                <Button
+                  onClick={handleAddTimeSheet}
+                  variant="contained"
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
+                >
+                  Submit
+                </Button>
               </div>
             </div>
           </Box>
         </Modal>
-      )}
+      )} */}
     </>
   );
 };
