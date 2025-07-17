@@ -649,9 +649,17 @@ const Getfilterschedule = (sId, oId) => {
 const getAllTimeSheets = () => {
   return axios.get(API_URL + "api/time-sheet/getAll");
 };
+const deletSheetById = (id) => {
+  return axios.delete(API_URL + `api/time-sheet/delete/${id}`);
+};
+const updateSheetById = (id) => {
+  return axios.put(API_URL + `api/time-sheet/update/${id}`);
+};
 const DataService = {
   Getfilterschedule,
   getAllTimeSheets,
+  deletSheetById,
+  updateSheetById,
   addNewTool,
   deleteTool,
   updateTool,

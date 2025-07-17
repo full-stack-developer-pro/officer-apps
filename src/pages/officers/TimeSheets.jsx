@@ -4,12 +4,8 @@ import TopBar from "../../sections/TopBar";
 import Sidebar from "../../sections/Sidebar";
 import "../../customCss/ManageOfficers.css";
 import { toast } from "react-toastify";
-import Modal from "@mui/material/Modal";
 import NotFound from "../../images/no-data-found.jpeg";
-import Spinner from "../../sections/Spinner";
 import { Button, TextField } from "@mui/material";
-import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
 import moment from "moment";
 import * as XLSX from "xlsx";
 import { PDFDocument, StandardFonts } from "pdf-lib";
@@ -17,10 +13,7 @@ import fontkit from "@pdf-lib/fontkit";
 import dayjs from "dayjs";
 import { saveAs } from "file-saver";
 import DataService from "../../services/data.service";
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
 
-import { IoClose } from "react-icons/io5";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
@@ -28,19 +21,16 @@ import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
 
 const TimeSheets = () => {
   const ref = useRef();
-  const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [allTimeSheets, setAllTimeSheets] = useState([]);
-  const [selectedOfficer, setSelectedOfficer] = useState({});
-  const [btnLoading, setBtnLoading] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const [addSheetPopUp, setAddSheetPopUp] = useState(false);
-  const [comment, setComment] = useState("");
-  const [startDateTime, setStartDateTime] = useState(null);
-  const [endDateTime, setEndDateTime] = useState(null);
-  const [clientSiteId, setClientSiteId] = useState(null);
-  const userId = JSON.parse(localStorage.getItem("userId"));
+  const [editTimeSheetPop, setEditTimeSheetPop] = useState(false);
+  const [selectedSheet, setSelectedSheet] = useState(null);
+  const [commentForEdit, setCommentForEdit] = useState("");
+  const [startDateAndTimeForEdit, setStartDateAndTimeForEdit] = useState(null);
+  const [endDateAndTimeForEdit, setEndDateAndTimeForEdit] = useState(null);
+  const [deleteSheetPop, setDeleteSheetPop] = useState(false);
 
   useEffect(() => {
     document.title = "Manage Officers || Officer Apps";
@@ -70,7 +60,7 @@ const TimeSheets = () => {
     setLoading(true);
     DataService.getAllTimeSheets()
       .then((data) => {
-        console.log(data);
+        console.log("getted data", data);
         setAllTimeSheets(data?.data?.data);
         ref.current.complete();
         setLoading(false);
@@ -82,25 +72,6 @@ const TimeSheets = () => {
         setLoading(false);
       });
   };
-
-  // const handleDeleteOfficer = () => {
-  //   setBtnLoading(true);
-  //   DataService.deleteClientUser(selectedOfficer._id).then(
-  //     () => {
-  //       toast.success(`Officer Deleted Successfully`);
-  //       getAllTimeSheets();
-  //       setDeleteOfficerPop(false);
-  //       setBtnLoading(false);
-  //     },
-  //     (error) => {
-  //       const resMessage = error?.response?.data?.message;
-  //       setBtnLoading(false);
-  //       toast.error(resMessage, {
-  //         position: toast.POSITION.TOP_RIGHT,
-  //       });
-  //     }
-  //   );
-  // };
 
   // 1️⃣  Pass the officer’s full name in
   const prefillUserDetails = async (pdfBytes, officerName = "") => {
@@ -229,59 +200,6 @@ const TimeSheets = () => {
     }
   };
 
-  const handleAddTimeSheet = async () => {
-    try {
-      if (comment === "") {
-        return toast.error("Comment is required!");
-      }
-      if (startDateTime === "" || startDateTime == (undefined || null)) {
-        return toast.error("Start date and time is required!");
-      }
-      if (startDateTime === "" || endDateTime == (undefined || null)) {
-        return toast.error("End date and time is required!");
-      }
-
-      setLoading(true);
-
-      const data = {
-        userId: userId,
-        clientSiteId: clientSiteId,
-        comment: comment,
-        timeDetails: [
-          {
-            startDateTime: dayjs(startDateTime).format("DD-MM-YYYY HH:mm"),
-            endDateTime: dayjs(endDateTime).format("DD-MM-YYYY HH:mm"),
-          },
-        ],
-      };
-
-      console.log(data);
-
-      const res = await DataService.createTimeSheet(data);
-
-      if (res?.status === 201) {
-        setLoading(false);
-        setComment("");
-        setEndDateTime(null);
-        setStartDateTime(null);
-        getAllTimeSheets();
-
-        setAddSheetPopUp(false);
-
-        toast.success(res?.data?.message || "Time sheet added successfully!");
-      }
-      setLoading(false);
-    } catch (error) {
-      setLoading(false);
-      console.log(error);
-      toast.error(
-        error?.message ||
-          error?.response?.data?.message ||
-          "Failed to add time sheet!"
-      );
-    }
-  };
-
   const handlePrintTimeSheets = async () => {
     try {
       const dataToPrint = allTimeSheets?.map((sheet) => ({
@@ -325,16 +243,91 @@ const TimeSheets = () => {
     }
   };
 
-  const style = {
-    position: "absolute",
-    top: "50%",
-    left: "50%",
-    transform: "translate(-50%, -50%)",
-    width: 400,
-    bgcolor: "background.paper",
-    border: "2px solid #000",
-    boxShadow: 24,
-    p: 4,
+  const handleEditClicked = (item) => {
+    setSelectedSheet(item);
+
+    const formattedStartDate = dayjs(
+      item?.timeDetails?.[0]?.startDateTime,
+      "DD-MM-YYYY HH:mm"
+    );
+    const formattedEndDate = dayjs(
+      item?.timeDetails?.[0]?.endDateTime,
+      "DD-MM-YYYY HH:mm"
+    );
+
+    setStartDateAndTimeForEdit(formattedStartDate);
+    setEndDateAndTimeForEdit(formattedEndDate);
+    setCommentForEdit(item?.comment);
+
+    setEditTimeSheetPop(true);
+  };
+
+  const handleDeleteSheet = () => {
+    console.log(selectedSheet);
+    console.log(deleteSheetPop);
+
+    DataService.deletSheetById(selectedSheet._id)
+      .then((res) => {
+        console.log(res);
+        if (res.status === 200) {
+          getAllTimeSheets();
+          setSelectedSheet(null);
+          setDeleteSheetPop(false);
+          toast.success(res?.data?.message || "Sheet deleted successfully!");
+        }
+      })
+      .catch((error) => {
+        console.log("Error deleting sheet", error);
+        toast.error(
+          error.message ||
+            error.response.data.message ||
+            "Failed to delete the sheet!"
+        );
+        setSelectedSheet(null);
+        setDeleteSheetPop(false);
+      });
+  };
+
+  const handleEditSheet = () => {
+    console.log(selectedSheet);
+    console.log(editTimeSheetPop);
+    console.log(startDateAndTimeForEdit);
+
+    const data = {
+      comment: commentForEdit,
+
+      startDate: startDateAndTimeForEdit.format("DD-MM-YYYY HH:mm"),
+
+      endDate: dayjs(endDateAndTimeForEdit, "DD-MM-YYYY HH:mm"),
+    };
+
+    setStartDateAndTimeForEdit(
+      startDateAndTimeForEdit.format("DD-MM-YYYY HH:mm")
+    );
+    setEndDateAndTimeForEdit(endDateAndTimeForEdit.format("DD-MM-YYYY HH:mm"));
+
+    console.log("sended data", data);
+
+    DataService.updateSheetById(selectedSheet._id)
+      .then((res) => {
+        console.log("updated data", res);
+        if (res.status === 200) {
+          getAllTimeSheets();
+          setSelectedSheet(null);
+          setEditTimeSheetPop(false);
+          toast.success(res?.data?.message || "Sheet updated successfully!");
+        }
+      })
+      .catch((error) => {
+        console.log("Error editing sheet", error);
+        toast.error(
+          error.message ||
+            error.response.data.message ||
+            "Failed to edit the sheet!"
+        );
+        setSelectedSheet(null);
+        setDeleteSheetPop(false);
+      });
   };
 
   return (
@@ -361,7 +354,7 @@ const TimeSheets = () => {
               </div>
 
               <div className="col-sm-6 col-6 text-right">
-                <button
+                {/* <button
                   onClick={() => {
                     setAddSheetPopUp(true);
                     console.log("clicked");
@@ -371,7 +364,7 @@ const TimeSheets = () => {
                 >
                   <i className="fas fa-user-circle me-2" />
                   Add Time Sheet
-                </button>
+                </button> */}
 
                 <button
                   className="btn btn-primary ms-3"
@@ -408,26 +401,18 @@ const TimeSheets = () => {
                               <div className="tIco">
                                 <i
                                   className="fas fa-pencil-alt me-2"
-                                  onClick={() =>
-                                    navigate(
-                                      `/officers/manage-officers/update-officer/${item?._id}`
-                                    )
-                                  }
-                                />{" "}
+                                  onClick={() => {
+                                    handleEditClicked(item);
+                                    console.log("clicked");
+                                  }}
+                                />
                                 <i
                                   className="fas fa-trash-alt me-2"
                                   onClick={(event) => {
                                     event.stopPropagation();
-                                    setSelectedOfficer(item);
-                                    // setDeleteOfficerPop(true);
-                                  }}
-                                />{" "}
-                                <i
-                                  className="fas fa-key"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    setSelectedOfficer(item);
-                                    // setPassOfficerPop(true);
+                                    setSelectedSheet(item);
+                                    setDeleteSheetPop(true);
+                                    console.log(selectedSheet);
                                   }}
                                 />
                               </div>
@@ -495,62 +480,42 @@ const TimeSheets = () => {
         </div>
       </div>
 
-      {/* {addSheetPopUp && (
-        <Modal
-          open={addSheetPopUp}
-          onClose={() => setAddSheetPopUp(false)}
-          aria-labelledby="modal-modal-title"
-          aria-describedby="modal-modal-description"
-        >
-          <Box
-            sx={{
-              ...style,
-              outline: "none",
-              borderRadius: "16px",
-              backgroundColor: "#fff",
-              boxShadow: 24,
-              maxWidth: "500px",
-              width: "100%",
-              mx: "auto",
-              mt: "5%",
-              p: 3,
-            }}
-          >
-            <div
-              onClick={() => setAddSheetPopUp(false)}
-              className="fixed inset-0 z-40"
-            ></div>
-
-            <div onClick={(e) => e.stopPropagation()} className="relative z-50">
-              <div className="d-flex align-items-center justify-content-between pb-2">
-                <h2 className="fs-5 font-semibold text-gray-800">
-                  Add a Time Sheet
-                </h2>
-
-                <IoClose
-                  onClick={() => setAddSheetPopUp(false)}
-                  className="text-gray-500 hover:text-red-500 transition-colors cursor-pointer fs-2 pb-2 text-danger"
-                />
+      {editTimeSheetPop && (
+        <div className="modal fade show d-block" tabIndex="-1" role="dialog">
+          <div className="modal-dialog modal-dialog-centered" role="document">
+            <div className="modal-content">
+              <div className="modal-header px-3 py-2">
+                <h5 className="modal-title">Edit Time Sheet</h5>
+                <button
+                  type="button"
+                  className="btn-close text-danger"
+                  onClick={() => {
+                    setEditTimeSheetPop(false);
+                    setSelectedSheet(null);
+                  }}
+                ></button>
               </div>
 
-              <div className="space-y-4">
+              <div className="modal-body d-flex flex-column gap-2">
                 <TextField
                   id="accept-comment"
                   label="Leave a comment"
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
+                  value={commentForEdit}
+                  onChange={(e) => setCommentForEdit(e.target.value)}
                   variant="outlined"
                   size="small"
-                  fullWidth
+                  style={{ width: "100%" }}
                 />
 
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                   <DemoContainer components={["DateTimePicker"]}>
                     <DateTimePicker
-                      value={startDateTime}
-                      onChange={(dateTime) => setStartDateTime(dateTime)}
-                      format="DD-MM-YYYY, hh:mm"
-                      label="Start date and time"
+                      value={startDateAndTimeForEdit}
+                      onChange={(dateTime) => {
+                        console.log(dateTime);
+                        setStartDateAndTimeForEdit(dateTime);
+                      }}
+                      format="DD-MM-YYYY, HH:mm"
                       slotProps={{
                         textField: {
                           fullWidth: true,
@@ -563,6 +528,7 @@ const TimeSheets = () => {
                           },
                         },
                       }}
+                      label="Start date and time"
                     />
                   </DemoContainer>
                 </LocalizationProvider>
@@ -570,10 +536,11 @@ const TimeSheets = () => {
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                   <DemoContainer components={["DateTimePicker"]}>
                     <DateTimePicker
-                      value={endDateTime}
-                      onChange={(dateTime) => setEndDateTime(dateTime)}
-                      format="DD-MM-YYYY, hh:mm"
-                      label="End date and time"
+                      value={endDateAndTimeForEdit}
+                      onChange={(dateTime) =>
+                        setEndDateAndTimeForEdit(dateTime)
+                      }
+                      format="DD-MM-YYYY, HH:mm"
                       slotProps={{
                         textField: {
                           fullWidth: true,
@@ -586,24 +553,90 @@ const TimeSheets = () => {
                           },
                         },
                       }}
+                      label="End date and time"
                     />
                   </DemoContainer>
                 </LocalizationProvider>
               </div>
-
-              <div className="pt-2">
-                <Button
-                  onClick={handleAddTimeSheet}
-                  variant="contained"
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white shadow-sm"
+              <div className="modal-footer px-3 py-2">
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={() => {
+                    setEditTimeSheetPop(false);
+                    setSelectedSheet(null);
+                  }}
                 >
-                  Submit
+                  Close
+                </button>
+
+                <Button
+                  type="button"
+                  class="btn btn-primary"
+                  className="btn btn-secondary"
+                  onClick={handleEditSheet}
+                >
+                  Save changes
                 </Button>
               </div>
             </div>
-          </Box>
-        </Modal>
-      )} */}
+          </div>
+        </div>
+      )}
+
+      {deleteSheetPop && (
+        <div className="modal fade show d-block" tabIndex="-1" role="dialog">
+          <div className="modal-dialog modal-dialog-centered" role="document">
+            <div className="modal-content">
+              <div className="modal-header px-3 py-2">
+                <h5 className="modal-title">Delete Time Sheet</h5>
+                <button
+                  type="button"
+                  className="btn-close text-danger"
+                  onClick={() => {
+                    setDeleteSheetPop(false);
+                    setSelectedSheet(null);
+                  }}
+                ></button>
+              </div>
+
+              <div className="modal-body fs-6 text-secondary fw-normal">
+                <h6 className="fw-bold fs-6">
+                  Are you sure you want to{" "}
+                  <span className="text-danger fs-6">
+                    delete this timesheet?
+                  </span>
+                </h6>{" "}
+                This action cannot be undone and will permanently remove all
+                associated time entries. Please confirm if you wish to proceed
+                with the deletion.
+              </div>
+
+              <div className="modal-footer px-3 py-2">
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={() => {
+                    setDeleteSheetPop(false);
+                    setSelectedSheet(null);
+                  }}
+                >
+                  Cancel
+                </button>
+
+                <Button
+                  type="button"
+                  class="btn btn-primary"
+                  className="btn btn-secondary"
+                  onClick={handleDeleteSheet}
+                >
+                  Continue
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };
