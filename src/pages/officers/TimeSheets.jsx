@@ -289,26 +289,43 @@ const TimeSheets = () => {
   };
 
   const handleEditSheet = () => {
-    console.log(selectedSheet);
-    console.log(editTimeSheetPop);
-    console.log(startDateAndTimeForEdit);
+    if (!commentForEdit) {
+      toast.error("Comment is required!");
+      return;
+    }
+
+    if (!startDateAndTimeForEdit || !endDateAndTimeForEdit) {
+      toast.error("Please select both start and end dates");
+      return;
+    }
+
+    console.log("selected sheet", selectedSheet);
+    console.log("start date", startDateAndTimeForEdit);
+    console.log("end date", endDateAndTimeForEdit);
+
+    console.log(
+      "formatted start date",
+      startDateAndTimeForEdit.format("DD-MM-YYYY, HH:mm")
+    );
+    console.log(
+      "formatted end date",
+      endDateAndTimeForEdit.format("DD-MM-YYYY, HH:mm")
+    );
 
     const data = {
       comment: commentForEdit,
 
-      startDate: startDateAndTimeForEdit.format("DD-MM-YYYY HH:mm"),
-
-      endDate: dayjs(endDateAndTimeForEdit, "DD-MM-YYYY HH:mm"),
+      timeDetails: [
+        {
+          startDateTime: startDateAndTimeForEdit.format("DD-MM-YYYY, HH:mm"),
+          endDateTime: endDateAndTimeForEdit.format("DD-MM-YYYY, HH:mm"),
+        },
+      ],
     };
-
-    setStartDateAndTimeForEdit(
-      startDateAndTimeForEdit.format("DD-MM-YYYY HH:mm")
-    );
-    setEndDateAndTimeForEdit(endDateAndTimeForEdit.format("DD-MM-YYYY HH:mm"));
 
     console.log("sended data", data);
 
-    DataService.updateSheetById(selectedSheet._id)
+    DataService.updateSheetById(selectedSheet._id, data)
       .then((res) => {
         console.log("updated data", res);
         if (res.status === 200) {
