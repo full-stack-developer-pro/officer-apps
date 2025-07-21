@@ -11,6 +11,8 @@ import * as XLSX from "xlsx";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
 import { saveAs } from "file-saver";
 import DataService from "../../services/data.service";
 
@@ -18,6 +20,9 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
 import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 const TimeSheets = () => {
   const ref = useRef();
@@ -60,7 +65,7 @@ const TimeSheets = () => {
     setLoading(true);
     DataService.getAllTimeSheets()
       .then((data) => {
-        console.log("getted data", data);
+        // console.log("getted data", data);
         setAllTimeSheets(data?.data?.data);
         ref.current.complete();
         setLoading(false);
@@ -246,29 +251,20 @@ const TimeSheets = () => {
   const handleEditClicked = (item) => {
     setSelectedSheet(item);
 
-    const formattedStartDate = dayjs(
-      item?.timeDetails?.[0]?.startDateTime,
-      "DD-MM-YYYY HH:mm"
-    );
-    const formattedEndDate = dayjs(
-      item?.timeDetails?.[0]?.endDateTime,
-      "DD-MM-YYYY HH:mm"
-    );
+    const startDateAndTime = dayjs(item.timeDetails[0].startDateTime);
 
-    setStartDateAndTimeForEdit(formattedStartDate);
-    setEndDateAndTimeForEdit(formattedEndDate);
+    const endDateAndTime = dayjs(item.timeDetails[0].endDateTime);
+
+    setStartDateAndTimeForEdit(startDateAndTime);
+    setEndDateAndTimeForEdit(endDateAndTime);
     setCommentForEdit(item?.comment);
 
     setEditTimeSheetPop(true);
   };
 
   const handleDeleteSheet = () => {
-    console.log(selectedSheet);
-    console.log(deleteSheetPop);
-
     DataService.deletSheetById(selectedSheet._id)
       .then((res) => {
-        console.log(res);
         if (res.status === 200) {
           getAllTimeSheets();
           setSelectedSheet(null);
@@ -289,28 +285,21 @@ const TimeSheets = () => {
   };
 
   const handleEditSheet = () => {
-    console.log(selectedSheet);
-    console.log(editTimeSheetPop);
-    console.log(startDateAndTimeForEdit);
-
     const data = {
       comment: commentForEdit,
-
-      startDate: startDateAndTimeForEdit.format("DD-MM-YYYY HH:mm"),
-
-      endDate: dayjs(endDateAndTimeForEdit, "DD-MM-YYYY HH:mm"),
+      timeDetails: [
+        {
+          startDateTime: dayjs(startDateAndTimeForEdit).toISOString(),
+          endDateTime: dayjs(endDateAndTimeForEdit).toISOString(),
+        },
+      ],
     };
 
-    setStartDateAndTimeForEdit(
-      startDateAndTimeForEdit.format("DD-MM-YYYY HH:mm")
-    );
-    setEndDateAndTimeForEdit(endDateAndTimeForEdit.format("DD-MM-YYYY HH:mm"));
+    // console.log("sended data", data);
 
-    console.log("sended data", data);
-
-    DataService.updateSheetById(selectedSheet._id)
+    DataService.updateSheetById(selectedSheet._id, data)
       .then((res) => {
-        console.log("updated data", res);
+        // console.log("updated data", res);
         if (res.status === 200) {
           getAllTimeSheets();
           setSelectedSheet(null);
@@ -354,24 +343,12 @@ const TimeSheets = () => {
               </div>
 
               <div className="col-sm-6 col-6 text-right">
-                {/* <button
-                  onClick={() => {
-                    setAddSheetPopUp(true);
-                    console.log("clicked");
-                    console.log(addSheetPopUp);
-                  }}
-                  className="btn btn-primary"
-                >
-                  <i className="fas fa-user-circle me-2" />
-                  Add Time Sheet
-                </button> */}
-
                 <button
                   className="btn btn-primary ms-3"
                   onClick={handlePrintTimeSheets}
                   disabled={loading}
                 >
-                  Download Sheet <i class="far fa-file-excel ms-2" />
+                  Download Sheet <i className="far fa-file-excel ms-2" />
                 </button>
               </div>
             </div>
@@ -387,7 +364,6 @@ const TimeSheets = () => {
                       <th scope="col">Start date & time</th>
                       <th scope="col">End date & time</th>
                       <th scope="col">Phone</th>
-                      {/* <th scope="col">Is Supervisor</th> */}
                       <th scope="col">Signed Handbook</th>
                     </tr>
                   </thead>
@@ -395,75 +371,74 @@ const TimeSheets = () => {
                     {allTimeSheets &&
                       allTimeSheets?.length > 0 &&
                       allTimeSheets?.map((item, i) => (
-                        <>
-                          <tr key={i}>
-                            <td>
-                              <div className="tIco">
-                                <i
-                                  className="fas fa-pencil-alt me-2"
-                                  onClick={() => {
-                                    handleEditClicked(item);
-                                    console.log("clicked");
-                                  }}
-                                />
-                                <i
-                                  className="fas fa-trash-alt me-2"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    setSelectedSheet(item);
-                                    setDeleteSheetPop(true);
-                                    console.log(selectedSheet);
-                                  }}
-                                />
-                              </div>
-                            </td>
-                            <td>
-                              <p className="tData">
-                                {item?.userId?.firstName}{" "}
-                                {item?.userId?.lastName}
-                              </p>
-                            </td>
-                            <td>
-                              <p className="tData">
-                                {item?.clientSiteId?.siteName}
-                              </p>
-                            </td>
-                            <td>
-                              <p className="tData">
-                                {item?.timeDetails
-                                  ?.map((dateTime) => dateTime.startDateTime)
-                                  .join(", ")}
-                              </p>
-                            </td>
-                            <td>
-                              <p className="tData">
-                                {item?.timeDetails
-                                  ?.map((dateTime) => dateTime.endDateTime)
-                                  .join(", ")}
-                              </p>
-                            </td>
-                            <td>
-                              <p className="tData">
-                                {item?.userId.phoneNumber}
-                              </p>
-                            </td>
-                            <td style={{ width: "150px" }}>
-                              {item?.isHandbookSigned ? (
-                                <button
-                                  className="btn btn-primary w-100"
-                                  onClick={() => handleGenerateOfficerPdf(item)}
-                                  disabled={loading}
-                                >
-                                  View Signed Handbook
-                                </button>
-                              ) : (
-                                <button className="btn btn-danger w-100">
-                                  Handbook Not Available
-                                </button>
-                              )}
-                            </td>
-                          </tr>
-                        </>
+                        <tr key={i}>
+                          <td>
+                            <div className="tIco">
+                              <i
+                                className="fas fa-pencil-alt me-2"
+                                onClick={() => handleEditClicked(item)}
+                              />
+                              <i
+                                className="fas fa-trash-alt me-2"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  setSelectedSheet(item);
+                                  setDeleteSheetPop(true);
+                                }}
+                              />
+                            </div>
+                          </td>
+                          <td>
+                            <p className="tData">
+                              {item?.userId?.firstName} {item?.userId?.lastName}
+                            </p>
+                          </td>
+                          <td>
+                            <p className="tData">
+                              {item?.clientSiteId?.siteName}
+                            </p>
+                          </td>
+                          <td>
+                            <p className="tData">
+                              {item?.timeDetails
+                                ?.map((dateTime) =>
+                                  dayjs(dateTime.startDateTime).format(
+                                    "DD-MM-YYYY, HH:mm"
+                                  )
+                                )
+                                .join(", ")}
+                            </p>
+                          </td>
+                          <td>
+                            <p className="tData">
+                              {item?.timeDetails
+                                ?.map((dateTime) =>
+                                  dayjs(dateTime.endDateTime).format(
+                                    "DD-MM-YYYY, HH:mm"
+                                  )
+                                )
+                                .join(", ")}
+                            </p>
+                          </td>
+                          <td>
+                            <p className="tData">{item?.userId.phoneNumber}</p>
+                          </td>
+                          <td style={{ width: "150px" }}>
+                            {item?.isHandbookSigned ? (
+                              <button
+                                className="btn btn-primary w-100"
+                                onClick={() => handleGenerateOfficerPdf(item)}
+                                disabled={loading}
+                              >
+                                View Signed Handbook
+                              </button>
+                            ) : (
+                              <button className="btn btn-danger w-100">
+                                Handbook Not Available
+                              </button>
+                            )}
+                          </td>
+                        </tr>
                       ))}
                   </tbody>
                 </table>
@@ -511,10 +486,9 @@ const TimeSheets = () => {
                   <DemoContainer components={["DateTimePicker"]}>
                     <DateTimePicker
                       value={startDateAndTimeForEdit}
-                      onChange={(dateTime) => {
-                        console.log(dateTime);
-                        setStartDateAndTimeForEdit(dateTime);
-                      }}
+                      onChange={(dateTime) =>
+                        setStartDateAndTimeForEdit(dateTime)
+                      }
                       format="DD-MM-YYYY, HH:mm"
                       slotProps={{
                         textField: {
@@ -558,22 +532,21 @@ const TimeSheets = () => {
                   </DemoContainer>
                 </LocalizationProvider>
               </div>
-              <div className="modal-footer px-3 py-2">
-                <button
+              <div className="gap-2 modal-footer px-3 py-2">
+                <Button
                   type="button"
-                  className="btn btn-danger"
+                  className="btn btn-danger text-white"
                   onClick={() => {
                     setEditTimeSheetPop(false);
                     setSelectedSheet(null);
                   }}
                 >
                   Close
-                </button>
+                </Button>
 
                 <Button
                   type="button"
-                  class="btn btn-primary"
-                  className="btn btn-secondary"
+                  className="btn btn-primary text-white"
                   onClick={handleEditSheet}
                 >
                   Save changes
@@ -626,8 +599,7 @@ const TimeSheets = () => {
 
                 <Button
                   type="button"
-                  class="btn btn-primary"
-                  className="btn btn-secondary"
+                  className="btn btn-primary text-white"
                   onClick={handleDeleteSheet}
                 >
                   Continue
