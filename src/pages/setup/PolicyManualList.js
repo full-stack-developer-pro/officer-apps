@@ -290,26 +290,26 @@ const PolicyManualList = () => {
                       className="filter-button"
                       onClick={() => setEntryPop(true)}
                     >
-                      <i class="fas fa-plus-circle client-add-icon"></i> Add
+                      <i className="fas fa-plus-circle client-add-icon"></i> Add
                       Entry
                     </button>
                     <span style={{ marginLeft: "10px" }}>Record Count: 11</span>
                   </div>
 
-                  <table class="table table-bordered table-margin">
+                  <table className="table table-bordered table-margin">
                     <thead>
-                      <tr class="client-table-border">
-                        <th class="site-col-tabel-1" scope="col">
+                      <tr className="client-table-border">
+                        <th className="site-col-tabel-1" scope="col">
                           Category
                         </th>
-                        <th class="site-col-tabel-1" scope="col">
+                        <th className="site-col-tabel-1" scope="col">
                           Sub Category
                         </th>
-                        <th class="site-col-tabel-1" scope="col">
+                        <th className="site-col-tabel-1" scope="col">
                           Title
                         </th>
 
-                        <th class="site-col-tabel-2" scope="col"></th>
+                        <th className="site-col-tabel-2" scope="col"></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -668,7 +668,7 @@ const PolicyManualList = () => {
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Reset Site</h4>
               <i
-                class="fas fa-times"
+                className="fas fa-times"
                 onClick={() => setRemoveSitePop(false)}
               ></i>
             </div>
@@ -683,13 +683,13 @@ const PolicyManualList = () => {
               <div className="bottom-sec-pop-btn">
                 <div className="btn-sec-remove-site-pop-up">
                   <button className="filter-button padding-btn-pop">
-                    <i class="far fa-check-circle"></i> ok
+                    <i className="far fa-check-circle"></i> ok
                   </button>
                   <button
                     className="filter-button padding-btn-pop"
                     onClick={() => setRemoveSitePop(false)}
                   >
-                    <i class="far fa-times-circle"></i> Cancel
+                    <i className="far fa-times-circle"></i> Cancel
                   </button>
                 </div>
               </div>

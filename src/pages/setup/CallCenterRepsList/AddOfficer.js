@@ -358,7 +358,7 @@ const AddOfficer = ({ setAddSitePopUp }) => {
                     className="filter-button padding-btn-pop"
                     onClick={() => setAddSitePopUp(false)}
                   >
-                    <i class="far fa-times-circle"></i> Cancel
+                    <i className="far fa-times-circle"></i> Cancel
                   </button>
                 </div>
               </div>

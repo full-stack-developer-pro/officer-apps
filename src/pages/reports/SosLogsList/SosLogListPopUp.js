@@ -70,7 +70,7 @@ const SosLogListPopUp = ({ setDailyPopUp, selectedEdit }) => {
         <div className="inner-sec-popup daily-activity-pop-width ">
           <div className="top-bar-sec-pop-up top-bar-flex border-botton-daily-report">
             <h4>Close SOS Log</h4>
-            <i class="fas fa-times" onClick={() => setDailyPopUp(false)}></i>
+            <i className="fas fa-times" onClick={() => setDailyPopUp(false)}></i>
           </div>
           <div className="main-sec-daily-report-pop">
             <div className="top-bar-flex border-botton-daily-report p-1">

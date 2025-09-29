@@ -463,11 +463,11 @@ const ClockInOutTimesList = () => {
                 className="filter-button"
                 onClick={() => setClockEntry(true)}
               >
-                <i class="fas fa-plus-circle"></i> Add Time Clock Entry
+                <i className="fas fa-plus-circle"></i> Add Time Clock Entry
               </button>
               <p>Record Count: {count}</p>
             </div>
-            <table class="table table-bordered table-margin">
+            <table className="table table-bordered table-margin">
               <thead>
                 <tr>
                   <th className="common-col-clock" scope="col">
@@ -597,13 +597,13 @@ const ClockInOutTimesList = () => {
                               settingData(item);
                             }}
                           >
-                            <i class="fas fa-pencil-alt"></i> Edit
+                            <i className="fas fa-pencil-alt"></i> Edit
                           </button>
                           <button
                             className="filter-button table-btn-margin"
                             onClick={() => handleDeleteEntry(item?._id)}
                           >
-                            <i class="far fa-times-circle"></i> Delete
+                            <i className="far fa-times-circle"></i> Delete
                           </button>
                           <button
                             className="filter-button table-btn-margin"
@@ -731,13 +731,13 @@ const ClockInOutTimesList = () => {
                                 settingData(itemIn);
                               }}
                             >
-                              <i class="fas fa-pencil-alt"></i> Edit
+                              <i className="fas fa-pencil-alt"></i> Edit
                             </button>
                             <button
                               className="filter-button table-btn-margin"
                               onClick={() => handleDeleteEntry(itemIn?._id)}
                             >
-                              <i class="far fa-times-circle"></i> Delete
+                              <i className="far fa-times-circle"></i> Delete
                             </button>
                             <button
                               className="filter-button table-btn-margin"
@@ -1173,7 +1173,7 @@ const ClockInOutTimesList = () => {
           >
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Add Time Clock Entry</h4>
-              <i class="fas fa-times" onClick={() => setClockEntry(false)}></i>
+              <i className="fas fa-times" onClick={() => setClockEntry(false)}></i>
             </div>
             <div className="pop-up-label-sec">
               <div className="clock-edit-time-pop-sec">
@@ -1310,13 +1310,13 @@ const ClockInOutTimesList = () => {
               <div className="bottom-sec-pop-btn">
                 <div className="btn-sec-pop-up">
                   <button className="filter-button padding-btn-pop">
-                    <i class="far fa-check-circle"></i> Submit
+                    <i className="far fa-check-circle"></i> Submit
                   </button>
                   <button
                     className="filter-button padding-btn-pop"
                     onClick={() => setClockEntry(false)}
                   >
-                    <i class="far fa-times-circle"></i> Cancel
+                    <i className="far fa-times-circle"></i> Cancel
                   </button>
                 </div>
               </div>

@@ -244,23 +244,23 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
         >
           <div className="top-bar-sec-pop-up top-bar-flex border-botton-daily-report">
             <h4> Report Details</h4>
-            <i class="fas fa-times" onClick={() => setDailyPopUp(false)}></i>
+            <i className="fas fa-times" onClick={() => setDailyPopUp(false)}></i>
           </div>
           <div className="main-sec-daily-report-pop">
             <div className="top-bar-flex border-botton-daily-report p-1">
               <h2 className="heading-daily-pop-up">Daily Activity Report</h2>
               <div>
                 <button className="print-btn" onClick={generatePDF}>
-                  <i class="fas fa-print"></i> Print
+                  <i className="fas fa-print"></i> Print
                 </button>
                 {/* <button className="add-file-btn-daily" onClick={handleClick}>
-                  <i class="far fa-arrow-alt-circle-up"></i> Add File
+                  <i className="far fa-arrow-alt-circle-up"></i> Add File
                 </button> */}
                 <button
                   className="add-file-btn-daily"
                   onClick={() => setAddImagePop(true)}
                 >
-                  <i class="far fa-arrow-alt-circle-up"></i> Add File
+                  <i className="far fa-arrow-alt-circle-up"></i> Add File
                 </button>
 
                 <input
@@ -513,7 +513,7 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
                     className="filter-button"
                     onClick={() => setAddCommentPop(true)}
                   >
-                    <i class="fas fa-plus-circle client-add-icon"></i> Add
+                    <i className="fas fa-plus-circle client-add-icon"></i> Add
                     Comment
                   </button>
                 </div>
@@ -603,7 +603,7 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
                                 className="filter-button padding-btn-pop"
                                 onClick={() => setAddCommentPop(false)}
                               >
-                                <i class="far fa-times-circle"></i> Cancel
+                                <i className="far fa-times-circle"></i> Cancel
                               </button>
                             </div>
                           </div>
@@ -613,9 +613,9 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
                   </div>
                 )}
 
-                <table class="table table-bordered table-margin">
+                <table className="table table-bordered table-margin">
                   <thead>
-                    <tr class="client-table-border">
+                    <tr className="client-table-border">
                       <th scope="col">Date</th>
                       <th scope="col">Entered By</th>
                       <th scope="col">Related Section</th>

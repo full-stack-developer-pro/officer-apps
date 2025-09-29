@@ -297,7 +297,7 @@ const EditOfficer = ({ setEditSitePopUp, officerId }) => {
                     className="filter-button padding-btn-pop"
                     onClick={() => setEditSitePopUp(false)}
                   >
-                    <i class="far fa-times-circle"></i> Cancel
+                    <i className="far fa-times-circle"></i> Cancel
                   </button>
                 </div>
               </div>

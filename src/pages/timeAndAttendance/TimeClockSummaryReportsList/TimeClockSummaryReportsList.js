@@ -371,7 +371,7 @@ const TimeClockSummaryReportsList = () => {
                     Export to Excel
                   </button>
                 </div>
-                <table class="table table-bordered table-margin">
+                <table className="table table-bordered table-margin">
                   <thead>
                     <tr className="background-color-row border-table-sec">
                       <th scope="col">Officer</th>
@@ -430,7 +430,7 @@ const TimeClockSummaryReportsList = () => {
                     Export to CSV
                   </button>
                 </div>
-                <table class="table table-bordered table-margin">
+                <table className="table table-bordered table-margin">
                   <thead>
                     <tr className="background-color-row border-table-sec">
                       <th scope="col">Client</th>
@@ -460,7 +460,7 @@ const TimeClockSummaryReportsList = () => {
                     Export to CSV
                   </button>
                 </div>
-                <table class="table table-bordered table-margin">
+                <table className="table table-bordered table-margin">
                   <thead>
                     <tr className="background-color-row border-table-sec">
                       <th scope="col">Client</th>
@@ -492,7 +492,7 @@ const TimeClockSummaryReportsList = () => {
                     Export to Excel
                   </button>
                 </div>
-                <table class="table table-bordered table-margin">
+                <table className="table table-bordered table-margin">
                   <thead>
                     <tr className="background-color-row border-table-sec">
                       <th scope="col">Client</th>
@@ -561,7 +561,7 @@ const TimeClockSummaryReportsList = () => {
                     Export to CSV
                   </button>
                 </div>
-                <table class="table table-bordered table-margin">
+                <table className="table table-bordered table-margin">
                   <thead>
                     <tr className="background-color-row border-table-sec">
                       <th scope="col">Client</th>

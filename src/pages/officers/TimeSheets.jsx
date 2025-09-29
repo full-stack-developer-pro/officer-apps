@@ -206,21 +206,25 @@ const TimeSheets = () => {
   };
 
   const handlePrintTimeSheets = async () => {
+    if (allTimeSheets?.length < 1) {
+      toast.error("No data available to print");
+      return;
+    }
     try {
       const dataToPrint = allTimeSheets?.map((sheet) => ({
-        comment: sheet.comment,
-        "Site name": sheet.clientSiteId?.siteName,
-        "Start date and time": sheet.timeDetails
-          .map((time) => time.startDateTime)
+        comment: sheet?.comment,
+        "Site name": sheet?.clientSiteId?.siteName,
+        "Start date and time": sheet?.timeDetails
+          .map((time) => time?.startDateTime)
           .join(", "),
-        "End date and time": sheet.timeDetails
-          .map((time) => time.startDateTime)
+        "End date and time": sheet?.timeDetails
+          .map((time) => time?.startDateTime)
           .join(", "),
-        "Officer Name": `${sheet.userId.firstName}${" "}${
-          sheet.userId.lastName
+        "Officer Name": `${sheet?.userId?.firstName}${" "}${
+          sheet?.userId?.lastName
         }`,
-        "Phone Number": sheet.userId.phoneNumber,
-        Email: sheet.userId.emailAddress,
+        "Phone Number": sheet?.userId?.phoneNumber,
+        Email: sheet?.userId?.emailAddress,
       }));
 
       // console.log("dataToPrint", dataToPrint);
@@ -402,7 +406,7 @@ const TimeSheets = () => {
                             <p className="tData">
                               {item?.timeDetails
                                 ?.map((dateTime) =>
-                                  dayjs(dateTime.startDateTime).format(
+                                  dayjs(dateTime?.startDateTime).format(
                                     "DD-MM-YYYY, HH:mm"
                                   )
                                 )
@@ -413,7 +417,7 @@ const TimeSheets = () => {
                             <p className="tData">
                               {item?.timeDetails
                                 ?.map((dateTime) =>
-                                  dayjs(dateTime.endDateTime).format(
+                                  dayjs(dateTime?.endDateTime).format(
                                     "DD-MM-YYYY, HH:mm"
                                   )
                                 )
@@ -421,7 +425,7 @@ const TimeSheets = () => {
                             </p>
                           </td>
                           <td>
-                            <p className="tData">{item?.userId.phoneNumber}</p>
+                            <p className="tData">{item?.userId?.phoneNumber}</p>
                           </td>
                           <td style={{ width: "150px" }}>
                             {item?.isHandbookSigned ? (
@@ -447,7 +451,7 @@ const TimeSheets = () => {
               !loading && (
                 <div className="text-center mt-4">
                   <img src={NotFound} alt="noData" className="noData mb-2" />
-                  <p className="m-0">No Officers Found.</p>
+                  <p className="m-0">No Time Sheets Found.</p>
                 </div>
               )
             )}

@@ -143,37 +143,37 @@ const CallCenterRepsList = () => {
               className="filter-button"
               onClick={() => setAddSitePopUp(true)}
             >
-              <i class="fas fa-plus-circle client-add-icon"></i> Add Client
+              <i className="fas fa-plus-circle client-add-icon"></i> Add Client
               Center Rep
             </button>
             <span style={{ marginLeft: "10px" }}>Record Count: {ccrCount}</span>
           </div>
 
-          <table class="table table-bordered table-margin">
+          <table className="table table-bordered table-margin">
             <thead>
-              <tr class="client-table-border">
-                <th class="site-col-tabel-1" scope="col">
+              <tr className="client-table-border">
+                <th className="site-col-tabel-1" scope="col">
                   User Name
                 </th>
-                <th class="site-col-tabel-1" scope="col">
+                <th className="site-col-tabel-1" scope="col">
                   First Name
                 </th>
-                <th class="site-col-tabel-1" scope="col">
+                <th className="site-col-tabel-1" scope="col">
                   Last Name
                 </th>
-                <th class="site-col-tabel-1" scope="col">
+                <th className="site-col-tabel-1" scope="col">
                   City
                 </th>
-                <th class="site-col-tabel-1" scope="col">
+                <th className="site-col-tabel-1" scope="col">
                   State
                 </th>
-                <th class="site-col-tabel-1" scope="col">
+                <th className="site-col-tabel-1" scope="col">
                   Postat Code
                 </th>
-                <th class="site-col-tabel-1" scope="col">
+                <th className="site-col-tabel-1" scope="col">
                   Country
                 </th>
-                <th class="site-col-tabel-2" scope="col"></th>
+                <th className="site-col-tabel-2" scope="col"></th>
               </tr>
             </thead>
             <tbody>
@@ -252,7 +252,7 @@ const CallCenterRepsList = () => {
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Site Options: Oxnard</h4>
               <i
-                class="fas fa-times"
+                className="fas fa-times"
                 onClick={() => setOptionSitePop(false)}
               ></i>
             </div>

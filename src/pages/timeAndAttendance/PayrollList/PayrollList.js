@@ -216,7 +216,7 @@ const PayrollList = () => {
                   <div className="top-bar-right-payroll-sec">
                     <p className="top-para-payroll">Important Indicators:</p>
                     <div className="inner-right-payroll-sec">
-                      <i class="fas fa-square red-icon"></i>
+                      <i className="fas fa-square red-icon"></i>
                       <p>
                         <b>Red Indicator:</b> Total Hours value contains at
                         least one Clock In / Out record with over 24 Hours.
@@ -227,7 +227,7 @@ const PayrollList = () => {
                       </p>
                     </div>
                     <div className="inner-right-payroll-sec">
-                      <i class="fas fa-square yellow-icon"></i>
+                      <i className="fas fa-square yellow-icon"></i>
                       <p>
                         <b>Yellow Indicator:</b> Total Hours value contains at
                         least one Clock In / Out record with over 12 Hours.
@@ -247,7 +247,7 @@ const PayrollList = () => {
                       </b>
                     </div>
                     <div>
-                      <table class="table table-bordered table-margin">
+                      <table className="table table-bordered table-margin">
                         <thead>
                           <tr className="background-color-row">
                             <th className="first-col-daily" scope="col">
@@ -322,7 +322,7 @@ const PayrollList = () => {
                         </button>
                       </div>
                     </div>
-                    <table class="table table-bordered table-margin">
+                    <table className="table table-bordered table-margin">
                       <thead>
                         <tr className="background-color-row">
                           <th scope="col">Name</th>
@@ -452,7 +452,7 @@ const PayrollList = () => {
               </div>
               <div style={{ padding: "0px 20px 20px 20px", maxHeight: '400px',overflowY: 'scroll' }}>
                 <table
-                  class="table table-bordered table-margin"
+                  className="table table-bordered table-margin"
                   style={{ border: "1px solid #dbdbde" }}
                 >
                   <thead>

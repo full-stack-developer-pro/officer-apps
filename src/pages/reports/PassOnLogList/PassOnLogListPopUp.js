@@ -180,23 +180,23 @@ const PassOnLogListPopUp = ({ setDailyPopUp, selectedEdit }) => {
         <div className="inner-sec-popup daily-activity-pop-width ">
           <div className="top-bar-sec-pop-up top-bar-flex border-botton-daily-report">
             <h4> Report Details</h4>
-            <i class="fas fa-times" onClick={() => setDailyPopUp(false)}></i>
+            <i className="fas fa-times" onClick={() => setDailyPopUp(false)}></i>
           </div>
           <div className="main-sec-daily-report-pop">
             <div className="top-bar-flex border-botton-daily-report p-1">
               <h2 className="heading-daily-pop-up">Pass On Log</h2>
               <div>
                 <button className="print-btn" onClick={generatePDF}>
-                  <i class="fas fa-print"></i> Print
+                  <i className="fas fa-print"></i> Print
                 </button>
                 <button
                   className="add-file-btn-daily"
                   onClick={() => setAddImagePop(true)}
                 >
-                  <i class="far fa-arrow-alt-circle-up"></i> Add File
+                  <i className="far fa-arrow-alt-circle-up"></i> Add File
                 </button>
                 {/* <button className="add-file-btn-daily" onClick={handleClick}>
-                  <i class="far fa-arrow-alt-circle-up"></i> Add File
+                  <i className="far fa-arrow-alt-circle-up"></i> Add File
                 </button>
                 <input
                   id="fileInput"

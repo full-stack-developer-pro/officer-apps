@@ -397,7 +397,7 @@ const FieldInspectionEditPop = ({
           <div className="top-bar-sec-pop-up top-bar-flex border-botton-daily-report">
             <h4>Edit Report </h4>
             <i
-              class="fas fa-times"
+              className="fas fa-times"
               onClick={() => setFieldInspectionEditPop(false)}
             ></i>
           </div>
@@ -527,7 +527,7 @@ const FieldInspectionEditPop = ({
                       className="common-border pointer "
                       onClick={handleButtonClick}
                     >
-                      <i class="fas fa-plus-circle"></i> Add Photo, <br />
+                      <i className="fas fa-plus-circle"></i> Add Photo, <br />
                       video, or Audio
                     </button>
                   </div>
@@ -1084,7 +1084,7 @@ const FieldInspectionEditPop = ({
                       className="common-border pointer "
                       onClick={handleVehicleClick}
                     >
-                      <i class="fas fa-plus-circle"></i> Add Photo, <br />
+                      <i className="fas fa-plus-circle"></i> Add Photo, <br />
                       video, or Audio
                     </button>
                   </div>

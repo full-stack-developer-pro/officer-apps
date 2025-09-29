@@ -327,7 +327,7 @@ const AddSite = ({ setAddSitePopUp }) => {
       setSelectAll(false);
     } else {
       // Otherwise, select all IDs
-      const allIds = supervisorData.map((supervisor) => supervisor._id);
+      const allIds = supervisorData?.map((supervisor) => supervisor?._id);
       setSelectedIds(allIds);
       setSelectAll(true);
     }
@@ -336,8 +336,8 @@ const AddSite = ({ setAddSitePopUp }) => {
   // Effect to update the selectAll state when individual checkboxes are toggled
   useEffect(() => {
     if (
-      selectedIds.length === supervisorData.length &&
-      supervisorData.length > 0
+      selectedIds?.length === supervisorData?.length &&
+      supervisorData?.length > 0
     ) {
       setSelectAll(true);
     } else {
@@ -350,8 +350,8 @@ const AddSite = ({ setAddSitePopUp }) => {
         <div className="inner-sec-popup add-site-pop-width" data-aos="zoom-in">
           <div className="top-bar-sec-pop-up top-bar-flex">
             <h4>Add Site</h4>
-            <i class="fas fa-times" onClick={handleCancelPopUp}></i>
-            {/* <i class="fas fa-times" onClick={() => setAddSitePopUp(false)}></i> */}
+            <i className="fas fa-times" onClick={handleCancelPopUp}></i>
+            {/* <i className="fas fa-times" onClick={() => setAddSitePopUp(false)}></i> */}
           </div>
           <div className="main_inner_sec">
             <div className="Site_first_inner">
@@ -999,22 +999,22 @@ const AddSite = ({ setAddSitePopUp }) => {
                           </tr>
                         </thead>
                         <tbody>
-                          {supervisorData.length > 0 ? (
-                            supervisorData.map((supervisor) => (
-                              <tr key={supervisor._id}>
+                          {supervisorData?.length > 0 ? (
+                            supervisorData?.map((supervisor) => (
+                              <tr key={supervisor?._id}>
                                 <td className="td-supervisior-list">
                                   <input
                                     type="checkbox"
                                     checked={selectedIds.includes(
-                                      supervisor._id
+                                      supervisor?._id
                                     )} // Controls the state of each individual checkbox
                                     onChange={() =>
-                                      handleCheckboxChange(supervisor._id)
+                                      handleCheckboxChange(supervisor?._id)
                                     } // Pass the id when checkbox changes
                                   />
                                 </td>
                                 <td className="td-supervisior-list">
-                                  {supervisor.userName}
+                                  {supervisor?.userName}
                                 </td>
                               </tr>
                             ))
@@ -1346,7 +1346,7 @@ const AddSite = ({ setAddSitePopUp }) => {
                   onClick={() => setAddSitePopUp(false)}
                   // onClick={() => setAddSitePopUp(false)}
                 >
-                  <i class="far fa-times-circle"></i> Cancel
+                  <i className="far fa-times-circle"></i> Cancel
                 </button>
               </div>
             </div>

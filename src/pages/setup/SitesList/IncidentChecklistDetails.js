@@ -206,22 +206,22 @@ const IncidentChecklistDetails = () => {
       </div>
       <div className="inner-sec-middle-home">
         <button className="filter-button" onClick={() => setAddClientPop(true)}>
-          <i class="fas fa-plus-circle client-add-icon"></i> Add Incident
+          <i className="fas fa-plus-circle client-add-icon"></i> Add Incident
           Checklist
         </button>
       </div>
 
-      <table class="table table-bordered table-margin">
+      <table className="table table-bordered table-margin">
         <thead>
-          <tr class="client-table-border">
-            <th class="user-col-tabel-1" scope="col">
+          <tr className="client-table-border">
+            <th className="user-col-tabel-1" scope="col">
               Incident Type
             </th>
-            <th class="user-col-tabel-1" scope="col">
+            <th className="user-col-tabel-1" scope="col">
               Step 1
             </th>
 
-            <th class="user-col-tabel-2" scope="col"></th>
+            <th className="user-col-tabel-2" scope="col"></th>
           </tr>
         </thead>
         <tbody>
@@ -268,7 +268,7 @@ const IncidentChecklistDetails = () => {
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Add Checklist</h4>
               <i
-                class="fas fa-times"
+                className="fas fa-times"
                 onClick={() => setAddClientPop(false)}
               ></i>
             </div>
@@ -367,7 +367,7 @@ const IncidentChecklistDetails = () => {
                     className="filter-button padding-btn-pop"
                     onClick={() => setAddClientPop(false)}
                   >
-                    <i class="far fa-times-circle"></i> Cancel
+                    <i className="far fa-times-circle"></i> Cancel
                   </button>
                 </div>
               </div>
@@ -386,7 +386,7 @@ const IncidentChecklistDetails = () => {
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Edit Checklist</h4>
               <i
-                class="fas fa-times"
+                className="fas fa-times"
                 onClick={() => setEditClientPop(false)}
               ></i>
             </div>
@@ -485,7 +485,7 @@ const IncidentChecklistDetails = () => {
                     className="filter-button padding-btn-pop"
                     onClick={() => setEditClientPop(false)}
                   >
-                    <i class="far fa-times-circle"></i> Cancel
+                    <i className="far fa-times-circle"></i> Cancel
                   </button>
                 </div>
               </div>

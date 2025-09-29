@@ -139,25 +139,25 @@ const FieldInspectionsReportPopUp = ({
         <div className="inner-sec-popup daily-activity-pop-width ">
           <div className="top-bar-sec-pop-up top-bar-flex border-botton-daily-report">
             <h4> Report Details</h4>
-            <i class="fas fa-times" onClick={() => setDailyPopUp(false)}></i>
+            <i className="fas fa-times" onClick={() => setDailyPopUp(false)}></i>
           </div>
           <div className="main-sec-daily-report-pop">
             <div className="top-bar-flex border-botton-daily-report p-1">
               <h2 className="heading-daily-pop-up">Field Inspection</h2>
               <div>
                 <button className="print-btn" onClick={generatePDF}>
-                  <i class="fas fa-print"></i> Print
+                  <i className="fas fa-print"></i> Print
                 </button>
                 <button
                   className="print-btn"
                   onClick={() => setFieldInspectionEditPop(true)}
                 >
-                  <i class="fas fa-edit"></i> Edit
+                  <i className="fas fa-edit"></i> Edit
                 </button>
                 {data?.isApproved === "No" && (
                   <button className="print-btn" onClick={handleUpdate}>
                     <i
-                      class="fas fa-check "
+                      className="fas fa-check "
                       style={{ color: "white", fontSize: "14px" }}
                     ></i>{" "}
                     Approve

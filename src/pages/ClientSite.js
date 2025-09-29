@@ -234,7 +234,7 @@ const ClientSite = () => {
                   Add New Client
                 </button>
                 <Link className="btn btn-primary" to="/sites">
-                  <i class="fas me-2 fa-map-marker-alt" />
+                  <i className="fas me-2 fa-map-marker-alt" />
                   All Sites
                 </Link>
               </div>

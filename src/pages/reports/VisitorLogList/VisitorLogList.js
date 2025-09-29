@@ -399,7 +399,7 @@ const VisitorLogList = () => {
               </button>
               <button className="filter-button">Record Count: {count}</button>
             </div>
-            <table class="table table-bordered table-margin">
+            <table className="table table-bordered table-margin">
               <thead>
                 <tr className="background-color-row">
                   <th scope="col">In Date</th>
@@ -441,7 +441,7 @@ const VisitorLogList = () => {
                             className="filter-button table-btn-margin"
                             onClick={() => confirmDelete(item?._id)}
                           >
-                            <i class="far fa-times-circle"></i> Delete
+                            <i className="far fa-times-circle"></i> Delete
                           </button>
                           <button
                             className="filter-button table-btn-margin"

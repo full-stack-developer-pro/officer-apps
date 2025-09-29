@@ -58,24 +58,23 @@ const AddSchedule = ({ setAddClientPop }) => {
     if (!startDate || !endDate)
       return toast.error("Start and end date are required.");
     const finalSchedulePayload = buildFinalScheduleArray();
-    const isValidTimes = finalSchedulePayload.every(
-      (day) => day.startTime && day.endTime
-    );
+    // const isValidTimes = finalSchedulePayload.every(
+    //   (day) => day?.startTime && day?.endTime
+    // );
 
-    if (!isValidTimes) {
-      return toast.error("Start and end time must be provided for all days.");
-    }
+    // if (!isValidTimes) {
+    //   return toast.error("Start and end time must be provided for all days.");
+    // }
     setBtnLoading(true);
     const data = {
       siteId: selectedOption,
       officerId: selectedOfficers,
       from: dayjs(startDate).format("YYYY-MM-DD"),
       to: dayjs(endDate).format("YYYY-MM-DD"),
-      sameTimeForAllDays: sameForAllDays,
-      differentTimeForDays: sameForWeekdays,
+      // sameTimeForAllDays: sameForAllDays,
+      // differentTimeForDays: sameForWeekdays,
       times: finalSchedulePayload,
     };
-
     DataService.Createschedule(data)
       .then(() => {
         setTimeout(() => {
@@ -143,32 +142,38 @@ const AddSchedule = ({ setAddClientPop }) => {
     const weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday"];
     const weekend = ["saturday", "sunday"];
 
-    return daysList.map((day) => {
-      let startTime = "";
-      let endTime = "";
+    return daysList
+      .map((day) => {
+        let startTime = "";
+        let endTime = "";
 
-      if (sameForAllDays) {
-        startTime = formatTime(timeSchedule.all.start);
-        endTime = formatTime(timeSchedule.all.end);
-      } else if (sameForWeekdays) {
-        if (weekdays.includes(day)) {
-          startTime = formatTime(timeSchedule.weekdays.start);
-          endTime = formatTime(timeSchedule.weekdays.end);
+        if (sameForAllDays) {
+          startTime = formatTime(timeSchedule?.all?.start);
+          endTime = formatTime(timeSchedule?.all?.end);
+        } else if (sameForWeekdays) {
+          if (weekdays.includes(day)) {
+            startTime = formatTime(timeSchedule?.weekdays?.start);
+            endTime = formatTime(timeSchedule?.weekdays?.end);
+          } else {
+            startTime = formatTime(timeSchedule?.weekend?.start);
+            endTime = formatTime(timeSchedule?.weekend?.end);
+          }
         } else {
-          startTime = formatTime(timeSchedule.weekend.start);
-          endTime = formatTime(timeSchedule.weekend.end);
+          startTime = formatTime(timeSchedule?.days[day]?.start);
+          endTime = formatTime(timeSchedule?.days[day]?.end);
         }
-      } else {
-        startTime = formatTime(timeSchedule.days[day].start);
-        endTime = formatTime(timeSchedule.days[day].end);
-      }
 
-      return {
-        day: capitalize(day),
-        startTime,
-        endTime,
-      };
-    });
+        if (startTime && endTime) {
+          return {
+            day: capitalize(day),
+            startTime,
+            endTime,
+          };
+        }
+
+        return null;
+      })
+      .filter(Boolean);
   };
 
   return (
@@ -536,7 +541,7 @@ const AddSchedule = ({ setAddClientPop }) => {
         <div className="inner-sec-popup" data-aos="zoom-in">
           <div className="top-bar-sec-pop-up top-bar-flex">
             <h4>Open Shift</h4>
-            <i class="fas fa-times" onClick={() => setAddClientPop(false)}></i>
+            <i className="fas fa-times" onClick={() => setAddClientPop(false)}></i>
           </div>
           <div className="pop-up-label-sec">
             <form onSubmit={AddSchedule}>
@@ -876,7 +881,7 @@ const AddSchedule = ({ setAddClientPop }) => {
                     className="filter-button padding-btn-pop"
                     type="submit"
                   >
-                    <i class="far fa-check-circle"></i> Submit
+                    <i className="far fa-check-circle"></i> Submit
                   </button>
                 </div>
               </div>

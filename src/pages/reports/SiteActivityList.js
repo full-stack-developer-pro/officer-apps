@@ -361,7 +361,7 @@ const SiteActivityList = () => {
                 Collapse All
               </button>
             </div>
-            <table class="table table-bordered table-margin">
+            <table className="table table-bordered table-margin">
               <thead>
                 <tr>
                   <th className="first-col-tabel" scope="col"></th>

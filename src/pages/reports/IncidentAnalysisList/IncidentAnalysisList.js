@@ -531,7 +531,7 @@ const IncidentAnalysisList = () => {
           <div className="inner-sec-popup daily-activity-pop-width ">
             <div className="top-bar-sec-pop-up top-bar-flex border-botton-daily-report">
               <h4>Incident Chart</h4>
-              <i class="fas fa-times" onClick={() => setOpenPopup(false)}></i>
+              <i className="fas fa-times" onClick={() => setOpenPopup(false)}></i>
             </div>
             <div className="main-sec-daily-report-pop">
               <div className="inner-sec-daily-report-pop">

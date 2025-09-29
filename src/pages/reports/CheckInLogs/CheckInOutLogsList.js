@@ -343,7 +343,7 @@ const CheckInOutLogsList = () => {
           </button>
           <button className="filter-button">Record Count: {count}</button>
         </div>
-        <table class="table table-bordered table-margin">
+        <table className="table table-bordered table-margin">
           <thead>
             <tr className="background-color-row">
               <th scope="col">Client</th>

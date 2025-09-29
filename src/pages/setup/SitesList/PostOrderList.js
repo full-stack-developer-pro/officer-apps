@@ -400,7 +400,7 @@ const PostOrderList = () => {
                 </div>
                 {/* <div className="file-upload-sec">
               <button>
-                <i class="fas fa-arrow-circle-up"></i> Upload File
+                <i className="fas fa-arrow-circle-up"></i> Upload File
               </button>
               <input
                 type="file"

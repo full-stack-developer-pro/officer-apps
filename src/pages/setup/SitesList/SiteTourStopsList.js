@@ -271,7 +271,7 @@ const SiteTourStopsList = () => {
                   <input type="radio" name="labelSize" value="large" /> Large
                   (1.5 inch)
                 </label>
-                <button class="filter-button" onClick={handleDownloadPdf}>
+                <button className="filter-button" onClick={handleDownloadPdf}>
                   Download All QR Codes
                 </button>
               </div>
@@ -282,30 +282,30 @@ const SiteTourStopsList = () => {
               className="filter-button"
               onClick={() => setAddClientPop(true)}
             >
-              <i class="fas fa-plus-circle client-add-icon"></i> Add Tour Stop
+              <i className="fas fa-plus-circle client-add-icon"></i> Add Tour Stop
             </button>
           </div>
 
-          <table class="table table-bordered table-margin">
+          <table className="table table-bordered table-margin">
             <thead>
-              <tr class="client-table-border">
-                <th class="" scope="col">
+              <tr className="client-table-border">
+                <th className="" scope="col">
                   Id
                 </th>
-                <th class="" scope="col">
+                <th className="" scope="col">
                   Tour Stop Name
                 </th>
-                <th class="" scope="col">
+                <th className="" scope="col">
                   Message
                 </th>
-                <th class="" scope="col">
+                <th className="" scope="col">
                   Placement
                 </th>
-                <th class="" scope="col">
+                <th className="" scope="col">
                   Type
                 </th>
 
-                <th class=" empty-col-tabel" scope="col"></th>
+                <th className=" empty-col-tabel" scope="col"></th>
               </tr>
             </thead>
             <tbody>
@@ -392,7 +392,7 @@ const SiteTourStopsList = () => {
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Add Tour Stop</h4>
               <i
-                class="fas fa-times"
+                className="fas fa-times"
                 onClick={() => setAddClientPop(false)}
               ></i>
             </div>
@@ -487,7 +487,7 @@ const SiteTourStopsList = () => {
                     className="filter-button padding-btn-pop"
                     onClick={() => setAddClientPop(false)}
                   >
-                    <i class="far fa-times-circle"></i> Cancel
+                    <i className="far fa-times-circle"></i> Cancel
                   </button>
                 </div>
               </div>
@@ -503,7 +503,7 @@ const SiteTourStopsList = () => {
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Add Tour Stop</h4>
               <i
-                class="fas fa-times"
+                className="fas fa-times"
                 onClick={() => setEditClientPop(false)}
               ></i>
             </div>
@@ -598,7 +598,7 @@ const SiteTourStopsList = () => {
                     className="filter-button padding-btn-pop"
                     onClick={() => setEditClientPop(false)}
                   >
-                    <i class="far fa-times-circle"></i> Cancel
+                    <i className="far fa-times-circle"></i> Cancel
                   </button>
                 </div>
               </div>

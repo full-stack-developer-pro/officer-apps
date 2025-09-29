@@ -304,7 +304,7 @@ const ManageOfficers = () => {
                   onClick={exportToExcel}
                   disabled={loading}
                 >
-                  Download Sheet <i class="far fa-file-excel ms-2" />
+                  Download Sheet <i className="far fa-file-excel ms-2" />
                 </button>
               </div>
             </div>

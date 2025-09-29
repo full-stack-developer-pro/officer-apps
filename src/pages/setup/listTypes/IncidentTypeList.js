@@ -477,8 +477,8 @@ const IncidentTypeList = () => {
               <div className="left-side-tarcking"></div>
               <div className="Right-side-tarcking">
                 <div className="inner-right-side-tracking">
-                  <div class="main-sec-allpage">
-                    <div class="top-bar-sec-flex">
+                  <div className="main-sec-allpage">
+                    <div className="top-bar-sec-flex">
                       <h1>Incident Types</h1>
                     </div>
                   </div>
@@ -487,7 +487,7 @@ const IncidentTypeList = () => {
                       <div className="d-flex align-items-center justify-content-between">
                         <h5 className="b_secTitle">All Types</h5>
                         <button onClick={() => setEType(true)}>
-                          <i class="fas fa-plus-circle"></i>Add Type
+                          <i className="fas fa-plus-circle"></i>Add Type
                         </button>
                       </div>
                       <div className="equipe_inner">
@@ -528,7 +528,7 @@ const IncidentTypeList = () => {
                       <div className="d-flex align-items-center justify-content-between">
                         <h5 className="b_secTitle">Type Lists</h5>
                         <button onClick={() => setAddList(true)}>
-                          <i class="fas fa-plus-circle"></i>Add List
+                          <i className="fas fa-plus-circle"></i>Add List
                         </button>
                       </div>
                       <div className="equipe_inner">
@@ -679,7 +679,7 @@ const IncidentTypeList = () => {
                                   className="top-bar-btn"
                                   onClick={() => setAssignSiteForm(true)}
                                 >
-                                  <i class="fas fa-plus-circle"></i> Assign
+                                  <i className="fas fa-plus-circle"></i> Assign
                                   Sites
                                 </button>
                               </div>
@@ -791,7 +791,7 @@ const IncidentTypeList = () => {
           <div className="inner_equipment" data-aos="zoom-in">
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Add Incident Type</h4>
-              <i class="fas fa-times" onClick={() => setEType(false)}></i>
+              <i className="fas fa-times" onClick={() => setEType(false)}></i>
             </div>
             <div className="equipment_main">
               <div className="equipment_inputs">
@@ -851,7 +851,7 @@ const IncidentTypeList = () => {
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Edit Incident Type</h4>
               <i
-                class="fas fa-times"
+                className="fas fa-times"
                 onClick={() => setEquipmentTypesEdit(false)}
               ></i>
             </div>
@@ -952,7 +952,7 @@ const IncidentTypeList = () => {
           <div className="inner_equipment" data-aos="zoom-in">
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Add Incident Type List</h4>
-              <i class="fas fa-times" onClick={() => setAddList(false)}></i>
+              <i className="fas fa-times" onClick={() => setAddList(false)}></i>
             </div>
             <div className="equipment_main">
               <div className="equipment_inputs">
@@ -1012,7 +1012,7 @@ const IncidentTypeList = () => {
           <div className="inner_equipment" data-aos="zoom-in">
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Edit Equipment Type List</h4>
-              <i class="fas fa-times" onClick={() => setEditList(false)}></i>
+              <i className="fas fa-times" onClick={() => setEditList(false)}></i>
             </div>
             <div className="equipment_main">
               <div className="equipment_inputs">

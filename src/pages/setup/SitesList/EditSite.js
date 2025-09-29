@@ -459,9 +459,9 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
 
   const handleCheckboxChange = (id) => {
     setSelectedIds((prevSelectedIds) => {
-      if (prevSelectedIds.includes(id)) {
+      if (prevSelectedIds?.includes(id)) {
         // If already selected, remove it from the array
-        return prevSelectedIds.filter((selectedId) => selectedId !== id);
+        return prevSelectedIds?.filter((selectedId) => selectedId !== id);
       } else {
         // Otherwise, add it to the array
         return [...prevSelectedIds, id];
@@ -477,7 +477,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
       setSelectAll(false);
     } else {
       // Otherwise, select all IDs
-      const allIds = supervisorData.map((supervisor) => supervisor._id);
+      const allIds = supervisorData?.map((supervisor) => supervisor?._id);
       setSelectedIds(allIds);
       setSelectAll(true);
     }
@@ -486,8 +486,8 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
   // Effect to update the selectAll state when individual checkboxes are toggled
   useEffect(() => {
     if (
-      selectedIds.length === supervisorData.length &&
-      supervisorData.length > 0
+      selectedIds?.length === supervisorData?.length &&
+      supervisorData?.length > 0
     ) {
       setSelectAll(true);
     } else {
@@ -500,8 +500,8 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         <div className="inner-sec-popup add-site-pop-width" data-aos="zoom-in">
           <div className="top-bar-sec-pop-up top-bar-flex">
             <h4>Edit Site</h4>
-            <i class="fas fa-times" onClick={handleCancelPopUp}></i>
-            {/* <i class="fas fa-times" onClick={() => setEditSitePopUp(false)}></i> */}
+            <i className="fas fa-times" onClick={handleCancelPopUp}></i>
+            {/* <i className="fas fa-times" onClick={() => setEditSitePopUp(false)}></i> */}
           </div>
           <div className="main_inner_sec">
             <div className="Site_first_inner">
@@ -1153,22 +1153,22 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                           </tr>
                         </thead>
                         <tbody>
-                          {supervisorData.length > 0 ? (
-                            supervisorData.map((supervisor) => (
-                              <tr key={supervisor._id}>
+                          {supervisorData?.length > 0 ? (
+                            supervisorData?.map((supervisor) => (
+                              <tr key={supervisor?._id}>
                                 <td className="td-supervisior-list">
                                   <input
                                     type="checkbox"
-                                    checked={selectedIds.includes(
-                                      supervisor._id
+                                    checked={selectedIds?.includes(
+                                      supervisor?._id
                                     )} // Controls the state of each individual checkbox
                                     onChange={() =>
-                                      handleCheckboxChange(supervisor._id)
+                                      handleCheckboxChange(supervisor?._id)
                                     } // Pass the id when checkbox changes
                                   />
                                 </td>
                                 <td className="td-supervisior-list">
-                                  {supervisor.userName}
+                                  {supervisor?.userName}
                                 </td>
                               </tr>
                             ))
@@ -1497,7 +1497,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                   onClick={handleCancelPopUp}
                   // onClick={() => setEditSitePopUp(false)}
                 >
-                  <i class="far fa-times-circle"></i> Cancel
+                  <i className="far fa-times-circle"></i> Cancel
                 </button>
               </div>
             </div>

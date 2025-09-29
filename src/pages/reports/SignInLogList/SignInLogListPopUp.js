@@ -31,7 +31,7 @@ const SignInLogListPopUp = ({ setDailyPopUp, selectedEdit }) => {
         <div className="inner-sec-popup daily-activity-pop-width ">
           <div className="top-bar-sec-pop-up top-bar-flex border-botton-daily-report">
             <h4> Sign In Details</h4>
-            <i class="fas fa-times" onClick={() => setDailyPopUp(false)}></i>
+            <i className="fas fa-times" onClick={() => setDailyPopUp(false)}></i>
           </div>
         </div>
         <div className="p-2 row">

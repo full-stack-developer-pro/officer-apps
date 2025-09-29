@@ -278,23 +278,23 @@ const SiteUserList = () => {
               className="filter-button"
               onClick={() => setAddClientPop(true)}
             >
-              <i class="fas fa-plus-circle client-add-icon"></i> Add User
+              <i className="fas fa-plus-circle client-add-icon"></i> Add User
             </button>
           </div>
 
-          <table class="table table-bordered table-margin">
+          <table className="table table-bordered table-margin">
             <thead>
-              <tr class="client-table-border">
-                <th class="user-col-tabel-1" scope="col">
+              <tr className="client-table-border">
+                <th className="user-col-tabel-1" scope="col">
                   Client Name
                 </th>
-                <th class="user-col-tabel-1" scope="col">
+                <th className="user-col-tabel-1" scope="col">
                   First Name
                 </th>
-                <th class="user-col-tabel-1" scope="col">
+                <th className="user-col-tabel-1" scope="col">
                   Last Name
                 </th>
-                <th class="user-col-tabel-2" scope="col"></th>
+                <th className="user-col-tabel-2" scope="col"></th>
               </tr>
             </thead>
             <tbody>
@@ -353,7 +353,7 @@ const SiteUserList = () => {
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Add User</h4>
               <i
-                class="fas fa-times"
+                className="fas fa-times"
                 onClick={() => setAddClientPop(false)}
               ></i>
             </div>
@@ -475,7 +475,7 @@ const SiteUserList = () => {
                     className="filter-button padding-btn-pop"
                     onClick={() => setAddClientPop(false)}
                   >
-                    <i class="far fa-times-circle"></i> Cancel
+                    <i className="far fa-times-circle"></i> Cancel
                   </button>
                 </div>
               </div>
@@ -494,7 +494,7 @@ const SiteUserList = () => {
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Edit User</h4>
               <i
-                class="fas fa-times"
+                className="fas fa-times"
                 onClick={() => setEditClientPop(false)}
               ></i>
             </div>
@@ -574,7 +574,7 @@ const SiteUserList = () => {
                     className="filter-button padding-btn-pop"
                     onClick={() => setEditClientPop(false)}
                   >
-                    <i class="far fa-times-circle"></i> Cancel
+                    <i className="far fa-times-circle"></i> Cancel
                   </button>
                 </div>
               </div>
@@ -593,7 +593,7 @@ const SiteUserList = () => {
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Reset Password</h4>
               <i
-                class="fas fa-times"
+                className="fas fa-times"
                 onClick={() => setResetPasswordPop(false)}
               ></i>
             </div>
@@ -658,7 +658,7 @@ const SiteUserList = () => {
                     className="filter-button padding-btn-pop"
                     onClick={() => setResetPasswordPop(false)}
                   >
-                    <i class="far fa-times-circle"></i> Cancel
+                    <i className="far fa-times-circle"></i> Cancel
                   </button>
                 </div>
               </div>
