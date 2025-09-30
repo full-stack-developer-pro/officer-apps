@@ -1,6 +1,12 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Calendar, momentLocalizer, Views } from "react-big-calendar";
-import { Switch, FormControlLabel, Box, Typography } from "@mui/material";
+import {
+  Switch,
+  Box,
+  Typography,
+  Autocomplete,
+  TextField,
+} from "@mui/material";
 import moment from "moment-timezone";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import AddSchedule from "./AddSchedule";
@@ -9,6 +15,12 @@ import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
 import Loader from "../../../common/Loader";
 import { toast } from "react-toastify";
+moment.updateLocale("en", {
+  week: {
+    dow: 1,
+  },
+});
+
 const localizer = momentLocalizer(moment);
 
 const ScheduleList = () => {
@@ -16,7 +28,6 @@ const ScheduleList = () => {
   const [view, setView] = useState(Views.WEEK);
   const [date, setDate] = useState();
   const [isFilterVisible, setIsFilterVisible] = useState(false);
-  const [activeSection, setActiveSection] = useState("site");
   const [addClientPop, setAddClientPop] = useState(false);
   const [scheduled, setScheduled] = useState([]);
   const [events, setEvents] = useState([]);
@@ -28,6 +39,9 @@ const ScheduleList = () => {
   const [selectedOfficerId, setSelectedOfficerId] = useState("");
   const [dataLoading, setDataLoading] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [siteSchedules, setSiteSchedules] = useState([]);
+  const [showSiteSchedule, setShowSiteSchedule] = useState(false);
+  const [siteScheduleLoading, setSiteScheduleLoading] = useState(false);
 
   const handleChange = (event) => {
     setChecked(event.target.checked);
@@ -132,18 +146,25 @@ const ScheduleList = () => {
   };
   const getAllFilterSchedule = async (siteId, officerId) => {
     setDataLoading(true);
+
+    const siteParam = siteId === null ? "" : siteId;
+    const officerParam = officerId === null ? "" : officerId;
+
     try {
-      const response = await DataService.Getfilterschedule(siteId, officerId);
+      const response = await DataService.Getfilterschedule(
+        siteParam,
+        officerParam
+      );
+
       if (response?.data?.data) {
         setScheduled(response.data.data);
-        setDataLoading(false);
       } else {
         toast.warn("No schedule found.");
-        setDataLoading(false);
       }
     } catch (error) {
       console.error("Error fetching filtered schedule:", error);
       toast.error("Failed to load filtered schedule. Please try again.");
+    } finally {
       setDataLoading(false);
     }
   };
@@ -175,9 +196,7 @@ const ScheduleList = () => {
   }, [scheduled]);
 
   useEffect(() => {
-    if (selectedSiteId || selectedOfficerId) {
-      getAllFilterSchedule(selectedSiteId, selectedOfficerId);
-    }
+    getAllFilterSchedule(selectedSiteId, selectedOfficerId);
   }, [selectedSiteId, selectedOfficerId]);
 
   return (
@@ -191,7 +210,7 @@ const ScheduleList = () => {
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
           <TopBar title="Schedule" toggleSidebar={toggleSidebar} />
-          <div className="main-sec-allpage">
+          <div className="main-sec-allpage" style={{ paddingLeft: 0 }}>
             <div className="top-bar-sec-flex">
               <div className="schedule-sec-top-bar">
                 <h1>Schedule</h1>
@@ -221,158 +240,68 @@ const ScheduleList = () => {
                 isFilterVisible ? "activated" : ""
               } filter-main-sec`}
             >
-              <div className="inner-sec-filter-sec mb-2">
-                <div className="inner-sec-filter-schedule">
-                  <p>Group By:</p>
-                  <input
-                    type="radio"
-                    id="activeSite"
-                    className="ms-2"
-                    checked={activeSection === "site"}
-                    onChange={() => setActiveSection("site")}
+              <div className="row g-3">
+                <div className="col-md-3">
+                  <label className="form-label fw-bold">Filter by Site</label>
+                  <Autocomplete
+                    options={sites || []}
+                    getOptionLabel={(option) => option.siteName || ""}
+                    value={
+                      sites?.find((s) => s?._id === selectedSiteId) || null
+                    }
+                    onChange={(event, newValue) =>
+                      setSelectedSiteId(newValue?._id || null)
+                    }
+                    sx={{ background: "#fff" }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        placeholder="Select Site"
+                        size="small"
+                        variant="outlined"
+                      />
+                    )}
+                    isOptionEqualToValue={(option, value) =>
+                      option._id === value._id
+                    }
+                    size="small"
                   />
-                  <label for="activeSite" className="ms-1">
-                    Site
+                </div>
+                <div className="col-md-3">
+                  <label className="form-label fw-bold">
+                    Filter by Officer
                   </label>
-
-                  <input
-                    type="radio"
-                    id="activeOfficer"
-                    className="ms-2"
-                    checked={activeSection === "officer"}
-                    onChange={() => setActiveSection("officer")}
+                  <Autocomplete
+                    options={officers || []}
+                    getOptionLabel={(option) =>
+                      `${option?.firstName} ${option?.lastName}` || ""
+                    }
+                    value={
+                      officers?.find((o) => o?._id === selectedOfficerId) ||
+                      null
+                    }
+                    sx={{ background: "#fff" }}
+                    onChange={(event, newValue) =>
+                      setSelectedOfficerId(newValue?._id || null)
+                    }
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        placeholder="Select Officer"
+                        size="small"
+                        variant="outlined"
+                      />
+                    )}
+                    isOptionEqualToValue={(option, value) =>
+                      option?._id === value?._id
+                    }
+                    size="small"
                   />
-                  <label for="activeOfficer" className="ms-1">
-                    Officer
-                  </label>
-                </div>
-              </div>
-
-              <div
-                className={`site-schedule-box transition-box ${
-                  activeSection === "site" ? "active" : "hidden"
-                }`}
-              >
-                <div className="inner-sec-site-schedule-box">
-                  <div className="sub-inner-sec-site-schedule-box">
-                    <p>Sites</p>
-                  </div>
-                  <div style={{ maxHeight: "300px", overflowY: "scroll" }}>
-                    <table className="table table-bordered table-margin ">
-                      <thead>
-                        <tr>
-                          <th
-                            className="schedule-table-col"
-                            scope="col"
-                            style={{ width: "10%" }}
-                          >
-                            #
-                          </th>
-                          <th className="schedule-table-col" scope="col">
-                            Site Name
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="schedule-table-height">
-                        {sites?.length > 0 &&
-                          sites?.map((siteInner, ind) => {
-                            return (
-                              <tr key={ind}>
-                                <td style={{ width: "10%" }}>
-                                  <input
-                                    type="radio"
-                                    className="radio-sie-sch"
-                                    name="site"
-                                    id={siteInner?._id}
-                                    onChange={() => {
-                                      setSelectedSiteId(siteInner._id);
-                                    }}
-                                  />
-                                </td>
-                                <td
-                                  className="schedule-table-col"
-                                  style={{ cursor: "pointer" }}
-                                >
-                                  <label
-                                    for={siteInner?._id}
-                                    className="d-block"
-                                  >
-                                    {siteInner?.siteName}
-                                  </label>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-
-              <div
-                className={`office-schedule-box transition-box ${
-                  activeSection === "officer" ? "active" : "hidden"
-                }`}
-              >
-                <div className="inner-sec-site-schedule-box">
-                  <div className="sub-inner-sec-site-schedule-box">
-                    <p>Officer</p>
-                  </div>
-                  <div style={{ maxHeight: "300px", overflowY: "scroll" }}>
-                    <table className="table table-bordered table-margin ">
-                      <thead>
-                        <tr>
-                          <th
-                            className="schedule-table-col"
-                            scope="col"
-                            style={{ width: "10%" }}
-                          >
-                            #
-                          </th>
-                          <th className="schedule-table-col" scope="col">
-                            Officer Name
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="schedule-table-height">
-                        {officers?.length > 0 &&
-                          officers?.map((officerInner, ind) => {
-                            return (
-                              <tr key={ind}>
-                                <td style={{ width: "10%" }}>
-                                  <input
-                                    type="radio"
-                                    className="radio-sie-sch"
-                                    name="officer"
-                                    id={officerInner?._id}
-                                    onChange={() => {
-                                      setSelectedOfficerId(officerInner._id);
-                                    }}
-                                  />
-                                </td>
-                                <td
-                                  className="schedule-table-col"
-                                  style={{ cursor: "pointer" }}
-                                >
-                                  <label
-                                    for={officerInner?._id}
-                                    className="d-block"
-                                  >
-                                    {officerInner?.firstName}{" "}
-                                    {officerInner?.lastName}
-                                  </label>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                      </tbody>
-                    </table>
-                  </div>
                 </div>
               </div>
             </div>
           </div>
-          <div className="middle-sec-home">
+          <div className="middle-sec-home calenderSecMain">
             <Calendar
               localizer={localizer}
               step={30}
@@ -382,7 +311,7 @@ const ScheduleList = () => {
               defaultView="week"
               showMultiDayTimes={true}
               defaultDate={new Date()}
-              style={{ height: 500 }}
+              style={{ height: 700 }}
               view={view}
               date={date}
               onNavigate={(newDate) => setDate(newDate)}
@@ -395,266 +324,385 @@ const ScheduleList = () => {
       </div>
       {selectedEvent && (
         <div className="popupOuter">
-          <div className="popupInner">
+          <div className="popupInner" style={{ paddingRight: "5px" }}>
             <i
               className="fas fa-times"
               onClick={() => {
                 setSelectedEvent(null);
                 setChecked(false);
+                setShowSiteSchedule(false);
               }}
             />
-            <div className="popupHeader">
-              <h3>SECURITY BASE GROUP, INC. WORK SCHEDULE</h3>
-            </div>
-            <h5 className="ms-lg-2 mt-4 mb-2 ms-0">Client Details:</h5>
-            <div className="popClientFlex">
-              <div className="popClientInner">
-                <h4>
-                  <strong>Name: </strong>
-                  <span>
-                    {selectedEvent.schedule?.siteId?.clientId?.companyName}
-                  </span>
-                </h4>
+            <div className="popupScroller" style={{ paddingRight: "25px" }}>
+              <div className="popupHeader">
+                <h3>SECURITY BASE GROUP, INC. WORK SCHEDULE</h3>
               </div>
-              <div className="popClientInner">
-                <h4>
-                  <strong>Address: </strong>
-                  <span>{selectedEvent.schedule?.siteId?.address1}</span>
-                </h4>
+              <h5 className="ms-lg-2 mt-4 mb-2 ms-0">Client Details:</h5>
+              <div className="popClientFlex">
+                <div className="popClientInner">
+                  <h4>
+                    <strong>Name: </strong>
+                    <span>
+                      {selectedEvent.schedule?.siteId?.clientId?.companyName}
+                    </span>
+                  </h4>
+                </div>
+                <div className="popClientInner">
+                  <h4>
+                    <strong>Address: </strong>
+                    <span>{selectedEvent.schedule?.siteId?.address1}</span>
+                  </h4>
+                </div>
+                <div className="popClientInner">
+                  <h4>
+                    <strong>Phone #: </strong>
+                    <span>
+                      {selectedEvent.schedule?.siteId?.clientId?.phoneNumber}
+                    </span>
+                  </h4>
+                </div>
+                <div className="popClientInner">
+                  <h4>
+                    <strong>City: </strong>
+                    <span>{selectedEvent.schedule?.siteId?.city}</span>
+                    <strong>Zip: </strong>
+                    <span>{selectedEvent.schedule?.siteId?.postalCode}</span>
+                  </h4>
+                </div>
               </div>
-              <div className="popClientInner">
-                <h4>
-                  <strong>Phone #: </strong>
-                  <span>
-                    {selectedEvent.schedule?.siteId?.clientId?.phoneNumber}
-                  </span>
-                </h4>
-              </div>
-              <div className="popClientInner">
-                <h4>
-                  <strong>City: </strong>
-                  <span>{selectedEvent.schedule?.siteId?.city}</span>
-                  <strong>Zip: </strong>
-                  <span>{selectedEvent.schedule?.siteId?.postalCode}</span>
-                </h4>
-              </div>
-            </div>
-            <h5 className="ms-lg-2 mt-4 mb-2 ms-0">Officer Details:</h5>
-            <div className="popClientFlex">
-              <div className="popClientInner">
-                <h4>
-                  <strong>Name: </strong>
-                  <span>{selectedEvent.schedule?.officerId?.firstName}</span>
-                </h4>
-              </div>
-              <div className="popClientInner">
-                <h4>
-                  <strong>Address: </strong>
-                  <span>{selectedEvent.schedule?.officerId?.address1}</span>
-                </h4>
-              </div>
-              <div className="popClientInner">
-                <h4>
-                  <strong>Phone #: </strong>
-                  <span>{selectedEvent.schedule?.officerId?.phoneNumber}</span>
-                </h4>
-              </div>
-              <div className="popClientInner">
-                <h4>
-                  <strong>City: </strong>
-                  <span>{selectedEvent.schedule?.officerId?.emailAddress}</span>
-                </h4>
-              </div>
-            </div>
 
-            <div className="popTable">
-              <Box
-                display="flex"
-                alignItems="center"
-                justifyContent="end"
-                gap={1}
-              >
-                <Typography
-                  variant="body1"
-                  sx={{
-                    fontWeight: !checked ? "bold" : "normal",
-                    color: !checked ? "primary.main" : "text.secondary",
-                    fontSize: 14,
-                  }}
-                >
-                  Single Day
-                </Typography>
-                <Switch
-                  checked={checked}
-                  onChange={handleChange}
-                  inputProps={{ "aria-label": "slot switch" }}
-                  sx={{
-                    "& .MuiSwitch-switchBase.Mui-checked": {
-                      color: "#fff",
-                      transform: "translateX(20px)",
-                    },
-                    "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-                      backgroundColor: "#1976d2",
-                    },
-                    "& .MuiSwitch-thumb": {
-                      boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
-                    },
-                    "& .MuiSwitch-track": {
-                      borderRadius: 20,
-                    },
-                  }}
-                />
+              <div className="popTable">
+                {!showSiteSchedule && (
+                  <Box
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="end"
+                    gap={1}
+                  >
+                    <Typography
+                      variant="body1"
+                      sx={{
+                        fontWeight: !checked ? "bold" : "normal",
+                        color: !checked ? "primary.main" : "text.secondary",
+                        fontSize: 14,
+                      }}
+                    >
+                      Single Day
+                    </Typography>
+                    <Switch
+                      checked={checked}
+                      onChange={handleChange}
+                      inputProps={{ "aria-label": "slot switch" }}
+                      sx={{
+                        "& .MuiSwitch-switchBase.Mui-checked": {
+                          color: "#fff",
+                          transform: "translateX(20px)",
+                        },
+                        "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
+                          {
+                            backgroundColor: "#1976d2",
+                          },
+                        "& .MuiSwitch-thumb": {
+                          boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
+                        },
+                        "& .MuiSwitch-track": {
+                          borderRadius: 20,
+                        },
+                      }}
+                    />
 
-                <Typography
-                  variant="body1"
-                  sx={{
-                    fontWeight: checked ? "bold" : "normal",
-                    color: checked ? "primary.main" : "text.secondary",
-                    fontSize: 14,
-                  }}
-                >
-                  Full Week
-                </Typography>
-              </Box>
-              {checked && (
-                <table className="table table-bordered mb-0">
-                  <thead>
-                    <tr>
-                      <th>Officer</th>
-                      <th>Monday</th>
-                      <th>Tuesday</th>
-                      <th>Wednesday</th>
-                      <th>Thursday</th>
-                      <th>Friday</th>
-                      <th>Saturday</th>
-                      <th>Sunday</th>
-                      <th>Total Hours</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>{selectedEvent.schedule?.officerId?.firstName}</td>
-                      {[
-                        "Monday",
-                        "Tuesday",
-                        "Wednesday",
-                        "Thursday",
-                        "Friday",
-                        "Saturday",
-                        "Sunday",
-                      ].map((day) => {
-                        const dayData = selectedEvent.schedule?.dates?.find(
-                          (d) => d.day === day
-                        );
-                        if (dayData) {
-                          return (
-                            <td key={day}>
-                              <p>
-                                {moment(
-                                  dayData.startDateTime.replace(/Z$/, "")
-                                ).format("h:mm A")}
-                              </p>
-                              <p>
-                                {moment(
-                                  dayData.endDateTime.replace(/Z$/, "")
-                                ).format("h:mm A")}
-                              </p>
-                            </td>
+                    <Typography
+                      variant="body1"
+                      sx={{
+                        fontWeight: checked ? "bold" : "normal",
+                        color: checked ? "primary.main" : "text.secondary",
+                        fontSize: 14,
+                      }}
+                    >
+                      Full Week
+                    </Typography>
+                  </Box>
+                )}
+                {!showSiteSchedule && checked && (
+                  <table className="table table-bordered mb-0">
+                    <thead>
+                      <tr>
+                        <th>Officer</th>
+                        <th>Monday</th>
+                        <th>Tuesday</th>
+                        <th>Wednesday</th>
+                        <th>Thursday</th>
+                        <th>Friday</th>
+                        <th>Saturday</th>
+                        <th>Sunday</th>
+                        <th>Total Hours</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>
+                          <div className="mb-1">
+                            <strong>
+                              {selectedEvent.schedule?.officerId?.firstName}
+                            </strong>
+                          </div>
+                          <div>
+                            {selectedEvent.schedule?.officerId?.emailAddress}
+                          </div>
+                          <div>
+                            {selectedEvent.schedule?.officerId?.phoneNumber}
+                          </div>
+                        </td>
+
+                        {[
+                          "Monday",
+                          "Tuesday",
+                          "Wednesday",
+                          "Thursday",
+                          "Friday",
+                          "Saturday",
+                          "Sunday",
+                        ].map((day) => {
+                          const dayData = selectedEvent.schedule?.dates?.find(
+                            (d) => d.day === day
                           );
-                        }
-                        return <td key={day}>-</td>;
-                      })}
-                      <td>
-                        {selectedEvent.schedule?.dates
-                          ?.reduce((acc, d) => {
-                            const diff = moment(d.endDateTime).diff(
-                              moment(d.startDateTime),
-                              "hours",
-                              true
+                          if (dayData) {
+                            return (
+                              <td key={day}>
+                                <p>
+                                  {moment(
+                                    dayData.startDateTime.replace(/Z$/, "")
+                                  ).format("h:mm A")}
+                                </p>
+                                <p>
+                                  {moment(
+                                    dayData.endDateTime.replace(/Z$/, "")
+                                  ).format("h:mm A")}
+                                </p>
+                              </td>
                             );
-                            return acc + diff;
-                          }, 0)
-                          .toFixed(1)}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              )}
+                          }
+                          return <td key={day}>-</td>;
+                        })}
+                        <td>
+                          {selectedEvent.schedule?.dates
+                            ?.reduce((acc, d) => {
+                              const diff = moment(d.endDateTime).diff(
+                                moment(d.startDateTime),
+                                "hours",
+                                true
+                              );
+                              return acc + diff;
+                            }, 0)
+                            .toFixed(1)}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                )}
 
-              {!checked && (
-                <table className="table table-bordered mb-0">
-                  <thead>
-                    <tr>
-                      <th>Officer</th>
-                      <th>Monday</th>
-                      <th>Tuesday</th>
-                      <th>Wednesday</th>
-                      <th>Thursday</th>
-                      <th>Friday</th>
-                      <th>Saturday</th>
-                      <th>Sunday</th>
-                      <th>Total Hours</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>{selectedEvent.schedule?.officerId?.firstName}</td>
-                      {[
-                        "Monday",
-                        "Tuesday",
-                        "Wednesday",
-                        "Thursday",
-                        "Friday",
-                        "Saturday",
-                        "Sunday",
-                      ].map((day) => {
-                        const dayData = selectedEvent.schedule?.dates?.find(
-                          (d) =>
-                            d.day === day &&
-                            moment(d.startDateTime).isSame(
-                              selectedEvent.start,
-                              "day"
-                            )
-                        );
-                        if (dayData) {
-                          return (
-                            <td key={day}>
-                              <p>
-                                {moment(
-                                  dayData.startDateTime.replace(/Z$/, "")
-                                ).format("h:mm A")}
-                              </p>
-                              <p>
-                                {moment(
-                                  dayData.endDateTime.replace(/Z$/, "")
-                                ).format("h:mm A")}
-                              </p>
-                            </td>
+                {!showSiteSchedule && !checked && (
+                  <table className="table table-bordered mb-0">
+                    <thead>
+                      <tr>
+                        <th>Officer</th>
+                        <th>Monday</th>
+                        <th>Tuesday</th>
+                        <th>Wednesday</th>
+                        <th>Thursday</th>
+                        <th>Friday</th>
+                        <th>Saturday</th>
+                        <th>Sunday</th>
+                        <th>Total Hours</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>
+                          <div className="mb-1">
+                            <strong>
+                              {selectedEvent.schedule?.officerId?.firstName}
+                            </strong>
+                          </div>
+                          <div>
+                            {selectedEvent.schedule?.officerId?.emailAddress}
+                          </div>
+                          <div>
+                            {selectedEvent.schedule?.officerId?.phoneNumber}
+                          </div>
+                        </td>
+
+                        {[
+                          "Monday",
+                          "Tuesday",
+                          "Wednesday",
+                          "Thursday",
+                          "Friday",
+                          "Saturday",
+                          "Sunday",
+                        ].map((day) => {
+                          const dayData = selectedEvent.schedule?.dates?.find(
+                            (d) =>
+                              d.day === day &&
+                              moment(d.startDateTime).isSame(
+                                selectedEvent.start,
+                                "day"
+                              )
                           );
-                        }
-                        return <td key={day}>-</td>;
-                      })}
-                      <td>
-                        {moment(selectedEvent.end)
-                          .diff(moment(selectedEvent.start), "hours", true)
-                          .toFixed(1)}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              )}
-            </div>
+                          if (dayData) {
+                            return (
+                              <td key={day}>
+                                <p>
+                                  {moment(
+                                    dayData.startDateTime.replace(/Z$/, "")
+                                  ).format("h:mm A")}
+                                </p>
+                                <p>
+                                  {moment(
+                                    dayData.endDateTime.replace(/Z$/, "")
+                                  ).format("h:mm A")}
+                                </p>
+                              </td>
+                            );
+                          }
+                          return <td key={day}>-</td>;
+                        })}
+                        <td>
+                          {moment(selectedEvent.end)
+                            .diff(moment(selectedEvent.start), "hours", true)
+                            .toFixed(1)}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                )}
 
-            <div className="popupFooter d-flex justify-content-end">
-              <button
-                className="btn btn-danger"
-                onClick={() => {
-                  setSelectedEvent(null);
-                  setChecked(false);
-                }}
-              >
-                Close
-              </button>
+                {showSiteSchedule && (
+                  <table className="table table-bordered mb-0 mt-3">
+                    <thead>
+                      <tr>
+                        <th>Officer</th>
+                        <th>Monday</th>
+                        <th>Tuesday</th>
+                        <th>Wednesday</th>
+                        <th>Thursday</th>
+                        <th>Friday</th>
+                        <th>Saturday</th>
+                        <th>Sunday</th>
+                        <th>Total Hours</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {siteSchedules?.map((sched) => (
+                        <tr key={sched._id}>
+                          <td>
+                            <div className="mb-1">
+                              <strong>{sched?.officerId?.firstName}</strong>
+                            </div>
+                            <div>{sched?.officerId?.emailAddress}</div>
+                            <div>{sched?.officerId?.phoneNumber}</div>
+                          </td>
+
+                          {[
+                            "Monday",
+                            "Tuesday",
+                            "Wednesday",
+                            "Thursday",
+                            "Friday",
+                            "Saturday",
+                            "Sunday",
+                          ].map((day) => {
+                            const dayData = sched?.dates?.find(
+                              (d) => d.day === day
+                            );
+                            if (dayData) {
+                              return (
+                                <td key={day}>
+                                  <p>
+                                    {moment(
+                                      dayData.startDateTime.replace(/Z$/, "")
+                                    ).format("h:mm A")}
+                                  </p>
+                                  <p>
+                                    {moment(
+                                      dayData.endDateTime.replace(/Z$/, "")
+                                    ).format("h:mm A")}
+                                  </p>
+                                </td>
+                              );
+                            }
+                            return <td key={day}>-</td>;
+                          })}
+                          <td>
+                            {sched?.dates
+                              ?.reduce((acc, d) => {
+                                const diff = moment(d.endDateTime).diff(
+                                  moment(d.startDateTime),
+                                  "hours",
+                                  true
+                                );
+                                return acc + diff;
+                              }, 0)
+                              .toFixed(1)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+
+              <div className="popupFooter d-flex justify-content-between align-items-center">
+                <button
+                  className="btn btn-danger"
+                  style={{ background: "#084E8A", borderColor: "#084E8A" }}
+                  disabled={siteScheduleLoading}
+                  onClick={async () => {
+                    if (!showSiteSchedule) {
+                      setSiteScheduleLoading(true);
+                      try {
+                        const response = await DataService.Getfilterschedule(
+                          selectedEvent.schedule?.siteId?._id,
+                          ""
+                        );
+                        if (response?.data?.data) {
+                          setSiteSchedules(response.data.data);
+                          setShowSiteSchedule(true);
+                        } else {
+                          toast.warn("No site schedules found.");
+                        }
+                      } catch (error) {
+                        console.error("Error fetching site schedules:", error);
+                        toast.error(
+                          "Failed to load site schedules. Please try again."
+                        );
+                      } finally {
+                        setSiteScheduleLoading(false);
+                      }
+                    } else {
+                      setShowSiteSchedule(false);
+                      setSiteSchedules([]);
+                    }
+                  }}
+                >
+                  {siteScheduleLoading
+                    ? "Please wait..."
+                    : showSiteSchedule
+                    ? "Hide Site's Schedules"
+                    : "View Site's Schedules"}
+                </button>
+
+                <button
+                  className="btn btn-danger"
+                  onClick={() => {
+                    setSelectedEvent(null);
+                    setChecked(false);
+                    setShowSiteSchedule(false);
+                  }}
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         </div>

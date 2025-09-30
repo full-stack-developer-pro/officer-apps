@@ -655,6 +655,9 @@ const deletSheetById = (id) => {
 const updateSheetById = (id, data) => {
   return axios.put(API_URL + `api/time-sheet/update/${id}`, data);
 };
+const getScheduleByUserId = (officerId, siteId) => {
+  return axios.get(API_URL + `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`);
+}
 const DataService = {
   Getfilterschedule,
   getAllTimeSheets,
@@ -709,7 +712,7 @@ const DataService = {
   updateClient,
   deleteClient,
   addClientUser,
-  // getClientsUsers,
+  getScheduleByUserId,
   getClientsUsersById,
   getClientsUserSingle,
   updateClientUser,
@@ -724,7 +727,6 @@ const DataService = {
   addSites,
   getLoaction,
   getSites,
-  getSitesById,
   updateSitesById,
   deleteSites,
   addIncidentCheck,

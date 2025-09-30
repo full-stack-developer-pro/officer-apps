@@ -29,50 +29,83 @@ const daysList = [
 const capitalize = (str) => str.charAt(0).toUpperCase() + str.slice(1);
 
 const AddSchedule = ({ setAddClientPop }) => {
-  const [selectedOption, setSelectedOption] = useState("");
+  const [selectedOption, setSelectedOption] = useState(null);
   const [sites, setSites] = useState([]);
   const [officers, setOfficers] = useState([]);
-  const [selectedOfficers, setSelectedOfficers] = useState("");
+  const [allClients, setAllClients] = useState([]);
+  const [selectedOfficers, setSelectedOfficers] = useState(null);
+  const [selectedClient, setSelectedClient] = useState(null);
   const [btnLoading, setBtnLoading] = useState(false);
+  const [usePreviousWeek, setUsePreviousWeek] = useState(false);
+  const [previousSchedule, setPreviousSchedule] = useState([]);
   const navigate = useNavigate();
-  const getAllSites = () => {
-    DataService.getSites().then((data) => {
-      setSites(data?.data?.data);
-    });
+  const getSitesById = (id) => {
+    if (id) {
+      DataService.getSitesByClientId(id)
+        .then((data) => {
+          setSites(data?.data?.data);
+        })
+        .catch((error) => {
+          toast.error("Failed to fetch Site Details");
+          console.error("Failed to fetch site details", error);
+        });
+    }
   };
   const getAllOfficers = () => {
-    DataService.getOfficers().then((data) => {
-      setOfficers(data?.data?.data);
-    });
+    DataService.getOfficers()
+      .then((data) => {
+        setOfficers(data?.data?.data);
+      })
+      .catch((error) => {
+        toast.error("Failed to fetch Officers Details");
+        console.error("Failed to fetch officers details", error);
+      });
+  };
+  const getAllClients = () => {
+    DataService.getClients()
+      .then((data) => {
+        setAllClients(data?.data?.data);
+      })
+      .catch((error) => {
+        toast.error("Failed to fetch Client Details");
+        console.error("Failed to fetch client details", error);
+      });
+  };
+  const fetchPreviousSchedule = async (siteId, officerId) => {
+    try {
+      const resp = await DataService.getScheduleByUserId(officerId, siteId);
+      if (resp?.data?.data?.length) {
+        setPreviousSchedule(resp.data.data[0]);
+      } else {
+        setPreviousSchedule(null);
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to fetch previous schedule");
+    }
   };
 
   useEffect(() => {
-    getAllSites();
+    getAllClients();
     getAllOfficers();
   }, []);
 
   const AddSchedule = (e) => {
     e.preventDefault();
+    if (!selectedClient) return toast.error("Please select a client.");
     if (!selectedOption) return toast.error("Please select a site.");
     if (!selectedOfficers) return toast.error("Please select an officer.");
     if (!startDate || !endDate)
       return toast.error("Start and end date are required.");
     const finalSchedulePayload = buildFinalScheduleArray();
-    // const isValidTimes = finalSchedulePayload.every(
-    //   (day) => day?.startTime && day?.endTime
-    // );
 
-    // if (!isValidTimes) {
-    //   return toast.error("Start and end time must be provided for all days.");
-    // }
     setBtnLoading(true);
     const data = {
       siteId: selectedOption,
       officerId: selectedOfficers,
+      clientId: selectedClient,
       from: dayjs(startDate).format("YYYY-MM-DD"),
       to: dayjs(endDate).format("YYYY-MM-DD"),
-      // sameTimeForAllDays: sameForAllDays,
-      // differentTimeForDays: sameForWeekdays,
       times: finalSchedulePayload,
     };
     DataService.Createschedule(data)
@@ -93,17 +126,6 @@ const AddSchedule = ({ setAddClientPop }) => {
       });
   };
 
-  const [printedOfficer, setPrintedOfficer] = useState("");
-  const [printedSite, setPrintedSite] = useState("");
-
-  const siteNameFind = (val) => {
-    const mainSite = sites?.find((item) => item?._id === val);
-    setPrintedSite(mainSite);
-  };
-  const officerNameFind = (val) => {
-    const officer = officers?.find((item) => item?._id === val);
-    setPrintedOfficer(officer);
-  };
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
   const [sameForAllDays, setSameForAllDays] = useState(true);
@@ -175,6 +197,11 @@ const AddSchedule = ({ setAddClientPop }) => {
       })
       .filter(Boolean);
   };
+  useEffect(() => {
+    if (selectedOption && selectedOfficers) {
+      fetchPreviousSchedule(selectedOption, selectedOfficers);
+    }
+  }, [selectedOption, selectedOfficers]);
 
   return (
     <>
@@ -188,20 +215,45 @@ const AddSchedule = ({ setAddClientPop }) => {
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <div className="container">
                 <div className="row mb-4">
-                  <div className="col-sm-6">
+                  <div className="col-sm-4">
+                    <Autocomplete
+                      options={allClients || []}
+                      getOptionLabel={(option) => option?.companyName}
+                      value={
+                        allClients?.find(
+                          (option) => option?._id === selectedClient
+                        ) || null
+                      }
+                      size="small"
+                      sx={{ width: "100%", background: "#fff" }}
+                      onChange={(event, newValue) => {
+                        setSelectedClient(newValue?._id || "");
+                        setSelectedOption(null);
+                        getSitesById(newValue?._id);
+                      }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          label="Select Client*"
+                          variant="outlined"
+                        />
+                      )}
+                    />
+                  </div>
+                  <div className="col-sm-4">
                     <Autocomplete
                       options={sites || []}
-                      getOptionLabel={(option) => option.siteName}
+                      disabled={!selectedClient || sites?.length < 1}
+                      getOptionLabel={(option) => option?.siteName}
                       value={
                         sites?.find(
-                          (option) => option._id === selectedOption
+                          (option) => option?._id === selectedOption
                         ) || null
                       }
                       size="small"
                       sx={{ width: "100%", background: "#fff" }}
                       onChange={(event, newValue) => {
                         setSelectedOption(newValue?._id || "");
-                        if (newValue?._id) siteNameFind(newValue._id);
                       }}
                       renderInput={(params) => (
                         <TextField
@@ -212,7 +264,7 @@ const AddSchedule = ({ setAddClientPop }) => {
                       )}
                     />
                   </div>
-                  <div className="col-sm-6">
+                  <div className="col-sm-4">
                     <Autocomplete
                       options={officers || []}
                       getOptionLabel={(option) => option.firstName}
@@ -225,7 +277,6 @@ const AddSchedule = ({ setAddClientPop }) => {
                       sx={{ width: "100%", background: "#fff" }}
                       onChange={(event, newValue) => {
                         setSelectedOfficers(newValue?._id || "");
-                        if (newValue?._id) officerNameFind(newValue._id);
                       }}
                       renderInput={(params) => (
                         <TextField
@@ -284,6 +335,37 @@ const AddSchedule = ({ setAddClientPop }) => {
                 </div>
                 <div className="row mb-2">
                   <div className="col-sm-8">
+                    {previousSchedule && previousSchedule.dates?.length > 0 && (
+                      <div className="mb-0">
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={usePreviousWeek}
+                              onChange={(e) => {
+                                setUsePreviousWeek(e.target.checked);
+                                if (e.target.checked && previousSchedule) {
+                                  const newSchedule = { ...timeSchedule };
+
+                                  previousSchedule.dates.forEach((d) => {
+                                    const day = d.day.toLowerCase();
+                                    newSchedule.days[day] = {
+                                      start: dayjs(d.startDateTime),
+                                      end: dayjs(d.endDateTime),
+                                    };
+                                  });
+
+                                  setTimeSchedule(newSchedule);
+                                  setSameForAllDays(false);
+                                  setSameForWeekdays(false);
+                                }
+                              }}
+                            />
+                          }
+                          label="Use same schedules as previous week"
+                        />
+                      </div>
+                    )}
+
                     <FormControlLabel
                       control={
                         <Checkbox
