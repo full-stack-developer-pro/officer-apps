@@ -427,7 +427,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         setGeofence({
           center: { lat: location.lat(), lng: location.lng() },
           // radius: 402.336,
-          radius: 2000.336,
+          radius: 200.336,
         });
       } else {
         console.error(
