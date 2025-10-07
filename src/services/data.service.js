@@ -658,6 +658,9 @@ const updateSheetById = (id, data) => {
 const getScheduleByUserId = (officerId, siteId) => {
   return axios.get(API_URL + `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`);
 }
+const getChekoutAlerts = () => {
+  return axios.get(API_URL + "api/clockInOut/get-location-alerts");
+};
 const DataService = {
   Getfilterschedule,
   getAllTimeSheets,
@@ -847,6 +850,7 @@ const DataService = {
   getAllCommentTemperatureLog,
   getIncidentCheckListBySiteId,
   getAllCommentById,
+  getChekoutAlerts
 };
 
 export default DataService;

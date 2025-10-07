@@ -44,6 +44,7 @@ import ScheduleList from "./pages/timeAndAttendance/ScheduleList/ScheduleList";
 import CallCenterRepsList from "./pages/setup/CallCenterRepsList/CallCenterrepsList";
 import TourStopsList from "./pages/tourTracking/TourStopsList";
 import TimeSheets from "./pages/officers/TimeSheets";
+import LocationAlerts from "./pages/checkoutAlerts/LocationAlerts";
 
 const App = () => {
   return (
@@ -62,6 +63,11 @@ const App = () => {
             exact
             path="/officers/manage-officers"
             element={<ManageOfficers />}
+          />
+           <Route
+            exact
+            path="/location-alerts"
+            element={<LocationAlerts />}
           />
           <Route
             exact

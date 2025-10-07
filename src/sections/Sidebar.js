@@ -172,6 +172,7 @@ const Sidebar = ({ isSidebarOpen }) => {
       submenu: [
         { title: "Schedule", link: "/schedule" },
         { title: "Clock In / Out Records", link: "/clock-in-out-records" },
+        { title: "Officer Location Alerts", link: "/location-alerts" },
         {
           title: "Time Clock Summary Reports",
           link: "/time-clock-summary-reports",
