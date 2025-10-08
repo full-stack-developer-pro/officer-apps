@@ -45,6 +45,7 @@ import CallCenterRepsList from "./pages/setup/CallCenterRepsList/CallCenterrepsL
 import TourStopsList from "./pages/tourTracking/TourStopsList";
 import TimeSheets from "./pages/officers/TimeSheets";
 import LocationAlerts from "./pages/checkoutAlerts/LocationAlerts";
+import SiteVisitFeedbacksList from "./pages/siteVisitFeedbacks/SiteVisitFeedbacksList";
 
 const App = () => {
   return (
@@ -64,16 +65,8 @@ const App = () => {
             path="/officers/manage-officers"
             element={<ManageOfficers />}
           />
-           <Route
-            exact
-            path="/location-alerts"
-            element={<LocationAlerts />}
-          />
-          <Route
-            exact
-            path="/officers/time-sheets"
-            element={<TimeSheets />}
-          />
+          <Route exact path="/location-alerts" element={<LocationAlerts />} />
+          <Route exact path="/officers/time-sheets" element={<TimeSheets />} />
           <Route
             exact
             path="/officers/manage-officers/add-officer"
@@ -150,6 +143,11 @@ const App = () => {
             element={<IncidentAnalysisList />}
           />
           <Route exact path="/sites" element={<Sites />} />
+          <Route
+            exact
+            path="/site-visit-feedbacks"
+            element={<SiteVisitFeedbacksList />}
+          />
           <Route exact path="/site-users/:id" element={<SiteUserList />} />
           <Route exact path="/post-order/:id" element={<PostOrderList />} />
           <Route
@@ -172,41 +170,25 @@ const App = () => {
             path="/clock-in-out-records"
             element={<ClockInOutTimesList />}
           />
-           <Route
+          <Route
             exact
             path="/time-clock-summary-reports"
             element={<TimeClockSummaryReportsList />}
           />
-          <Route
-            exact
-            path="/payroll"
-            element={<PayrollList />}
-          />
-          <Route
-            exact
-            path="/live-feed"
-            element={<LiveFeed />}
-          />
+          <Route exact path="/payroll" element={<PayrollList />} />
+          <Route exact path="/live-feed" element={<LiveFeed />} />
           <Route
             exact
             path="/check-in-out-logs"
             element={<CheckInOutLogsList />}
           />
-           <Route
-            exact
-            path="/schedule"
-            element={<ScheduleList />}
-          />
-           <Route
+          <Route exact path="/schedule" element={<ScheduleList />} />
+          <Route
             exact
             path="/call-center-reps"
             element={<CallCenterRepsList />}
           />
-          <Route
-            exact
-            path="/tour-stop-scans"
-            element={<TourStopsList />}
-          />
+          <Route exact path="/tour-stop-scans" element={<TourStopsList />} />
         </Route>
       </Routes>
     </BrowserRouter>

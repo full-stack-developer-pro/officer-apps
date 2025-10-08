@@ -89,6 +89,7 @@ const Sidebar = ({ isSidebarOpen }) => {
         },
 
         { title: "Sites", link: "/sites" },
+        { title: "Site Visit Feedbacks", link: "/site-visit-feedbacks" },
       ],
     },
     {

@@ -656,10 +656,19 @@ const updateSheetById = (id, data) => {
   return axios.put(API_URL + `api/time-sheet/update/${id}`, data);
 };
 const getScheduleByUserId = (officerId, siteId) => {
-  return axios.get(API_URL + `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`);
-}
+  return axios.get(
+    API_URL +
+      `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`
+  );
+};
 const getChekoutAlerts = () => {
   return axios.get(API_URL + "api/clockInOut/get-location-alerts");
+};
+const getSiteVisitsFeedback = () => {
+  return axios.get(API_URL + "api/site-visit/get");
+};
+const createSiteVisitFeedback = (data) => {
+  return axios.post(API_URL + "api/site-visit/create", data);
 };
 const DataService = {
   Getfilterschedule,
@@ -850,7 +859,9 @@ const DataService = {
   getAllCommentTemperatureLog,
   getIncidentCheckListBySiteId,
   getAllCommentById,
-  getChekoutAlerts
+  getChekoutAlerts,
+  getSiteVisitsFeedback,
+  createSiteVisitFeedback
 };
 
 export default DataService;

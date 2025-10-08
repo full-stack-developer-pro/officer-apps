@@ -2133,6 +2133,20 @@ label.label-3 {
   z-index: 0;
   pointer-events: none;
 }
+.siteVisitLabel{
+  position: absolute;
+  background: #EA0500;
+  color: #fff;
+  display: inline-block;
+  top: -2px;
+  right: -7px;
+  border-radius: 25px;
+  font-size: 10px;
+  padding: 2px 5px;
+}
+.padding-client-table td.siteVisitTd{
+  padding-right: 60px !important;
+}
 
 @media screen and (max-width: 767px) {
   .popupInner {

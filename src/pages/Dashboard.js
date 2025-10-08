@@ -142,8 +142,8 @@ const Dashboard = () => {
   };
 
   const defaultCenter = {
-    lat: 30.7334421,
-    lng: 76.7797143,
+    lat: 32.715736,
+    lng: -117.161087,
   };
 
   const getSites = () => {
@@ -287,15 +287,19 @@ const Dashboard = () => {
                 mapContainerStyle={mapStyles}
                 zoom={7}
                 center={defaultCenter}
-                mapTypeId="satellite"
+                mapTypeId="hybrid"
               >
                 {sitesData &&
                   sitesData?.map((site, index) => (
                     <Marker
                       key={index}
                       position={{
-                        lat: site?.geofenceCenter ? site?.geofenceCenter?.latitude : 0,
-                        lng: site?.geofenceCenter ? site?.geofenceCenter?.longitude : 0,
+                        lat: site?.geofenceCenter
+                          ? site?.geofenceCenter?.latitude
+                          : 0,
+                        lng: site?.geofenceCenter
+                          ? site?.geofenceCenter?.longitude
+                          : 0,
                       }}
                       icon={{
                         url: Icon,

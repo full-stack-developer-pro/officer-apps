@@ -11,10 +11,11 @@ import moment from "moment";
 import bootstrap from "bootstrap/dist/js/bootstrap.bundle.min";
 import Spinner from "../sections/Spinner";
 import { Modal } from "react-bootstrap";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const ClientSite = () => {
   const ref = useRef();
+  const navigate = useNavigate();
   const userID = JSON.parse(localStorage.getItem("userId"));
   useEffect(() => {
     document.title = "Clients & Sites || Officer Apps";
@@ -240,7 +241,7 @@ const ClientSite = () => {
               </div>
             </div>
             <div className="row my-3 mt-5 align-items-stretch">
-              <div className="col-sm-5">
+              <div className="col-sm-8">
                 <div className="allClientsSec">
                   <p className="filterText" onClick={handleSort}>
                     Sort: {sortOrder === "asc" ? "A-Z" : "Z-A"}
@@ -287,15 +288,32 @@ const ClientSite = () => {
                               />
                             </div>
                           </div>
-                          <div className="col-sm-4">
+                          <div className="col-sm-2">
                             <label className="tLabel">Client Name</label>
-                            <p className="tData">{item?.companyName}</p>
+                            <p className="tData">
+                              {item?.companyName || "N/A"}
+                            </p>
                           </div>
-                          <div className="col-sm-3">
+                          <div className="col-sm-2">
+                            <label className="tLabel">Client Email</label>
+                            <p
+                              className="tData"
+                              style={{ wordBreak: "break-all" }}
+                            >
+                              {item?.emailAddress || "N/A"}
+                            </p>
+                          </div>
+                          <div className="col-sm-2">
+                            <label className="tLabel">Client Phone</label>
+                            <p className="tData">
+                              {item?.phoneNumber || "N/A"}
+                            </p>
+                          </div>
+                          <div className="col-sm-2">
                             <label className="tLabel">No. of Sites</label>
                             <p className="tData">{item?.siteCount}</p>
                           </div>
-                          <div className="col-sm-3">
+                          <div className="col-sm-2">
                             <label className="tLabel">Client Users</label>
                             <p className="tData">N/A API</p>
                           </div>
@@ -307,7 +325,7 @@ const ClientSite = () => {
                     ))}
                 </div>
               </div>
-              <div className="col-sm-7">
+              <div className="col-sm-4">
                 <div className="singleSite">
                   <h3 className="colorHeadThree">
                     {selectedClient?.companyName}
@@ -318,11 +336,8 @@ const ClientSite = () => {
                         <thead style={{ whiteSpace: "nowrap" }}>
                           <tr>
                             <th scope="col">Site Name</th>
-                            <th scope="col">IR Approval</th>
-                            <th scope="col">DAR Approval</th>
-                            <th scope="col">Site Users</th>
-                            <th scope="col">Tour Stops</th>
-                            <th scope="col">Added On</th>
+                            <th scope="col">Site Address</th>
+                            <th scope="col">View Site</th>
                           </tr>
                         </thead>
                         <tbody style={{ whiteSpace: "nowrap" }}>
@@ -335,27 +350,29 @@ const ClientSite = () => {
                                     <p className="tData">{item?.siteName}</p>
                                   </td>
                                   <td>
-                                    <p className="tData">
-                                      {item?.DARApprovalRequired ? "Y" : "N"}
+                                    <p
+                                      className="tData"
+                                      style={{ wordWrap: "break-word" }}
+                                    >
+                                      {[
+                                        item?.address1,
+                                        item?.city,
+                                        item?.state,
+                                        item?.postalCode,
+                                      ]
+                                        .filter(Boolean)
+                                        .join(", ")}
                                     </p>
                                   </td>
                                   <td>
-                                    <p className="tData">
-                                      {item?.IRApprovalRequired ? "Y" : "N"}
-                                    </p>
-                                  </td>
-                                  <td>
-                                    <p className="tData">N/A API</p>
-                                  </td>
-                                  <td>
-                                    <p className="tData">N/A API</p>
-                                  </td>
-                                  <td>
-                                    <p className="tData">
-                                      {moment(item?.createdAt).format(
-                                        "DD/MM/YYYY hh:mm A"
-                                      )}
-                                    </p>
+                                    <button
+                                      className="filter-button site-btn-padding site-margin-btn"
+                                      onClick={() =>
+                                        navigate(`/sites?siteId=${item?._id}`)
+                                      }
+                                    >
+                                      View<i className="fas fa-eye ms-1"></i>
+                                    </button>
                                   </td>
                                 </tr>
                               </>

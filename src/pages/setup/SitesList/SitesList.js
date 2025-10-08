@@ -8,7 +8,9 @@ import moment from "moment";
 import Loader from "../../../common/Loader";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
+import { useLocation } from "react-router-dom";
 const SitesList = () => {
+  const location = useLocation();
   const [addSitePopUp, setAddSitePopUp] = useState(false);
   const [editSitePopUp, setEditSitePopUp] = useState(false);
   const [optionSitePop, setOptionSitePop] = useState(false);
@@ -36,6 +38,14 @@ const SitesList = () => {
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const siteId = params.get("siteId");
+    if (siteId) {
+      setSelectedSiteId(siteId);
+      setEditSitePopUp(true);
+    }
+  }, [location.search]);
   const getAllClients = () => {
     setPreLoader(true);
     DataService.getSites()
@@ -155,7 +165,15 @@ const SitesList = () => {
                   return (
                     <tr className="padding-client-table" key={i}>
                       <td>{item?.clientId?.companyName}</td>
-                      <td>{item?.siteName}</td>
+                      <td
+                        className="siteVisitTd"
+                        style={{ position: "relative" }}
+                      >
+                        {item?.siteName}
+                        {!item?.siteVisited && (
+                          <span className="siteVisitLabel">Not Visited</span>
+                        )}
+                      </td>
                       <td className="td_item_center">
                         {item.tourTrackingEnabled ? (
                           <i className="fas fa-check"></i>

@@ -2,16 +2,19 @@
   background: #fff;
   padding: 15px 25px 0px 15px;
   border-radius: 15px;
-  max-height: 400px;
+  max-height: 80vh;
   overflow-y: scroll;
   height: 100%;
   box-shadow: 0 7px 18px 2px rgba(135, 181, 221, 0.2);
+}
+.allClientsSec .tData{
+  white-space: break-all;
 }
 .singleSite {
   background: #fff;
   padding: 15px 15px 0px 15px;
   border-radius: 15px;
-  max-height: 400px;
+  max-height: 80vh;
   overflow-y: scroll;
   height: 100%;
   box-shadow: 0 7px 18px 2px rgba(135, 181, 221, 0.2);
