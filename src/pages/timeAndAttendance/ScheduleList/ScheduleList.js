@@ -15,6 +15,8 @@ import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
 import Loader from "../../../common/Loader";
 import { toast } from "react-toastify";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 moment.updateLocale("en", {
   week: {
     dow: 1,
@@ -25,8 +27,10 @@ const localizer = momentLocalizer(moment);
 
 const ScheduleList = () => {
   const filterRef = useRef(null);
+  const popupRef = useRef(null);
   const [view, setView] = useState(Views.WEEK);
   const [date, setDate] = useState();
+  const [pdfLoading, setPdfLoading] = useState(false);
   const [isFilterVisible, setIsFilterVisible] = useState(false);
   const [addClientPop, setAddClientPop] = useState(false);
   const [scheduled, setScheduled] = useState([]);
@@ -166,6 +170,45 @@ const ScheduleList = () => {
       toast.error("Failed to load filtered schedule. Please try again.");
     } finally {
       setDataLoading(false);
+    }
+  };
+  const downloadPopupPDF = async () => {
+    if (!popupRef.current) return;
+    setPdfLoading(true);
+
+    try {
+      const clone = popupRef.current.cloneNode(true);
+
+      clone
+        .querySelectorAll(".popupFooter, .MuiSwitch-root, .btn, .hideMe")
+        .forEach((el) => el.remove());
+
+      clone.style.position = "absolute";
+      clone.style.left = "-9999px";
+      document.body.appendChild(clone);
+
+      const canvas = await html2canvas(clone, {
+        scale: 2,
+        useCORS: true,
+        scrollY: -window.scrollY,
+        windowWidth: document.documentElement.scrollWidth,
+        windowHeight: document.documentElement.scrollHeight,
+      });
+
+      const imgData = canvas.toDataURL("image/png");
+
+      const pdf = new jsPDF("p", "pt", "a4");
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+      pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+      pdf.save("schedule.pdf");
+
+      document.body.removeChild(clone);
+    } catch (error) {
+      console.error("PDF generation error:", error);
+    } finally {
+      setPdfLoading(false);
     }
   };
 
@@ -324,9 +367,13 @@ const ScheduleList = () => {
       </div>
       {selectedEvent && (
         <div className="popupOuter">
-          <div className="popupInner" style={{ paddingRight: "5px" }}>
+          <div
+            className="popupInner"
+            style={{ paddingRight: "5px" }}
+            ref={popupRef}
+          >
             <i
-              className="fas fa-times"
+              className="fas fa-times hideMe"
               onClick={() => {
                 setSelectedEvent(null);
                 setChecked(false);
@@ -373,55 +420,57 @@ const ScheduleList = () => {
 
               <div className="popTable">
                 {!showSiteSchedule && (
-                  <Box
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="end"
-                    gap={1}
-                  >
-                    <Typography
-                      variant="body1"
-                      sx={{
-                        fontWeight: !checked ? "bold" : "normal",
-                        color: !checked ? "primary.main" : "text.secondary",
-                        fontSize: 14,
-                      }}
+                  <div className="hideMe">
+                    <Box
+                      display="flex"
+                      alignItems="center"
+                      justifyContent="end"
+                      gap={1}
                     >
-                      Single Day
-                    </Typography>
-                    <Switch
-                      checked={checked}
-                      onChange={handleChange}
-                      inputProps={{ "aria-label": "slot switch" }}
-                      sx={{
-                        "& .MuiSwitch-switchBase.Mui-checked": {
-                          color: "#fff",
-                          transform: "translateX(20px)",
-                        },
-                        "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                          {
-                            backgroundColor: "#1976d2",
+                      <Typography
+                        variant="body1"
+                        sx={{
+                          fontWeight: !checked ? "bold" : "normal",
+                          color: !checked ? "primary.main" : "text.secondary",
+                          fontSize: 14,
+                        }}
+                      >
+                        Single Day
+                      </Typography>
+                      <Switch
+                        checked={checked}
+                        onChange={handleChange}
+                        inputProps={{ "aria-label": "slot switch" }}
+                        sx={{
+                          "& .MuiSwitch-switchBase.Mui-checked": {
+                            color: "#fff",
+                            transform: "translateX(20px)",
                           },
-                        "& .MuiSwitch-thumb": {
-                          boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
-                        },
-                        "& .MuiSwitch-track": {
-                          borderRadius: 20,
-                        },
-                      }}
-                    />
+                          "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
+                            {
+                              backgroundColor: "#1976d2",
+                            },
+                          "& .MuiSwitch-thumb": {
+                            boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
+                          },
+                          "& .MuiSwitch-track": {
+                            borderRadius: 20,
+                          },
+                        }}
+                      />
 
-                    <Typography
-                      variant="body1"
-                      sx={{
-                        fontWeight: checked ? "bold" : "normal",
-                        color: checked ? "primary.main" : "text.secondary",
-                        fontSize: 14,
-                      }}
-                    >
-                      Full Week
-                    </Typography>
-                  </Box>
+                      <Typography
+                        variant="body1"
+                        sx={{
+                          fontWeight: checked ? "bold" : "normal",
+                          color: checked ? "primary.main" : "text.secondary",
+                          fontSize: 14,
+                        }}
+                      >
+                        Full Week
+                      </Typography>
+                    </Box>
+                  </div>
                 )}
                 {!showSiteSchedule && checked && (
                   <table className="table table-bordered mb-0">
@@ -652,7 +701,7 @@ const ScheduleList = () => {
                 )}
               </div>
 
-              <div className="popupFooter d-flex justify-content-between align-items-center">
+              <div className="popupFooter d-flex justify-content-between align-items-center scheduleMob">
                 <button
                   className="btn btn-danger"
                   style={{ background: "#084E8A", borderColor: "#084E8A" }}
@@ -690,6 +739,24 @@ const ScheduleList = () => {
                     : showSiteSchedule
                     ? "Hide Site's Schedules"
                     : "View Site's Schedules"}
+                </button>
+                <button
+                  className="btn btn-danger hideInMob"
+                  style={{ background: "#0e750eff", borderColor: "#0e750eff" }}
+                  onClick={downloadPopupPDF}
+                  disabled={pdfLoading}
+                >
+                  {pdfLoading ? (
+                    <>
+                      <i className="fas fa-spinner fa-spin me-2" />
+                      Generating PDF...
+                    </>
+                  ) : (
+                    <>
+                      <i className="fas fa-file-pdf me-2" />
+                      Download as PDF
+                    </>
+                  )}
                 </button>
 
                 <button

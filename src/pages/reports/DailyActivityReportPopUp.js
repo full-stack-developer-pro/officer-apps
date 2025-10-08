@@ -378,7 +378,6 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
                     <tr className="client-table-border">
                       <th scope="col">#</th>
                       <th scope="col">Type</th>
-                      <th scope="col">Time</th>
                       <th scope="col">Comment</th>
                     </tr>
                   </thead>
@@ -389,20 +388,7 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
                           <td>{index + 1}</td>
                           <td>{item.observationTypeId?.typeName || "N/A"}</td>
                           <td>
-                            {moment(item.observationDateDisplay).format(
-                              "DD/MM/YYYY HH:mm"
-                            ) || "N/A"}
-                          </td>
-                          <td>
-                            {item.comments
-                              ? item.comments
-                                  .split(" ")
-                                  .slice(0, 10)
-                                  .join(" ") +
-                                (item.comments.split(" ").length > 10
-                                  ? "..."
-                                  : "")
-                              : "N/A"}
+                            {item.comment || "N/A"}
                           </td>
                         </tr>
                       ))
