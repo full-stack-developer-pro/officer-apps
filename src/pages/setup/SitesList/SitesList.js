@@ -136,21 +136,15 @@ const SitesList = () => {
                   Site
                 </th>
                 <th className="site-col-tabel-1" scope="col">
-                  Reporting Enabled
+                  Site Address
                 </th>
                 <th className="site-col-tabel-1" scope="col">
-                  Tour Tracking Enabled
+                  Enabled Email Reports
                 </th>
                 <th className="site-col-tabel-1" scope="col">
-                  IR Approval Required
+                  Created At
                 </th>
-                <th className="site-col-tabel-1" scope="col">
-                  DAR Approval Required
-                </th>
-                <th className="site-col-tabel-1" scope="col">
-                  Date Entered
-                </th>
-                <th className="site-col-tabel-2" scope="col"></th>
+                <th className="site-col-tabel-2" scope="col">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -174,28 +168,78 @@ const SitesList = () => {
                           <span className="siteVisitLabel">Not Visited</span>
                         )}
                       </td>
-                      <td className="td_item_center">
-                        {item.tourTrackingEnabled ? (
-                          <i className="fas fa-check"></i>
-                        ) : (
-                          <i className="fas fa-times"></i>
-                        )}
+                      <td className="td_item_center text-start">
+                        <p
+                          className="py-1 px-2 mb-0 d-flex"
+                          title="View Address on Map"
+                          style={{ cursor: "pointer" }}
+                          onClick={() => {
+                            const address = [
+                              item?.address1,
+                              item?.city,
+                              item?.state,
+                              item?.postalCode,
+                            ]
+                              .filter(Boolean)
+                              .join(", ");
+                            const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                              address
+                            )}`;
+                            window.open(mapUrl, "_blank");
+                          }}
+                        >
+                          <i
+                            className="fas fa-map-marker-alt me-1 mt-1"
+                            style={{ color: "#E74D47" }}
+                          />
+                          {[
+                            item?.address1,
+                            item?.city,
+                            item?.state,
+                            item?.postalCode,
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </p>
                       </td>
-                      <td className="td_item_center">
-                        {item.reportingEnabled ? (
-                          <i className="fas fa-check"></i>
-                        ) : (
-                          <i className="fas fa-times"></i>
-                        )}
+                      <td
+                        className="td_item_center text-start"
+                        style={{ minWidth: "400px" }}
+                      >
+                        {(() => {
+                          const reportLabels = {
+                            IREmailEnabled: "Incident Report",
+                            DAREmailEnabled: "Daily Activity Report",
+                            FIREmailEnabled: "Field Inspection Report",
+                            MREmailEnabled: "Maintenance Report",
+                            TSREmailEnabled: "Tour Stop Report",
+                            PVREmailEnabled: "Parking Violation Report",
+                            TLREmailEnabled: "Truck Log Report",
+                            TCREmailEnabled: "Temperature Check-In Report",
+                            VCREmailEnabled: "Vehicle Check-In Report",
+                          };
+
+                          const enabledReports = Object.entries(reportLabels)
+                            .filter(([key]) => item[key])
+                            .map(([_, label]) => label);
+
+                          return enabledReports.length > 0 ? (
+                            <ul className="ps-1 enabledReports">
+                              {enabledReports?.map((label) => (
+                                <li key={label}>
+                                  <i className="fas fa-check" />
+                                  {label}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="text-center mb-0">None</p>
+                          );
+                        })()}
                       </td>
-                      <td className="td_item_center">
-                        {item.IRApprovalRequired ? "Yes" : "No"}
-                      </td>
-                      <td className="td_item_center">
-                        {item.DARApprovalRequired ? "Yes" : "No"}
-                      </td>
+
                       <td>
-                        {moment(item.updatedAt).format("DD/MM/YYYY HH:mm")}
+                        {moment(item.createdAt).format("DD/MM/YYYY HH:mm")}
                       </td>
                       <td>
                         <button

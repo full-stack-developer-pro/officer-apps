@@ -1,47 +1,17 @@
-import React, { useState, useRef, useEffect } from "react";
-import { GoogleMap, LoadScript, Marker, Circle } from "@react-google-maps/api";
+import { useState, useRef, useEffect } from "react";
+import { GoogleMap, Marker, Circle } from "@react-google-maps/api";
 import DataService from "../../../services/data.service";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 
 const AddSite = ({ setAddSitePopUp }) => {
-  const [map, setMap] = useState(null);
-  // const [center, setCenter] = useState({ lat: 37.7749, lng: -122.4194 }); // Default location (San Francisco)
-  // const [geofence, setGeofence] = useState({ radius: 500, center: null });
-  // const inputRef = useRef(null);
   const [activeTab, setActiveTab] = useState("Site Location");
   const [clients, setClients] = useState([]);
   const [supervisorData, setSupervisorData] = useState([]);
-  const [equipmentTypeData, setEquipmentTypeData] = useState([]);
   const [reportDuration, setReportDuration] = useState("8_hours");
-  const [incidentTypeData, setIncidentTypeData] = useState([]);
-  const [observationType, setObservationType] = useState([]);
-  const [maintenanceType, setMaintenanceType] = useState([]);
-  const [parkingViolationType, setParkingViolationType] = useState([]);
-  const [visitorIdTypeType, setVisitorIdTypeType] = useState([]);
   const [selectedClientId, setSelectedClientId] = useState("");
   const [siteName, setSiteName] = useState("");
-  const [reportingEnable, setReportingEnable] = useState("");
-  const [tourTracking, setTourTracking] = useState("");
-  const [hipaaComplaint, setHipaaComplaint] = useState("");
   const [loading, setLoading] = useState(false);
-  const [incident, setIncident] = useState(false);
-  const [editable, setEditable] = useState(false);
-  const [dailyActivityApprovalRequired, setDailyActivityApprovalRequired] =
-    useState(false);
-  const [dailyActivityEditable, setDailyActivityEditable] = useState(false);
-  const [dAREmail, setDAREmail] = useState(false);
-  const [fieldInspectionAR, setFieldInspectionAR] = useState(false);
-  const [fieldInspectionE, setFieldInspectionE] = useState(false);
-  const [tourStopScanEmail, setTourStopScanEmail] = useState(false);
-  const [tourExceptionEmail, setTourExceptionEmail] = useState(false);
-  const [selectedIncidentType, setSelectedIncidentType] = useState(null);
-  const [selectedObserVationType, setSelectedObserVationType] = useState(null);
-  const [selectedMaintenanceType, setSelectedMaintenanceType] = useState(null);
-  const [selectedParkingType, setSelectedParkingType] = useState(null);
-  const [selectedEquipmentType, setSelectedEquipmentType] = useState(null);
-  const [timeSendDaily, setTimeSendDaily] = useState(null);
-  const [selectedVisitorIDType, setSelectedVisitorIDType] = useState(null);
   const [landlineOnly, setLandlineOnly] = useState(false);
   const [phoneLandLineOne, setPhoneLandLineOne] = useState("");
   const [phoneLandLineTwo, setPhoneLandLineTwo] = useState("");
@@ -60,11 +30,21 @@ const AddSite = ({ setAddSitePopUp }) => {
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
   const [btnloading, setBtnloading] = useState(false);
+  const [fieldInspectionEnabled, setFieldInspectionEnabled] = useState(true);
+  const [incidentReportEnabled, setIncidentReportEnabled] = useState(true);
+  const [maintenanceReportEnabled, setMaintenanceReportEnabled] =
+    useState(true);
+  const [dailyActivityReportEnabled, setDailyActivityReportEnabled] =
+    useState(true);
+  const [parkingViolationEnabled, setParkingViolationEnabled] = useState(true);
+  const [temperatureLogEnabled, setTemperatureLogEnabled] = useState(true);
+  const [truckCheckInEnabled, setTruckCheckInEnabled] = useState(true);
+  const [visitorEnabled, setVisitorEnabled] = useState(true);
+  const [tourStopEnabled, setTourStopEnabled] = useState(true);
 
   const navigate = useNavigate();
 
   const handleChange = (event) => {
-    console.log(event.target.value);
     setSelectedClientId(event.target.value);
   };
 
@@ -75,75 +55,9 @@ const AddSite = ({ setAddSitePopUp }) => {
   };
   useEffect(() => {
     getAllClients();
-    getEquipmentType();
-    getIncidentType();
-    getObservationType();
-    getMaintenanceType();
-    getParkingViolationType();
-    getVisitorIdTypeType();
     getSupervisorOfficer();
   }, []);
 
-  const getIncidentType = () => {
-    DataService.getIncidentType()
-      .then((response) => {
-        const types = response?.data?.data || [];
-        setIncidentTypeData(types);
-      })
-      .catch((error) => {
-        console.error("Error fetching equipment types:", error);
-      });
-  };
-  const getObservationType = () => {
-    DataService.getObservationType()
-      .then((response) => {
-        const types = response?.data?.data || [];
-        setObservationType(types);
-      })
-      .catch((error) => {
-        console.error("Error fetching equipment types:", error);
-      });
-  };
-  const getMaintenanceType = () => {
-    DataService.getMaintenanceType()
-      .then((response) => {
-        const types = response?.data?.data || [];
-        setMaintenanceType(types);
-      })
-      .catch((error) => {
-        console.error("Error fetching equipment types:", error);
-      });
-  };
-  const getParkingViolationType = () => {
-    DataService.getParkingViolationType()
-      .then((response) => {
-        const types = response?.data?.data || [];
-        setParkingViolationType(types);
-      })
-      .catch((error) => {
-        console.error("Error fetching equipment types:", error);
-      });
-  };
-  const getEquipmentType = () => {
-    DataService.getEquipmentType()
-      .then((response) => {
-        const types = response?.data?.data || [];
-        setEquipmentTypeData(types);
-      })
-      .catch((error) => {
-        console.error("Error fetching equipment types:", error);
-      });
-  };
-  const getVisitorIdTypeType = () => {
-    DataService.getVisitorIdTypeType()
-      .then((response) => {
-        const types = response?.data?.data || [];
-        setVisitorIdTypeType(types);
-      })
-      .catch((error) => {
-        console.error("Error fetching equipment types:", error);
-      });
-  };
   const getSupervisorOfficer = () => {
     DataService.getSupervisorOfficer()
       .then((data) => {
@@ -157,60 +71,17 @@ const AddSite = ({ setAddSitePopUp }) => {
   const handleAddSites = (e) => {
     e.preventDefault();
     setBtnloading(true);
-    let incidentEnabled = false;
-    let incidentEditable = false;
-
-    if (incident) {
-      incidentEnabled = true;
-    } else if (editable) {
-      incidentEditable = true;
-    }
-    let dailyActivityEnabled = false;
-    let dailyActivityEditable = false;
-
-    if (dailyActivityApprovalRequired) {
-      dailyActivityEnabled = true;
-    } else if (dailyActivityEditable) {
-      dailyActivityEditable = true;
-    }
-
-    let fieldInspectionEnabled = false;
-    let fieldInspectionEditable = false;
-    if (dailyActivityApprovalRequired) {
-      fieldInspectionEnabled = true;
-    } else if (dailyActivityEditable) {
-      fieldInspectionEditable = true;
-    }
-
     const latitude = geofence.center?.lat;
     const longitude = geofence.center?.lng;
 
     const data = {
       clientId: selectedClientId,
       siteName: siteName,
-      reportingEnabled: true,
-      tourTrackingEnabled: true,
       HIPAACompliant: true,
       checkForClockIn: checkForClockIn ? true : false,
       clockInWindowAfter: Number(afterStartTime),
       clockInWindowBefore: Number(beforeStartTime),
-      incidentEnabled: incidentEnabled,
       emailSendingDuration: reportDuration,
-      incidentEditable: incidentEditable,
-      dailyActivityEnabled: dailyActivityEnabled,
-      dailyActivityEditable: dailyActivityEditable,
-      dailyActivityEmail: dAREmail ? true : false,
-      fieldInspectionEnabled: fieldInspectionEnabled,
-      fieldInspectionEditable: fieldInspectionEditable,
-      tourStopScansEmail: tourStopScanEmail ? true : false,
-      tourException: tourExceptionEmail ? true : false,
-      incidentTypeListId: selectedIncidentType || null,
-      observationTypeListId: selectedObserVationType || null,
-      maintenanceTypeListId: selectedMaintenanceType || null,
-      parkingViolationTypeListId: selectedParkingType || null,
-      equipmentTypeListId: selectedEquipmentType || null,
-      tourStopTimeToSendDaily: timeSendDaily || null,
-      visitorIdTypeListId: selectedVisitorIDType || null,
       checkForClockOut: checkForClockOut ? true : false,
       clockOutWindowBefore: minuteEndTime,
       clockOutWindowAfter: afterEndTime,
@@ -229,6 +100,15 @@ const AddSite = ({ setAddSitePopUp }) => {
         longitude,
       },
       geofenceRadius: geofence.radius,
+      IREmailEnabled: incidentReportEnabled,
+      DAREmailEnabled: dailyActivityReportEnabled,
+      FIREmailEnabled: fieldInspectionEnabled,
+      MREmailEnabled: maintenanceReportEnabled,
+      TSREmailEnabled: tourStopEnabled,
+      PVREmailEnabled: parkingViolationEnabled,
+      TLREmailEnabled: truckCheckInEnabled,
+      TCREmailEnabled: temperatureLogEnabled,
+      VCREmailEnabled: visitorEnabled,
     };
     setLoading(true);
     DataService.addSites(data)
@@ -304,36 +184,29 @@ const AddSite = ({ setAddSitePopUp }) => {
 
   const handleCancelPopUp = () => {
     setAddSitePopUp(false);
-    // window.location.reload();
   };
 
   const handleCheckboxChange = (id) => {
     setSelectedIds((prevSelectedIds) => {
       if (prevSelectedIds.includes(id)) {
-        // If already selected, remove it from the array
         return prevSelectedIds.filter((selectedId) => selectedId !== id);
       } else {
-        // Otherwise, add it to the array
         return [...prevSelectedIds, id];
       }
     });
   };
 
-  // Function to handle select all checkbox
   const handleSelectAll = () => {
     if (selectAll) {
-      // If already selected all, deselect everything
       setSelectedIds([]);
       setSelectAll(false);
     } else {
-      // Otherwise, select all IDs
       const allIds = supervisorData?.map((supervisor) => supervisor?._id);
       setSelectedIds(allIds);
       setSelectAll(true);
     }
   };
 
-  // Effect to update the selectAll state when individual checkboxes are toggled
   useEffect(() => {
     if (
       selectedIds?.length === supervisorData?.length &&
@@ -351,7 +224,6 @@ const AddSite = ({ setAddSitePopUp }) => {
           <div className="top-bar-sec-pop-up top-bar-flex">
             <h4>Add Site</h4>
             <i className="fas fa-times" onClick={handleCancelPopUp}></i>
-            {/* <i className="fas fa-times" onClick={() => setAddSitePopUp(false)}></i> */}
           </div>
           <div className="main_inner_sec">
             <div className="Site_first_inner">
@@ -572,408 +444,81 @@ const AddSite = ({ setAddSitePopUp }) => {
                     <table>
                       <thead>
                         <tr>
-                          <th>Report</th>
-                          <th>Approval Required</th>
-                          <th>Editable</th>
-                          <th>Email</th>
-                          <th>Type List</th>
+                          <th>Send Report Email to Client?</th>
+                          <th>Enabled</th>
                         </tr>
                       </thead>
                       <tbody>
-                        <tr>
-                          <td>Incident</td>
-                          <td>
-                            <input
-                              type="checkbox"
-                              name="Incident"
-                              checked={incident}
-                              onChange={() => {
-                                setIncident((prev) => !prev);
-                                setEditable(false); // Disable the `Editable` checkbox
-                              }}
-                              disabled={editable} // Disable this checkbox if `Editable` is selected
-                            />
-                          </td>
-                          <td>
-                            <input
-                              type="checkbox"
-                              name="Editable"
-                              checked={editable}
-                              onChange={() => {
-                                setEditable((prev) => !prev);
-                                setIncident(false);
-                              }}
-                              disabled={incident}
-                            />
-                          </td>
-                          <td>
-                            <input type="checkbox" disabled></input>
-                          </td>
-                          <td>
-                            <div className="label_inside_table">
-                              <div className="label_inside_one">
-                                <label>Incident Type List</label>
-                              </div>
-                              <div className="label_inside_two">
-                                <select
-                                  value={selectedIncidentType}
-                                  onChange={(e) =>
-                                    setSelectedIncidentType(e.target.value)
-                                  }
-                                >
-                                  <option value="" disabled selected>
-                                    Select Equipment Type
-                                  </option>
-                                  {incidentTypeData &&
-                                  incidentTypeData.length > 0 ? (
-                                    incidentTypeData.map((type) => (
-                                      <option key={type.id} value={type._id}>
-                                        {type?.typeName}
-                                      </option>
-                                    ))
-                                  ) : (
-                                    <option disabled>No data Found</option>
-                                  )}
-                                </select>
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>Daily Activity </td>
-                          <td>
-                            <input
-                              type="checkbox"
-                              name="DailyActivityApprovalRequired"
-                              checked={dailyActivityApprovalRequired}
-                              onChange={() => {
-                                setDailyActivityApprovalRequired(
-                                  (prev) => !prev
-                                );
-                                setDailyActivityEditable(false);
-                              }}
-                              disabled={dailyActivityEditable}
-                            />
-                          </td>
-                          <td>
-                            <input
-                              type="checkbox"
-                              name="DailyActivityEditable "
-                              checked={dailyActivityEditable}
-                              onChange={() => {
-                                setDailyActivityEditable((prev) => !prev);
-                                setDailyActivityApprovalRequired(false);
-                              }}
-                              disabled={dailyActivityApprovalRequired}
-                            />
-                          </td>
-                          <td>
-                            <input
-                              type="checkbox"
-                              name="DAREmail "
-                              checked={dAREmail}
-                              onChange={() => {
-                                setDAREmail((prev) => !prev);
-                              }}
-                            />
-                          </td>
-                          <td>
-                            <div className="label_inside_table">
-                              <div className="label_inside_one">
-                                <label>Observation Type List</label>
-                              </div>
-                              <div className="label_inside_two">
-                                <select
-                                  value={selectedObserVationType}
-                                  onChange={(e) =>
-                                    setSelectedObserVationType(e.target.value)
-                                  }
-                                >
-                                  <option value="" disabled selected>
-                                    Select Observation Type
-                                  </option>
-                                  {observationType &&
-                                  observationType.length > 0 ? (
-                                    observationType.map((type) => (
-                                      <option key={type.id} value={type._id}>
-                                        {type?.typeName}
-                                      </option>
-                                    ))
-                                  ) : (
-                                    <option disabled>No data Found</option>
-                                  )}
-                                </select>
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>Maintenance Request </td>
-                          <td>N/A</td>
-                          <td>N/A</td>
-                          <td>
-                            <input type="checkbox" disabled></input>
-                          </td>
-                          <td>
-                            <div className="label_inside_table">
-                              <div className="label_inside_one">
-                                <label>Maintenance Type List</label>
-                              </div>
-                              <div className="label_inside_two">
-                                <select
-                                  value={selectedMaintenanceType}
-                                  onChange={(e) =>
-                                    setSelectedMaintenanceType(e.target.value)
-                                  }
-                                >
-                                  <option value="" disabled selected>
-                                    Select Maintenance Type
-                                  </option>
-                                  {maintenanceType &&
-                                  maintenanceType.length > 0 ? (
-                                    maintenanceType.map((type) => (
-                                      <option key={type.id} value={type._id}>
-                                        {type?.typeName}
-                                      </option>
-                                    ))
-                                  ) : (
-                                    <option disabled>No data Found</option>
-                                  )}
-                                </select>
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>Parking Violation </td>
-                          <td>N/A</td>
-                          <td>N/A</td>
-                          <td>
-                            <input type="checkbox" disabled></input>
-                          </td>
-                          <td>
-                            <div className="label_inside_table">
-                              <div className="label_inside_one">
-                                <label>Parking Violation Type List</label>
-                              </div>
-                              <div className="label_inside_two">
-                                <select
-                                  value={selectedParkingType}
-                                  onChange={(e) =>
-                                    setSelectedParkingType(e.target.value)
-                                  }
-                                >
-                                  <option value="" disabled selected>
-                                    Select Parking Violation Type
-                                  </option>
-                                  {parkingViolationType &&
-                                  parkingViolationType.length > 0 ? (
-                                    parkingViolationType.map((type) => (
-                                      <option key={type.id} value={type._id}>
-                                        {type?.typeName}
-                                      </option>
-                                    ))
-                                  ) : (
-                                    <option disabled>No data Found</option>
-                                  )}
-                                </select>
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>Field Inspection </td>
-                          <td>
-                            <input
-                              type="checkbox"
-                              name="FieldInspectionAR"
-                              checked={fieldInspectionAR}
-                              onChange={() => {
-                                setFieldInspectionAR((prev) => !prev);
-                                setFieldInspectionE(false);
-                              }}
-                              disabled={fieldInspectionE}
-                            />
-                          </td>
-                          <td>
-                            <input
-                              type="checkbox"
-                              name="FieldInspectionE"
-                              checked={fieldInspectionE}
-                              onChange={() => {
-                                setFieldInspectionE((prev) => !prev);
-                                setFieldInspectionAR(false);
-                              }}
-                              disabled={fieldInspectionAR}
-                            />
-                          </td>
-                          <td>
-                            <input type="checkbox" disabled />
-                          </td>
-                          <td></td>
-                        </tr>
-                        <tr>
-                          <td>Temperature Log </td>
-                          <td>N/A</td>
-                          <td>N/A</td>
-                          <td>
-                            <input type="checkbox" disabled />
-                          </td>
-                          <td>
-                            <div className="label_inside_table">
-                              <div className="label_inside_one">
-                                <label>Equipment Type List</label>
-                              </div>
-                              <div className="label_inside_two">
-                                <select
-                                  value={selectedEquipmentType}
-                                  onChange={(e) =>
-                                    setSelectedEquipmentType(e.target.value)
-                                  }
-                                >
-                                  <option value="" disabled selected>
-                                    Select Equipment Type
-                                  </option>
-                                  {equipmentTypeData &&
-                                  equipmentTypeData.length > 0 ? (
-                                    equipmentTypeData.map((type) => (
-                                      <option key={type.id} value={type._id}>
-                                        {type?.typeName}
-                                      </option>
-                                    ))
-                                  ) : (
-                                    <option disabled>No data Found</option>
-                                  )}
-                                </select>
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>Tour Stop Scans </td>
-                          <td>N/A</td>
-                          <td>N/A</td>
-                          <td>
-                            <input
-                              type="checkbox"
-                              name="TourStopScansEmail"
-                              checked={tourStopScanEmail}
-                              onChange={() => {
-                                setTourStopScanEmail((prev) => !prev);
-                              }}
-                            />
-                          </td>
-                          <td></td>
-                        </tr>
-                        <tr>
-                          <td>Tour Exception </td>
-                          <td>N/A</td>
-                          <td>N/A</td>
-                          <td>
-                            <input
-                              type="checkbox"
-                              name="TourExceptionEmail"
-                              checked={tourExceptionEmail}
-                              onChange={() => {
-                                setTourExceptionEmail((prev) => !prev);
-                              }}
-                            />
-                          </td>
-                          <td>
-                            <div className="label_inside_table">
-                              <div className="label_inside_one">
-                                <label>Time to Send Daily</label>
-                              </div>
-                              <div className="label_inside_two">
-                                <input
-                                  type="time"
-                                  value={timeSendDaily}
-                                  onChange={(e) =>
-                                    setTimeSendDaily(e.target.value)
-                                  }
-                                />
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>Visitor Log </td>
-                          <td>N/A</td>
-                          <td>N/A</td>
-                          <td>
-                            <input type="checkbox" disabled></input>
-                          </td>
-                          <td>
-                            <div className="label_inside_table">
-                              <div className="label_inside_one">
-                                <label>Visitor ID Type List</label>
-                              </div>
-                              <div className="label_inside_two">
-                                <select
-                                  value={selectedVisitorIDType}
-                                  onChange={(e) =>
-                                    setSelectedVisitorIDType(e.target.value)
-                                  }
-                                >
-                                  <option value="" disabled selected>
-                                    Select Visitor ID Violation Type
-                                  </option>
-                                  {visitorIdTypeType &&
-                                  visitorIdTypeType.length > 0 ? (
-                                    visitorIdTypeType.map((type) => (
-                                      <option key={type.id} value={type._id}>
-                                        {type?.typeName}
-                                      </option>
-                                    ))
-                                  ) : (
-                                    <option disabled>No data Found</option>
-                                  )}
-                                </select>
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
+                        {[
+                          "Field Inspection Report",
+                          "Incident Report",
+                          "Maintenance Report",
+                          "Daily Activity Report",
+                          "Parking Violation Report",
+                          "Temperature Log Report",
+                          "Truck Check-In Report",
+                          "Visitor Log Report",
+                          "Tour Stop Report",
+                        ].map((report) => {
+                          const stateMap = {
+                            "Field Inspection Report": [
+                              fieldInspectionEnabled,
+                              setFieldInspectionEnabled,
+                            ],
+                            "Incident Report": [
+                              incidentReportEnabled,
+                              setIncidentReportEnabled,
+                            ],
+                            "Maintenance Report": [
+                              maintenanceReportEnabled,
+                              setMaintenanceReportEnabled,
+                            ],
+                            "Daily Activity Report": [
+                              dailyActivityReportEnabled,
+                              setDailyActivityReportEnabled,
+                            ],
+                            "Parking Violation Report": [
+                              parkingViolationEnabled,
+                              setParkingViolationEnabled,
+                            ],
+                            "Temperature Log Report": [
+                              temperatureLogEnabled,
+                              setTemperatureLogEnabled,
+                            ],
+                            "Truck Check-In Report": [
+                              truckCheckInEnabled,
+                              setTruckCheckInEnabled,
+                            ],
+                            "Visitor Log Report": [
+                              visitorEnabled,
+                              setVisitorEnabled,
+                            ],
+                            "Tour Stop Report": [
+                              tourStopEnabled,
+                              setTourStopEnabled,
+                            ],
+                          };
 
-                        {/*                                                 
-                                                {reports.map((report, index) => (
-                                                    <tr key={index}>
-                                                        <td>{report.name}</td>
-                                                        <td>
-                                                            {report.approval === 'N/A' ? 'N/A' : (
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={report.approval}
-                                                                    onChange={() => handleCheckboxChange(index, 'approval')}
-                                                                />
-                                                            )}
-                                                        </td>
-                                                        <td>
-                                                            {report.editable === 'N/A' ? 'N/A' : (
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={report.editable}
-                                                                    onChange={() => handleCheckboxChange(index, 'editable')}
-                                                                />
-                                                            )}
-                                                        </td>
-                                                        <td>
-                                                            <input
-                                                                type="checkbox"
-                                                                checked={report.email}
-                                                                onChange={() => handleCheckboxChange(index, 'email')}
-                                                            />
-                                                        </td>
-                                                        <td>
-                                                            {report.type === 'Time to Send Daily' ? (
-                                                                <input type="time" defaultValue="07:00" />
-                                                            ) : (
-                                                                <select value={report.type} onChange={(e) => handleSelectChange(index, e)}>
-                                                                    <option value="OfficerReports Default">-- OfficerReports Default --</option>
-                                                                </select>
-                                                            )}
-                                                        </td>
-                                                    </tr>
-                                                ))} */}
+                          const [value, setValue] = stateMap[report];
+
+                          return (
+                            <tr key={report}>
+                              <td>{report}</td>
+                              <td>
+                                <select
+                                  value={value}
+                                  className="w-100"
+                                  onChange={(e) =>
+                                    setValue(e.target.value === "true")
+                                  }
+                                >
+                                  <option value="true">Yes</option>
+                                  <option value="false">No</option>
+                                </select>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>

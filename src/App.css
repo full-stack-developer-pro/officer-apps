@@ -2150,7 +2150,25 @@ label.label-3 {
 .hide-from-pdf {
   display: none !important;
 }
-
+.enabledReports{
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 5px 0px 5px 0px  !important;
+}
+.enabledReports li{
+  background: #dfe5f0;
+  color: #333333;
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 5px;
+}
+.enabledReports li i{
+  font-size: 11px !important;
+  margin-right: 3px;
+  color: #fff;
+}
 @media screen and (max-width: 767px) {
   .popupInner {
     min-width: 100%;
