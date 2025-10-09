@@ -28,6 +28,13 @@ const localizer = momentLocalizer(moment);
 const ScheduleList = () => {
   const filterRef = useRef(null);
   const popupRef = useRef(null);
+  const currentWeekStart = moment().startOf("week"); // Monday
+  const currentWeekEnd = moment().endOf("week"); // Sunday
+
+  const getWeekSlots = (slots) =>
+    (slots || []).filter((d) =>
+      moment(d.date).isBetween(currentWeekStart, currentWeekEnd, "day", "[]")
+    );
   const [view, setView] = useState(Views.WEEK);
   const [date, setDate] = useState();
   const [pdfLoading, setPdfLoading] = useState(false);
@@ -492,14 +499,14 @@ const ScheduleList = () => {
                         <td>
                           <div className="mb-1">
                             <strong>
-                              {selectedEvent.schedule?.officerId?.firstName}
+                              {selectedEvent?.schedule?.officerId?.firstName}
                             </strong>
                           </div>
                           <div>
-                            {selectedEvent.schedule?.officerId?.emailAddress}
+                            {selectedEvent?.schedule?.officerId?.emailAddress}
                           </div>
                           <div>
-                            {selectedEvent.schedule?.officerId?.phoneNumber}
+                            {selectedEvent?.schedule?.officerId?.phoneNumber}
                           </div>
                         </td>
 
@@ -512,35 +519,39 @@ const ScheduleList = () => {
                           "Saturday",
                           "Sunday",
                         ].map((day) => {
-                          const dayData = selectedEvent.schedule?.dates?.find(
-                            (d) => d.day === day
-                          );
-                          if (dayData) {
+                          const daySlots = getWeekSlots(
+                            selectedEvent?.schedule?.dates
+                          ).filter((d) => d?.day === day);
+                          if (daySlots?.length) {
                             return (
                               <td key={day}>
-                                <p>
-                                  {moment(
-                                    dayData.startDateTime.replace(/Z$/, "")
-                                  ).format("h:mm A")}
-                                </p>
-                                <p>
-                                  {moment(
-                                    dayData.endDateTime.replace(/Z$/, "")
-                                  ).format("h:mm A")}
-                                </p>
+                                {daySlots?.map((slot) => (
+                                  <div key={slot?._id}>
+                                    <p>
+                                      {moment
+                                        .utc(slot?.startDateTime)
+                                        .format("h:mm A")}
+                                    </p>
+                                    <p>
+                                      {moment
+                                        .utc(slot?.endDateTime)
+                                        .format("h:mm A")}
+                                    </p>
+                                  </div>
+                                ))}
                               </td>
                             );
                           }
                           return <td key={day}>-</td>;
                         })}
+
                         <td>
-                          {selectedEvent.schedule?.dates
-                            ?.reduce((acc, d) => {
-                              const diff = moment(d.endDateTime).diff(
-                                moment(d.startDateTime),
-                                "hours",
-                                true
-                              );
+                          {getWeekSlots(selectedEvent?.schedule?.dates)
+                            .reduce((acc, d) => {
+                              let start = moment.utc(d?.startDateTime);
+                              let end = moment.utc(d?.endDateTime);
+                              let diff = end?.diff(start, "hours", true);
+                              if (diff < 0) diff += 24;
                               return acc + diff;
                             }, 0)
                             .toFixed(1)}
@@ -549,7 +560,6 @@ const ScheduleList = () => {
                     </tbody>
                   </table>
                 )}
-
                 {!showSiteSchedule && !checked && (
                   <table className="table table-bordered mb-0">
                     <thead>
@@ -570,14 +580,14 @@ const ScheduleList = () => {
                         <td>
                           <div className="mb-1">
                             <strong>
-                              {selectedEvent.schedule?.officerId?.firstName}
+                              {selectedEvent?.schedule?.officerId?.firstName}
                             </strong>
                           </div>
                           <div>
-                            {selectedEvent.schedule?.officerId?.emailAddress}
+                            {selectedEvent?.schedule?.officerId?.emailAddress}
                           </div>
                           <div>
-                            {selectedEvent.schedule?.officerId?.phoneNumber}
+                            {selectedEvent?.schedule?.officerId?.phoneNumber}
                           </div>
                         </td>
 
@@ -590,35 +600,59 @@ const ScheduleList = () => {
                           "Saturday",
                           "Sunday",
                         ].map((day) => {
-                          const dayData = selectedEvent.schedule?.dates?.find(
+                          const daySlots = getWeekSlots(
+                            selectedEvent?.schedule?.dates
+                          ).filter(
                             (d) =>
-                              d.day === day &&
-                              moment(d.startDateTime).isSame(
-                                selectedEvent.start,
-                                "day"
-                              )
+                              d?.day === day &&
+                              (moment
+                                .utc(d?.startDateTime)
+                                .isSame(selectedEvent?.start, "day") ||
+                                moment
+                                  .utc(d?.endDateTime)
+                                  .isSame(selectedEvent?.start, "day"))
                           );
-                          if (dayData) {
+                          if (daySlots.length) {
                             return (
                               <td key={day}>
-                                <p>
-                                  {moment(
-                                    dayData.startDateTime.replace(/Z$/, "")
-                                  ).format("h:mm A")}
-                                </p>
-                                <p>
-                                  {moment(
-                                    dayData.endDateTime.replace(/Z$/, "")
-                                  ).format("h:mm A")}
-                                </p>
+                                {daySlots?.map((slot) => (
+                                  <div key={slot?._id}>
+                                    <p>
+                                      {moment
+                                        .utc(slot?.startDateTime)
+                                        .format("h:mm A")}
+                                    </p>
+                                    <p>
+                                      {moment
+                                        .utc(slot?.endDateTime)
+                                        .format("h:mm A")}
+                                    </p>
+                                  </div>
+                                ))}
                               </td>
                             );
                           }
                           return <td key={day}>-</td>;
                         })}
+
                         <td>
-                          {moment(selectedEvent.end)
-                            .diff(moment(selectedEvent.start), "hours", true)
+                          {getWeekSlots(selectedEvent?.schedule?.dates)
+                            .filter(
+                              (d) =>
+                                moment
+                                  .utc(d.startDateTime)
+                                  .isSame(selectedEvent?.start, "day") ||
+                                moment
+                                  .utc(d.endDateTime)
+                                  .isSame(selectedEvent?.start, "day")
+                            )
+                            .reduce((acc, d) => {
+                              let start = moment.utc(d?.startDateTime);
+                              let end = moment.utc(d?.endDateTime);
+                              let diff = end?.diff(start, "hours", true);
+                              if (diff < 0) diff += 24;
+                              return acc + diff;
+                            }, 0)
                             .toFixed(1)}
                         </td>
                       </tr>
@@ -642,60 +676,106 @@ const ScheduleList = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {siteSchedules?.map((sched) => (
-                        <tr key={sched._id}>
-                          <td>
-                            <div className="mb-1">
-                              <strong>{sched?.officerId?.firstName}</strong>
-                            </div>
-                            <div>{sched?.officerId?.emailAddress}</div>
-                            <div>{sched?.officerId?.phoneNumber}</div>
-                          </td>
+                      {siteSchedules?.map((sched) => {
+                        const thisWeekDates = (sched?.dates || []).filter((d) =>
+                          moment(d.date).isBetween(
+                            currentWeekStart,
+                            currentWeekEnd,
+                            "day",
+                            "[]"
+                          )
+                        );
 
-                          {[
-                            "Monday",
-                            "Tuesday",
-                            "Wednesday",
-                            "Thursday",
-                            "Friday",
-                            "Saturday",
-                            "Sunday",
-                          ].map((day) => {
-                            const dayData = sched?.dates?.find(
-                              (d) => d.day === day
-                            );
-                            if (dayData) {
-                              return (
-                                <td key={day}>
-                                  <p>
-                                    {moment(
-                                      dayData.startDateTime.replace(/Z$/, "")
-                                    ).format("h:mm A")}
-                                  </p>
-                                  <p>
-                                    {moment(
-                                      dayData.endDateTime.replace(/Z$/, "")
-                                    ).format("h:mm A")}
-                                  </p>
-                                </td>
+                        if (thisWeekDates?.length === 0) return null;
+
+                        const totalHours = thisWeekDates?.reduce((acc, d) => {
+                          let start = moment.utc(d?.startDateTime);
+                          let end = moment.utc(d?.endDateTime);
+                          let diff = end?.diff(start, "hours", true);
+                          if (diff < 0) diff += 24;
+                          return acc + diff;
+                        }, 0);
+
+                        return (
+                          <tr key={sched?._id}>
+                            <td>
+                              <div className="mb-1">
+                                <strong>{sched?.officerId?.firstName}</strong>
+                              </div>
+                              <div>{sched?.officerId?.emailAddress}</div>
+                              <div>{sched?.officerId?.phoneNumber}</div>
+                            </td>
+
+                            {[
+                              "Monday",
+                              "Tuesday",
+                              "Wednesday",
+                              "Thursday",
+                              "Friday",
+                              "Saturday",
+                              "Sunday",
+                            ].map((day) => {
+                              const daySlots = thisWeekDates?.filter(
+                                (d) => d?.day === day
                               );
-                            }
-                            return <td key={day}>-</td>;
-                          })}
-                          <td>
-                            {sched?.dates
-                              ?.reduce((acc, d) => {
-                                const diff = moment(d.endDateTime).diff(
-                                  moment(d.startDateTime),
-                                  "hours",
-                                  true
+                              if (daySlots?.length) {
+                                return (
+                                  <td key={day}>
+                                    {daySlots?.map((slot) => (
+                                      <div key={slot?._id}>
+                                        <p>
+                                          {moment
+                                            .utc(slot?.startDateTime)
+                                            .format("h:mm A")}
+                                        </p>
+                                        <p>
+                                          {moment
+                                            .utc(slot?.endDateTime)
+                                            .format("h:mm A")}
+                                        </p>
+                                      </div>
+                                    ))}
+                                  </td>
                                 );
+                              }
+                              return <td key={day}>-</td>;
+                            })}
+
+                            <td>{totalHours.toFixed(1)}</td>
+                          </tr>
+                        );
+                      })}
+                      <tr>
+                        <td
+                          colSpan={8}
+                          style={{ textAlign: "right", fontWeight: "bold" }}
+                        >
+                          Total Hours
+                        </td>
+                        <td style={{ fontWeight: "bold" }}>
+                          {siteSchedules
+                            ?.map((sched) => {
+                              const thisWeekDates = (sched?.dates || []).filter(
+                                (d) =>
+                                  moment(d.date).isBetween(
+                                    currentWeekStart,
+                                    currentWeekEnd,
+                                    "day",
+                                    "[]"
+                                  )
+                              );
+                              return thisWeekDates?.reduce((acc, d) => {
+                                let start = moment.utc(d?.startDateTime);
+                                let end = moment.utc(d?.endDateTime);
+                                let diff = end?.diff(start, "hours", true);
+                                if (diff < 0) diff += 24;
                                 return acc + diff;
-                              }, 0)
-                              .toFixed(1)}
-                          </td>
-                        </tr>
-                      ))}
+                              }, 0);
+                            })
+                            .reduce((sum, h) => sum + h, 0)
+                            .toFixed(1)}
+                        </td>
+                      </tr>
                     </tbody>
                   </table>
                 )}
