@@ -55,7 +55,7 @@ const ScheduleList = () => {
   const [selectedSiteId, setSelectedSiteId] = useState("");
   const [selectedOfficerId, setSelectedOfficerId] = useState("");
   const [dataLoading, setDataLoading] = useState(false);
-  const [checked, setChecked] = useState(false);
+  const [checked, setChecked] = useState(true);
   const [siteSchedules, setSiteSchedules] = useState([]);
   const [showSiteSchedule, setShowSiteSchedule] = useState(false);
   const [siteScheduleLoading, setSiteScheduleLoading] = useState(false);
@@ -393,7 +393,7 @@ const ScheduleList = () => {
               className="fas fa-times hideMe"
               onClick={() => {
                 setSelectedEvent(null);
-                setChecked(false);
+                setChecked(true);
                 setShowSiteSchedule(false);
               }}
             />
@@ -855,7 +855,7 @@ const ScheduleList = () => {
                   className="btn btn-danger"
                   onClick={() => {
                     setSelectedEvent(null);
-                    setChecked(false);
+                    setChecked(true);
                     setShowSiteSchedule(false);
                   }}
                 >

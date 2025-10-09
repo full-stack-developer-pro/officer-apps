@@ -108,7 +108,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         setCenter({ lat: latitude, lng: longitude });
         setGeofence({
           center: { lat: latitude, lng: longitude },
-          radius: radius || 402.336,
+          radius: radius || 200,
         });
         setSiteAddress(
           [
@@ -203,8 +203,8 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
   };
 
   const [center, setCenter] = useState({
-    lat: 39.8283,
-    lng: -98.5795,
+    lat: 32.715736,
+    lng: -117.161087,
   });
   const [geofence, setGeofence] = useState({ center: null, radius: 0 });
   const inputRef = useRef(null);
@@ -223,7 +223,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         setCenter({ lat: location.lat(), lng: location.lng() });
         setGeofence({
           center: { lat: location.lat(), lng: location.lng() },
-          radius: 200.336,
+          radius: 200,
         });
       } else {
         console.error(
@@ -485,7 +485,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                     <GoogleMap
                       key={isMapVisible ? "mapVisible" : "mapHidden"} // Change the key to force re-render
                       mapContainerStyle={{ height: "500px", width: "100%" }}
-                      zoom={14}
+                      zoom={16}
                       center={center}
                       onLoad={handleMapLoad}
                     >
