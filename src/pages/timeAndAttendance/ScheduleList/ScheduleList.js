@@ -28,13 +28,19 @@ const localizer = momentLocalizer(moment);
 const ScheduleList = () => {
   const filterRef = useRef(null);
   const popupRef = useRef(null);
-  const currentWeekStart = moment().startOf("week"); // Monday
-  const currentWeekEnd = moment().endOf("week"); // Sunday
-
-  const getWeekSlots = (slots) =>
+  const [currentWeekStart, setCurrentWeekStart] = useState(
+    moment().startOf("week")
+  );
+  const [currentWeekEnd, setCurrentWeekEnd] = useState(moment().endOf("week"));
+  const getWeekSlots = (
+    slots,
+    weekStart = currentWeekStart,
+    weekEnd = currentWeekEnd
+  ) =>
     (slots || []).filter((d) =>
-      moment(d.date).isBetween(currentWeekStart, currentWeekEnd, "day", "[]")
+      moment(d.date).isBetween(weekStart, weekEnd, "day", "[]")
     );
+
   const [view, setView] = useState(Views.WEEK);
   const [date, setDate] = useState();
   const [pdfLoading, setPdfLoading] = useState(false);
@@ -364,7 +370,11 @@ const ScheduleList = () => {
               style={{ height: 700 }}
               view={view}
               date={date}
-              onNavigate={(newDate) => setDate(newDate)}
+              onNavigate={(newDate) => {
+                setDate(newDate);
+                setCurrentWeekStart(moment(newDate).startOf("week"));
+                setCurrentWeekEnd(moment(newDate).endOf("week"));
+              }}
               onView={(newView) => setView(newView)}
               views={["month", "week", "day", "agenda"]}
               onSelectEvent={(event) => handleEventClick(event)}
@@ -519,13 +529,14 @@ const ScheduleList = () => {
                           "Saturday",
                           "Sunday",
                         ].map((day) => {
-                          const daySlots = getWeekSlots(
+                          const weekSlots = getWeekSlots(
                             selectedEvent?.schedule?.dates
                           ).filter((d) => d?.day === day);
-                          if (daySlots?.length) {
+
+                          if (weekSlots?.length) {
                             return (
                               <td key={day}>
-                                {daySlots?.map((slot) => (
+                                {weekSlots?.map((slot) => (
                                   <div key={slot?._id}>
                                     <p>
                                       {moment
@@ -612,7 +623,8 @@ const ScheduleList = () => {
                                   .utc(d?.endDateTime)
                                   .isSame(selectedEvent?.start, "day"))
                           );
-                          if (daySlots.length) {
+
+                          if (daySlots?.length) {
                             return (
                               <td key={day}>
                                 {daySlots?.map((slot) => (
@@ -640,10 +652,10 @@ const ScheduleList = () => {
                             .filter(
                               (d) =>
                                 moment
-                                  .utc(d.startDateTime)
+                                  .utc(d?.startDateTime)
                                   .isSame(selectedEvent?.start, "day") ||
                                 moment
-                                  .utc(d.endDateTime)
+                                  .utc(d?.endDateTime)
                                   .isSame(selectedEvent?.start, "day")
                             )
                             .reduce((acc, d) => {
@@ -659,7 +671,6 @@ const ScheduleList = () => {
                     </tbody>
                   </table>
                 )}
-
                 {showSiteSchedule && (
                   <table className="table table-bordered mb-0 mt-3">
                     <thead>
@@ -686,12 +697,12 @@ const ScheduleList = () => {
                           )
                         );
 
-                        if (thisWeekDates?.length === 0) return null;
+                        if (!thisWeekDates?.length) return null;
 
                         const totalHours = thisWeekDates?.reduce((acc, d) => {
                           let start = moment.utc(d?.startDateTime);
                           let end = moment.utc(d?.endDateTime);
-                          let diff = end?.diff(start, "hours", true);
+                          let diff = end.diff(start, "hours", true);
                           if (diff < 0) diff += 24;
                           return acc + diff;
                         }, 0);
@@ -741,10 +752,11 @@ const ScheduleList = () => {
                               return <td key={day}>-</td>;
                             })}
 
-                            <td>{totalHours.toFixed(1)}</td>
+                            <td>{totalHours?.toFixed(1)}</td>
                           </tr>
                         );
                       })}
+
                       <tr>
                         <td
                           colSpan={8}
@@ -764,7 +776,7 @@ const ScheduleList = () => {
                                     "[]"
                                   )
                               );
-                              return thisWeekDates?.reduce((acc, d) => {
+                              return thisWeekDates.reduce((acc, d) => {
                                 let start = moment.utc(d?.startDateTime);
                                 let end = moment.utc(d?.endDateTime);
                                 let diff = end?.diff(start, "hours", true);
