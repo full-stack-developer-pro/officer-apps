@@ -1,0 +1,271 @@
+import React, { useRef } from "react";
+import html2pdf from "html2pdf.js";
+import "../../customCss/TimeSheet.css";
+import dayjs from "dayjs";
+
+const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
+  const printRef = useRef();
+
+  const handlePrint = () => {
+    const element = printRef.current;
+    document.body.classList.add("print-mode");
+    document.body.style.zoom = "100%";
+    window.scrollTo(0, 0);
+
+    const opt = {
+      margin: 0,
+      filename: `SBG-Officer-Timesheet-${
+        officerData?.lastName || "Unknown"
+      }.pdf`,
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+      jsPDF: {
+        unit: "px",
+        format: [870, element.scrollHeight],
+        orientation: "portrait",
+      },
+    };
+
+    html2pdf()
+      .set(opt)
+      .from(element)
+      .save()
+      .then(() => {
+        document.body.classList.remove("print-mode");
+      });
+  };
+
+  const formatDate = (date) => (date ? dayjs(date).format("MM-DD-YYYY") : "");
+  const formatTime = (date) => (date ? dayjs(date).format("hh:mm A") : "");
+
+  return (
+    <div className="timesheet-container">
+      <div ref={printRef} id="printArea" className="pageSec p1">
+        {/* Header */}
+        <div className="pageHeadFlex">
+          <div className="pageHeadFlexL">
+            <img
+              src="https://delightful-sfogliatella-55e842.netlify.app/sbg_logo.png"
+              alt="Logo"
+            />
+          </div>
+          <div className="pageHeadFlexR">
+            <h2>
+              Security Base Group, Inc.
+              <br />
+              Security Officer's Time Sheet
+            </h2>
+            <h4>(818)964-9174, Teamsupport@securitybasegroup.com</h4>
+          </div>
+        </div>
+
+        {/* Officer Info */}
+        <p className="l_input firstRow mb-2">
+          FIRST NAME:{" "}
+          <input
+            className="b_input mb-0"
+            style={{ width: "18%" }}
+            value={officerData?.firstName || ""}
+            readOnly
+          />{" "}
+          LAST NAME:{" "}
+          <input
+            className="b_input mb-0"
+            style={{ width: "18%" }}
+            value={officerData?.lastName || ""}
+            readOnly
+          />{" "}
+          Dates from{" "}
+          <input
+            className="b_input mb-0"
+            style={{ width: "12%" }}
+            value={formatDate(startDate)}
+            readOnly
+          />{" "}
+          to{" "}
+          <input
+            className="b_input mb-0"
+            style={{ width: "12%" }}
+            value={formatDate(endDate)}
+            readOnly
+          />
+        </p>
+
+        <p className="l_input thirdRow mb-2">
+          EMAIL:{" "}
+          <input
+            className="b_input mb-0"
+            style={{ width: "30%" }}
+            value={officerData?.emailAddress || ""}
+            readOnly
+          />{" "}
+          PHONE:{" "}
+          <input
+            className="b_input mb-0"
+            style={{ width: "30%" }}
+            value={officerData?.phoneNumber || ""}
+            readOnly
+          />
+        </p>
+
+        {/* Timesheet Table */}
+        <div className="tOuter">
+          <table className="table timeTable">
+            <thead>
+              <tr>
+                <th colSpan={3}>Job Site</th>
+                <th>Date</th>
+                <th>Time On Duty</th>
+                <th>Time Off Duty</th>
+                <th>Total Hours</th>
+                <th>Signature</th>
+              </tr>
+            </thead>
+            <tbody>
+              {timesheetData?.map((row, idx) => (
+                <tr key={idx}>
+                  <td colSpan={3}>
+                    <input
+                      className="t_input mb-0"
+                      value={row?.clientSiteId?.siteName || ""}
+                      readOnly
+                    />
+                  </td>
+                  <td>
+                    <input
+                      className="t_input mb-0 text-center"
+                      value={formatDate(row?.startDateTime)}
+                      readOnly
+                    />
+                  </td>
+                  <td>
+                    <input
+                      className="t_input mb-0 text-center"
+                      value={formatTime(row?.startDateTime)}
+                      readOnly
+                    />
+                  </td>
+                  <td>
+                    <input
+                      className="t_input mb-0 text-center"
+                      value={formatTime(row?.endDateTime)}
+                      readOnly
+                    />
+                  </td>
+                  <td>
+                    <input
+                      className="t_input mb-0 text-center"
+                      value={row?.totalHours || ""}
+                      readOnly
+                    />
+                  </td>
+                  <td>
+                    {/* <div className="signature-wrapper tsignature-wrapper">
+                      <canvas
+                        className="signature-pad tsignature-pad"
+                        width="100"
+                        height="20"
+                      ></canvas>
+                      <button
+                        type="button"
+                        className="clear-signature tclear-signature"
+                      >
+                        x
+                      </button>
+                    </div> */}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="row">
+          <div class="col-sm-8 d-flex align-items-center">
+            <input type="checkbox" id="mail" class="me-2" />
+            <label for="mail" class="p_label">
+              PLEASE CHECK BOX IF YOUR MAILING ADDRESS HAS CHANGED
+            </label>
+          </div>
+          <div class="col-sm-4 d-flex justify-content-end pt-lg-0 pt-2">
+            <p class="l_input d-flex m-0">
+              Total Hours Worked:
+              <input
+                class="b_input mb-0"
+                type="number"
+                style={{ width: "50%" }}
+              />
+            </p>
+          </div>
+        </div>
+        <p class="longText">
+          To all employees: You must
+          <strong>
+            report your Time Sheet hours on the 1<sup>st</sup> and the 16
+            <sup>th</sup>
+            day of each month
+          </strong>
+          in order to get paid on time. It's the employee's responsibility to
+          ensure the office receives the time sheet on time. <br />
+          You could Email your sheet to
+          <a href="mailto: Teamsupport@securitybasegroup.com">
+            Teamsupport@securitybasegroup.com
+          </a>
+          , or hand it to your supervisor. Pay periods are always from 11th to
+          15th Due on the 22th of the month and second pay period starts from
+          16th to end of the month and due on the 7<sup>th</sup> of the month.
+          The payroll checks are mailed on the 7<sup>th</sup> and the 22
+          <sup>nd</sup>
+          of every month. If payday falls on a Saturday then the check will be
+          mailed on Friday. If it falls on Sunday the check will be mailed on
+          Monday. Please allow three business days for delivery by U.S. Mail.
+          <br />
+          <span class="spacer"></span>I hereby certify that the time and hours
+          recorded on this time record accurately and fully identify all the
+          time that I have worked during the designated pay period. I further
+          acknowledge that I have taken all meal and rest periods to which I am
+          entitled under the law during the pay period, including one rest
+          period for every four hours of work or major fraction thereof and one
+          duty-free meal period whenever I worked more than five hours, unless
+          otherwise agreed to on the On Duty Meal and Rest Periods Agreement. I
+          further acknowledge that I have not violated any policy of the
+          employer during the pay period, including, but not limited to, the
+          employer's policy against working unauthorized overtime. In case of
+          any emergency, feel free to contact at
+          <a href="tel:(818)964-9174">(818)964-9174</a>.
+        </p>
+        <div className="row mt-2">
+          <div className="col-sm-3">
+            <p className="l_input d-flex m-0">
+              Date:{" "}
+              <input
+                className="b_input noMax mb-0"
+                value={dayjs().format("MM-DD-YYYY")}
+                readOnly
+              />
+            </p>
+          </div>
+          <div className="col-sm-9 d-flex justify-content-end pt-lg-0 pt-3">
+            <div className="signature-wrapper d-flex">
+              <div className="signature-label me-3">Signature:</div>
+              <canvas
+                className="signature-pad"
+                width="300"
+                height="50"
+              ></canvas>
+              {/* <button type="button" className="clear-signature">
+                Clear
+              </button> */}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="col-12 text-center mt-3">
+        <button className="btn btn-primary" onClick={handlePrint}>
+          Print to PDF
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default TimeSheetPDF;

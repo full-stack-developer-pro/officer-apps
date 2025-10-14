@@ -292,7 +292,6 @@ const DailyActivityReportsList = () => {
             title="Daily Activity Reports"
             toggleSidebar={toggleSidebar}
           />
-          {preLoader && <Loader />}
           <div className="main-sec-allpage">
             <div className="top-bar-sec-flex">
               <h1>Daily Activity Reports</h1>

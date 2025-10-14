@@ -670,6 +670,12 @@ const getSiteVisitsFeedback = () => {
 const createSiteVisitFeedback = (data) => {
   return axios.post(API_URL + "api/site-visit/create", data);
 };
+const getTimeSheet = (startDate, endDate, userId) => {
+  return axios.get(
+    `${API_URL}api/time-sheet/getAll?startDate=${startDate}&endDate=${endDate}&userId=${userId}`
+  );
+};
+
 const DataService = {
   Getfilterschedule,
   getAllTimeSheets,
@@ -861,7 +867,8 @@ const DataService = {
   getAllCommentById,
   getChekoutAlerts,
   getSiteVisitsFeedback,
-  createSiteVisitFeedback
+  createSiteVisitFeedback,
+  getTimeSheet,
 };
 
 export default DataService;

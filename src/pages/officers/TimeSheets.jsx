@@ -1,48 +1,44 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import LoadingBar from "react-top-loading-bar";
 import TopBar from "../../sections/TopBar";
 import Sidebar from "../../sections/Sidebar";
 import "../../customCss/ManageOfficers.css";
-import { toast } from "react-toastify";
-import NotFound from "../../images/no-data-found.jpeg";
-import { Button, TextField } from "@mui/material";
-import moment from "moment";
-import * as XLSX from "xlsx";
-import { PDFDocument, StandardFonts } from "pdf-lib";
-import fontkit from "@pdf-lib/fontkit";
-import dayjs from "dayjs";
-import utc from "dayjs/plugin/utc";
-import timezone from "dayjs/plugin/timezone";
-import { saveAs } from "file-saver";
 import DataService from "../../services/data.service";
-
-import { LocalizationProvider } from "@mui/x-date-pickers";
+import { toast } from "react-toastify";
+import { Modal } from "react-bootstrap";
+import NotFound from "../../images/no-data-found.jpeg";
+import Spinner from "../../sections/Spinner";
+import { TextField } from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { DemoContainer } from "@mui/x-date-pickers/internals/demo";
-import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
-
-dayjs.extend(utc);
-dayjs.extend(timezone);
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import dayjs from "dayjs";
+import TimeSheetPDF from "./TimeSheetPdf";
 
 const TimeSheets = () => {
   const ref = useRef();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [allTimeSheets, setAllTimeSheets] = useState([]);
+  const [allOfficers, setAllOfficers] = useState([]);
+  const [selectedOfficer, setSelectedOfficer] = useState({});
   const [loading, setLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [viewTimesheetPop, setViewTimesheetPop] = useState(false);
+  const [startDate, setStartDate] = useState(null);
+  const [endDate, setEndDate] = useState(null);
+  const [fetchLoading, setFetchLoading] = useState(false);
+  const [viewTimeSheetPdfPopup, setViewTimeSheetPdfPopup] = useState(false);
+  const [timesheetData, setTimesheetData] = useState([]);
 
-  const [editTimeSheetPop, setEditTimeSheetPop] = useState(false);
-  const [selectedSheet, setSelectedSheet] = useState(null);
-  const [commentForEdit, setCommentForEdit] = useState("");
-  const [startDateAndTimeForEdit, setStartDateAndTimeForEdit] = useState(null);
-  const [endDateAndTimeForEdit, setEndDateAndTimeForEdit] = useState(null);
-  const [deleteSheetPop, setDeleteSheetPop] = useState(false);
+  const filteredOfficers = allOfficers?.filter((officer) => {
+    const fullName = `${officer?.firstName} ${officer?.lastName}`.toLowerCase();
+    return fullName?.includes(searchTerm.toLowerCase());
+  });
 
   useEffect(() => {
-    document.title = "Manage Officers || Officer Apps";
+    document.title = "Manage TimeSheets || Officer Apps";
     window.scrollTo(0, 0);
-    getAllTimeSheets();
+    getAllOfficers();
   }, []);
-
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
@@ -59,267 +55,63 @@ const TimeSheets = () => {
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
-
-  const getAllTimeSheets = () => {
+  const getAllOfficers = () => {
     ref.current.continuousStart();
     setLoading(true);
-    DataService.getAllTimeSheets()
+    DataService.getOfficers()
       .then((data) => {
-        // console.log("getted data", data);
-        setAllTimeSheets(data?.data?.data);
+        setAllOfficers(data?.data?.data);
         ref.current.complete();
         setLoading(false);
       })
       .catch((error) => {
-        toast.error("Failed to fetch Time sheets");
-        console.error("Failed to fetch Time sheets", error);
+        toast.error("Failed to fetch Officers Details");
+        console.error("Failed to fetch officers details", error);
         ref.current.complete();
         setLoading(false);
       });
   };
 
-  // 1️⃣  Pass the officer’s full name in
-  const prefillUserDetails = async (pdfBytes, officerName = "") => {
-    const pdfDoc = await PDFDocument.load(pdfBytes);
-    pdfDoc.registerFontkit(fontkit);
-
-    const timesRomanFont = await pdfDoc.embedFont(StandardFonts.TimesRoman);
-    const pages = pdfDoc.getPages();
-
-    pages[18].drawText(officerName, {
-      x: 190,
-      y: 420,
-      size: 12,
-      font: timesRomanFont,
-    });
-    pages[19].drawText(officerName, {
-      x: 160,
-      y: 95,
-      size: 12,
-      font: timesRomanFont,
-    });
-    pages[20].drawText(officerName, {
-      x: 120,
-      y: 625,
-      size: 12,
-      font: timesRomanFont,
-    });
-    pages[20].drawText(officerName, {
-      x: 100,
-      y: 270,
-      size: 12,
-      font: timesRomanFont,
-    });
-
-    pdfDoc.setTitle("Security Base Group, Inc.");
-    pdfDoc.setAuthor("Security Base Group, Inc.");
-    pdfDoc.setSubject("SBG Handbook");
-
-    return await pdfDoc.save();
-  };
-
-  // 2️⃣  Accept an explicit sign date (fallback = today)
-  const addSignatureToDocument = async (pdfBytes, signatureBytes, signDate) => {
-    const pdfDoc = await PDFDocument.load(pdfBytes);
-    const signatureImage = await pdfDoc.embedPng(signatureBytes);
-    const timesRomanFont = await pdfDoc.embedFont(StandardFonts.TimesRoman);
-    const pages = pdfDoc.getPages();
-
-    pages[18].drawImage(signatureImage, {
-      x: 190,
-      y: 380,
-      width: 50,
-      height: 20,
-    });
-    pages[20].drawImage(signatureImage, {
-      x: 90,
-      y: 230,
-      width: 50,
-      height: 20,
-    });
-
-    const dateStr = signDate || moment().format("DD-MM-YYYY");
-    pages[19].drawText(dateStr, {
-      x: 70,
-      y: 660,
-      size: 12,
-      font: timesRomanFont,
-    });
-    pages[20].drawText(dateStr, {
-      x: 120,
-      y: 178,
-      size: 12,
-      font: timesRomanFont,
-    });
-
-    return await pdfDoc.save();
-  };
-
-  const dataURLToUint8Array = (dataURL) => {
-    const base64 = dataURL.split(",")[1];
-    const binary = atob(base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return bytes;
-  };
-  // Cache filled templates so repeat clicks are instant
-  const templateCacheRef = useRef(new Map());
-
-  const handleGenerateOfficerPdf = async (officer) => {
-    try {
-      const { _id, firstName, lastName, officerSign, officerSignDate } =
-        officer;
-      if (!officerSign)
-        return toast.error("No stored signature for this officer.");
-
-      // A.  Get (or build & cache) the officer‑specific template
-      let prefilledBytes = templateCacheRef.current.get(_id);
-      if (!prefilledBytes) {
-        const blankResp = await fetch("/sign-document.pdf");
-        if (!blankResp.ok) throw new Error("Failed to fetch blank PDF");
-
-        const blankBytes = await blankResp.arrayBuffer();
-        prefilledBytes = await prefillUserDetails(
-          blankBytes,
-          `${firstName} ${lastName}`
-        );
-        templateCacheRef.current.set(_id, prefilledBytes);
-      }
-
-      // B.  Re‑apply the stored signature + stored sign date
-      const signatureBytes = dataURLToUint8Array(officerSign);
-      const signedPdfBytes = await addSignatureToDocument(
-        prefilledBytes,
-        signatureBytes,
-        officerSignDate // may be undefined, addSignatureToDocument handles it
-      );
-
-      // C.  Show the result
-      const url = URL.createObjectURL(
-        new Blob([signedPdfBytes], { type: "application/pdf" })
-      );
-      window.open(url, "_blank");
-    } catch (err) {
-      console.error(err);
-      toast.error(`Could not generate PDF: ${err.message || err}`);
-    }
-  };
-
-  const handlePrintTimeSheets = async () => {
-    if (allTimeSheets?.length < 1) {
-      toast.error("No data available to print");
+  const handleFetchTimeSheet = () => {
+    if (!startDate || !endDate) {
+      toast.error("Please select both start and end dates");
       return;
     }
-    try {
-      const dataToPrint = allTimeSheets?.map((sheet) => ({
-        comment: sheet?.comment,
-        "Site name": sheet?.clientSiteId?.siteName,
-        "Start date and time": sheet?.timeDetails
-          .map((time) => time?.startDateTime)
-          .join(", "),
-        "End date and time": sheet?.timeDetails
-          .map((time) => time?.startDateTime)
-          .join(", "),
-        "Officer Name": `${sheet?.userId?.firstName}${" "}${
-          sheet?.userId?.lastName
-        }`,
-        "Phone Number": sheet?.userId?.phoneNumber,
-        Email: sheet?.userId?.emailAddress,
-      }));
 
-      // console.log("dataToPrint", dataToPrint);
-
-      const worksheet = XLSX.utils.json_to_sheet(dataToPrint);
-
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "TimeSheets");
-
-      const excelBuffer = XLSX.write(workbook, {
-        bookType: "xlsx",
-        type: "array",
-      });
-
-      const fileBlob = new Blob([excelBuffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
-      });
-
-      saveAs(fileBlob, "time-sheets");
-
-      toast.success("Time sheet downloaded successfully!");
-    } catch (error) {
-      console.error(error);
-      toast.error(error?.message || "Failed to print time sheets!");
+    const diff = dayjs(endDate).diff(dayjs(startDate), "day");
+    if (diff < 0) {
+      toast.error("End date cannot be before start date");
+      return;
     }
-  };
+    if (diff > 15) {
+      toast.error("Date range cannot exceed 15 days");
+      return;
+    }
 
-  const handleEditClicked = (item) => {
-    setSelectedSheet(item);
+    setFetchLoading(true);
+    const start = dayjs(startDate).format("YYYY-MM-DD");
+    const end = dayjs(endDate).format("YYYY-MM-DD");
 
-    const startDateAndTime = dayjs(item.timeDetails[0].startDateTime);
-
-    const endDateAndTime = dayjs(item.timeDetails[0].endDateTime);
-
-    setStartDateAndTimeForEdit(startDateAndTime);
-    setEndDateAndTimeForEdit(endDateAndTime);
-    setCommentForEdit(item?.comment);
-
-    setEditTimeSheetPop(true);
-  };
-
-  const handleDeleteSheet = () => {
-    DataService.deletSheetById(selectedSheet._id)
+    DataService.getTimeSheet(start, end, selectedOfficer?._id)
       .then((res) => {
-        if (res.status === 200) {
-          getAllTimeSheets();
-          setSelectedSheet(null);
-          setDeleteSheetPop(false);
-          toast.success(res?.data?.message || "Sheet deleted successfully!");
+        if (res?.data?.data?.length > 0) {
+          toast.success("Timesheet fetched successfully");
+          setTimesheetData(res?.data?.data);
+          setViewTimeSheetPdfPopup(true);
+          setViewTimesheetPop(false);
+        } else {
+          toast.error("No data found for this officer.");
+          setViewTimesheetPop(false);
         }
       })
-      .catch((error) => {
-        console.log("Error deleting sheet", error);
-        toast.error(
-          error.message ||
-            error.response.data.message ||
-            "Failed to delete the sheet!"
-        );
-        setSelectedSheet(null);
-        setDeleteSheetPop(false);
-      });
-  };
-
-  const handleEditSheet = () => {
-    const data = {
-      comment: commentForEdit,
-      timeDetails: [
-        {
-          startDateTime: dayjs(startDateAndTimeForEdit).toISOString(),
-          endDateTime: dayjs(endDateAndTimeForEdit).toISOString(),
-        },
-      ],
-    };
-
-    // console.log("sended data", data);
-
-    DataService.updateSheetById(selectedSheet._id, data)
-      .then((res) => {
-        // console.log("updated data", res);
-        if (res.status === 200) {
-          getAllTimeSheets();
-          setSelectedSheet(null);
-          setEditTimeSheetPop(false);
-          toast.success(res?.data?.message || "Sheet updated successfully!");
-        }
+      .catch((err) => {
+        toast.error("Failed to fetch timesheet");
+        console.error(err);
       })
-      .catch((error) => {
-        console.log("Error editing sheet", error);
-        toast.error(
-          error.message ||
-            error.response.data.message ||
-            "Failed to edit the sheet!"
-        );
-        setSelectedSheet(null);
-        setDeleteSheetPop(false);
+      .finally(() => {
+        setFetchLoading(false);
+        setStartDate(null);
+        setEndDate(null);
       });
   };
 
@@ -332,117 +124,76 @@ const TimeSheets = () => {
         }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
-
         <div className="innerRight">
           <TopBar
-            title="Time sheets"
+            title="TimeSheets"
             menu="Officers"
             toggleSidebar={toggleSidebar}
           />
-
           <div className="officersSec">
             <div className="row align-items-center mb-3">
               <div className="col-sm-6 col-6">
-                <h3 className="colorHeadThree mb-0">Time Sheets</h3>
+                <h3 className="colorHeadThree mb-0">TimeSheet by Officers</h3>
               </div>
-
               <div className="col-sm-6 col-6 text-right">
-                <button
-                  className="btn btn-primary ms-3"
-                  onClick={handlePrintTimeSheets}
-                  disabled={loading}
-                >
-                  Download Sheet <i className="far fa-file-excel ms-2" />
-                </button>
+                <TextField
+                  label="Search Officer by Name"
+                  variant="outlined"
+                  size="small"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  sx={{
+                    width: 250,
+                    backgroundColor: "white",
+                  }}
+                />
               </div>
             </div>
-
-            {allTimeSheets?.length > 0 ? (
+            {allOfficers?.length > 0 ? (
               <div className="tableScroller">
                 <table className="table table-striped">
                   <thead style={{ whiteSpace: "nowrap" }}>
                     <tr>
-                      <th scope="col">Action</th>
                       <th scope="col">User Name</th>
-                      <th scope="col">Site name</th>
-                      <th scope="col">Start date & time</th>
-                      <th scope="col">End date & time</th>
+                      <th scope="col">Name</th>
+                      <th scope="col">Email</th>
                       <th scope="col">Phone</th>
-                      <th scope="col">Signed Handbook</th>
+                      <th scope="col">TimeSheet</th>
                     </tr>
                   </thead>
                   <tbody style={{ whiteSpace: "nowrap" }}>
-                    {allTimeSheets &&
-                      allTimeSheets?.length > 0 &&
-                      allTimeSheets?.map((item, i) => (
-                        <tr key={i}>
-                          <td>
-                            <div className="tIco">
-                              <i
-                                className="fas fa-pencil-alt me-2"
-                                onClick={() => handleEditClicked(item)}
-                              />
-                              <i
-                                className="fas fa-trash-alt me-2"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  setSelectedSheet(item);
-                                  setDeleteSheetPop(true);
-                                }}
-                              />
-                            </div>
-                          </td>
-                          <td>
-                            <p className="tData">
-                              {item?.userId?.firstName} {item?.userId?.lastName}
-                            </p>
-                          </td>
-                          <td>
-                            <p className="tData">
-                              {item?.clientSiteId?.siteName}
-                            </p>
-                          </td>
-                          <td>
-                            <p className="tData">
-                              {item?.timeDetails
-                                ?.map((dateTime) =>
-                                  dayjs(dateTime?.startDateTime).format(
-                                    "DD-MM-YYYY, HH:mm"
-                                  )
-                                )
-                                .join(", ")}
-                            </p>
-                          </td>
-                          <td>
-                            <p className="tData">
-                              {item?.timeDetails
-                                ?.map((dateTime) =>
-                                  dayjs(dateTime?.endDateTime).format(
-                                    "DD-MM-YYYY, HH:mm"
-                                  )
-                                )
-                                .join(", ")}
-                            </p>
-                          </td>
-                          <td>
-                            <p className="tData">{item?.userId?.phoneNumber}</p>
-                          </td>
-                          <td style={{ width: "150px" }}>
-                            {item?.isHandbookSigned ? (
+                    {filteredOfficers &&
+                      filteredOfficers?.length > 0 &&
+                      filteredOfficers?.map((item, i) => (
+                        <>
+                          <tr key={i}>
+                            <td>
+                              <p className="tData">{item?.userName}</p>
+                            </td>
+                            <td>
+                              <p className="tData">
+                                {item?.firstName} {item?.lastName}
+                              </p>
+                            </td>
+                            <td>
+                              <p className="tData">{item?.emailAddress}</p>
+                            </td>
+                            <td>
+                              <p className="tData">{item?.phoneNumber}</p>
+                            </td>
+                            <td>
                               <button
-                                className="btn btn-primary w-100"
-                                onClick={() => handleGenerateOfficerPdf(item)}
-                                disabled={loading}
+                                className="btn btn-primary"
+                                onClick={() => {
+                                  setSelectedOfficer(item);
+                                  setViewTimesheetPop(true);
+                                }}
                               >
-                                View Signed Handbook
+                                View TimeSheet
                               </button>
-                            ) : (
-                              <button className="btn btn-danger w-100">
-                                Handbook Not Available
-                              </button>
-                            )}
-                          </td>
-                        </tr>
+                            </td>
+                          </tr>
+                        </>
                       ))}
                   </tbody>
                 </table>
@@ -451,7 +202,7 @@ const TimeSheets = () => {
               !loading && (
                 <div className="text-center mt-4">
                   <img src={NotFound} alt="noData" className="noData mb-2" />
-                  <p className="m-0">No Time Sheets Found.</p>
+                  <p className="m-0">No Officers Found.</p>
                 </div>
               )
             )}
@@ -459,160 +210,93 @@ const TimeSheets = () => {
         </div>
       </div>
 
-      {editTimeSheetPop && (
-        <div className="modal fade show d-block" tabIndex="-1" role="dialog">
-          <div className="modal-dialog modal-dialog-centered" role="document">
-            <div className="modal-content">
-              <div className="modal-header px-3 py-2">
-                <h5 className="modal-title">Edit Time Sheet</h5>
-                <button
-                  type="button"
-                  className="btn-close text-danger"
-                  onClick={() => {
-                    setEditTimeSheetPop(false);
-                    setSelectedSheet(null);
-                  }}
-                ></button>
-              </div>
-
-              <div className="modal-body d-flex flex-column gap-2">
-                <TextField
-                  id="accept-comment"
-                  label="Leave a comment"
-                  value={commentForEdit}
-                  onChange={(e) => setCommentForEdit(e.target.value)}
-                  variant="outlined"
-                  size="small"
-                  style={{ width: "100%" }}
+      <Modal
+        show={viewTimesheetPop}
+        onHide={() => {
+          setViewTimesheetPop(false);
+          setStartDate(null);
+          setEndDate(null);
+          setSelectedOfficer({});
+          setTimesheetData([]);
+        }}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>
+            {selectedOfficer?.firstName} {selectedOfficer?.lastName}'s TimeSheet
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <div className="row g-3">
+              <div className="col-sm-6">
+                <DatePicker
+                  label="Start Date"
+                  value={startDate}
+                  onChange={(newValue) => setStartDate(newValue)}
+                  format="MM-DD-YYYY"
+                  disableFuture
+                  slotProps={{ textField: { fullWidth: true, size: "small" } }}
                 />
-
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DemoContainer components={["DateTimePicker"]}>
-                    <DateTimePicker
-                      value={startDateAndTimeForEdit}
-                      onChange={(dateTime) =>
-                        setStartDateAndTimeForEdit(dateTime)
-                      }
-                      format="DD-MM-YYYY, HH:mm"
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          size: "small",
-                          sx: {
-                            fontSize: "0.875rem",
-                            "& .MuiInputBase-input": {
-                              padding: "8px 10px",
-                            },
-                          },
-                        },
-                      }}
-                      label="Start date and time"
-                    />
-                  </DemoContainer>
-                </LocalizationProvider>
-
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DemoContainer components={["DateTimePicker"]}>
-                    <DateTimePicker
-                      value={endDateAndTimeForEdit}
-                      onChange={(dateTime) =>
-                        setEndDateAndTimeForEdit(dateTime)
-                      }
-                      format="DD-MM-YYYY, HH:mm"
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          size: "small",
-                          sx: {
-                            fontSize: "0.875rem",
-                            "& .MuiInputBase-input": {
-                              padding: "8px 10px",
-                            },
-                          },
-                        },
-                      }}
-                      label="End date and time"
-                    />
-                  </DemoContainer>
-                </LocalizationProvider>
               </div>
-              <div className="gap-2 modal-footer px-3 py-2">
-                <Button
-                  type="button"
-                  className="btn btn-danger text-white"
-                  onClick={() => {
-                    setEditTimeSheetPop(false);
-                    setSelectedSheet(null);
-                  }}
-                >
-                  Close
-                </Button>
-
-                <Button
-                  type="button"
-                  className="btn btn-primary text-white"
-                  onClick={handleEditSheet}
-                >
-                  Save changes
-                </Button>
+              <div className="col-sm-6">
+                <DatePicker
+                  label="End Date"
+                  value={endDate}
+                  disableFuture
+                  onChange={(newValue) => setEndDate(newValue)}
+                  format="MM-DD-YYYY"
+                  slotProps={{ textField: { fullWidth: true, size: "small" } }}
+                />
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </LocalizationProvider>
+        </Modal.Body>
+        <Modal.Footer>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={fetchLoading}
+            onClick={handleFetchTimeSheet}
+          >
+            {fetchLoading ? <Spinner /> : "Fetch TimeSheet"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => {
+              setViewTimesheetPop(false);
+              setStartDate(null);
+              setEndDate(null);
+              setSelectedOfficer({});
+              setTimesheetData([]);
+            }}
+          >
+            Cancel
+          </button>
+        </Modal.Footer>
+      </Modal>
 
-      {deleteSheetPop && (
-        <div className="modal fade show d-block" tabIndex="-1" role="dialog">
-          <div className="modal-dialog modal-dialog-centered" role="document">
-            <div className="modal-content">
-              <div className="modal-header px-3 py-2">
-                <h5 className="modal-title">Delete Time Sheet</h5>
-                <button
-                  type="button"
-                  className="btn-close text-danger"
-                  onClick={() => {
-                    setDeleteSheetPop(false);
-                    setSelectedSheet(null);
-                  }}
-                ></button>
-              </div>
-
-              <div className="modal-body fs-6 text-secondary fw-normal">
-                <h6 className="fw-bold fs-6">
-                  Are you sure you want to{" "}
-                  <span className="text-danger fs-6">
-                    delete this timesheet?
-                  </span>
-                </h6>{" "}
-                This action cannot be undone and will permanently remove all
-                associated time entries. Please confirm if you wish to proceed
-                with the deletion.
-              </div>
-
-              <div className="modal-footer px-3 py-2">
-                <button
-                  type="button"
-                  className="btn btn-danger"
-                  onClick={() => {
-                    setDeleteSheetPop(false);
-                    setSelectedSheet(null);
-                  }}
-                >
-                  Cancel
-                </button>
-
-                <Button
-                  type="button"
-                  className="btn btn-primary text-white"
-                  onClick={handleDeleteSheet}
-                >
-                  Continue
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* PDF Modal */}
+      <Modal
+        show={viewTimeSheetPdfPopup}
+        onHide={() => {
+          setViewTimeSheetPdfPopup(false);
+          setStartDate(null);
+          setEndDate(null);
+          setSelectedOfficer({});
+          setTimesheetData([]);
+        }}
+        size="xl"
+        centered
+      >
+        <TimeSheetPDF
+          officerData={selectedOfficer}
+          timesheetData={timesheetData}
+          startDate={startDate}
+          endDate={endDate}
+        />
+      </Modal>
     </>
   );
 };

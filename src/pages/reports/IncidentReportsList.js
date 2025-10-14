@@ -266,7 +266,7 @@ const IncidentReportsList = () => {
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
           <TopBar title="Incident Reports" toggleSidebar={toggleSidebar} />
-          {preLoader && <Loader />}
+
           <div className="main-sec-allpage">
             <div className="top-bar-sec-flex">
               <h1>Incident Reports</h1>

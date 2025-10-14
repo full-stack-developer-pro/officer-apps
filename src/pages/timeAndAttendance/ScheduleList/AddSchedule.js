@@ -38,6 +38,8 @@ const AddSchedule = ({ setAddClientPop }) => {
   const [btnLoading, setBtnLoading] = useState(false);
   const [usePreviousWeek, setUsePreviousWeek] = useState(false);
   const [previousSchedule, setPreviousSchedule] = useState([]);
+  const [specialInstructions, setSpecialInstructions] = useState("");
+  const [postItems, setPostItems] = useState("");
   const navigate = useNavigate();
   const getSitesById = (id) => {
     if (id) {
@@ -107,6 +109,8 @@ const AddSchedule = ({ setAddClientPop }) => {
       from: dayjs(startDate).format("YYYY-MM-DD"),
       to: dayjs(endDate).format("YYYY-MM-DD"),
       times: finalSchedulePayload,
+      postItem: postItems,
+      instruction: specialInstructions,
     };
     DataService.Createschedule(data)
       .then(() => {
@@ -214,7 +218,7 @@ const AddSchedule = ({ setAddClientPop }) => {
           <div className="popupBody py-4">
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <div className="container">
-                <div className="row mb-4">
+                <div className="row g-3 mb-3">
                   <div className="col-sm-4">
                     <Autocomplete
                       options={allClients || []}
@@ -291,7 +295,7 @@ const AddSchedule = ({ setAddClientPop }) => {
 
                 <h6>Schedule Shift</h6>
 
-                <div className="row mb-2">
+                <div className="row g-3 mb-2">
                   <div className="col-sm-6">
                     <DatePicker
                       label="Start Date"
@@ -333,7 +337,7 @@ const AddSchedule = ({ setAddClientPop }) => {
                     />
                   </div>
                 </div>
-                <div className="row mb-2">
+                <div className="row g-3 mb-2">
                   <div className="col-sm-8">
                     {previousSchedule && previousSchedule.dates?.length > 0 && (
                       <div className="mb-0">
@@ -397,7 +401,7 @@ const AddSchedule = ({ setAddClientPop }) => {
                 </div>
 
                 {sameForAllDays ? (
-                  <div className="row mb-3">
+                  <div className="row g-3 mb-3">
                     <div className="col-sm-6">
                       <TimePicker
                         label="Start Time"
@@ -446,7 +450,7 @@ const AddSchedule = ({ setAddClientPop }) => {
                     <Typography variant="subtitle1" className="mt-3">
                       Weekdays (Mon–Fri)
                     </Typography>
-                    <div className="row mb-3">
+                    <div className="row g-3 mb-3">
                       <div className="col-sm-6">
                         <TimePicker
                           label="Start Time"
@@ -500,7 +504,7 @@ const AddSchedule = ({ setAddClientPop }) => {
                     <Typography variant="subtitle1">
                       Weekend (Sat–Sun)
                     </Typography>
-                    <div className="row mb-3">
+                    <div className="row g-3 mb-3">
                       <div className="col-sm-6">
                         <TimePicker
                           label="Start Time"
@@ -598,6 +602,32 @@ const AddSchedule = ({ setAddClientPop }) => {
                     ))}
                   </>
                 )}
+                <div className="row g-3 mb-2">
+                  <div className="col-sm-6">
+                    <TextField
+                      label="Special Instructions"
+                      placeholder="Enter here..."
+                      multiline
+                      rows={4}
+                      fullWidth
+                      value={specialInstructions}
+                      onChange={(e) => setSpecialInstructions(e.target.value)}
+                      variant="outlined"
+                    />
+                  </div>
+                  <div className="col-sm-6">
+                    <TextField
+                      label="Post Items Received"
+                      placeholder="Enter here..."
+                      multiline
+                      rows={4}
+                      fullWidth
+                      value={postItems}
+                      onChange={(e) => setPostItems(e.target.value)}
+                      variant="outlined"
+                    />
+                  </div>
+                </div>
               </div>
             </LocalizationProvider>
           </div>
@@ -618,359 +648,6 @@ const AddSchedule = ({ setAddClientPop }) => {
           </div>
         </div>
       </div>
-
-      {/* <div className="main-sec-popup ">
-        <div className="inner-sec-popup" data-aos="zoom-in">
-          <div className="top-bar-sec-pop-up top-bar-flex">
-            <h4>Open Shift</h4>
-            <i className="fas fa-times" onClick={() => setAddClientPop(false)}></i>
-          </div>
-          <div className="pop-up-label-sec">
-            <form onSubmit={AddSchedule}>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <div className="container px-5 mt-3">
-                  <div className="row mb-4">
-                    <div className="col-sm-6">
-                      <Autocomplete
-                        options={sites || []}
-                        getOptionLabel={(option) => option.siteName}
-                        value={
-                          sites?.find(
-                            (option) => option._id === selectedOption
-                          ) || null
-                        }
-                        size="small"
-                        sx={{ width: "100%", background: "#fff" }}
-                        onChange={(event, newValue) => {
-                          setSelectedOption(newValue?._id || "");
-                          if (newValue?._id) siteNameFind(newValue._id);
-                        }}
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            label="Select Site*"
-                            variant="outlined"
-                          />
-                        )}
-                      />
-                    </div>
-                    <div className="col-sm-6">
-                      <Autocomplete
-                        options={officers || []}
-                        getOptionLabel={(option) => option.firstName}
-                        value={
-                          officers?.find(
-                            (option) => option._id === selectedOfficers
-                          ) || null
-                        }
-                        size="small"
-                        sx={{ width: "100%", background: "#fff" }}
-                        onChange={(event, newValue) => {
-                          setSelectedOfficers(newValue?._id || "");
-                          if (newValue?._id) officerNameFind(newValue._id);
-                        }}
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            label="Select Officer*"
-                            variant="outlined"
-                          />
-                        )}
-                      />
-                    </div>
-                  </div>
-
-                  <h6>Schedule Shift</h6>
-
-                  <div className="row mb-2">
-                    <div className="col-sm-6">
-                      <DatePicker
-                        label="Start Date"
-                        value={startDate}
-                        disablePast
-                        onChange={setStartDate}
-                        renderInput={(params) => (
-                          <TextField fullWidth {...params} />
-                        )}
-                        slotProps={{
-                          textField: {
-                            fullWidth: true,
-                            size: "small",
-                          },
-                        }}
-                      />
-                    </div>
-                    <div className="col-sm-6">
-                      <DatePicker
-                        label="End Date"
-                        value={endDate}
-                        disablePast
-                        onChange={setEndDate}
-                        renderInput={(params) => (
-                          <TextField fullWidth {...params} />
-                        )}
-                        slotProps={{
-                          textField: {
-                            fullWidth: true,
-                            size: "small",
-                          },
-                        }}
-                      />
-                    </div>
-                  </div>
-                  <div className="row mb-2">
-                    <div className="col-sm-6">
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={sameForAllDays}
-                            onChange={(e) => {
-                              setSameForAllDays(e.target.checked);
-                              if (e.target.checked) setSameForWeekdays(false);
-                            }}
-                          />
-                        }
-                        label="Same Time for all 7 Days"
-                      />
-                    </div>
-                    <div className="col-sm-6">
-                      {!sameForAllDays && (
-                        <div className="mb-2">
-                          <FormControlLabel
-                            control={
-                              <Checkbox
-                                checked={sameForWeekdays}
-                                onChange={(e) =>
-                                  setSameForWeekdays(e.target.checked)
-                                }
-                              />
-                            }
-                            label="Same Time for Weekdays and Weekend"
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {sameForAllDays ? (
-                    <div className="row mb-3">
-                      <div className="col-sm-6">
-                        <TimePicker
-                          label="Start Time"
-                          value={timeSchedule.all.start}
-                          slotProps={{
-                            textField: {
-                              fullWidth: true,
-                              size: "small",
-                            },
-                          }}
-                          onChange={(value) =>
-                            setTimeSchedule({
-                              ...timeSchedule,
-                              all: { ...timeSchedule.all, start: value },
-                            })
-                          }
-                          renderInput={(params) => (
-                            <TextField fullWidth {...params} />
-                          )}
-                        />
-                      </div>
-                      <div className="col-sm-6">
-                        <TimePicker
-                          label="End Time"
-                          value={timeSchedule.all.end}
-                          slotProps={{
-                            textField: {
-                              fullWidth: true,
-                              size: "small",
-                            },
-                          }}
-                          onChange={(value) =>
-                            setTimeSchedule({
-                              ...timeSchedule,
-                              all: { ...timeSchedule.all, end: value },
-                            })
-                          }
-                          renderInput={(params) => (
-                            <TextField fullWidth {...params} />
-                          )}
-                        />
-                      </div>
-                    </div>
-                  ) : sameForWeekdays ? (
-                    <>
-                      <Typography variant="subtitle1" className="mt-3">
-                        Weekdays (Mon–Fri)
-                      </Typography>
-                      <div className="row mb-3">
-                        <div className="col-sm-6">
-                          <TimePicker
-                            label="Start Time"
-                            value={timeSchedule.weekdays.start}
-                            slotProps={{
-                              textField: {
-                                fullWidth: true,
-                                size: "small",
-                              },
-                            }}
-                            onChange={(value) =>
-                              setTimeSchedule({
-                                ...timeSchedule,
-                                weekdays: {
-                                  ...timeSchedule.weekdays,
-                                  start: value,
-                                },
-                              })
-                            }
-                            renderInput={(params) => (
-                              <TextField fullWidth {...params} />
-                            )}
-                          />
-                        </div>
-                        <div className="col-sm-6">
-                          <TimePicker
-                            label="End Time"
-                            value={timeSchedule.weekdays.end}
-                            slotProps={{
-                              textField: {
-                                fullWidth: true,
-                                size: "small",
-                              },
-                            }}
-                            onChange={(value) =>
-                              setTimeSchedule({
-                                ...timeSchedule,
-                                weekdays: {
-                                  ...timeSchedule.weekdays,
-                                  end: value,
-                                },
-                              })
-                            }
-                            renderInput={(params) => (
-                              <TextField fullWidth {...params} />
-                            )}
-                          />
-                        </div>
-                      </div>
-
-                      <Typography variant="subtitle1">
-                        Weekend (Sat–Sun)
-                      </Typography>
-                      <div className="row mb-3">
-                        <div className="col-sm-6">
-                          <TimePicker
-                            label="Start Time"
-                            value={timeSchedule.weekend.start}
-                            slotProps={{
-                              textField: {
-                                fullWidth: true,
-                                size: "small",
-                              },
-                            }}
-                            onChange={(value) =>
-                              setTimeSchedule({
-                                ...timeSchedule,
-                                weekend: {
-                                  ...timeSchedule.weekend,
-                                  start: value,
-                                },
-                              })
-                            }
-                            renderInput={(params) => (
-                              <TextField fullWidth {...params} />
-                            )}
-                          />
-                        </div>
-                        <div className="col-sm-6">
-                          <TimePicker
-                            label="End Time"
-                            value={timeSchedule.weekend.end}
-                            slotProps={{
-                              textField: {
-                                fullWidth: true,
-                                size: "small",
-                              },
-                            }}
-                            onChange={(value) =>
-                              setTimeSchedule({
-                                ...timeSchedule,
-                                weekend: {
-                                  ...timeSchedule.weekend,
-                                  end: value,
-                                },
-                              })
-                            }
-                            renderInput={(params) => (
-                              <TextField fullWidth {...params} />
-                            )}
-                          />
-                        </div>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      {daysList.map((day) => (
-                        <div className="row mb-3" key={day}>
-                          <div className="col-sm-3 d-flex align-items-center">
-                            <strong>{capitalize(day)}:</strong>
-                          </div>
-                          <div className="col-sm-4">
-                            <TimePicker
-                              label="Start Time"
-                              value={timeSchedule.days[day].start}
-                              slotProps={{
-                                textField: {
-                                  fullWidth: true,
-                                  size: "small",
-                                },
-                              }}
-                              onChange={(value) =>
-                                handleDayTimeChange(day, "start", value)
-                              }
-                              renderInput={(params) => (
-                                <TextField fullWidth {...params} />
-                              )}
-                            />
-                          </div>
-                          <div className="col-sm-4">
-                            <TimePicker
-                              label="End Time"
-                              value={timeSchedule.days[day].end}
-                              slotProps={{
-                                textField: {
-                                  fullWidth: true,
-                                  size: "small",
-                                },
-                              }}
-                              onChange={(value) =>
-                                handleDayTimeChange(day, "end", value)
-                              }
-                              renderInput={(params) => (
-                                <TextField fullWidth {...params} />
-                              )}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </>
-                  )}
-                </div>
-              </LocalizationProvider>
-
-              <div className="bottom-sec-pop-btn">
-                <div className="btn-sec-pop-up schedule-pop-bott-btn">
-                  <button
-                    className="filter-button padding-btn-pop"
-                    type="submit"
-                  >
-                    <i className="far fa-check-circle"></i> Submit
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div> */}
     </>
   );
 };
