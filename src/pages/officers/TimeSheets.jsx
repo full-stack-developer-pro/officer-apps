@@ -181,7 +181,7 @@ const TimeSheets = () => {
                             <td>
                               <p className="tData">{item?.phoneNumber}</p>
                             </td>
-                            <td>
+                            <td className="text-center">
                               <button
                                 className="btn btn-primary"
                                 onClick={() => {
