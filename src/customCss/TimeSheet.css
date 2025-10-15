@@ -1,9 +1,12 @@
 @import url("https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap");
+
+/* General Reset & Fonts */
 body {
   font-family: "PT Serif", serif;
+  margin: 0;
 }
 a {
-  word-break: break-all;
+  word-break: break-word;
 }
 html {
   -webkit-text-size-adjust: 100%;
@@ -14,11 +17,7 @@ input::-webkit-inner-spin-button {
   margin: 0;
 }
 
-/* Firefox */
-/* input[type="number"] {
-      -moz-appearance: textfield;
-    } */
-
+/* Popup */
 .popup {
   position: fixed;
   top: 0;
@@ -48,139 +47,37 @@ input::-webkit-inner-spin-button {
 input {
   outline: none;
 }
-.table thead th {
+
+/* Timesheet Table */
+.timesheet-container .table thead th {
   font-size: 13px !important;
   padding: 7px 4px !important;
   text-align: center;
   background: #f7f7f7 !important;
   font-weight: 700 !important;
 }
+
+/* Page Sections */
 .pageSec {
   width: 100%;
-  /* min-height: 1123px; */
   height: fit-content;
   border: 1px solid black;
-  margin: 0px auto 20px auto;
-  padding: 50px 50px;
+  margin: 0 auto 20px auto;
+  padding: 50px;
   position: relative;
   background: #fff;
 }
 .timesheet-container {
-  padding: 30px;
-}
-.pageHead {
-  position: absolute;
-  top: 30px;
-  left: 27%;
-  font-size: 32px;
-  font-weight: 600;
-}
-.pageFoot {
-  position: absolute;
-  bottom: 30px;
-  left: 50%;
-  font-weight: 500;
-}
-.pageFlex {
-  height: 100%;
-  min-height: 1123px;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-.pageFlex img {
-  border: 1px solid black;
-  padding: 30px 30px 0px 30px;
-  margin-bottom: 50px;
-}
-.pageFlex h1 {
-  font-weight: 500;
-}
-.pageNo {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.pageNo li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-.pageNo li p {
-  margin: 0;
-}
-.ico {
-  list-style: square;
-}
-.ico li {
-  margin-bottom: 10px;
-}
-.pageUl {
-  list-style: decimal !important;
-}
-.pageUl li {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  list-style: decimal inside;
-}
-.incident-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 15px;
+  padding: 15px 30px;
 }
 
-.incident-table td,
-.incident-table th {
-  border: 1px solid black;
-  padding: 4px;
-  background-color: #fff;
-  font-size: 12px;
-}
-
-.incident-table th {
-  background-color: #a4c2f4;
-}
-
-.incident-header {
-  font-size: 18px;
-  font-weight: bold;
-  margin-top: 20px;
-}
-
-.incident-details {
-  background-color: #eef2f7;
-  padding: 10px;
-  border: 1px solid #b3c6e7;
-}
-
-.signature {
-  margin-top: 20px;
-  font-weight: bold;
-  text-align: left;
-}
-.l_input {
-  font-weight: 600;
-  font-size: 12px;
-}
-.b_input {
-  outline: none;
-  border: none;
-  border-bottom: 1px solid #000;
-  flex: 1;
-}
+/* Header */
 .pageHeadFlex {
   display: flex;
   align-items: center;
   justify-content: flex-start;
   margin-bottom: 20px;
-}
-.tOuter {
-  margin-top: 15px;
+  flex-wrap: wrap;
 }
 .pageHeadFlexL {
   width: 15%;
@@ -203,13 +100,31 @@ input {
   font-size: 15px;
   margin-bottom: 0px;
 }
+
+/* Inputs */
+.l_input {
+  font-weight: 600;
+  font-size: 12px;
+}
+.b_input {
+  outline: none;
+  border: none;
+  border-bottom: 1px solid #000;
+  flex: 1;
+}
+
+/* Timesheet Table */
+.tOuter {
+  margin-top: 15px;
+  overflow-x: auto;
+}
 .timeTable {
   width: 100%;
   border-collapse: collapse;
   margin-top: 10px;
   margin-bottom: 10px;
+  table-layout: fixed;
 }
-
 .timeTable td,
 .timeTable th {
   border: 1px solid black;
@@ -217,7 +132,6 @@ input {
   background-color: #fff;
   font-size: 12px;
 }
-
 .timeTable th {
   background-color: #fafafa;
 }
@@ -226,96 +140,39 @@ input {
   border: none;
   width: 100%;
 }
+.timeTable th:nth-child(1),
+.timeTable td:nth-child(1) {
+  width: 27%;
+}
+.timeTable th:nth-child(2),
+.timeTable td:nth-child(2) {
+  width: 16%;
+}
+.timeTable th:nth-child(3),
+.timeTable td:nth-child(3) {
+  width: 12%;
+}
+.timeTable th:nth-child(4),
+.timeTable td:nth-child(4) {
+  width: 13%;
+}
+.timeTable th:nth-child(5),
+.timeTable td:nth-child(5) {
+  width: 12%;
+}
+.timeTable th:nth-child(3),
+.timeTable th:nth-child(4),
+.timeTable th:nth-child(5) {
+  text-align: center;
+}
+
+/* Long Text */
 .longText {
   font-size: 13px;
   margin: 15px 0px;
 }
-@media screen and (max-width: 767px) {
-  a {
-    word-break: break-all;
-  }
-  .pageHeadFlex {
-    flex-direction: column;
-  }
-  .firstRow input:nth-child(1) {
-    width: 22% !important;
-  }
-  .firstRow input:nth-child(2) {
-    width: 22% !important;
-  }
-  .firstRow input:nth-child(3) {
-    width: 34% !important;
-  }
-  .firstRow input:nth-child(4) {
-    width: 34% !important;
-  }
-  .secondRow input:nth-child(1) {
-    width: 33% !important;
-  }
-  .secondRow input:nth-child(2) {
-    width: 33% !important;
-  }
-  .secondRow input:nth-child(3) {
-    width: 35% !important;
-  }
-  .secondRow input:nth-child(4) {
-    width: 35% !important;
-  }
-  .pageHeadFlexR h2 {
-    font-size: 16px;
-  }
-  .pageHeadFlexR h4 {
-    font-size: 14px;
-  }
-  .pageHeadFlexL {
-    width: 30%;
-    margin-bottom: 10px;
-  }
-  .pageHeadFlexR {
-    width: 100%;
-    padding-left: 0px;
-  }
-  /* .timeTable .signature-pad{
-        height: 60px !important;
-        width: 120px;
-      }
-      .signature-wrapper.d-flex .signature-pad{
-        width: 300px;
-        height: 120px;
-      } */
-  .timeTable {
-    min-width: 700px;
-  }
-  .signature-wrapper.d-flex {
-    flex-direction: column;
-  }
 
-  .clear-signature {
-    top: 10px !important;
-    right: 0px;
-  }
-  .tOuter {
-    overflow-x: scroll;
-  }
-  .pageSec {
-    width: 100%;
-    min-height: 1123px;
-    height: fit-content;
-    border: 1px solid black;
-    margin-bottom: 20px;
-    padding: 40px 20px;
-    position: relative;
-    background: #fff;
-    overflow: scroll;
-  }
-  .pageHead {
-    position: absolute;
-    top: 30px;
-    left: 12%;
-    font-size: 22px;
-    font-weight: 600;
-  }
-}
+/* Signatures */
 .signature-wrapper {
   display: inline-block;
   position: relative;
@@ -357,206 +214,8 @@ input {
   font-weight: bold;
   font-size: 14px;
 }
-.p_label {
-  font-size: 12px;
-  font-weight: 600;
-}
-.timeTable th:nth-child(1),
-.timeTable td:nth-child(1) {
-  width: 27%;
-}
-.timeTable th:nth-child(2),
-.timeTable td:nth-child(2) {
-  width: 16%;
-}
-.timeTable th:nth-child(3),
-.timeTable td:nth-child(3) {
-  width: 12%;
-}
-.timeTable th:nth-child(4),
-.timeTable td:nth-child(4) {
-  width: 13%;
-}
-.timeTable th:nth-child(5),
-.timeTable td:nth-child(5) {
-  width: 12%;
-}
-.timeTable th:nth-child(3),
-.timeTable th:nth-child(4),
-.timeTable th:nth-child(5) {
-  text-align: center;
-}
 
-@media print {
-  body {
-    margin: 0;
-  }
-  .no-print,
-  .Rtag {
-    display: none;
-  }
-  .pageSec {
-    width: 794px;
-    min-height: fit-content;
-    height: fit-content;
-    border: none;
-    margin-bottom: 20px;
-    padding: 10px 50px;
-    position: relative;
-    background: #fff;
-  }
-  .pageFoot {
-    display: none;
-  }
-  .btn-primary {
-    display: none;
-  }
-  .clear-signature {
-    display: none;
-  }
-  .signature-pad {
-    border: 0px solid #000;
-  }
-}
-.print-mode body {
-  margin: 0;
-}
-
-.print-mode .no-print,
-.print-mode .Rtag,
-.print-mode .pageFoot,
-.print-mode .btn-primary,
-.print-mode .clear-signature {
-  display: none !important;
-}
-
-.print-mode .pageSec {
-  width: 794px;
-  min-height: fit-content;
-  height: fit-content;
-  border: none;
-  margin-bottom: 20px;
-  padding: 10px 50px;
-  position: relative;
-  background: #fff;
-}
-
-.print-mode .signature-pad {
-  border: 0px solid #000;
-}
-.print-mode * {
-  background: none !important;
-  box-shadow: none !important;
-}
-.print-mode body,
-.print-mode #printArea {
-  margin-top: 0 !important;
-  padding-top: 0 !important;
-}
-@media print {
-  html,
-  body {
-    margin: 0 !important;
-    padding: 0 !important;
-    height: auto !important;
-  }
-
-  #printArea {
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-  }
-}
-@media screen {
-  body.print-mode #printArea {
-    width: 850px !important;
-    max-width: 100% !important;
-    padding-right: 10px !important;
-    zoom: 1 !important;
-    overflow: visible !important;
-  }
-  body.print-mode * {
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-}
-/* Force desktop layout for print on all screen sizes */
-body.print-mode {
-  width: 100%;
-  overflow: visible !important;
-}
-
-body.print-mode #printArea {
-  width: 850px !important;
-  max-width: 850px !important;
-  margin: 0 auto !important;
-  zoom: 1 !important;
-}
-
-body.print-mode * {
-  page-break-inside: avoid !important;
-  break-inside: avoid !important;
-}
-
-/* Disable mobile-specific styles during PDF capture */
-@media screen and (max-width: 768px) {
-  body.print-mode #printArea {
-    display: block !important;
-    flex-direction: initial !important;
-    width: 870px !important;
-    max-width: 870px !important;
-  }
-  body.print-mode .firstRow input:nth-child(1) {
-    width: 37% !important;
-  }
-  body.print-mode .firstRow input:nth-child(2) {
-    width: 37% !important;
-  }
-  body.print-mode .firstRow input:nth-child(3) {
-    width: 42% !important;
-  }
-  body.print-mode .firstRow input:nth-child(4) {
-    width: 42% !important;
-  }
-  body.print-mode .secondRow input:nth-child(1) {
-    width: 41% !important;
-  }
-  body.print-mode .secondRow input:nth-child(2) {
-    width: 41% !important;
-  }
-  body.print-mode .secondRow input:nth-child(3) {
-    width: 43% !important;
-  }
-  body.print-mode .secondRow input:nth-child(4) {
-    width: 43% !important;
-  }
-  body.print-mode .thirdRow input:nth-child(1) {
-    width: 41% !important;
-  }
-  body.print-mode .thirdRow input:nth-child(2) {
-    width: 41% !important;
-  }
-  body.print-mode .signature-wrapper.d-flex {
-    flex-direction: row !important;
-  }
-  body.print-mode .pageHeadFlexL {
-    text-align: center;
-  }
-  body.print-mode .pageHeadFlexL img {
-    width: 80px;
-  }
-  body.print-mode .pageHeadFlexR h2 {
-    font-size: 14px;
-  }
-  body.print-mode .pageHeadFlexR h4 {
-    font-size: 12px;
-  }
-  body.print-mode .timeTable {
-    min-width: 650px !important;
-  }
-  body.print-mode .noMax {
-    max-width: 200px;
-  }
-}
+/* Loader */
 #loaderOverlay {
   position: fixed;
   top: 0;
@@ -569,7 +228,6 @@ body.print-mode * {
   align-items: center;
   justify-content: center;
 }
-
 .spinner {
   width: 50px;
   height: 50px;
@@ -578,9 +236,77 @@ body.print-mode * {
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
-
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
+}
+
+/* Responsive & Mobile */
+@media screen and (max-width: 767px) {
+  .pageHeadFlex {
+    flex-direction: column;
+  }
+  .timeTable {
+    min-width: 700px;
+  }
+  .signature-wrapper.d-flex {
+    flex-direction: column;
+  }
+  .tOuter {
+    overflow-x: scroll;
+  }
+  .pageSec {
+    padding: 40px 20px;
+    overflow: scroll;
+  }
+  .pageHeadFlexR{
+    width: 100%;
+    padding-left: 0px;
+  }
+  .pageHeadFlexL{
+    width: 50%;
+    margin-bottom: 10px;
+  }
+  .pageHeadFlexR h2{
+    font-size: 20px;
+  }
+  .pageHeadFlexR h4{
+    font-size: 14px;
+  }
+  .b_input.mb-0{
+    width: 40% !important;
+    margin-bottom: 5px !important;
+  }
+}
+
+/* Print Mode for html2pdf */
+.print-mode body {
+  width: 100%;
+  overflow: visible !important;
+}
+.print-mode #printArea {
+  width: 100%;
+  max-width: 794px; /* standard A4 width in px */
+  margin: 0 auto !important;
+  padding: 0 20px !important; /* add right/left spacing */
+  zoom: 1 !important;
+  overflow: visible !important;
+}
+.print-mode * {
+  page-break-inside: avoid !important;
+  break-inside: avoid !important;
+}
+body.print-mode .pageSec {
+  border: none;
+  padding: 10px 50px;
+  margin-bottom: 20px;
+}
+body.print-mode .signature-pad {
+  border: 0px solid #000;
+}
+body.print-mode .no-print,
+body.print-mode .btn-primary,
+body.print-mode .clear-signature {
+  display: none !important;
 }

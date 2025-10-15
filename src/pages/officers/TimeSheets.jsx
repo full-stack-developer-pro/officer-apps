@@ -110,8 +110,6 @@ const TimeSheets = () => {
       })
       .finally(() => {
         setFetchLoading(false);
-        setStartDate(null);
-        setEndDate(null);
       });
   };
 
