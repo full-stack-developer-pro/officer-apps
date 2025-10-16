@@ -6,6 +6,7 @@ import {
   Typography,
   Autocomplete,
   TextField,
+  Button,
 } from "@mui/material";
 import moment from "moment-timezone";
 import "react-big-calendar/lib/css/react-big-calendar.css";
@@ -17,6 +18,9 @@ import Loader from "../../../common/Loader";
 import { toast } from "react-toastify";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import EditSchedule from "./EditSchedule";
+import dayjs from "dayjs";
+import { Modal } from "react-bootstrap";
 moment.updateLocale("en", {
   week: {
     dow: 1,
@@ -59,6 +63,10 @@ const ScheduleList = () => {
   const [siteSchedules, setSiteSchedules] = useState([]);
   const [showSiteSchedule, setShowSiteSchedule] = useState(false);
   const [siteScheduleLoading, setSiteScheduleLoading] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [showEditSlotModal, setShowEditSlotModal] = useState(false);
+  const [deleteSchedulePop, setDeleteSchedulePop] = useState(false);
+  const [btnLoading, setBtnLoading] = useState(false);
 
   const handleChange = (event) => {
     setChecked(event.target.checked);
@@ -127,7 +135,46 @@ const ScheduleList = () => {
 
   const handleEventClick = (event) => {
     const schedule = scheduled?.find((s) => s?._id === event?.resourceId);
-    setSelectedEvent({ ...event, schedule });
+    if (!schedule) return;
+    const slot =
+      schedule.dates.find((d) =>
+        dayjs(d.startDateTime).isSame(dayjs(event.start), "day")
+      ) || schedule.dates[0];
+    setSelectedEvent({ ...event, schedule, slot });
+  };
+
+  const handleEditSchedule = () => {
+    if (!selectedEvent) return;
+    setEditMode(true);
+    setAddClientPop(true);
+  };
+  const handleEditSlots = () => {
+    if (!selectedEvent || !selectedEvent.slot) {
+      toast.warn("Please click on a calendar event first!");
+      return;
+    }
+    setShowEditSlotModal(true);
+  };
+
+  const handleDeleteSchedule = () => {
+    if (!selectedEvent) return;
+    setDeleteSchedulePop(true);
+  };
+  const confirmDeleteSchedule = async () => {
+    if (!selectedEvent) return;
+    setBtnLoading(true);
+    try {
+      await DataService.deleteSchedule(selectedEvent?.resourceId);
+      toast.success("Schedule deleted successfully!");
+      getAllSchedule();
+      setSelectedEvent(null);
+      setDeleteSchedulePop(false);
+    } catch (err) {
+      toast.error("Failed to delete schedule.");
+      console.error(err);
+    } finally {
+      setBtnLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -231,7 +278,7 @@ const ScheduleList = () => {
 
   useEffect(() => {
     const formattedEvents = scheduled?.flatMap((item) =>
-      item.dates.map((dateItem) => {
+      item?.dates?.map((dateItem) => {
         const rawStart = dateItem.startDateTime.replace(/Z$/, "");
         const rawEnd = dateItem.endDateTime.replace(/Z$/, "");
 
@@ -252,7 +299,9 @@ const ScheduleList = () => {
   }, [scheduled]);
 
   useEffect(() => {
-    getAllFilterSchedule(selectedSiteId, selectedOfficerId);
+    if (selectedSiteId || selectedOfficerId) {
+      getAllFilterSchedule(selectedSiteId, selectedOfficerId);
+    }
   }, [selectedSiteId, selectedOfficerId]);
 
   return (
@@ -792,7 +841,31 @@ const ScheduleList = () => {
                   </table>
                 )}
               </div>
-
+              <div className="d-flex gap-2 mt-4 justify-content-between mb-2">
+                <button
+                  className="btn btn-danger"
+                  style={{ background: "#084E8A", borderColor: "#084E8A" }}
+                  onClick={handleEditSlots}
+                >
+                  <i className="fas fa-edit me-1" /> Edit Current Slot
+                </button>
+                <div className="d-flex gap-2 justify-content-end">
+                  <button
+                    className="btn btn-danger"
+                    style={{ background: "#e39421", borderColor: "#e39421" }}
+                    onClick={handleEditSchedule}
+                  >
+                    <i className="fas fa-edit me-1" /> Edit Schedule
+                  </button>
+                  <button
+                    className="btn btn-danger"
+                    style={{ background: "#C03D26", borderColor: "#C03D26" }}
+                    onClick={handleDeleteSchedule}
+                  >
+                    <i className="fas fa-trash-alt me-1" /> Delete Schedule
+                  </button>
+                </div>
+              </div>
               <div className="popupFooter d-flex justify-content-between align-items-center scheduleMob">
                 <button
                   className="btn btn-danger"
@@ -867,7 +940,63 @@ const ScheduleList = () => {
         </div>
       )}
 
-      {addClientPop && <AddSchedule setAddClientPop={setAddClientPop} />}
+      {addClientPop && (
+        <AddSchedule
+          setAddClientPop={setAddClientPop}
+          setEditMode={setEditMode}
+          editMode={editMode}
+          scheduleData={editMode ? selectedEvent?.schedule : null}
+          onSuccess={() => {
+            setAddClientPop(false);
+            setEditMode(false);
+            setSelectedEvent(null);
+            getAllSchedule();
+          }}
+        />
+      )}
+
+      {showEditSlotModal && selectedEvent?.schedule && selectedEvent?.slot && (
+        <EditSchedule
+          show={showEditSlotModal}
+          onClose={() => setShowEditSlotModal(false)}
+          slot={selectedEvent.slot}
+          schedule={selectedEvent.schedule}
+          onSaveSuccess={() => {
+            getAllSchedule();
+            setShowEditSlotModal(false);
+            setSelectedEvent(null);
+          }}
+        />
+      )}
+      <Modal
+        show={deleteSchedulePop}
+        onHide={() => setDeleteSchedulePop(false)}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>Delete Schedule</Modal.Title>
+        </Modal.Header>
+        <Modal.Body className="text-center">
+          <p className="mb-0">Are you sure you want to delete this schedule?</p>
+        </Modal.Body>
+        <Modal.Footer>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={confirmDeleteSchedule}
+            disabled={btnLoading}
+          >
+            {btnLoading ? "Deleting..." : "Delete"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => setDeleteSchedulePop(false)}
+          >
+            Cancel
+          </button>
+        </Modal.Footer>
+      </Modal>
     </>
   );
 };

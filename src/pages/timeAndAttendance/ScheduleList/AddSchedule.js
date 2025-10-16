@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import DataService from "../../../services/data.service";
-import moment from "moment-timezone";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { DatePicker, TimePicker } from "@mui/x-date-pickers";
@@ -28,7 +27,13 @@ const daysList = [
 
 const capitalize = (str) => str.charAt(0).toUpperCase() + str.slice(1);
 
-const AddSchedule = ({ setAddClientPop }) => {
+const AddSchedule = ({
+  setAddClientPop,
+  editMode = false,
+  setEditMode,
+  scheduleData = null,
+  onSuccess,
+}) => {
   const [selectedOption, setSelectedOption] = useState(null);
   const [sites, setSites] = useState([]);
   const [officers, setOfficers] = useState([]);
@@ -37,15 +42,16 @@ const AddSchedule = ({ setAddClientPop }) => {
   const [selectedClient, setSelectedClient] = useState(null);
   const [btnLoading, setBtnLoading] = useState(false);
   const [usePreviousWeek, setUsePreviousWeek] = useState(false);
-  const [previousSchedule, setPreviousSchedule] = useState([]);
+  const [previousSchedule, setPreviousSchedule] = useState(null);
   const [specialInstructions, setSpecialInstructions] = useState("");
   const [postItems, setPostItems] = useState("");
   const navigate = useNavigate();
+
   const getSitesById = (id) => {
     if (id) {
       DataService.getSitesByClientId(id)
         .then((data) => {
-          setSites(data?.data?.data);
+          setSites(data?.data?.data || []);
         })
         .catch((error) => {
           toast.error("Failed to fetch Site Details");
@@ -56,7 +62,7 @@ const AddSchedule = ({ setAddClientPop }) => {
   const getAllOfficers = () => {
     DataService.getOfficers()
       .then((data) => {
-        setOfficers(data?.data?.data);
+        setOfficers(data?.data?.data || []);
       })
       .catch((error) => {
         toast.error("Failed to fetch Officers Details");
@@ -66,7 +72,7 @@ const AddSchedule = ({ setAddClientPop }) => {
   const getAllClients = () => {
     DataService.getClients()
       .then((data) => {
-        setAllClients(data?.data?.data);
+        setAllClients(data?.data?.data || []);
       })
       .catch((error) => {
         toast.error("Failed to fetch Client Details");
@@ -92,44 +98,6 @@ const AddSchedule = ({ setAddClientPop }) => {
     getAllOfficers();
   }, []);
 
-  const AddSchedule = (e) => {
-    e.preventDefault();
-    if (!selectedClient) return toast.error("Please select a client.");
-    if (!selectedOption) return toast.error("Please select a site.");
-    if (!selectedOfficers) return toast.error("Please select an officer.");
-    if (!startDate || !endDate)
-      return toast.error("Start and end date are required.");
-    const finalSchedulePayload = buildFinalScheduleArray();
-
-    setBtnLoading(true);
-    const data = {
-      siteId: selectedOption,
-      officerId: selectedOfficers,
-      clientId: selectedClient,
-      from: dayjs(startDate).format("YYYY-MM-DD"),
-      to: dayjs(endDate).format("YYYY-MM-DD"),
-      times: finalSchedulePayload,
-      postItem: postItems,
-      instruction: specialInstructions,
-    };
-    DataService.Createschedule(data)
-      .then(() => {
-        setTimeout(() => {
-          navigate("/schedule");
-          window.location.reload();
-          setAddClientPop(false);
-        }, 3000);
-        toast.success("Schedule added successfully!");
-        setBtnLoading(false);
-      })
-      .catch((error) => {
-        setBtnLoading(false);
-        const resMessage =
-          error.response?.data?.message || error.message || error.toString();
-        toast.error(resMessage);
-      });
-  };
-
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
   const [sameForAllDays, setSameForAllDays] = useState(true);
@@ -150,6 +118,92 @@ const AddSchedule = ({ setAddClientPop }) => {
     },
   });
 
+  useEffect(() => {
+    if (editMode && scheduleData) {
+      try {
+        setStartDate(scheduleData.from ? dayjs(scheduleData.from) : null);
+        setEndDate(scheduleData.to ? dayjs(scheduleData.to) : null);
+        setSpecialInstructions(scheduleData.instruction || "");
+        setPostItems(scheduleData.postItem || "");
+
+        const newTimeSchedule = {
+          all: { start: null, end: null },
+          weekdays: { start: null, end: null },
+          weekend: { start: null, end: null },
+          days: {
+            monday: { start: null, end: null },
+            tuesday: { start: null, end: null },
+            wednesday: { start: null, end: null },
+            thursday: { start: null, end: null },
+            friday: { start: null, end: null },
+            saturday: { start: null, end: null },
+            sunday: { start: null, end: null },
+          },
+        };
+
+        (scheduleData.dates || []).forEach((d) => {
+          const dayKey = d.day.toLowerCase();
+          newTimeSchedule.days[dayKey] = {
+            start: d.startDateTime
+              ? dayjs(d.startDateTime.replace(/Z$/, ""))
+              : null,
+            end: d.endDateTime ? dayjs(d.endDateTime.replace(/Z$/, "")) : null,
+          };
+        });
+
+        setTimeSchedule(newTimeSchedule);
+        const allTimes = daysList.map(
+          (day) =>
+            `${newTimeSchedule.days[day].start?.format?.("HH:mm") || ""}-${
+              newTimeSchedule.days[day].end?.format?.("HH:mm") || ""
+            }`
+        );
+        const unique = [...new Set(allTimes.filter(Boolean))];
+        if (unique.length === 1 && unique[0] !== "-") {
+          setSameForAllDays(true);
+          setTimeSchedule((prev) => ({
+            ...prev,
+            all: {
+              ...prev.all,
+              start: prev.days[daysList[0]].start,
+              end: prev.days[daysList[0]].end,
+            },
+          }));
+        } else {
+          setSameForAllDays(false);
+        }
+      } catch (err) {
+        console.error("prefill failed", err);
+      }
+    }
+  }, [editMode, scheduleData]);
+  
+
+  useEffect(() => {
+    if (editMode && sites.length > 0 && scheduleData?.siteId?._id) {
+      setSelectedOption(scheduleData.siteId._id);
+    }
+  }, [sites, editMode, scheduleData]);
+
+  useEffect(() => {
+    if (editMode && allClients.length > 0 && scheduleData?.clientId) {
+      setSelectedClient(scheduleData.clientId);
+      getSitesById(scheduleData.clientId);
+    }
+  }, [allClients, editMode, scheduleData]);
+
+  useEffect(() => {
+    if (editMode && officers.length > 0 && scheduleData?.officerId?._id) {
+      setSelectedOfficers(scheduleData.officerId._id);
+    }
+  }, [officers, editMode, scheduleData]);
+
+  useEffect(() => {
+    if (selectedOption && selectedOfficers) {
+      fetchPreviousSchedule(selectedOption, selectedOfficers);
+    }
+  }, [selectedOption, selectedOfficers]);
+
   const handleDayTimeChange = (day, field, value) => {
     setTimeSchedule((prev) => ({
       ...prev,
@@ -159,6 +213,7 @@ const AddSchedule = ({ setAddClientPop }) => {
       },
     }));
   };
+
   const buildFinalScheduleArray = () => {
     const formatTime = (value) => {
       if (!value) return "";
@@ -201,328 +256,258 @@ const AddSchedule = ({ setAddClientPop }) => {
       })
       .filter(Boolean);
   };
-  useEffect(() => {
-    if (selectedOption && selectedOfficers) {
-      fetchPreviousSchedule(selectedOption, selectedOfficers);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!selectedClient) return toast.error("Please select a client.");
+    if (!selectedOption) return toast.error("Please select a site.");
+    if (!selectedOfficers) return toast.error("Please select an officer.");
+    if (!startDate || !endDate)
+      return toast.error("Start and end date are required.");
+
+    const finalSchedulePayload = buildFinalScheduleArray();
+
+    const payload = {
+      siteId: selectedOption,
+      officerId: selectedOfficers,
+      clientId: selectedClient,
+      from: dayjs(startDate).format("YYYY-MM-DD"),
+      to: dayjs(endDate).format("YYYY-MM-DD"),
+      times: finalSchedulePayload,
+      postItem: postItems,
+      instruction: specialInstructions,
+    };
+
+    setBtnLoading(true);
+    try {
+      if (editMode && scheduleData?._id) {
+        await DataService.updateSchedule(scheduleData._id, payload);
+        toast.success("Schedule updated successfully!");
+      } else {
+        await DataService.Createschedule(payload);
+        toast.success("Schedule created successfully!");
+      }
+      onSuccess();
+      setAddClientPop(false);
+    } catch (error) {
+      const resMessage =
+        error.response?.data?.message || error.message || error.toString();
+      toast.error(resMessage);
+    } finally {
+      setBtnLoading(false);
     }
-  }, [selectedOption, selectedOfficers]);
+  };
 
   return (
     <>
       <div className="popupOuter">
         <div className="popupInner" data-aos="zoom-in">
-          <i className="fas fa-times" onClick={() => setAddClientPop(false)} />
-          <div className="popupHeader">
-            <h3>Open Shift</h3>
-          </div>
-          <div className="popupBody py-4">
-            <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <div className="container">
-                <div className="row g-3 mb-3">
-                  <div className="col-sm-4">
-                    <Autocomplete
-                      options={allClients || []}
-                      getOptionLabel={(option) => option?.companyName}
-                      value={
-                        allClients?.find(
-                          (option) => option?._id === selectedClient
-                        ) || null
-                      }
-                      size="small"
-                      sx={{ width: "100%", background: "#fff" }}
-                      onChange={(event, newValue) => {
-                        setSelectedClient(newValue?._id || "");
-                        setSelectedOption(null);
-                        getSitesById(newValue?._id);
-                      }}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          label="Select Client*"
-                          variant="outlined"
-                        />
-                      )}
-                    />
-                  </div>
-                  <div className="col-sm-4">
-                    <Autocomplete
-                      options={sites || []}
-                      disabled={!selectedClient || sites?.length < 1}
-                      getOptionLabel={(option) => option?.siteName}
-                      value={
-                        sites?.find(
-                          (option) => option?._id === selectedOption
-                        ) || null
-                      }
-                      size="small"
-                      sx={{ width: "100%", background: "#fff" }}
-                      onChange={(event, newValue) => {
-                        setSelectedOption(newValue?._id || "");
-                      }}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          label="Select Site*"
-                          variant="outlined"
-                        />
-                      )}
-                    />
-                  </div>
-                  <div className="col-sm-4">
-                    <Autocomplete
-                      options={officers || []}
-                      getOptionLabel={(option) => option.firstName}
-                      value={
-                        officers?.find(
-                          (option) => option._id === selectedOfficers
-                        ) || null
-                      }
-                      size="small"
-                      sx={{ width: "100%", background: "#fff" }}
-                      onChange={(event, newValue) => {
-                        setSelectedOfficers(newValue?._id || "");
-                      }}
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          label="Select Officer*"
-                          variant="outlined"
-                        />
-                      )}
-                    />
-                  </div>
-                </div>
-
-                <h6>Schedule Shift</h6>
-
-                <div className="row g-3 mb-2">
-                  <div className="col-sm-6">
-                    <DatePicker
-                      label="Start Date"
-                      value={startDate}
-                      disablePast
-                      onChange={setStartDate}
-                      renderInput={(params) => (
-                        <TextField fullWidth {...params} />
-                      )}
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          size: "small",
-                          inputProps: {
-                            readOnly: true,
-                          },
-                        },
-                      }}
-                    />
-                  </div>
-                  <div className="col-sm-6">
-                    <DatePicker
-                      label="End Date"
-                      value={endDate}
-                      disablePast
-                      onChange={setEndDate}
-                      renderInput={(params) => (
-                        <TextField fullWidth {...params} />
-                      )}
-                      slotProps={{
-                        textField: {
-                          fullWidth: true,
-                          size: "small",
-                          inputProps: {
-                            readOnly: true,
-                          },
-                        },
-                      }}
-                    />
-                  </div>
-                </div>
-                <div className="row g-3 mb-2">
-                  <div className="col-sm-8">
-                    {previousSchedule && previousSchedule.dates?.length > 0 && (
-                      <div className="mb-0">
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              checked={usePreviousWeek}
-                              onChange={(e) => {
-                                setUsePreviousWeek(e.target.checked);
-                                if (e.target.checked && previousSchedule) {
-                                  const newSchedule = { ...timeSchedule };
-
-                                  previousSchedule.dates.forEach((d) => {
-                                    const day = d.day.toLowerCase();
-                                    newSchedule.days[day] = {
-                                      start: dayjs(d.startDateTime),
-                                      end: dayjs(d.endDateTime),
-                                    };
-                                  });
-
-                                  setTimeSchedule(newSchedule);
-                                  setSameForAllDays(false);
-                                  setSameForWeekdays(false);
-                                }
-                              }}
-                            />
-                          }
-                          label="Use same schedules as previous week"
-                        />
-                      </div>
-                    )}
-
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={sameForAllDays}
-                          onChange={(e) => {
-                            setSameForAllDays(e.target.checked);
-                            if (e.target.checked) setSameForWeekdays(false);
-                          }}
-                        />
-                      }
-                      label="Same Time for all 7 Days"
-                    />
-                    {!sameForAllDays && (
-                      <div className="mb-2">
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              checked={sameForWeekdays}
-                              onChange={(e) =>
-                                setSameForWeekdays(e.target.checked)
-                              }
-                            />
-                          }
-                          label="Same Time for Weekdays and Weekend"
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {sameForAllDays ? (
+          <i
+            className="fas fa-times"
+            onClick={() => {
+              setAddClientPop(false);
+              setEditMode(false);
+            }}
+          />
+          <div className="popupScroller" style={{ paddingRight: "25px" }}>
+            <div className="popupHeader">
+              <h3>{editMode ? "Edit Schedule" : "Open Shift"}</h3>
+            </div>
+            <div className="popupBody py-4">
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <div className="container">
                   <div className="row g-3 mb-3">
-                    <div className="col-sm-6">
-                      <TimePicker
-                        label="Start Time"
-                        value={timeSchedule.all.start}
-                        slotProps={{
-                          textField: {
-                            fullWidth: true,
-                            size: "small",
-                          },
-                        }}
-                        onChange={(value) =>
-                          setTimeSchedule({
-                            ...timeSchedule,
-                            all: { ...timeSchedule.all, start: value },
-                          })
+                    <div className="col-sm-4">
+                      <Autocomplete
+                        options={allClients || []}
+                        getOptionLabel={(option) => option?.companyName || ""}
+                        value={
+                          allClients?.find(
+                            (option) => option?._id === selectedClient
+                          ) || null
                         }
+                        size="small"
+                        sx={{ width: "100%", background: "#fff" }}
+                        onChange={(event, newValue) => {
+                          setSelectedClient(newValue?._id || "");
+                          setSelectedOption(null);
+                          getSitesById(newValue?._id);
+                        }}
                         renderInput={(params) => (
-                          <TextField fullWidth {...params} />
+                          <TextField
+                            {...params}
+                            label="Select Client*"
+                            variant="outlined"
+                          />
                         )}
                       />
                     </div>
-                    <div className="col-sm-6">
-                      <TimePicker
-                        label="End Time"
-                        value={timeSchedule.all.end}
-                        slotProps={{
-                          textField: {
-                            fullWidth: true,
-                            size: "small",
-                          },
-                        }}
-                        onChange={(value) =>
-                          setTimeSchedule({
-                            ...timeSchedule,
-                            all: { ...timeSchedule.all, end: value },
-                          })
+                    <div className="col-sm-4">
+                      <Autocomplete
+                        options={sites || []}
+                        disabled={!selectedClient || sites?.length < 1}
+                        getOptionLabel={(option) => option?.siteName || ""}
+                        value={
+                          sites?.find(
+                            (option) => option?._id === selectedOption
+                          ) || null
                         }
+                        size="small"
+                        sx={{ width: "100%", background: "#fff" }}
+                        onChange={(event, newValue) => {
+                          setSelectedOption(newValue?._id || "");
+                        }}
                         renderInput={(params) => (
-                          <TextField fullWidth {...params} />
+                          <TextField
+                            {...params}
+                            label="Select Site*"
+                            variant="outlined"
+                          />
+                        )}
+                      />
+                    </div>
+                    <div className="col-sm-4">
+                      <Autocomplete
+                        options={officers || []}
+                        getOptionLabel={(option) => option.firstName || ""}
+                        value={
+                          officers?.find(
+                            (option) => option._id === selectedOfficers
+                          ) || null
+                        }
+                        size="small"
+                        sx={{ width: "100%", background: "#fff" }}
+                        onChange={(event, newValue) => {
+                          setSelectedOfficers(newValue?._id || "");
+                        }}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            label="Select Officer*"
+                            variant="outlined"
+                          />
                         )}
                       />
                     </div>
                   </div>
-                ) : sameForWeekdays ? (
-                  <>
-                    <Typography variant="subtitle1" className="mt-3">
-                      Weekdays (Mon–Fri)
-                    </Typography>
-                    <div className="row g-3 mb-3">
-                      <div className="col-sm-6">
-                        <TimePicker
-                          label="Start Time"
-                          value={timeSchedule.weekdays.start}
-                          slotProps={{
-                            textField: {
-                              fullWidth: true,
-                              size: "small",
-                            },
-                          }}
-                          onChange={(value) =>
-                            setTimeSchedule({
-                              ...timeSchedule,
-                              weekdays: {
-                                ...timeSchedule.weekdays,
-                                start: value,
-                              },
-                            })
-                          }
-                          renderInput={(params) => (
-                            <TextField fullWidth {...params} />
-                          )}
-                        />
-                      </div>
-                      <div className="col-sm-6">
-                        <TimePicker
-                          label="End Time"
-                          value={timeSchedule.weekdays.end}
-                          slotProps={{
-                            textField: {
-                              fullWidth: true,
-                              size: "small",
-                            },
-                          }}
-                          onChange={(value) =>
-                            setTimeSchedule({
-                              ...timeSchedule,
-                              weekdays: {
-                                ...timeSchedule.weekdays,
-                                end: value,
-                              },
-                            })
-                          }
-                          renderInput={(params) => (
-                            <TextField fullWidth {...params} />
-                          )}
-                        />
-                      </div>
-                    </div>
 
-                    <Typography variant="subtitle1">
-                      Weekend (Sat–Sun)
-                    </Typography>
+                  <h6>Schedule Shift</h6>
+
+                  <div className="row g-3 mb-2">
+                    <div className="col-sm-6">
+                      <DatePicker
+                        label="Start Date"
+                        value={startDate}
+                        disablePast
+                        onChange={setStartDate}
+                        renderInput={(params) => (
+                          <TextField fullWidth {...params} />
+                        )}
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            size: "small",
+                            inputProps: { readOnly: true },
+                          },
+                        }}
+                      />
+                    </div>
+                    <div className="col-sm-6">
+                      <DatePicker
+                        label="End Date"
+                        value={endDate}
+                        disablePast
+                        onChange={setEndDate}
+                        renderInput={(params) => (
+                          <TextField fullWidth {...params} />
+                        )}
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            size: "small",
+                            inputProps: { readOnly: true },
+                          },
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="row g-3 mb-2">
+                    <div className="col-sm-8">
+                      {previousSchedule &&
+                        previousSchedule.dates?.length > 0 && (
+                          <div className="mb-0">
+                            <FormControlLabel
+                              control={
+                                <Checkbox
+                                  checked={usePreviousWeek}
+                                  onChange={(e) => {
+                                    setUsePreviousWeek(e.target.checked);
+                                    if (e.target.checked && previousSchedule) {
+                                      const newSchedule = { ...timeSchedule };
+                                      previousSchedule.dates.forEach((d) => {
+                                        const day = d.day.toLowerCase();
+                                        newSchedule.days[day] = {
+                                          start: dayjs(d.startDateTime),
+                                          end: dayjs(d.endDateTime),
+                                        };
+                                      });
+                                      setTimeSchedule(newSchedule);
+                                      setSameForAllDays(false);
+                                      setSameForWeekdays(false);
+                                    }
+                                  }}
+                                />
+                              }
+                              label="Use same schedules as previous week"
+                            />
+                          </div>
+                        )}
+
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={sameForAllDays}
+                            onChange={(e) => {
+                              setSameForAllDays(e.target.checked);
+                              if (e.target.checked) setSameForWeekdays(false);
+                            }}
+                          />
+                        }
+                        label="Same Time for all 7 Days"
+                      />
+                      {!sameForAllDays && (
+                        <div className="mb-2">
+                          <FormControlLabel
+                            control={
+                              <Checkbox
+                                checked={sameForWeekdays}
+                                onChange={(e) =>
+                                  setSameForWeekdays(e.target.checked)
+                                }
+                              />
+                            }
+                            label="Same Time for Weekdays and Weekend"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {sameForAllDays ? (
                     <div className="row g-3 mb-3">
                       <div className="col-sm-6">
                         <TimePicker
                           label="Start Time"
-                          value={timeSchedule.weekend.start}
+                          value={timeSchedule.all.start}
                           slotProps={{
-                            textField: {
-                              fullWidth: true,
-                              size: "small",
-                            },
+                            textField: { fullWidth: true, size: "small" },
                           }}
                           onChange={(value) =>
-                            setTimeSchedule({
-                              ...timeSchedule,
-                              weekend: {
-                                ...timeSchedule.weekend,
-                                start: value,
-                              },
-                            })
+                            setTimeSchedule((prev) => ({
+                              ...prev,
+                              all: { ...prev.all, start: value },
+                            }))
                           }
                           renderInput={(params) => (
                             <TextField fullWidth {...params} />
@@ -532,21 +517,15 @@ const AddSchedule = ({ setAddClientPop }) => {
                       <div className="col-sm-6">
                         <TimePicker
                           label="End Time"
-                          value={timeSchedule.weekend.end}
+                          value={timeSchedule.all.end}
                           slotProps={{
-                            textField: {
-                              fullWidth: true,
-                              size: "small",
-                            },
+                            textField: { fullWidth: true, size: "small" },
                           }}
                           onChange={(value) =>
-                            setTimeSchedule({
-                              ...timeSchedule,
-                              weekend: {
-                                ...timeSchedule.weekend,
-                                end: value,
-                              },
-                            })
+                            setTimeSchedule((prev) => ({
+                              ...prev,
+                              all: { ...prev.all, end: value },
+                            }))
                           }
                           renderInput={(params) => (
                             <TextField fullWidth {...params} />
@@ -554,44 +533,42 @@ const AddSchedule = ({ setAddClientPop }) => {
                         />
                       </div>
                     </div>
-                  </>
-                ) : (
-                  <>
-                    {daysList.map((day) => (
-                      <div className="row mb-3" key={day}>
-                        <div className="col-sm-4 d-flex align-items-center">
-                          <strong>{capitalize(day)}:</strong>
-                        </div>
-                        <div className="col-sm-4">
+                  ) : sameForWeekdays ? (
+                    <>
+                      <Typography variant="subtitle1" className="mt-3">
+                        Weekdays (Mon–Fri)
+                      </Typography>
+                      <div className="row g-3 mb-3">
+                        <div className="col-sm-6">
                           <TimePicker
                             label="Start Time"
-                            value={timeSchedule.days[day].start}
+                            value={timeSchedule.weekdays.start}
                             slotProps={{
-                              textField: {
-                                fullWidth: true,
-                                size: "small",
-                              },
+                              textField: { fullWidth: true, size: "small" },
                             }}
                             onChange={(value) =>
-                              handleDayTimeChange(day, "start", value)
+                              setTimeSchedule((prev) => ({
+                                ...prev,
+                                weekdays: { ...prev.weekdays, start: value },
+                              }))
                             }
                             renderInput={(params) => (
                               <TextField fullWidth {...params} />
                             )}
                           />
                         </div>
-                        <div className="col-sm-4">
+                        <div className="col-sm-6">
                           <TimePicker
                             label="End Time"
-                            value={timeSchedule.days[day].end}
+                            value={timeSchedule.weekdays.end}
                             slotProps={{
-                              textField: {
-                                fullWidth: true,
-                                size: "small",
-                              },
+                              textField: { fullWidth: true, size: "small" },
                             }}
                             onChange={(value) =>
-                              handleDayTimeChange(day, "end", value)
+                              setTimeSchedule((prev) => ({
+                                ...prev,
+                                weekdays: { ...prev.weekdays, end: value },
+                              }))
                             }
                             renderInput={(params) => (
                               <TextField fullWidth {...params} />
@@ -599,52 +576,143 @@ const AddSchedule = ({ setAddClientPop }) => {
                           />
                         </div>
                       </div>
-                    ))}
-                  </>
-                )}
-                <div className="row g-3 mb-2">
-                  <div className="col-sm-6">
-                    <TextField
-                      label="Special Instructions"
-                      placeholder="Enter here..."
-                      multiline
-                      rows={4}
-                      fullWidth
-                      value={specialInstructions}
-                      onChange={(e) => setSpecialInstructions(e.target.value)}
-                      variant="outlined"
-                    />
-                  </div>
-                  <div className="col-sm-6">
-                    <TextField
-                      label="Post Items Received"
-                      placeholder="Enter here..."
-                      multiline
-                      rows={4}
-                      fullWidth
-                      value={postItems}
-                      onChange={(e) => setPostItems(e.target.value)}
-                      variant="outlined"
-                    />
+
+                      <Typography variant="subtitle1">
+                        Weekend (Sat–Sun)
+                      </Typography>
+                      <div className="row g-3 mb-3">
+                        <div className="col-sm-6">
+                          <TimePicker
+                            label="Start Time"
+                            value={timeSchedule.weekend.start}
+                            slotProps={{
+                              textField: { fullWidth: true, size: "small" },
+                            }}
+                            onChange={(value) =>
+                              setTimeSchedule((prev) => ({
+                                ...prev,
+                                weekend: { ...prev.weekend, start: value },
+                              }))
+                            }
+                            renderInput={(params) => (
+                              <TextField fullWidth {...params} />
+                            )}
+                          />
+                        </div>
+                        <div className="col-sm-6">
+                          <TimePicker
+                            label="End Time"
+                            value={timeSchedule.weekend.end}
+                            slotProps={{
+                              textField: { fullWidth: true, size: "small" },
+                            }}
+                            onChange={(value) =>
+                              setTimeSchedule((prev) => ({
+                                ...prev,
+                                weekend: { ...prev.weekend, end: value },
+                              }))
+                            }
+                            renderInput={(params) => (
+                              <TextField fullWidth {...params} />
+                            )}
+                          />
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {daysList.map((day) => (
+                        <div className="row mb-3 g-3" key={day}>
+                          <div className="col-sm-4 d-flex align-items-center">
+                            <strong>{capitalize(day)}:</strong>
+                          </div>
+                          <div className="col-sm-4">
+                            <TimePicker
+                              label="Start Time"
+                              value={timeSchedule.days[day].start}
+                              slotProps={{
+                                textField: { fullWidth: true, size: "small" },
+                              }}
+                              onChange={(value) =>
+                                handleDayTimeChange(day, "start", value)
+                              }
+                              renderInput={(params) => (
+                                <TextField fullWidth {...params} />
+                              )}
+                            />
+                          </div>
+                          <div className="col-sm-4">
+                            <TimePicker
+                              label="End Time"
+                              value={timeSchedule.days[day].end}
+                              slotProps={{
+                                textField: { fullWidth: true, size: "small" },
+                              }}
+                              onChange={(value) =>
+                                handleDayTimeChange(day, "end", value)
+                              }
+                              renderInput={(params) => (
+                                <TextField fullWidth {...params} />
+                              )}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                  <div className="row g-3 mb-2">
+                    <div className="col-sm-6">
+                      <TextField
+                        label="Special Instructions"
+                        placeholder="Enter here..."
+                        multiline
+                        rows={4}
+                        fullWidth
+                        value={specialInstructions}
+                        onChange={(e) => setSpecialInstructions(e.target.value)}
+                        variant="outlined"
+                      />
+                    </div>
+                    <div className="col-sm-6">
+                      <TextField
+                        label="Post Items Received"
+                        placeholder="Enter here..."
+                        multiline
+                        rows={4}
+                        fullWidth
+                        value={postItems}
+                        onChange={(e) => setPostItems(e.target.value)}
+                        variant="outlined"
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </LocalizationProvider>
-          </div>
-          <div className="popupFooter">
-            <button
-              className="btn btn-primary"
-              onClick={AddSchedule}
-              disabled={btnLoading}
-            >
-              {btnLoading ? <Spinner /> : "Submit"}
-            </button>
-            <button
-              className="btn btn-danger"
-              onClick={() => setAddClientPop(false)}
-            >
-              Cancel
-            </button>
+              </LocalizationProvider>
+            </div>
+            <div className="popupFooter">
+              <button
+                className="btn btn-primary"
+                onClick={handleSubmit}
+                disabled={btnLoading}
+              >
+                {btnLoading ? (
+                  <Spinner />
+                ) : editMode ? (
+                  "Update Schedule"
+                ) : (
+                  "Submit"
+                )}
+              </button>
+              <button
+                className="btn btn-danger"
+                onClick={() => {
+                  setAddClientPop(false);
+                  setEditMode(false);
+                }}
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         </div>
       </div>

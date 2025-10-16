@@ -675,6 +675,21 @@ const getTimeSheet = (startDate, endDate, userId) => {
     `${API_URL}api/time-sheet/getAll?startDate=${startDate}&endDate=${endDate}&userId=${userId}`
   );
 };
+const updateSchedule = (id, payload) => {
+  return axios.put(`${API_URL}api/schedule/update/${id}`, payload);
+};
+
+const updateScheduleSlots = (payload) => {
+  return axios.put(`${API_URL}api/schedule/updateSlots`, payload);
+};
+
+const deleteSchedule = (id) => {
+  return axios.delete(`${API_URL}api/schedule/delete/${id}`);
+};
+
+const getScheduleById = (id) => {
+  return axios.get(`${API_URL}api/schedule/${id}`);
+};
 
 const DataService = {
   Getfilterschedule,
@@ -869,6 +884,10 @@ const DataService = {
   getSiteVisitsFeedback,
   createSiteVisitFeedback,
   getTimeSheet,
+  updateSchedule,
+  updateScheduleSlots,
+  deleteSchedule,
+  getScheduleById,
 };
 
 export default DataService;
