@@ -3,8 +3,8 @@ import AuthService from "../services/auth.service";
 
 const API_URL =
   process.env.NODE_ENV != "production"
-    ? "https://officer-reports-backend-tdtn.onrender.com/"
-    : "https://officer-reports-backend-tdtn.onrender.com/";
+    ? "https://sbgbackend.ingenioushitech.site/"
+    : "https://sbgbackend.ingenioushitech.site/";
 
 axios.interceptors.request.use(function (config) {
   const token = AuthService.getCurrentUserTokken();
@@ -45,8 +45,12 @@ const addClient = (data) => {
   return axios.post(API_URL + "api/client/add", data);
 };
 
-const getClients = () => {
-  return axios.get(API_URL + "api/client/getAll");
+const getClients = (isTemp) => {
+  let url = `${API_URL}api/client/getAll`;
+  if (typeof isTemp === "boolean") {
+    url += `?isTemporary=${isTemp}`;
+  }
+  return axios.get(url);
 };
 
 const getSingleClient = (id) => {
@@ -108,8 +112,13 @@ const addSites = (data) => {
 const getLoaction = () => {
   return axios.get(API_URL + "api/site/getMaps?radius=50&location=mohali");
 };
-const getSites = () => {
-  return axios.get(API_URL + "api/site/getAll");
+
+const getSites = (isTemp) => {
+  let url = `${API_URL}api/site/getAll`;
+  if (typeof isTemp === "boolean") {
+    url += `?isTemporary=${isTemp}`;
+  }
+  return axios.get(url);
 };
 const getSitesById = (id) => {
   return axios.get(API_URL + "api/site/get/" + id);

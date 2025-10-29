@@ -85,10 +85,23 @@ const Sidebar = ({ isSidebarOpen }) => {
       submenu: [
         {
           title: "Clients",
-          link: "/clients-site",
+          link: "#",
+          submenu: [
+            { title: "All Clients", link: "/clients-site" },
+            { title: "Permanent Clients", link: "/clients-site?temp=false" },
+            { title: "Temporary Clients", link: "/clients-site?temp=true" },
+          ],
         },
 
-        { title: "Sites", link: "/sites" },
+        {
+          title: "Sites",
+          link: "#",
+          submenu: [
+            { title: "All Sites", link: "/sites" },
+            { title: "Permanent Sites", link: "/sites?temp=false" },
+            { title: "Temporary Sites", link: "/sites?temp=true" },
+          ],
+        },
         { title: "Site Visit Feedbacks", link: "/site-visit-feedbacks" },
       ],
     },

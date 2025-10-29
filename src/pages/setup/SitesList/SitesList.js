@@ -17,12 +17,15 @@ const SitesList = () => {
   const [removeSitePop, setRemoveSitePop] = useState(false);
   const [sites, setSites] = useState([]);
   const [siteToDelete, setSiteToDelete] = useState(null);
-  const [loading, setLoading] = useState(false);
   const [siteLength, setSiteLength] = useState("");
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [selectedSiteId, setSelectedSiteId] = useState(null);
   const [preLoader, setPreLoader] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const searchParams = new URLSearchParams(location.search);
+  const tempParam = searchParams.get("temp");
+  const isTemp =
+    tempParam === "true" ? true : tempParam === "false" ? false : null;
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
@@ -46,12 +49,14 @@ const SitesList = () => {
       setEditSitePopUp(true);
     }
   }, [location.search]);
-  const getAllClients = () => {
+  const getAllSites = () => {
     setPreLoader(true);
-    DataService.getSites()
+    const apiCall =
+      isTemp === null ? DataService.getSites() : DataService.getSites(isTemp);
+    apiCall
       .then((data) => {
         setSites(data?.data?.data);
-        setSiteLength(data.data.data.length);
+        setSiteLength(data?.data?.data?.length || 0);
         setPreLoader(false);
       })
       .catch((error) => {
@@ -59,8 +64,8 @@ const SitesList = () => {
       });
   };
   useEffect(() => {
-    getAllClients();
-  }, []);
+    getAllSites();
+  }, [isTemp]);
 
   const handleDeleteId = (item) => {
     setRemoveSitePop(true);
@@ -74,7 +79,7 @@ const SitesList = () => {
         .then(() => {
           toast.success("Site deleted successfully");
           setRemoveSitePop(false);
-          getAllClients();
+          getAllSites();
           setPreLoader(false);
         })
         .catch((error) => {
@@ -111,7 +116,14 @@ const SitesList = () => {
           {preLoader && <Loader />}
           <div className="main-sec-allpage">
             <div className="top-bar-sec-flex">
-              <h1>Sites</h1>
+              <h1>
+                {" "}
+                {isTemp === null
+                  ? "All Sites"
+                  : isTemp
+                  ? "Temporary Sites"
+                  : "Permanent Sites"}
+              </h1>
             </div>
           </div>
           <div className="inner-sec-middle-home">
@@ -144,7 +156,9 @@ const SitesList = () => {
                 <th className="site-col-tabel-1" scope="col">
                   Created At
                 </th>
-                <th className="site-col-tabel-2" scope="col">Actions</th>
+                <th className="site-col-tabel-2" scope="col">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody>

@@ -7,6 +7,10 @@ import {
   Autocomplete,
   TextField,
   Button,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
 } from "@mui/material";
 import moment from "moment-timezone";
 import "react-big-calendar/lib/css/react-big-calendar.css";
@@ -67,15 +71,16 @@ const ScheduleList = () => {
   const [showEditSlotModal, setShowEditSlotModal] = useState(false);
   const [deleteSchedulePop, setDeleteSchedulePop] = useState(false);
   const [btnLoading, setBtnLoading] = useState(false);
+  const [isTemporary, setIsTemporary] = useState(false);
 
   const handleChange = (event) => {
     setChecked(event.target.checked);
   };
 
-  const getAllSites = async () => {
+  const getAllSites = async (isTemp = false) => {
     setDataLoading(true);
     try {
-      const response = await DataService.getSites();
+      const response = await DataService.getSites(isTemp);
       if (response?.data?.data) {
         setSites(response.data.data);
         setDataLoading(false);
@@ -109,7 +114,7 @@ const ScheduleList = () => {
   };
 
   useEffect(() => {
-    getAllSites();
+    getAllSites(false);
     getAllOfficers();
   }, []);
 
@@ -346,6 +351,29 @@ const ScheduleList = () => {
               } filter-main-sec`}
             >
               <div className="row g-3">
+                <div className="col-md-2">
+                  <label className="form-label fw-bold">Filter by Type</label>
+                  <FormControl
+                    fullWidth
+                    size="small"
+                    sx={{ background: "#fff" }}
+                  >
+                    <Select
+                      value={isTemporary ? "Temporary" : "Permanent"}
+                      onChange={(e) => {
+                        const newValue = e.target.value === "Temporary";
+                        setIsTemporary(newValue);
+                        getAllSites(newValue);
+                      }}
+                      displayEmpty
+                      variant="outlined"
+                      size="small"
+                    >
+                      <MenuItem value="Permanent">Permanent</MenuItem>
+                      <MenuItem value="Temporary">Temporary</MenuItem>
+                    </Select>
+                  </FormControl>
+                </div>
                 <div className="col-md-3">
                   <label className="form-label fw-bold">Filter by Site</label>
                   <Autocomplete

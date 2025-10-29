@@ -238,7 +238,10 @@ const IncidentReportsListPopUp = ({ setDailyPopUp, selectedEdit }) => {
         <div className="inner-sec-popup daily-activity-pop-width ">
           <div className="top-bar-sec-pop-up top-bar-flex border-botton-daily-report">
             <h4> Report Details</h4>
-            <i className="fas fa-times" onClick={() => setDailyPopUp(false)}></i>
+            <i
+              className="fas fa-times"
+              onClick={() => setDailyPopUp(false)}
+            ></i>
           </div>
           <div className="main-sec-daily-report-pop">
             <div className="top-bar-flex border-botton-daily-report p-1">
@@ -339,43 +342,7 @@ const IncidentReportsListPopUp = ({ setDailyPopUp, selectedEdit }) => {
                   </table>
                 </div>
               </div>
-              <div className="main-panel-sec">
-                <div className="panel-heding border-bottom">
-                  <h4>APPROVAL, VISIBILITY, LAST MODIFIED (INTERNAL)</h4>
-                </div>
-                <div className="py-2">
-                  <table className="ms-5 ">
-                    <tbody>
-                      <tr className="table-row-pop ">
-                        <td className="remove-border rigth-align-sec">
-                          <b>Is Approved: </b>
-                        </td>
-                        <td className="remove-border">{data?.isApproved}</td>
-                      </tr>
-                      <tr className="table-row-pop">
-                        <td className="remove-border rigth-align-sec">
-                          <b>Visible to Client/Site:</b>
-                        </td>
-                        <td className="remove-border">
-                          {data?.visibleToClientSite}
-                        </td>
-                      </tr>
-                      <tr className="table-row-pop">
-                        <td className="remove-border rigth-align-sec">
-                          <b>Last Modified Date: </b>
-                        </td>
-                        <td className="remove-border"></td>
-                      </tr>
-                      <tr className="table-row-pop">
-                        <td className="remove-border rigth-align-sec">
-                          <b>Last Modified By: </b>
-                        </td>
-                        <td className="remove-border"> </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+
               <div className="main-panel-sec">
                 <div className="panel-heding border-bottom">
                   <h4>OVERVIEW</h4>

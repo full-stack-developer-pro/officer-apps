@@ -493,7 +493,6 @@ const IncidentReportsList = () => {
                   <th scope="col">Site</th>
                   <th scope="col">Incident Type</th>
                   <th scope="col">Other Type</th>
-                  <th scope="col">Approved</th>
                   <th className="last-col-incident" scope="col"></th>
                 </tr>
               </thead>
@@ -526,7 +525,6 @@ const IncidentReportsList = () => {
                             item?.typeDetails?.typeName}
                         </td>
                         <td> {item?.incidentOtherType}</td>
-                        <td> {item?.isApproved}</td>
                         <td>
                           <button
                             className="filter-button table-btn-margin"

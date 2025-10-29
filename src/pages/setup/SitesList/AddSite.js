@@ -41,7 +41,7 @@ const AddSite = ({ setAddSitePopUp }) => {
   const [truckCheckInEnabled, setTruckCheckInEnabled] = useState(true);
   const [visitorEnabled, setVisitorEnabled] = useState(true);
   const [tourStopEnabled, setTourStopEnabled] = useState(true);
-
+  const [isTemporary, setIsTemporary] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (event) => {
@@ -109,6 +109,7 @@ const AddSite = ({ setAddSitePopUp }) => {
       TLREmailEnabled: truckCheckInEnabled,
       TCREmailEnabled: temperatureLogEnabled,
       VCREmailEnabled: visitorEnabled,
+      isTemporary,
     };
     setLoading(true);
     DataService.addSites(data)
@@ -284,6 +285,25 @@ const AddSite = ({ setAddSitePopUp }) => {
                     <option value="1_day">1 Day</option>
                     <option value="1_week">1 Week</option>
                     <option value="1_month">1 Month</option>
+                  </select>
+                </div>
+              </div>
+              <div className="label_main">
+                <div className="left-side-label">
+                  <label>
+                    {" "}
+                    <span className="red-icon">*</span> Site Type:
+                  </label>
+                </div>
+                <div className="label_input-inner">
+                  <select
+                    value={isTemporary ? "Temporary" : "Permanent"}
+                    onChange={(e) =>
+                      setIsTemporary(e.target.value === "Temporary")
+                    }
+                  >
+                    <option value="Permanent">Permanent</option>
+                    <option value="Temporary">Temporary</option>
                   </select>
                 </div>
               </div>

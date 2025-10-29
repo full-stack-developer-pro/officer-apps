@@ -2,36 +2,46 @@ import React, { useState, useEffect, useRef } from "react";
 import Sidebar from "../sections/Sidebar";
 import TopBar from "../sections/TopBar";
 import LoadingBar from "react-top-loading-bar";
-import { TextField, Checkbox, FormControlLabel } from "@mui/material";
+import {
+  TextField,
+  Checkbox,
+  FormControlLabel,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+} from "@mui/material";
 import { toast } from "react-toastify";
 import DataService from "../services/data.service";
 import "../customCss/Clients.css";
 import NotFound from "../images/no-data-found.jpeg";
-import moment from "moment";
-import bootstrap from "bootstrap/dist/js/bootstrap.bundle.min";
 import Spinner from "../sections/Spinner";
 import { Modal } from "react-bootstrap";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const ClientSite = () => {
   const ref = useRef();
   const navigate = useNavigate();
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const tempParam = searchParams.get("temp");
+  const isTemp =
+    tempParam === "true" ? true : tempParam === "false" ? false : null;
   const userID = JSON.parse(localStorage.getItem("userId"));
   useEffect(() => {
     document.title = "Clients & Sites || Officer Apps";
     window.scrollTo(0, 0);
     getAllClients();
-  }, []);
+  }, [isTemp]);
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
         setIsSidebarOpen(false);
       }
     };
-
     window.addEventListener("resize", handleResize);
     handleResize();
-
     return () => window.removeEventListener("resize", handleResize);
   }, []);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -48,27 +58,34 @@ const ClientSite = () => {
   const [deleteClientPop, setDeleteClientPop] = useState(false);
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [isTemporary, setIsTemporary] = useState(false);
   const [emailIncident, setEmailIncident] = useState(false);
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
   const getAllClients = () => {
     ref.current.continuousStart();
-    DataService.getClients()
+    setAllSites([]);
+    setSelectedClient({});
+    const apiCall =
+      isTemp === null
+        ? DataService.getClients()
+        : DataService.getClients(isTemp);
+    apiCall
       .then((data) => {
-        setAllClients(data?.data?.data);
-        setFilterClients(data?.data?.data);
-        if (data?.data?.data?.length > 0) {
-          getSitesById(data?.data?.data?.[0]?._id);
-          setSelectedClient(data?.data?.data?.[0]);
-        }
-        ref.current.complete();
+        const clients = data?.data?.data || [];
+        setAllClients(clients);
+        setFilterClients(clients);
+        // if (clients.length > 0) {
+        //   getSitesById(clients[0]?._id);
+        //   setSelectedClient(clients[0]);
+        // }
       })
       .catch((error) => {
         toast.error("Failed to fetch Client Details");
         console.error("Failed to fetch client details", error);
-        ref.current.complete();
-      });
+      })
+      .finally(() => ref.current.complete());
   };
   const getSitesById = (id) => {
     if (id) {
@@ -112,16 +129,6 @@ const ClientSite = () => {
   const handleAddClient = (e) => {
     e.preventDefault();
     setBtnLoading(true);
-    // if (!companyName) {
-    //   toast.error("Company Name is required.");
-    //   setBtnLoading(false);
-    //   return;
-    // }
-    // if (!email) {
-    //   toast.error("Email is required.");
-    //   setBtnLoading(false);
-    //   return;
-    // }
     const data = {
       ...(userID && { adminId: userID }),
       ...(companyName && { companyName }),
@@ -129,6 +136,7 @@ const ClientSite = () => {
       ...(phoneNumber && { phoneNumber }),
       ...(emailIncident !== undefined && {
         emailIncidentsToUsers: !!emailIncident,
+        isTemporary,
       }),
     };
     setBtnLoading(true);
@@ -150,6 +158,7 @@ const ClientSite = () => {
     setCompanyName("");
     setEmail("");
     setPhoneNumber("");
+    setIsTemporary(false);
     setEmailIncident(false);
     setEditClient({});
   };
@@ -164,6 +173,7 @@ const ClientSite = () => {
       ...(phoneNumber && { phoneNumber }),
       ...(emailIncident !== undefined && {
         emailIncidentsToUsers: !!emailIncident,
+        isTemporary,
       }),
     };
 
@@ -213,7 +223,14 @@ const ClientSite = () => {
         <div className="innerRight">
           <TopBar title="Client & Site" toggleSidebar={toggleSidebar} />
           <div className="clientOuterSec my-4">
-            <h4 className="colorHeadFour">Client Listing</h4>
+            <h4 className="colorHeadFour">
+              {isTemp === null
+                ? "All Clients"
+                : isTemp
+                ? "Temporary Clients"
+                : "Permanent Clients"}
+            </h4>
+
             <div className="row my-3">
               <div className="col-sm-4">
                 <TextField
@@ -243,86 +260,103 @@ const ClientSite = () => {
             <div className="row my-3 mt-5 align-items-stretch">
               <div className="col-sm-8">
                 <div className="allClientsSec">
-                  <p className="filterText" onClick={handleSort}>
-                    Sort: {sortOrder === "asc" ? "A-Z" : "Z-A"}
-                  </p>
-                  {filterClients &&
-                    filterClients?.length > 0 &&
-                    filterClients?.map((item, i) => (
-                      <div
-                        className={`clientInner ${
-                          selectedClient?._id === item?._id ? "activated" : ""
-                        }`}
-                        key={i}
-                        onClick={() => {
-                          setSelectedClient(item);
-                          setAllSites([]);
-                          getSitesById(item?._id);
-                        }}
-                      >
-                        <div className="row">
-                          <div className="col-sm-2">
-                            <label className="tLabel">Actions</label>
-                            <div className="tIco">
-                              <i
-                                className="fas fa-trash-alt me-2"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  setEditClient(item);
-                                  setDeleteClientPop(true);
-                                }}
-                              />{" "}
-                              <i
-                                className="fas fa-pencil-alt"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  setEditClient(item);
-                                  setCompanyName(item?.companyName || "");
-                                  setEmail(item?.emailAddress || "");
-                                  setPhoneNumber(item?.phoneNumber || "");
-                                  setEmailIncident(
-                                    item?.emailIncidentsToUsers || false
-                                  );
-                                  setEditClientPop(true);
-                                }}
-                              />
+                  {filterClients?.length > 0 ? (
+                    <>
+                      {allSites?.length > 0 && (
+                        <p className="filterText" onClick={handleSort}>
+                          Sort: {sortOrder === "asc" ? "A-Z" : "Z-A"}
+                        </p>
+                      )}
+                      {filterClients &&
+                        filterClients?.length > 0 &&
+                        filterClients?.map((item, i) => (
+                          <div
+                            className={`clientInner ${
+                              selectedClient?._id === item?._id
+                                ? "activated"
+                                : ""
+                            }`}
+                            key={i}
+                            onClick={() => {
+                              setSelectedClient(item);
+                              setAllSites([]);
+                              getSitesById(item?._id);
+                            }}
+                          >
+                            <div className="row">
+                              <div className="col-sm-2">
+                                <label className="tLabel">Actions</label>
+                                <div className="tIco">
+                                  <i
+                                    className="fas fa-trash-alt me-2"
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      setEditClient(item);
+                                      setDeleteClientPop(true);
+                                    }}
+                                  />{" "}
+                                  <i
+                                    className="fas fa-pencil-alt"
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      setEditClient(item);
+                                      setCompanyName(item?.companyName || "");
+                                      setEmail(item?.emailAddress || "");
+                                      setPhoneNumber(item?.phoneNumber || "");
+                                      setEmailIncident(
+                                        item?.emailIncidentsToUsers || false
+                                      );
+                                      setEditClientPop(true);
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                              <div className="col-sm-2">
+                                <label className="tLabel">Client Name</label>
+                                <p className="tData">
+                                  {item?.companyName || "N/A"}
+                                </p>
+                              </div>
+                              <div className="col-sm-2">
+                                <label className="tLabel">Client Email</label>
+                                <p
+                                  className="tData"
+                                  style={{ wordBreak: "break-all" }}
+                                >
+                                  {item?.emailAddress || "N/A"}
+                                </p>
+                              </div>
+                              <div className="col-sm-2">
+                                <label className="tLabel">Client Phone</label>
+                                <p className="tData">
+                                  {item?.phoneNumber || "N/A"}
+                                </p>
+                              </div>
+                              <div className="col-sm-2">
+                                <label className="tLabel">No. of Sites</label>
+                                <p className="tData">{item?.siteCount}</p>
+                              </div>
+                              <div className="col-sm-2">
+                                <label className="tLabel">Client Users</label>
+                                <p className="tData">N/A API</p>
+                              </div>
                             </div>
+                            {selectedClient?._id === item?._id && (
+                              <i className="fas fa-caret-right" />
+                            )}
                           </div>
-                          <div className="col-sm-2">
-                            <label className="tLabel">Client Name</label>
-                            <p className="tData">
-                              {item?.companyName || "N/A"}
-                            </p>
-                          </div>
-                          <div className="col-sm-2">
-                            <label className="tLabel">Client Email</label>
-                            <p
-                              className="tData"
-                              style={{ wordBreak: "break-all" }}
-                            >
-                              {item?.emailAddress || "N/A"}
-                            </p>
-                          </div>
-                          <div className="col-sm-2">
-                            <label className="tLabel">Client Phone</label>
-                            <p className="tData">
-                              {item?.phoneNumber || "N/A"}
-                            </p>
-                          </div>
-                          <div className="col-sm-2">
-                            <label className="tLabel">No. of Sites</label>
-                            <p className="tData">{item?.siteCount}</p>
-                          </div>
-                          <div className="col-sm-2">
-                            <label className="tLabel">Client Users</label>
-                            <p className="tData">N/A API</p>
-                          </div>
-                        </div>
-                        {selectedClient?._id === item?._id && (
-                          <i className="fas fa-caret-right" />
-                        )}
-                      </div>
-                    ))}
+                        ))}
+                    </>
+                  ) : (
+                    <div className="text-center mt-4">
+                      <img
+                        src={NotFound}
+                        alt="noData"
+                        className="noData mb-2"
+                      />
+                      <p className="mb-3">No Clients Found.</p>
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="col-sm-4">
@@ -387,7 +421,7 @@ const ClientSite = () => {
                         alt="noData"
                         className="noData mb-2"
                       />
-                      <p className="m-0">No Sites Found.</p>
+                      <p className="mb-3">No Sites Found.</p>
                     </div>
                   )}
                 </div>
@@ -436,6 +470,23 @@ const ClientSite = () => {
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                 />
+              </div>
+              <div className="mb-3">
+                <FormControl fullWidth>
+                  <InputLabel id="client-type-label">Client Type</InputLabel>
+                  <Select
+                    labelId="client-type-label"
+                    size="small"
+                    value={isTemporary ? "Temporary" : "Permanent"}
+                    label="Client Type"
+                    onChange={(e) =>
+                      setIsTemporary(e.target.value === "Temporary")
+                    }
+                  >
+                    <MenuItem value="Permanent">Permanent</MenuItem>
+                    <MenuItem value="Temporary">Temporary</MenuItem>
+                  </Select>
+                </FormControl>
               </div>
               <div className="mb-0 ms-2">
                 <FormControlLabel
@@ -512,6 +563,23 @@ const ClientSite = () => {
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                 />
+              </div>
+              <div className="mb-3">
+                <FormControl fullWidth>
+                  <InputLabel id="client-type-label">Client Type</InputLabel>
+                  <Select
+                    labelId="client-type-label"
+                    size="small"
+                    value={isTemporary ? "Temporary" : "Permanent"}
+                    label="Client Type"
+                    onChange={(e) =>
+                      setIsTemporary(e.target.value === "Temporary")
+                    }
+                  >
+                    <MenuItem value="Permanent">Permanent</MenuItem>
+                    <MenuItem value="Temporary">Temporary</MenuItem>
+                  </Select>
+                </FormControl>
               </div>
               <div className="mb-0 ms-2">
                 <FormControlLabel
