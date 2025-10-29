@@ -166,7 +166,7 @@ const TourStopsList = () => {
                   <th scope="col">Site</th>
                   <th scope="col">Tour Stop</th>
                   <th scope="col">Officer</th>
-                  <th scope="col">Date</th>
+                  <th scope="col">Time & Date</th>
                   <th scope="col">Type</th>
                   <th scope="col">Distance (Ft.)</th>
                   <th scope="col">Accuracy</th>
@@ -197,7 +197,9 @@ const TourStopsList = () => {
                         </td>
                         <td>
                           {item?.createdAt
-                            ? moment(item.createdAt).format("DD/MM/YYYY")
+                            ? moment(item.createdAt).format(
+                                "hh:mm A, MMM DD YYYY"
+                              )
                             : "-"}
                         </td>
                         <td>{item?.tourStopId?.typeName || "-"}</td>
