@@ -77,21 +77,23 @@ const ScheduleList = () => {
     setChecked(event.target.checked);
   };
 
-  const getAllSites = async (isTemp = false) => {
+  const getAllSites = async (filters = {}) => {
     setDataLoading(true);
     try {
-      const response = await DataService.getSites(isTemp);
-      if (response?.data?.data) {
+      const filterParams =
+        typeof filters === "boolean" ? { isTemp: filters } : filters;
+      const response = await DataService.getSites(filterParams);
+      if (response?.data?.data?.length) {
         setSites(response.data.data);
-        setDataLoading(false);
       } else {
+        setSites([]);
         toast.warn("No Sites Found.");
-        setDataLoading(false);
       }
     } catch (error) {
       console.error("Error fetching sites:", error);
-      setDataLoading(false);
       toast.error("Failed to load sites. Please try again.");
+    } finally {
+      setDataLoading(false);
     }
   };
 

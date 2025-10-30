@@ -9,6 +9,7 @@ import Loader from "../../../common/Loader";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
 import { useLocation } from "react-router-dom";
+import { Switch } from "@mui/material";
 const SitesList = () => {
   const location = useLocation();
   const [addSitePopUp, setAddSitePopUp] = useState(false);
@@ -22,10 +23,17 @@ const SitesList = () => {
   const [selectedSiteId, setSelectedSiteId] = useState(null);
   const [preLoader, setPreLoader] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [updatingSiteId, setUpdatingSiteId] = useState(null);
   const searchParams = new URLSearchParams(location.search);
+
   const tempParam = searchParams.get("temp");
+  const activeParam = searchParams.get("active");
+
   const isTemp =
     tempParam === "true" ? true : tempParam === "false" ? false : null;
+  const isActive =
+    activeParam === "true" ? true : activeParam === "false" ? false : null;
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
@@ -51,18 +59,19 @@ const SitesList = () => {
   }, [location.search]);
   const getAllSites = () => {
     setPreLoader(true);
-    const apiCall =
-      isTemp === null ? DataService.getSites() : DataService.getSites(isTemp);
+    const filters = {};
+    if (typeof isTemp === "boolean") filters.isTemp = isTemp;
+    if (typeof isActive === "boolean") filters.isActive = isActive;
+    const apiCall = DataService.getSites(filters);
     apiCall
       .then((data) => {
         setSites(data?.data?.data);
         setSiteLength(data?.data?.data?.length || 0);
         setPreLoader(false);
       })
-      .catch((error) => {
-        setPreLoader(false);
-      });
+      .catch(() => setPreLoader(false));
   };
+
   useEffect(() => {
     getAllSites();
   }, [isTemp]);
@@ -102,6 +111,22 @@ const SitesList = () => {
     setSelectedSiteId(id);
     setEditSitePopUp(true);
   };
+  const handleStatusToggle = async (siteId, newStatus) => {
+    setUpdatingSiteId(siteId);
+    try {
+      await DataService.updateSitesById(siteId, { isActive: newStatus });
+      toast.success(
+        `Site ${newStatus ? "Activated" : "Deactivated"} Successfully`
+      );
+      getAllSites();
+    } catch (error) {
+      const resMessage =
+        error?.response?.data?.message || "Failed to update status";
+      toast.error(resMessage);
+    } finally {
+      setUpdatingSiteId(null);
+    }
+  };
 
   return (
     <>
@@ -117,11 +142,22 @@ const SitesList = () => {
           <div className="main-sec-allpage">
             <div className="top-bar-sec-flex">
               <h1>
-                {" "}
                 {isTemp === null
-                  ? "All Sites"
+                  ? isActive === true
+                    ? "Active Sites"
+                    : isActive === false
+                    ? "Inactive Sites"
+                    : "All Sites"
                   : isTemp
-                  ? "Temporary Sites"
+                  ? isActive === true
+                    ? "Active Temporary Sites"
+                    : isActive === false
+                    ? "Inactive Temporary Sites"
+                    : "Temporary Sites"
+                  : isActive === true
+                  ? "Active Permanent Sites"
+                  : isActive === false
+                  ? "Inactive Permanent Sites"
                   : "Permanent Sites"}
               </h1>
             </div>
@@ -155,6 +191,9 @@ const SitesList = () => {
                 </th>
                 <th className="site-col-tabel-1" scope="col">
                   Created At
+                </th>
+                <th className="site-col-tabel-1" scope="col">
+                  Status
                 </th>
                 <th className="site-col-tabel-2" scope="col">
                   Actions
@@ -255,6 +294,7 @@ const SitesList = () => {
                       <td>
                         {moment(item.createdAt).format("DD/MM/YYYY HH:mm")}
                       </td>
+
                       <td>
                         <button
                           className="filter-button site-btn-padding site-margin-btn"
@@ -275,6 +315,49 @@ const SitesList = () => {
                         >
                           Remove
                         </button>
+                      </td>
+                      <td>
+                        <div
+                          className="d-flex align-items-center"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          <Switch
+                            checked={item?.isActive}
+                            onChange={() =>
+                              handleStatusToggle(item?._id, !item?.isActive)
+                            }
+                            disabled={updatingSiteId === item?._id}
+                            size="small"
+                            sx={{
+                              "& .MuiSwitch-switchBase.Mui-checked": {
+                                color: "#2e7d32",
+                              },
+                              "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
+                                {
+                                  backgroundColor: "#2e7d32",
+                                },
+                              "& .MuiSwitch-track": {
+                                backgroundColor: "#d32f2f",
+                              },
+                              "& .MuiSwitch-thumb": {
+                                color: item?.isActive ? "#2e7d32" : "#d32f2f",
+                              },
+                              transform: "scale(1)",
+                              marginRight: "0px",
+                              marginLeft: "-4px",
+                            }}
+                          />
+                          <span
+                            style={{
+                              fontSize: "0.8rem",
+                              fontWeight: 500,
+                              color: item?.isActive ? "#2e7d32" : "#d32f2f",
+                              marginLeft: "2px",
+                            }}
+                          >
+                            {item?.isActive ? "Active" : "Inactive"}
+                          </span>
+                        </div>
                       </td>
                     </tr>
                   );

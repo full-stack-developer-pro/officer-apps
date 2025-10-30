@@ -32,6 +32,14 @@ const Sidebar = ({ isSidebarOpen }) => {
     );
   };
 
+  const isActiveLink = (item, currentUrl) => {
+    if (item.link && currentUrl.includes(item.link)) return true;
+    if (item.submenu && item.submenu.length > 0) {
+      return item.submenu.some((child) => isActiveLink(child, currentUrl));
+    }
+    return false;
+  };
+
   const menuItems = [
     {
       title: "Dashboard",
@@ -48,9 +56,7 @@ const Sidebar = ({ isSidebarOpen }) => {
           title: "Account",
           link: "#",
           submenu: [
-            // { title: "Payment Authorization", link: "#" },
             { title: "Company Info", link: "/setup/account/company-info" },
-            // { title: "Invoices", link: "#" },
           ],
         },
         {
@@ -68,14 +74,8 @@ const Sidebar = ({ isSidebarOpen }) => {
             { title: "Visitor ID Types", link: "/visitorid-type" },
           ],
         },
-
         { title: "Policy Manual", link: "/policy-manual" },
-        // { title: "Manage Roles", link: "#" },
-        // { title: "Mobile Bundle Order", link: "#" },
-        // { title: "Custom Website Order", link: "#" },
-        // { title: "Order Supplies", link: "#" },
         { title: "Call Center Reps", link: "/call-center-reps" },
-        // { title: "Manage Access", link: "#" },
       ],
     },
     {
@@ -88,18 +88,69 @@ const Sidebar = ({ isSidebarOpen }) => {
           link: "#",
           submenu: [
             { title: "All Clients", link: "/clients-site" },
-            { title: "Permanent Clients", link: "/clients-site?temp=false" },
-            { title: "Temporary Clients", link: "/clients-site?temp=true" },
+            {
+              title: "Active Clients",
+              link: "#",
+              submenu: [
+                {
+                  title: "Permanent Clients",
+                  link: "/clients-site?temp=false&active=true",
+                },
+                {
+                  title: "Temporary Clients",
+                  link: "/clients-site?temp=true&active=true",
+                },
+              ],
+            },
+            {
+              title: "Inactive Clients",
+              link: "#",
+              submenu: [
+                {
+                  title: "Permanent Clients",
+                  link: "/clients-site?temp=false&active=false",
+                },
+                {
+                  title: "Temporary Clients",
+                  link: "/clients-site?temp=true&active=false",
+                },
+              ],
+            },
           ],
         },
-
         {
           title: "Sites",
           link: "#",
           submenu: [
             { title: "All Sites", link: "/sites" },
-            { title: "Permanent Sites", link: "/sites?temp=false" },
-            { title: "Temporary Sites", link: "/sites?temp=true" },
+            {
+              title: "Active Sites",
+              link: "#",
+              submenu: [
+                {
+                  title: "Permanent Sites",
+                  link: "/sites?temp=false&active=true",
+                },
+                {
+                  title: "Temporary Sites",
+                  link: "/sites?temp=true&active=true",
+                },
+              ],
+            },
+            {
+              title: "Inactive Sites",
+              link: "#",
+              submenu: [
+                {
+                  title: "Permanent Sites",
+                  link: "/sites?temp=false&active=false",
+                },
+                {
+                  title: "Temporary Sites",
+                  link: "/sites?temp=true&active=false",
+                },
+              ],
+            },
           ],
         },
         { title: "Site Visit Feedbacks", link: "/site-visit-feedbacks" },
@@ -110,18 +161,9 @@ const Sidebar = ({ isSidebarOpen }) => {
       icon: OfficerIcon,
       link: "#",
       submenu: [
-        {
-          title: "Manage Officers",
-          link: "/officers/manage-officers",
-        },
-        {
-          title: "Vacation Request",
-          link: "/officers/vacation-request",
-        },
-        {
-          title: "Time Sheets",
-          link: "/officers/time-sheets",
-        },
+        { title: "Manage Officers", link: "/officers/manage-officers" },
+        { title: "Vacation Request", link: "/officers/vacation-request" },
+        { title: "Time Sheets", link: "/officers/time-sheets" },
       ],
     },
     {
@@ -170,15 +212,6 @@ const Sidebar = ({ isSidebarOpen }) => {
         { title: "Tour Stop Report", link: "/tour-stop-scans" },
       ],
     },
-    // {
-    //   title: "Messaging",
-    //   icon: MessageIcon,
-    //   link: "#",
-    //   submenu: [
-    //     { title: "Site", link: "#" },
-    //     { title: "Officer", link: "#" },
-    //   ],
-    // },
     {
       title: "Time & Attendance",
       icon: TimeIcon,
@@ -194,23 +227,15 @@ const Sidebar = ({ isSidebarOpen }) => {
         { title: "Payroll", link: "/payroll" },
       ],
     },
-    // {
-    //   title: "Lone Worker Check",
-    //   icon: LoneIcon,
-    //   link: "#",
-    //   submenu: [],
-    // },
     {
       title: "Help",
       icon: HelpIcon,
       link: "#",
       submenu: [
-        // { title: "Support Center", link: "#" },
         {
           title: "Contact Us",
           link: "https://www.securitybasegroup.com/contact-us/",
         },
-        // { title: "Schedule Help", link: "#" },
       ],
     },
   ];
@@ -231,14 +256,7 @@ const Sidebar = ({ isSidebarOpen }) => {
                 item?.submenu?.length > 0 && handleToggle(item?.title)
               }
               className={
-                openMenus.includes(item?.title) ||
-                url?.includes(item?.link) ||
-                item?.submenu?.some((sub) => url?.includes(sub?.link)) ||
-                item?.submenu?.some((sub) =>
-                  sub?.submenu?.some((subInner) =>
-                    url?.includes(subInner?.link)
-                  )
-                )
+                openMenus.includes(item?.title) || isActiveLink(item, url)
                   ? "active"
                   : ""
               }
@@ -253,14 +271,7 @@ const Sidebar = ({ isSidebarOpen }) => {
                     <i
                       className={`fas ${
                         openMenus.includes(item?.title) ||
-                        item?.submenu?.some((sub) =>
-                          url?.includes(sub?.link)
-                        ) ||
-                        item?.submenu?.some((sub) =>
-                          sub?.submenu?.some((subInner) =>
-                            url?.includes(subInner?.link)
-                          )
-                        )
+                        isActiveLink(item, url)
                           ? "fa-chevron-up"
                           : "fa-chevron-down"
                       }`}
@@ -268,16 +279,11 @@ const Sidebar = ({ isSidebarOpen }) => {
                   </span>
                 )}
               </Link>
+
               {item?.submenu?.length > 0 && (
                 <ul
                   className={`submenuSec ${
-                    openMenus.includes(item?.title) ||
-                    item?.submenu?.some((sub) => url?.includes(sub?.link)) ||
-                    item?.submenu?.some((sub) =>
-                      sub?.submenu?.some((subInner) =>
-                        url?.includes(subInner?.link)
-                      )
-                    )
+                    openMenus.includes(item?.title) || isActiveLink(item, url)
                       ? "open"
                       : ""
                   }`}
@@ -287,28 +293,24 @@ const Sidebar = ({ isSidebarOpen }) => {
                       key={subIndex}
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (sub?.submenu) handleInnerToggle(sub?.title);
+                        if (sub?.submenu?.length > 0)
+                          handleInnerToggle(sub?.title);
                       }}
                       className={
                         openInnerMenus.includes(sub?.title) ||
-                        url?.includes(sub?.link) ||
-                        sub?.submenu?.some((subInner) =>
-                          url?.includes(subInner?.link)
-                        )
+                        isActiveLink(sub, url)
                           ? "activeInner"
                           : ""
                       }
                     >
                       <Link to={sub?.link}>
                         {sub?.title}
-                        {sub?.submenu && (
+                        {sub?.submenu?.length > 0 && (
                           <span className="down_arrow">
                             <i
                               className={`fas ${
                                 openInnerMenus.includes(sub?.title) ||
-                                sub?.submenu?.some((subInner) =>
-                                  url?.includes(subInner?.link)
-                                )
+                                isActiveLink(sub, url)
                                   ? "fa-chevron-up"
                                   : "fa-chevron-down"
                               }`}
@@ -316,13 +318,12 @@ const Sidebar = ({ isSidebarOpen }) => {
                           </span>
                         )}
                       </Link>
-                      {sub?.submenu && (
+
+                      {sub?.submenu?.length > 0 && (
                         <ul
                           className={`innerSubmenuSec ${
                             openInnerMenus.includes(sub?.title) ||
-                            sub?.submenu?.some((subInner) =>
-                              url?.includes(subInner?.link)
-                            )
+                            isActiveLink(sub, url)
                               ? "open"
                               : ""
                           }`}
@@ -330,11 +331,57 @@ const Sidebar = ({ isSidebarOpen }) => {
                           {sub?.submenu?.map((inner, innerIndex) => (
                             <li
                               key={innerIndex}
-                              className={`${
-                                url?.includes(inner?.link) ? "bottomActive" : ""
-                              }`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (inner?.submenu?.length > 0)
+                                  handleInnerToggle(inner?.title);
+                              }}
+                              className={
+                                url?.includes(inner?.link) ||
+                                isActiveLink(inner, url)
+                                  ? "bottomActive"
+                                  : ""
+                              }
                             >
-                              <Link to={inner?.link}>{inner?.title}</Link>
+                              <Link to={inner?.link}>
+                                {inner?.title}
+                                {inner?.submenu?.length > 0 && (
+                                  <span className="down_arrow">
+                                    <i
+                                      className={`fas ${
+                                        openInnerMenus.includes(inner?.title) ||
+                                        isActiveLink(inner, url)
+                                          ? "fa-chevron-up"
+                                          : "fa-chevron-down"
+                                      }`}
+                                    />
+                                  </span>
+                                )}
+                              </Link>
+
+                              {inner?.submenu?.length > 0 && (
+                                <ul
+                                  className={`innerSubmenuSec ${
+                                    openInnerMenus.includes(inner?.title) ||
+                                    isActiveLink(inner, url)
+                                      ? "open"
+                                      : ""
+                                  }`}
+                                >
+                                  {inner?.submenu?.map((deep, deepIndex) => (
+                                    <li
+                                      key={deepIndex}
+                                      className={
+                                        url?.includes(deep?.link)
+                                          ? "bottomActive"
+                                          : ""
+                                      }
+                                    >
+                                      <Link to={deep?.link}>{deep?.title}</Link>
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
                             </li>
                           ))}
                         </ul>
@@ -345,11 +392,6 @@ const Sidebar = ({ isSidebarOpen }) => {
               )}
             </li>
           ))}
-          {/* <li className="last_menu">
-            <button className="btn btn-primary">
-              Switch to officer Portal
-            </button>
-          </li> */}
         </ul>
       </div>
     </div>

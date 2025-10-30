@@ -10,6 +10,7 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  Switch,
 } from "@mui/material";
 import { toast } from "react-toastify";
 import DataService from "../services/data.service";
@@ -25,8 +26,12 @@ const ClientSite = () => {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const tempParam = searchParams.get("temp");
+  const activeParam = searchParams.get("active");
   const isTemp =
     tempParam === "true" ? true : tempParam === "false" ? false : null;
+  const isActive =
+    activeParam === "true" ? true : activeParam === "false" ? false : null;
+
   const userID = JSON.parse(localStorage.getItem("userId"));
   useEffect(() => {
     document.title = "Clients & Sites || Officer Apps";
@@ -60,6 +65,8 @@ const ClientSite = () => {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [isTemporary, setIsTemporary] = useState(false);
   const [emailIncident, setEmailIncident] = useState(false);
+  const [updatingClientId, setUpdatingClientId] = useState(null);
+
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
@@ -67,19 +74,15 @@ const ClientSite = () => {
     ref.current.continuousStart();
     setAllSites([]);
     setSelectedClient({});
-    const apiCall =
-      isTemp === null
-        ? DataService.getClients()
-        : DataService.getClients(isTemp);
+    const filters = {};
+    if (typeof isTemp === "boolean") filters.isTemp = isTemp;
+    if (typeof isActive === "boolean") filters.isActive = isActive;
+    const apiCall = DataService.getClients(filters);
     apiCall
       .then((data) => {
         const clients = data?.data?.data || [];
         setAllClients(clients);
         setFilterClients(clients);
-        // if (clients.length > 0) {
-        //   getSitesById(clients[0]?._id);
-        //   setSelectedClient(clients[0]);
-        // }
       })
       .catch((error) => {
         toast.error("Failed to fetch Client Details");
@@ -87,6 +90,7 @@ const ClientSite = () => {
       })
       .finally(() => ref.current.complete());
   };
+
   const getSitesById = (id) => {
     if (id) {
       ref.current.continuousStart();
@@ -211,6 +215,23 @@ const ClientSite = () => {
       }
     );
   };
+  const handleStatusToggle = async (clientId, newStatus) => {
+    setUpdatingClientId(clientId);
+    try {
+      await DataService.updateClient(clientId, { isActive: newStatus });
+      toast.success(
+        `Client ${newStatus ? "Activated" : "Deactivated"} Successfully`
+      );
+      getAllClients();
+    } catch (error) {
+      const resMessage =
+        error?.response?.data?.message || "Failed to update status";
+      toast.error(resMessage);
+    } finally {
+      setUpdatingClientId(null);
+    }
+  };
+
   return (
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
@@ -225,9 +246,21 @@ const ClientSite = () => {
           <div className="clientOuterSec my-4">
             <h4 className="colorHeadFour">
               {isTemp === null
-                ? "All Clients"
+                ? isActive === true
+                  ? "Active Clients"
+                  : isActive === false
+                  ? "Inactive Clients"
+                  : "All Clients"
                 : isTemp
-                ? "Temporary Clients"
+                ? isActive === true
+                  ? "Active Temporary Clients"
+                  : isActive === false
+                  ? "Inactive Temporary Clients"
+                  : "Temporary Clients"
+                : isActive === true
+                ? "Active Permanent Clients"
+                : isActive === false
+                ? "Inactive Permanent Clients"
                 : "Permanent Clients"}
             </h4>
 
@@ -284,9 +317,9 @@ const ClientSite = () => {
                             }}
                           >
                             <div className="row">
-                              <div className="col-sm-2">
+                              <div className="col-sm-3">
                                 <label className="tLabel">Actions</label>
-                                <div className="tIco">
+                                <div className="tIco d-flex align-items-center gap-2">
                                   <i
                                     className="fas fa-trash-alt me-2"
                                     onClick={(event) => {
@@ -294,9 +327,9 @@ const ClientSite = () => {
                                       setEditClient(item);
                                       setDeleteClientPop(true);
                                     }}
-                                  />{" "}
+                                  />
                                   <i
-                                    className="fas fa-pencil-alt"
+                                    className="fas fa-pencil-alt me-2"
                                     onClick={(event) => {
                                       event.stopPropagation();
                                       setEditClient(item);
@@ -309,15 +342,64 @@ const ClientSite = () => {
                                       setEditClientPop(true);
                                     }}
                                   />
+                                  <div
+                                    className="d-flex align-items-center"
+                                    onClick={(event) => event.stopPropagation()}
+                                  >
+                                    <Switch
+                                      checked={item?.isActive}
+                                      onChange={() =>
+                                        handleStatusToggle(
+                                          item?._id,
+                                          !item?.isActive
+                                        )
+                                      }
+                                      disabled={updatingClientId === item?._id}
+                                      size="small"
+                                      sx={{
+                                        "& .MuiSwitch-switchBase.Mui-checked": {
+                                          color: "#2e7d32",
+                                        },
+                                        "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
+                                          {
+                                            backgroundColor: "#2e7d32",
+                                          },
+                                        "& .MuiSwitch-track": {
+                                          backgroundColor: "#d32f2f",
+                                        },
+                                        "& .MuiSwitch-thumb": {
+                                          color: item?.isActive
+                                            ? "#2e7d32"
+                                            : "#d32f2f",
+                                        },
+                                        transform: "scale(0.95)",
+                                        marginRight: "0px",
+                                        marginLeft: "-4px"
+                                      }}
+                                    />
+                                    <span
+                                      style={{
+                                        fontSize: "0.8rem",
+                                        fontWeight: 500,
+                                        color: item?.isActive
+                                          ? "#2e7d32"
+                                          : "#d32f2f",
+                                        marginLeft: "2px",
+                                      }}
+                                    >
+                                      {item?.isActive ? "Active" : "Inactive"}
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
+
                               <div className="col-sm-2">
                                 <label className="tLabel">Client Name</label>
                                 <p className="tData">
                                   {item?.companyName || "N/A"}
                                 </p>
                               </div>
-                              <div className="col-sm-2">
+                              <div className="col-sm-3">
                                 <label className="tLabel">Client Email</label>
                                 <p
                                   className="tData"
@@ -335,10 +417,6 @@ const ClientSite = () => {
                               <div className="col-sm-2">
                                 <label className="tLabel">No. of Sites</label>
                                 <p className="tData">{item?.siteCount}</p>
-                              </div>
-                              <div className="col-sm-2">
-                                <label className="tLabel">Client Users</label>
-                                <p className="tData">N/A API</p>
                               </div>
                             </div>
                             {selectedClient?._id === item?._id && (

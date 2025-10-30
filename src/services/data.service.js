@@ -45,13 +45,21 @@ const addClient = (data) => {
   return axios.post(API_URL + "api/client/add", data);
 };
 
-const getClients = (isTemp) => {
+const getClients = (filters = {}) => {
   let url = `${API_URL}api/client/getAll`;
-  if (typeof isTemp === "boolean") {
-    url += `?isTemporary=${isTemp}`;
+  const params = [];
+  if (typeof filters.isTemp === "boolean") {
+    params.push(`isTemporary=${filters.isTemp}`);
+  }
+  if (typeof filters.isActive === "boolean") {
+    params.push(`isActive=${filters.isActive}`);
+  }
+  if (params.length > 0) {
+    url += `?${params.join("&")}`;
   }
   return axios.get(url);
 };
+
 
 const getSingleClient = (id) => {
   return axios.get(API_URL + "api/client/get/" + id);
@@ -113,13 +121,26 @@ const getLoaction = () => {
   return axios.get(API_URL + "api/site/getMaps?radius=50&location=mohali");
 };
 
-const getSites = (isTemp) => {
+const getSites = (filters = {}) => {
   let url = `${API_URL}api/site/getAll`;
-  if (typeof isTemp === "boolean") {
-    url += `?isTemporary=${isTemp}`;
+
+  const params = [];
+
+  if (typeof filters.isTemp === "boolean") {
+    params.push(`isTemporary=${filters.isTemp}`);
   }
+
+  if (typeof filters.isActive === "boolean") {
+    params.push(`isActive=${filters.isActive}`);
+  }
+
+  if (params.length > 0) {
+    url += `?${params.join("&")}`;
+  }
+
   return axios.get(url);
 };
+
 const getSitesById = (id) => {
   return axios.get(API_URL + "api/site/get/" + id);
 };
