@@ -19,6 +19,7 @@ import NotFound from "../images/no-data-found.jpeg";
 import Spinner from "../sections/Spinner";
 import { Modal } from "react-bootstrap";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import * as XLSX from "xlsx";
 
 const ClientSite = () => {
   const ref = useRef();
@@ -66,10 +67,38 @@ const ClientSite = () => {
   const [isTemporary, setIsTemporary] = useState(false);
   const [emailIncident, setEmailIncident] = useState(false);
   const [updatingClientId, setUpdatingClientId] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
+  const exportClientsToExcel = () => {
+    if (!filterClients || filterClients.length === 0) {
+      toast.error("No Data Available to Print");
+      return;
+    }
+
+    setLoading(true);
+    setTimeout(() => {
+      const formattedData = filterClients.map((item, index) => ({
+        "S. No.": index + 1,
+        "Client Name": item?.companyName || "-",
+        "Client Email": item?.emailAddress || "-",
+        "Client Phone": item?.phoneNumber || "-",
+        "No. of Sites": item?.siteCount || 0,
+        "Email Incidents Enabled": item?.emailIncidentsToUsers ? "Y" : "N",
+        Status: item?.isActive ? "Active" : "Inactive",
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(formattedData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Clients");
+      XLSX.writeFile(workbook, "All_Clients.xlsx");
+
+      setLoading(false);
+    }, 1500);
+  };
+
   const getAllClients = () => {
     ref.current.continuousStart();
     setAllSites([]);
@@ -288,6 +317,14 @@ const ClientSite = () => {
                   <i className="fas me-2 fa-map-marker-alt" />
                   All Sites
                 </Link>
+                <button
+                  className="btn btn-primary ms-3"
+                  onClick={exportClientsToExcel}
+                  disabled={loading}
+                >
+                  {loading ? "Please wait" : "Download Sheet"}{" "}
+                  <i className="far fa-file-excel ms-2" />
+                </button>
               </div>
             </div>
             <div className="row my-3 mt-5 align-items-stretch">
@@ -374,7 +411,7 @@ const ClientSite = () => {
                                         },
                                         transform: "scale(0.95)",
                                         marginRight: "0px",
-                                        marginLeft: "-4px"
+                                        marginLeft: "-4px",
                                       }}
                                     />
                                     <span

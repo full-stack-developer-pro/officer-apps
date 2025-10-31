@@ -136,6 +136,26 @@
 .innerSubmenuSec.open li.bottomActive a {
   color: #084e8a;
 }
+.innerSubmenuSecDeep {
+  height: 0px;
+  overflow: hidden;
+  transition: height 3s ease;
+}
+.innerSubmenuSecDeep.open {
+  height: fit-content;
+  margin-top: 15px;
+}
+.innerSubmenuSecDeep {
+  list-style: none;
+  padding-left: 20px;
+}
+.innerSubmenuSecDeep li a {
+  font-size: 14px;
+  color: #605f5d !important;
+}
+.innerSubmenuSecDeep.open li.bottomActiveDeep a {
+  color: #084e8a !important;
+}
 .main_menu li.active a span.title {
   color: #084e8a;
 }
@@ -299,5 +319,5 @@ span.runningTime {
 }
 .table thead th {
   font-size: 15px;
-  padding: .5rem .5rem;
+  padding: 0.5rem 0.5rem;
 }

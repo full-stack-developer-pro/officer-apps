@@ -1,13 +1,11 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import Logo from "../images/sbg_logo.webp";
 import DashboardIcon from "../images/dashboard-icon.svg";
 import SetupIcon from "../images/setup.svg";
 import ClientIcon from "../images/client.svg";
 import OfficerIcon from "../images/officers.svg";
 import ReportIcon from "../images/reports.svg";
-import MessageIcon from "../images/messagin.svg";
 import TimeIcon from "../images/time.svg";
-import LoneIcon from "../images/lone.svg";
 import HelpIcon from "../images/help.svg";
 import { Link } from "react-router-dom";
 
@@ -361,7 +359,7 @@ const Sidebar = ({ isSidebarOpen }) => {
 
                               {inner?.submenu?.length > 0 && (
                                 <ul
-                                  className={`innerSubmenuSec ${
+                                  className={`innerSubmenuSecDeep ${
                                     openInnerMenus.includes(inner?.title) ||
                                     isActiveLink(inner, url)
                                       ? "open"
@@ -373,7 +371,7 @@ const Sidebar = ({ isSidebarOpen }) => {
                                       key={deepIndex}
                                       className={
                                         url?.includes(deep?.link)
-                                          ? "bottomActive"
+                                          ? "bottomActiveDeep"
                                           : ""
                                       }
                                     >

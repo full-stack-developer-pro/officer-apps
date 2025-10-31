@@ -10,6 +10,8 @@ import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
 import { useLocation } from "react-router-dom";
 import { Switch } from "@mui/material";
+import * as XLSX from "xlsx";
+
 const SitesList = () => {
   const location = useLocation();
   const [addSitePopUp, setAddSitePopUp] = useState(false);
@@ -24,6 +26,7 @@ const SitesList = () => {
   const [preLoader, setPreLoader] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [updatingSiteId, setUpdatingSiteId] = useState(null);
+  const [loading, setLoading] = useState(false);
   const searchParams = new URLSearchParams(location.search);
 
   const tempParam = searchParams.get("temp");
@@ -57,6 +60,65 @@ const SitesList = () => {
       setEditSitePopUp(true);
     }
   }, [location.search]);
+  const exportSitesToExcel = () => {
+    if (!sites || sites.length === 0) {
+      toast.error("No Data Available to Print");
+      return;
+    }
+
+    setLoading(true);
+    setTimeout(() => {
+      const formattedData = sites.map((item, index) => {
+        const reportLabels = {
+          IREmailEnabled: "Incident Report",
+          DAREmailEnabled: "Daily Activity Report",
+          FIREmailEnabled: "Field Inspection Report",
+          MREmailEnabled: "Maintenance Report",
+          TSREmailEnabled: "Tour Stop Report",
+          PVREmailEnabled: "Parking Violation Report",
+          TLREmailEnabled: "Truck Log Report",
+          TCREmailEnabled: "Temperature Check-In Report",
+          VCREmailEnabled: "Vehicle Check-In Report",
+        };
+
+        const enabledReports =
+          Object.entries(reportLabels)
+            .filter(([key]) => item[key])
+            .map(([_, label]) => label)
+            .join(", ") || "None";
+
+        const fullAddress = [
+          item?.address1,
+          item?.city,
+          item?.state,
+          item?.postalCode,
+        ]
+          .filter(Boolean)
+          .join(", ");
+
+        return {
+          "S. No.": index + 1,
+          "Client Name": item?.clientId?.companyName || "-",
+          "Site Name": item?.siteName || "-",
+          Address: fullAddress || "-",
+          "Enabled Reports": enabledReports,
+          "Visited Status": item?.siteVisited ? "Visited" : "Not Visited",
+          "Created Date": item?.createdAt
+            ? moment(item.createdAt).format("DD/MM/YYYY HH:mm")
+            : "-",
+          Status: item?.isActive ? "Active" : "Inactive",
+        };
+      });
+
+      const worksheet = XLSX.utils.json_to_sheet(formattedData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Sites");
+      XLSX.writeFile(workbook, "All_Sites.xlsx");
+
+      setLoading(false);
+    }, 1500);
+  };
+
   const getAllSites = () => {
     setPreLoader(true);
     const filters = {};
@@ -168,6 +230,14 @@ const SitesList = () => {
               onClick={() => setAddSitePopUp(true)}
             >
               <i className="fas fa-plus-circle client-add-icon"></i> Add Site
+            </button>
+            <button
+              className="filter-button"
+              onClick={exportSitesToExcel}
+              disabled={loading}
+            >
+              {loading ? "Please wait" : "Download Sheet"}{" "}
+              <i className="far fa-file-excel ms-1" />
             </button>
             <span style={{ marginLeft: "10px" }}>
               Record Count: {siteLength}
