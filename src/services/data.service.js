@@ -720,6 +720,9 @@ const deleteSchedule = (id) => {
 const getScheduleById = (id) => {
   return axios.get(`${API_URL}api/schedule/${id}`);
 };
+const getStatistics = () => {
+  return axios.get(API_URL + "api/admin/get-statistics");
+};
 
 const DataService = {
   Getfilterschedule,
@@ -918,6 +921,7 @@ const DataService = {
   updateScheduleSlots,
   deleteSchedule,
   getScheduleById,
+  getStatistics
 };
 
 export default DataService;

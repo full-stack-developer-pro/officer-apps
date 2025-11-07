@@ -321,3 +321,28 @@ span.runningTime {
   font-size: 15px;
   padding: 0.5rem 0.5rem;
 }
+.officerCard{
+  background: #fff;
+}
+.officerCardList{
+  max-height: 360px;
+  overflow-y: scroll;
+  padding-right: 15px;
+}
+.officerCardList::-webkit-scrollbar {
+  width: 5px;
+}
+
+.officerCardList::-webkit-scrollbar-track {
+  box-shadow: inset 0 0 5px grey;
+  border-radius: 5px;
+}
+
+.officerCardList::-webkit-scrollbar-thumb {
+  background: #e906024b;
+  border-radius: 5px;
+}
+
+.officerCardList::-webkit-scrollbar-thumb:hover {
+  background: #b30000;
+}
