@@ -60,7 +60,6 @@ const getClients = (filters = {}) => {
   return axios.get(url);
 };
 
-
 const getSingleClient = (id) => {
   return axios.get(API_URL + "api/client/get/" + id);
 };
@@ -192,9 +191,14 @@ const downloadPdfCheckIn = (id) => {
 const downloadPdfTourStop = (id) => {
   return axios.post(API_URL + "api/siteTourStop/download-pdf/" + id);
 };
-const getOfficers = () => {
-  return axios.get(API_URL + "api/officer/getAll?role=officer");
+const getOfficers = (filters = {}) => {
+  let url = `${API_URL}api/officer/getAll?role=officer`;
+  if (filters.hasOwnProperty("isActive")) {
+    url += `&isActive=${filters.isActive}`;
+  }
+  return axios.get(url);
 };
+
 const getCcrs = (adminId) => {
   return axios.get(API_URL + "api/officer/getCCR/" + adminId + "?role=CCR");
 };
@@ -723,6 +727,12 @@ const getScheduleById = (id) => {
 const getStatistics = () => {
   return axios.get(API_URL + "api/admin/get-statistics");
 };
+const deleteOfficer = (id) => {
+  return axios.delete(API_URL + "api/officer/delete/" + id);
+};
+const fireOfficer = (data) => {
+  return axios.post(API_URL + "api/officer/fire", data);
+};
 
 const DataService = {
   Getfilterschedule,
@@ -921,7 +931,9 @@ const DataService = {
   updateScheduleSlots,
   deleteSchedule,
   getScheduleById,
-  getStatistics
+  getStatistics,
+  deleteOfficer,
+  fireOfficer,
 };
 
 export default DataService;

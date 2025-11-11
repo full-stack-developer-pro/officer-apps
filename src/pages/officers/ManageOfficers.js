@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import LoadingBar from "react-top-loading-bar";
 import TopBar from "../../sections/TopBar";
 import Sidebar from "../../sections/Sidebar";
@@ -8,19 +8,54 @@ import { toast } from "react-toastify";
 import { Modal } from "react-bootstrap";
 import NotFound from "../../images/no-data-found.jpeg";
 import Spinner from "../../sections/Spinner";
-import { TextField } from "@mui/material";
-import { Link } from "react-router-dom";
+import {
+  Checkbox,
+  FormControlLabel,
+  FormGroup,
+  Switch,
+  TextField,
+} from "@mui/material";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import moment from "moment";
 import * as XLSX from "xlsx";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
+import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
+
+const reasonsList = [
+  "No Show/No Call",
+  "Tardiness",
+  "Intoxicated on Duty",
+  "Insubordination",
+  "Asleep on Duty",
+  "Poor Job Performance",
+  "Unprofessional Conduct",
+  "Use of Client Phone",
+  "Refused Assignment",
+  "Failure to Obey Orders",
+  "Abandoned Post",
+  "Abusive and/or Threatening",
+  "Language and/or Behavior",
+  "Calling Off In Violation of Policy",
+  "Sexual Harassment",
+  "Client Conflict",
+  "Uniform Violation",
+  "Other (Describe in Comment Section)",
+];
 
 const ManageOfficers = () => {
   const ref = useRef();
+  const templateCacheRef = useRef(new Map());
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const [searchParams] = useSearchParams();
+  const isActive = searchParams.get("active") === "true";
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [allOfficers, setAllOfficers] = useState([]);
+  const [filterOfficers, setFilterOfficers] = useState([]);
   const [selectedOfficer, setSelectedOfficer] = useState({});
   const [deleteOfficerPop, setDeleteOfficerPop] = useState(false);
   const [passOfficerPop, setPassOfficerPop] = useState(false);
@@ -29,24 +64,30 @@ const ManageOfficers = () => {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confPassword, setConfPassword] = useState("");
+  const [fireOfficerPop, setFireOfficerPop] = useState(false);
+  const [hireDate, setHireDate] = useState(null);
+  const [disciplinaryDate, setDisciplinaryDate] = useState(null);
+  const [selectedReasons, setSelectedReasons] = useState([]);
+  const [comments, setComments] = useState("");
+  const [updatingOfficerId, setUpdatingOfficerId] = useState("");
 
   useEffect(() => {
     document.title = "Manage Officers || Officer Apps";
     window.scrollTo(0, 0);
     getAllOfficers();
-  }, []);
+  }, [search]);
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
         setIsSidebarOpen(false);
       }
     };
-
     window.addEventListener("resize", handleResize);
     handleResize();
-
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
   const exportToExcel = () => {
     if (!allOfficers || allOfficers.length === 0) {
       toast.error("No Data Available to Print");
@@ -76,12 +117,14 @@ const ManageOfficers = () => {
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
+
   const getAllOfficers = () => {
     ref.current.continuousStart();
     setLoading(true);
-    DataService.getOfficers()
+    DataService.getOfficers({ isActive })
       .then((data) => {
         setAllOfficers(data?.data?.data);
+        setFilterOfficers(data?.data?.data);
         ref.current.complete();
         setLoading(false);
       })
@@ -92,15 +135,21 @@ const ManageOfficers = () => {
         setLoading(false);
       });
   };
+
   const resetFields = () => {
     setSelectedOfficer({});
     setOldPassword("");
     setNewPassword("");
     setConfPassword("");
+    setHireDate(null);
+    setDisciplinaryDate(null);
+    setSelectedReasons([]);
+    setComments("");
   };
+
   const handleDeleteOfficer = () => {
     setBtnLoading(true);
-    DataService.deleteClientUser(selectedOfficer._id).then(
+    DataService.deleteOfficer(selectedOfficer._id).then(
       () => {
         toast.success(`Officer Deleted Successfully`);
         resetFields();
@@ -116,6 +165,46 @@ const ManageOfficers = () => {
         });
       }
     );
+  };
+
+  const handleFireOfficer = async () => {
+    try {
+      if (!hireDate) {
+        toast.warning("Please select the Hire Date");
+        return;
+      }
+
+      if (!disciplinaryDate) {
+        toast.warning("Please select the Disciplinary Action Date");
+        return;
+      }
+
+      if (disciplinaryDate < hireDate) {
+        toast.warning("Disciplinary Date cannot be earlier than Hire Date");
+        return;
+      }
+      setBtnLoading(true);
+      const payload = {
+        userId: selectedOfficer?._id,
+        hireDate: hireDate ? hireDate.toISOString() : "",
+        actionDate: disciplinaryDate ? disciplinaryDate.toISOString() : "",
+        reasonsForAction: selectedReasons,
+        comments,
+      };
+      await DataService.fireOfficer(payload);
+      toast.success("Officer disciplinary action recorded successfully!");
+      setFireOfficerPop(false);
+      resetFields();
+      getAllOfficers();
+    } catch (error) {
+      console.error("Fire Officer Error:", error);
+      const resMessage =
+        error?.response?.data?.message ||
+        "Failed to record disciplinary action";
+      toast.error(resMessage);
+    } finally {
+      setBtnLoading(false);
+    }
   };
 
   const handleChangePassword = (e) => {
@@ -145,7 +234,6 @@ const ManageOfficers = () => {
     }
   };
 
-  // 1️⃣  Pass the officer’s full name in
   const prefillUserDetails = async (pdfBytes, officerName = "") => {
     const pdfDoc = await PDFDocument.load(pdfBytes);
     pdfDoc.registerFontkit(fontkit);
@@ -185,7 +273,6 @@ const ManageOfficers = () => {
     return await pdfDoc.save();
   };
 
-  // 2️⃣  Accept an explicit sign date (fallback = today)
   const addSignatureToDocument = async (pdfBytes, signatureBytes, signDate) => {
     const pdfDoc = await PDFDocument.load(pdfBytes);
     const signatureImage = await pdfDoc.embedPng(signatureBytes);
@@ -221,6 +308,7 @@ const ManageOfficers = () => {
 
     return await pdfDoc.save();
   };
+
   const dataURLToUint8Array = (dataURL) => {
     const base64 = dataURL.split(",")[1];
     const binary = atob(base64);
@@ -228,8 +316,6 @@ const ManageOfficers = () => {
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     return bytes;
   };
-  // Cache filled templates so repeat clicks are instant
-  const templateCacheRef = useRef(new Map());
 
   const handleGenerateOfficerPdf = async (officer) => {
     try {
@@ -237,8 +323,6 @@ const ManageOfficers = () => {
         officer;
       if (!officerSign)
         return toast.error("No stored signature for this officer.");
-
-      // A.  Get (or build & cache) the officer‑specific template
       let prefilledBytes = templateCacheRef.current.get(_id);
       if (!prefilledBytes) {
         const blankResp = await fetch("/sign-document.pdf");
@@ -251,16 +335,12 @@ const ManageOfficers = () => {
         );
         templateCacheRef.current.set(_id, prefilledBytes);
       }
-
-      // B.  Re‑apply the stored signature + stored sign date
       const signatureBytes = dataURLToUint8Array(officerSign);
       const signedPdfBytes = await addSignatureToDocument(
         prefilledBytes,
         signatureBytes,
-        officerSignDate // may be undefined, addSignatureToDocument handles it
+        officerSignDate
       );
-
-      // C.  Show the result
       const url = URL.createObjectURL(
         new Blob([signedPdfBytes], { type: "application/pdf" })
       );
@@ -269,6 +349,30 @@ const ManageOfficers = () => {
       console.error(err);
       toast.error(`Could not generate PDF: ${err.message || err}`);
     }
+  };
+  const filterData = (e) => {
+    const searchTerm = e?.toLowerCase().trim();
+    if (!searchTerm) {
+      setFilterOfficers(allOfficers);
+      return;
+    }
+    const results = allOfficers?.filter(
+      (officer) =>
+        officer?.firstName?.toLowerCase().includes(searchTerm) ||
+        officer?.lastName?.toLowerCase().includes(searchTerm)
+    );
+    setFilterOfficers(results);
+  };
+
+  const handleStatusToggle = (id, isActive) => {
+    setUpdatingOfficerId(id);
+    DataService.updateOfficerById(id, { isActive })
+      .then(() => {
+        toast.success("Officer status updated successfully");
+        getAllOfficers();
+      })
+      .catch(() => toast.error("Failed to update status"))
+      .finally(() => setUpdatingOfficerId(null));
   };
 
   return (
@@ -289,7 +393,22 @@ const ManageOfficers = () => {
           <div className="officersSec">
             <div className="row align-items-center mb-3">
               <div className="col-sm-6 col-6">
-                <h3 className="colorHeadThree mb-0">Officers</h3>
+                <h3 className="colorHeadThree mb-0">
+                  {isActive ? "Active Officers" : "Inactive Officers"}
+                </h3>
+                <div className="row mt-3">
+                  <div className="col-sm-6">
+                    <TextField
+                      label="Search officer by name"
+                      variant="outlined"
+                      fullWidth
+                      size="small"
+                      sx={{ background: "#fff" }}
+                      type="search"
+                      onChange={(e) => filterData(e.target.value)}
+                    />
+                  </div>
+                </div>
               </div>
               <div className="col-sm-6 col-6 text-right">
                 <Link
@@ -308,7 +427,7 @@ const ManageOfficers = () => {
                 </button>
               </div>
             </div>
-            {allOfficers?.length > 0 ? (
+            {filterOfficers?.length > 0 ? (
               <div className="tableScroller">
                 <table className="table table-striped">
                   <thead style={{ whiteSpace: "nowrap" }}>
@@ -323,75 +442,119 @@ const ManageOfficers = () => {
                     </tr>
                   </thead>
                   <tbody style={{ whiteSpace: "nowrap" }}>
-                    {allOfficers &&
-                      allOfficers?.length > 0 &&
-                      allOfficers?.map((item, i) => (
-                        <>
-                          <tr key={i}>
-                            <td>
-                              <div className="tIco">
-                                <i
-                                  className="fas fa-pencil-alt me-2"
-                                  onClick={() =>
-                                    navigate(
-                                      `/officers/manage-officers/update-officer/${item?._id}`
-                                    )
-                                  }
-                                />{" "}
-                                <i
-                                  className="fas fa-trash-alt me-2"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    setSelectedOfficer(item);
-                                    setDeleteOfficerPop(true);
-                                  }}
-                                />{" "}
-                                <i
-                                  className="fas fa-key"
-                                  onClick={(event) => {
-                                    event.stopPropagation();
-                                    setSelectedOfficer(item);
-                                    setPassOfficerPop(true);
-                                  }}
-                                />
-                              </div>
-                            </td>
-                            <td>
-                              <p className="tData">{item?.userName}</p>
-                            </td>
-                            <td>
-                              <p className="tData">
-                                {item?.firstName} {item?.lastName}
-                              </p>
-                            </td>
-                            <td>
-                              <p className="tData">{item?.emailAddress}</p>
-                            </td>
-                            <td>
-                              <p className="tData">{item?.phoneNumber}</p>
-                            </td>
-                            <td>
-                              <p className="tData">
-                                {item?.isSupervisor ? "Y" : "N"}
-                              </p>
-                            </td>
-                            <td style={{ width: "150px" }}>
-                              {item?.isHandbookSigned ? (
-                                <button
-                                  className="btn btn-primary w-100"
-                                  onClick={() => handleGenerateOfficerPdf(item)}
-                                  disabled={loading}
-                                >
-                                  View Signed Handbook
-                                </button>
-                              ) : (
-                                <button className="btn btn-danger w-100">
-                                  Handbook Not Available
-                                </button>
-                              )}
-                            </td>
-                          </tr>
-                        </>
+                    {filterOfficers &&
+                      filterOfficers?.length > 0 &&
+                      filterOfficers?.map((item, i) => (
+                        <tr key={i}>
+                          <td>
+                            <div className="tIco">
+                              <i
+                                className="fas fa-pencil-alt me-3"
+                                title="Edit Officer"
+                                onClick={() =>
+                                  navigate(
+                                    `/officers/manage-officers/update-officer/${item?._id}`
+                                  )
+                                }
+                              />{" "}
+                              <i
+                                className="fas fa-trash-alt me-3"
+                                title="Delete Officer"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  setSelectedOfficer(item);
+                                  setDeleteOfficerPop(true);
+                                }}
+                              />{" "}
+                              <i
+                                className="fas fa-key me-3"
+                                title="Change Password"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  setSelectedOfficer(item);
+                                  setPassOfficerPop(true);
+                                }}
+                              />
+                              <i
+                                className="fas fa-user-alt-slash me-3"
+                                title="Fire Officer"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  setSelectedOfficer(item);
+                                  setHireDate(
+                                    item?.hireDate ? dayjs(item.hireDate) : null
+                                  );
+                                  setFireOfficerPop(true);
+                                }}
+                              />
+                              <Switch
+                                checked={item?.isActive}
+                                onChange={(e) =>
+                                  handleStatusToggle(
+                                    item?._id,
+                                    e.target.checked
+                                  )
+                                }
+                                disabled={updatingOfficerId === item?._id}
+                                size="small"
+                                sx={{
+                                  "& .MuiSwitch-switchBase.Mui-checked": {
+                                    color: "#2e7d32",
+                                  },
+                                  "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
+                                    {
+                                      backgroundColor: "#2e7d32",
+                                    },
+                                  "& .MuiSwitch-track": {
+                                    backgroundColor: "#d32f2f",
+                                  },
+                                  "& .MuiSwitch-thumb": {
+                                    color: item?.isActive
+                                      ? "#2e7d32"
+                                      : "#d32f2f",
+                                  },
+                                  transform: "scale(0.98)",
+                                  marginRight: "0px",
+                                  marginLeft: "-3px",
+                                }}
+                              />
+                            </div>
+                          </td>
+                          <td>
+                            <p className="tData">{item?.userName}</p>
+                          </td>
+                          <td>
+                            <p className="tData">
+                              {item?.firstName} {item?.lastName}
+                            </p>
+                          </td>
+                          <td>
+                            <p className="tData">{item?.emailAddress}</p>
+                          </td>
+                          <td>
+                            <p className="tData">{item?.phoneNumber}</p>
+                          </td>
+                          <td>
+                            <p className="tData">
+                              {item?.isSupervisor ? "Y" : "N"}
+                            </p>
+                          </td>
+                          <td style={{ width: "150px" }}>
+                            {item?.isHandbookSigned ? (
+                              <button
+                                className="btn btn-primary w-100"
+                                onClick={() => handleGenerateOfficerPdf(item)}
+                                disabled={loading}
+                              >
+                                View Signed Handbook
+                              </button>
+                            ) : (
+                              <button className="btn btn-danger w-100">
+                                Handbook Not Available
+                              </button>
+                            )}
+                          </td>
+                        </tr>
                       ))}
                   </tbody>
                 </table>
@@ -508,6 +671,115 @@ const ManageOfficers = () => {
             className="btn btn-danger"
             onClick={() => {
               setPassOfficerPop(false);
+              resetFields();
+            }}
+          >
+            Cancel
+          </button>
+        </Modal.Footer>
+      </Modal>
+      <Modal
+        show={fireOfficerPop}
+        onHide={() => {
+          setFireOfficerPop(false);
+          resetFields();
+        }}
+        centered
+        size="lg"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>Fire Officer - {selectedOfficer?.firstName}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <div className="mb-4">
+              <TextField
+                label="Name of Officer"
+                variant="outlined"
+                fullWidth
+                value={`${selectedOfficer?.firstName || ""} ${
+                  selectedOfficer?.lastName || ""
+                }`}
+                InputProps={{ readOnly: true }}
+              />
+            </div>
+            <div className="row mb-3">
+              <div className="col-md-6">
+                <DatePicker
+                  label="Hire Date"
+                  value={hireDate}
+                  onChange={(newValue) => setHireDate(newValue)}
+                  slotProps={{ textField: { fullWidth: true } }}
+                />
+              </div>
+              <div className="col-md-6">
+                <DatePicker
+                  label="Date of Disciplinary Action"
+                  value={disciplinaryDate}
+                  onChange={(newValue) => setDisciplinaryDate(newValue)}
+                  slotProps={{ textField: { fullWidth: true } }}
+                />
+              </div>
+            </div>
+
+            <div className="mb-3">
+              <label className="form-label fw-bold">
+                Reason for Disciplinary Action:
+              </label>
+              <FormGroup>
+                <div className="row ps-3">
+                  {reasonsList?.map((reason, idx) => (
+                    <div className="col-md-6" key={idx}>
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={selectedReasons.includes(reason)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSelectedReasons((prev) => [...prev, reason]);
+                              } else {
+                                setSelectedReasons((prev) =>
+                                  prev.filter((r) => r !== reason)
+                                );
+                              }
+                            }}
+                          />
+                        }
+                        label={reason}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </FormGroup>
+            </div>
+
+            <div>
+              <TextField
+                label="Comments"
+                variant="outlined"
+                fullWidth
+                multiline
+                rows={3}
+                value={comments}
+                onChange={(e) => setComments(e.target.value)}
+              />
+            </div>
+          </LocalizationProvider>
+        </Modal.Body>
+        <Modal.Footer>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleFireOfficer}
+            disabled={btnLoading}
+          >
+            {btnLoading ? <Spinner /> : "Submit"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => {
+              setFireOfficerPop(false);
               resetFields();
             }}
           >

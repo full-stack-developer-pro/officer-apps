@@ -159,7 +159,14 @@ const Sidebar = ({ isSidebarOpen }) => {
       icon: OfficerIcon,
       link: "#",
       submenu: [
-        { title: "Manage Officers", link: "/officers/manage-officers" },
+        {
+          title: "Manage Officers",
+          link: "#",
+          submenu: [
+            { title: "Active Officers", link: "/officers/manage-officers?active=true" },
+            { title: "Inactive Officers", link: "/officers/manage-officers?active=false" },
+          ],
+        },
         { title: "Vacation Request", link: "/officers/vacation-request" },
         { title: "Time Sheets", link: "/officers/time-sheets" },
       ],

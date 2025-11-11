@@ -9,7 +9,7 @@ import Loader from "../../../common/Loader";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
 import { useLocation } from "react-router-dom";
-import { Switch } from "@mui/material";
+import { Switch, TextField } from "@mui/material";
 import * as XLSX from "xlsx";
 
 const SitesList = () => {
@@ -19,6 +19,7 @@ const SitesList = () => {
   const [optionSitePop, setOptionSitePop] = useState(false);
   const [removeSitePop, setRemoveSitePop] = useState(false);
   const [sites, setSites] = useState([]);
+  const [filterSites, setFilterSites] = useState([]);
   const [siteToDelete, setSiteToDelete] = useState(null);
   const [siteLength, setSiteLength] = useState("");
   const [selectedItemId, setSelectedItemId] = useState(null);
@@ -128,6 +129,7 @@ const SitesList = () => {
     apiCall
       .then((data) => {
         setSites(data?.data?.data);
+        setFilterSites(data?.data?.data);
         setSiteLength(data?.data?.data?.length || 0);
         setPreLoader(false);
       })
@@ -189,6 +191,17 @@ const SitesList = () => {
       setUpdatingSiteId(null);
     }
   };
+  const filterData = (e) => {
+    const searchTerm = e?.toLowerCase().trim();
+    if (!searchTerm) {
+      setFilterSites(sites);
+      return;
+    }
+    const results = sites?.filter((siteInner) =>
+      siteInner?.siteName?.toLowerCase().includes(searchTerm)
+    );
+    setFilterSites(results);
+  };
 
   return (
     <>
@@ -201,9 +214,9 @@ const SitesList = () => {
         <div className="innerRight">
           <TopBar title="Sites" toggleSidebar={toggleSidebar} />
           {preLoader && <Loader />}
-          <div className="main-sec-allpage">
-            <div className="top-bar-sec-flex">
-              <h1>
+          <div className="main-sec-allpage px-0">
+            <div className="top-bar-sec-flex mt-3">
+              <h3 className="colorHeadThree mb-0">
                 {isTemp === null
                   ? isActive === true
                     ? "Active Sites"
@@ -221,7 +234,21 @@ const SitesList = () => {
                   : isActive === false
                   ? "Inactive Permanent Sites"
                   : "Permanent Sites"}
-              </h1>
+              </h3>
+            </div>
+            <div className="row mt-3 mb-3 mx-0">
+              <div className="col-sm-3 ps-0">
+                <TextField
+                  label="Search site by name"
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  sx={{ background: "#fff" }}
+                  type="search"
+                  onChange={(e) => filterData(e.target.value)}
+                />
+              </div>
+              <div className="col-sm-9 "></div>
             </div>
           </div>
           <div className="inner-sec-middle-home">
@@ -240,7 +267,7 @@ const SitesList = () => {
               <i className="far fa-file-excel ms-1" />
             </button>
             <span style={{ marginLeft: "10px" }}>
-              Record Count: {siteLength}
+              Record Count: {filterSites?.length || 0}
             </span>
           </div>
 
@@ -277,8 +304,8 @@ const SitesList = () => {
                     <Loader />
                   </td>
                 </tr>
-              ) : sites && sites.length > 0 ? (
-                sites.map((item, i) => {
+              ) : filterSites && filterSites?.length > 0 ? (
+                filterSites?.map((item, i) => {
                   return (
                     <tr className="padding-client-table" key={i}>
                       <td>{item?.clientId?.companyName}</td>

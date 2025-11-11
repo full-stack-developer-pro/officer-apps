@@ -59,6 +59,7 @@ const ClientSite = () => {
   const [filterClients, setFilterClients] = useState([]);
   const [btnLoading, setBtnLoading] = useState(false);
   const [companyName, setCompanyName] = useState("");
+  const [clientName, setClientName] = useState("");
   const [editClientPop, setEditClientPop] = useState(false);
   const [addClientPop, setAddClientPop] = useState(false);
   const [deleteClientPop, setDeleteClientPop] = useState(false);
@@ -82,7 +83,8 @@ const ClientSite = () => {
     setTimeout(() => {
       const formattedData = filterClients.map((item, index) => ({
         "S. No.": index + 1,
-        "Client Name": item?.companyName || "-",
+        "Client Name": item?.clientName || "-",
+        "Company Name": item?.companyName || "-",
         "Client Email": item?.emailAddress || "-",
         "Client Phone": item?.phoneNumber || "-",
         "No. of Sites": item?.siteCount || 0,
@@ -140,9 +142,9 @@ const ClientSite = () => {
     setSortOrder(newOrder);
     const sortedClients = [...allClients].sort((a, b) => {
       if (newOrder === "asc") {
-        return a.companyName.localeCompare(b.companyName);
+        return a?.clientName?.localeCompare(b?.clientName);
       } else {
-        return b.companyName.localeCompare(a.companyName);
+        return b?.clientName?.localeCompare(a?.clientName);
       }
     });
     setAllClients(sortedClients);
@@ -155,7 +157,7 @@ const ClientSite = () => {
       return;
     }
     const results = allClients?.filter((client) =>
-      client?.companyName?.toLowerCase().includes(searchTerm)
+      client?.clientName?.toLowerCase().includes(searchTerm)
     );
     setFilterClients(results);
   };
@@ -164,6 +166,7 @@ const ClientSite = () => {
     setBtnLoading(true);
     const data = {
       ...(userID && { adminId: userID }),
+      ...(clientName && { clientName }),
       ...(companyName && { companyName }),
       ...(email && { emailAddress: email }),
       ...(phoneNumber && { phoneNumber }),
@@ -189,6 +192,7 @@ const ClientSite = () => {
   };
   const resetFields = () => {
     setCompanyName("");
+    setClientName("");
     setEmail("");
     setPhoneNumber("");
     setIsTemporary(false);
@@ -201,6 +205,7 @@ const ClientSite = () => {
     if (!editClient) return;
 
     const data = {
+      ...(clientName && { clientName }),
       ...(companyName && { companyName }),
       ...(email && { emailAddress: email }),
       ...(phoneNumber && { phoneNumber }),
@@ -273,7 +278,7 @@ const ClientSite = () => {
         <div className="innerRight">
           <TopBar title="Client & Site" toggleSidebar={toggleSidebar} />
           <div className="clientOuterSec my-4">
-            <h4 className="colorHeadFour">
+            <h3 className="colorHeadThree mb-0">
               {isTemp === null
                 ? isActive === true
                   ? "Active Clients"
@@ -291,12 +296,12 @@ const ClientSite = () => {
                 : isActive === false
                 ? "Inactive Permanent Clients"
                 : "Permanent Clients"}
-            </h4>
+            </h3>
 
-            <div className="row my-3">
-              <div className="col-sm-4">
+            <div className="row mt-3">
+              <div className="col-sm-3">
                 <TextField
-                  label="Search Client"
+                  label="Search client by name"
                   variant="outlined"
                   fullWidth
                   size="small"
@@ -305,7 +310,7 @@ const ClientSite = () => {
                   onChange={(e) => filterData(e.target.value)}
                 />
               </div>
-              <div className="col-sm-8 d-flex align-items-center justify-content-end">
+              <div className="col-sm-9 d-flex align-items-center justify-content-end">
                 <button
                   className="btn btn-primary me-3"
                   onClick={() => setAddClientPop(true)}
@@ -327,12 +332,12 @@ const ClientSite = () => {
                 </button>
               </div>
             </div>
-            <div className="row my-3 mt-5 align-items-stretch">
+            <div className="row my-3 mt-3 align-items-stretch">
               <div className="col-sm-8">
                 <div className="allClientsSec">
                   {filterClients?.length > 0 ? (
                     <>
-                      {allSites?.length > 0 && (
+                      {filterClients?.length > 0 && (
                         <p className="filterText" onClick={handleSort}>
                           Sort: {sortOrder === "asc" ? "A-Z" : "Z-A"}
                         </p>
@@ -354,7 +359,7 @@ const ClientSite = () => {
                             }}
                           >
                             <div className="row">
-                              <div className="col-sm-3">
+                              <div className="col-sm-2">
                                 <label className="tLabel">Actions</label>
                                 <div className="tIco d-flex align-items-center gap-2">
                                   <i
@@ -371,6 +376,7 @@ const ClientSite = () => {
                                       event.stopPropagation();
                                       setEditClient(item);
                                       setCompanyName(item?.companyName || "");
+                                      setClientName(item?.clientName || "");
                                       setEmail(item?.emailAddress || "");
                                       setPhoneNumber(item?.phoneNumber || "");
                                       setEmailIncident(
@@ -429,14 +435,19 @@ const ClientSite = () => {
                                   </div>
                                 </div>
                               </div>
-
                               <div className="col-sm-2">
                                 <label className="tLabel">Client Name</label>
+                                <p className="tData">
+                                  {item?.clientName || "N/A"}
+                                </p>
+                              </div>
+                              <div className="col-sm-2">
+                                <label className="tLabel">Company Name</label>
                                 <p className="tData">
                                   {item?.companyName || "N/A"}
                                 </p>
                               </div>
-                              <div className="col-sm-3">
+                              <div className="col-sm-2">
                                 <label className="tLabel">Client Email</label>
                                 <p
                                   className="tData"
@@ -477,7 +488,7 @@ const ClientSite = () => {
               <div className="col-sm-4">
                 <div className="singleSite">
                   <h3 className="colorHeadThree">
-                    {selectedClient?.companyName}
+                    {selectedClient?.clientName}
                   </h3>
                   {allSites?.length > 0 ? (
                     <div className="tableScroller">
@@ -557,7 +568,17 @@ const ClientSite = () => {
             <Modal.Body>
               <div className="mb-3">
                 <TextField
-                  label="Client Company Name"
+                  label="Client Name"
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  value={clientName}
+                  onChange={(e) => setClientName(e.target.value)}
+                />
+              </div>
+              <div className="mb-3">
+                <TextField
+                  label="Company Name"
                   variant="outlined"
                   fullWidth
                   size="small"
@@ -650,7 +671,17 @@ const ClientSite = () => {
             <Modal.Body>
               <div className="mb-3">
                 <TextField
-                  label="Client Company Name"
+                  label="Client Name"
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  value={clientName}
+                  onChange={(e) => setClientName(e.target.value)}
+                />
+              </div>
+              <div className="mb-3">
+                <TextField
+                  label="Company Name"
                   variant="outlined"
                   fullWidth
                   size="small"
@@ -738,7 +769,7 @@ const ClientSite = () => {
             centered
           >
             <Modal.Header closeButton>
-              <Modal.Title>{editClient?.companyName}</Modal.Title>
+              <Modal.Title>{editClient?.clientName}</Modal.Title>
             </Modal.Header>
             <Modal.Body>
               <div className="text-center">

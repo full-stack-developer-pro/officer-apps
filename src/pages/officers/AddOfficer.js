@@ -41,7 +41,7 @@ const AddOfficer = () => {
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [empId, setEmpId] = useState("");
+  const [hireDate, setHireDate] = useState(null);
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
   const [confPassword, setConfPassword] = useState("");
@@ -229,7 +229,7 @@ const AddOfficer = () => {
     const formData = new FormData();
     formData.append("firstName", firstName);
     formData.append("lastName", lastName);
-    formData.append("employeeNumber", empId || "");
+    formData.append("hireDate", hireDate ? hireDate.toISOString() : "");
     formData.append("isSupervisor", isSuper);
     formData.append("emailAddress", email || "");
     formData.append("phoneNumber", phoneNumber || "");
@@ -271,7 +271,7 @@ const AddOfficer = () => {
       .then(() => {
         ref.current.continuousStart();
         setTimeout(() => {
-          navigate("/officers/manage-officers");
+          navigate("/officers/manage-officers?active=true");
         }, 1000);
         toast.success("Officer Added Successfully!");
         setBtnLoading(false);
@@ -452,15 +452,19 @@ const AddOfficer = () => {
                       </div>
                       <div className="col-sm-4">
                         <div className="mb-4">
-                          <TextField
-                            label="Employee ID"
-                            variant="outlined"
-                            fullWidth
-                            type="text"
-                            size="small"
-                            value={empId}
-                            onChange={(e) => setEmpId(e.target.value)}
-                          />
+                          <LocalizationProvider dateAdapter={AdapterDayjs}>
+                            <DatePicker
+                              label="Hire Date"
+                              value={hireDate}
+                              onChange={(newValue) => setHireDate(newValue)}
+                              slotProps={{
+                                textField: {
+                                  fullWidth: true,
+                                  size: "small",
+                                },
+                              }}
+                            />
+                          </LocalizationProvider>
                         </div>
                       </div>
                       <div className="col-sm-4">
