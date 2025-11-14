@@ -290,6 +290,19 @@ body {
 .filter-button:hover {
   background: #b6bdca;
 }
+/* .filter-button.vacAcButton {
+  padding: 3px 10px;
+  color: #084E8A;
+  border: 1px solid #afdaff;
+  background-color: #d7ecff;
+  outline: none;
+  font-size: 12px;
+  border-radius: 6px;
+}
+.filter-button.vacAcButton:hover {
+  background: #b6bdca;
+} */
+
 .inner-sec-middle-home {
   border: 1px solid #dbdbde;
   padding: 2px;
@@ -1329,7 +1342,7 @@ img.colorpick-eyedropper-input-trigger {
   position: fixed;
   top: 0;
   width: 100%;
-  z-index: 999;
+  z-index: 9999;
   overflow-y: auto;
   backdrop-filter: blur(3px);
 }
@@ -2153,25 +2166,83 @@ label.label-3 {
 .hide-from-pdf {
   display: none !important;
 }
-.enabledReports{
+.enabledReports {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
-  margin: 5px 0px 5px 0px  !important;
+  margin: 5px 0px 5px 0px !important;
 }
-.enabledReports li{
+.enabledReports li {
   background: #dfe5f0;
   color: #333333;
   font-size: 11px;
   padding: 3px 7px;
   border-radius: 5px;
 }
-.enabledReports li i{
+.enabledReports li i {
   font-size: 11px !important;
   margin-right: 3px;
   color: #fff;
 }
+.vacBadge {
+  font-size: 13px;
+  border-radius: 50px;
+  color: #fff;
+  padding: 2px 8px;
+  display: inline-block;
+  min-width: 75px;
+  text-align: center;
+  margin: auto;
+}
+.vac-approved {
+  background-color: #b7e4c7 !important;
+  color: #1b4332 !important;
+}
+
+.vac-pending {
+  background-color: #e2e8f0 !important;
+  color: #475569 !important;
+}
+
+.vac-rejected {
+  background-color: #f8d7da !important;
+  color: #842029 !important;
+}
+
+.vac-default {
+  background-color: #e5e7eb !important;
+  color: #374151 !important;
+}
+.action-btn {
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-approve {
+  background-color: #b7e4c7 !important;
+  color: #1b4332 !important;
+}
+
+.btn-reject {
+  background-color: #f8d7da !important;
+  color: #842029 !important;
+}
+
+.btn-cancel {
+  background-color: #e2e8f0 !important;
+  color: #475569 !important;
+}
+.disabled-btn {
+  opacity: 0.8;
+  pointer-events: auto;
+  cursor: not-allowed;
+}
+
 @media screen and (max-width: 767px) {
   .popupInner {
     min-width: 100%;

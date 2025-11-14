@@ -284,7 +284,7 @@ option {
   font-size: 12px;
 }
 p {
-  font-size: 12px;
+  font-size: 13px;
 }
 span {
   font-size: 11px;
@@ -857,4 +857,20 @@ span {
 
 .popup-content h3 {
   margin-top: 0;
+}
+
+.ag-theme-alpine .ag-header-cell,
+.ag-theme-alpine .ag-center-cols-container .ag-cell,
+.ag-theme-alpine .ag-pinned-left-cols-container .ag-cell,
+.ag-theme-alpine .ag-pinned-right-cols-container .ag-cell {
+  border-right: 1px solid rgba(0,0,0,0.3) !important;
+}
+
+.ag-theme-alpine .ag-header {
+  border-bottom: 1px solid rgba(0,0,0,0.3);
+}
+
+.ag-theme-alpine .ag-center-cols-container .ag-row .ag-cell:last-child,
+.ag-theme-alpine .ag-pinned-right-cols-container .ag-row .ag-cell:last-child {
+  border-right: none !important;
 }

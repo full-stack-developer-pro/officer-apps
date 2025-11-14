@@ -733,6 +733,9 @@ const deleteOfficer = (id) => {
 const fireOfficer = (data) => {
   return axios.post(API_URL + "api/officer/fire", data);
 };
+const filterDates = (data) => {
+  return axios.post(API_URL + "api/schedule/filter-dates", data);
+};
 
 const DataService = {
   Getfilterschedule,
@@ -934,6 +937,7 @@ const DataService = {
   getStatistics,
   deleteOfficer,
   fireOfficer,
+  filterDates,
 };
 
 export default DataService;

@@ -6,9 +6,7 @@ import {
   Typography,
   Autocomplete,
   TextField,
-  Button,
   FormControl,
-  InputLabel,
   Select,
   MenuItem,
 } from "@mui/material";
@@ -25,6 +23,7 @@ import html2canvas from "html2canvas";
 import EditSchedule from "./EditSchedule";
 import dayjs from "dayjs";
 import { Modal } from "react-bootstrap";
+import ScheduleSheet from "./ScheduleSheet";
 moment.updateLocale("en", {
   week: {
     dow: 1,
@@ -72,6 +71,7 @@ const ScheduleList = () => {
   const [deleteSchedulePop, setDeleteSchedulePop] = useState(false);
   const [btnLoading, setBtnLoading] = useState(false);
   const [isTemporary, setIsTemporary] = useState(false);
+  const [sheetPopup, setSheetPopup] = useState(false);
 
   const handleChange = (event) => {
     setChecked(event.target.checked);
@@ -245,15 +245,12 @@ const ScheduleList = () => {
 
     try {
       const clone = popupRef.current.cloneNode(true);
-
       clone
         .querySelectorAll(".popupFooter, .MuiSwitch-root, .btn, .hideMe")
         .forEach((el) => el.remove());
-
       clone.style.position = "absolute";
       clone.style.left = "-9999px";
       document.body.appendChild(clone);
-
       const canvas = await html2canvas(clone, {
         scale: 2,
         useCORS: true,
@@ -261,16 +258,12 @@ const ScheduleList = () => {
         windowWidth: document.documentElement.scrollWidth,
         windowHeight: document.documentElement.scrollHeight,
       });
-
       const imgData = canvas.toDataURL("image/png");
-
       const pdf = new jsPDF("p", "pt", "a4");
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-
       pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
       pdf.save("schedule.pdf");
-
       document.body.removeChild(clone);
     } catch (error) {
       console.error("PDF generation error:", error);
@@ -288,10 +281,8 @@ const ScheduleList = () => {
       item?.dates?.map((dateItem) => {
         const rawStart = dateItem.startDateTime.replace(/Z$/, "");
         const rawEnd = dateItem.endDateTime.replace(/Z$/, "");
-
         const start = new Date(rawStart);
         const end = new Date(rawEnd);
-
         return {
           title: `Officer: ${item?.officerId?.firstName} | Site: ${item?.siteId?.siteName}`,
           start,
@@ -330,12 +321,23 @@ const ScheduleList = () => {
               <div className="top-bar-schedule-sec">
                 <button
                   className="filter-button py-2"
+                  onClick={() => setSheetPopup((s) => !s)}
+                  style={{ background: "#EF671A", color: "#fff" }}
+                >
+                  <i
+                    className={` filter-icon fas fa-caret-${
+                      sheetPopup ? "up" : "down"
+                    }`}
+                  ></i>
+                  {sheetPopup ? "Hide Table" : "Show Table"}
+                </button>
+                <button
+                  className="filter-button py-2"
                   onClick={() => setAddClientPop(true)}
                   style={{ background: "#EF671A", color: "#fff" }}
                 >
                   New Open Shift
                 </button>
-
                 <button className="filter-btn py-2" onClick={toggleFilter}>
                   <i
                     className={` filter-icon fas fa-caret-${
@@ -458,6 +460,19 @@ const ScheduleList = () => {
               views={["month", "week", "day", "agenda"]}
               onSelectEvent={(event) => handleEventClick(event)}
             />
+            {sheetPopup && (
+              <div className="popupOuter">
+                <div className="popupInner" style={{minWidth: '80%', maxWidth: '80%'}}>
+                  <i
+                    className="fas fa-times hideMe"
+                    onClick={() => {
+                      setSheetPopup(false);
+                    }}
+                  />
+                  <ScheduleSheet scheduled={scheduled} />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
