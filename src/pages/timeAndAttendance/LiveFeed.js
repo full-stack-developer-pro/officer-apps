@@ -1,11 +1,5 @@
-import React, { useEffect, useState } from "react";
-import {
-  GoogleMap,
-  LoadScript,
-  Marker,
-  InfoWindow,
-  useJsApiLoader,
-} from "@react-google-maps/api";
+import { useEffect, useState } from "react";
+import { GoogleMap, Marker, InfoWindow } from "@react-google-maps/api";
 import Icon from "../../images/green-icon.png";
 import DataService from "../../services/data.service";
 import moment from "moment";
@@ -35,7 +29,6 @@ const LiveFeed = () => {
     document.title = "Live Feed";
   }, []);
   const today = moment().format("DD/MM/YYYY HH:mm");
-  console.log(today);
 
   const handleMarkerClick = (index) => {
     setActiveMarker(index);
@@ -51,8 +44,8 @@ const LiveFeed = () => {
   };
 
   const defaultCenter = {
-    lat: 30.7334421,
-    lng: 76.7797143,
+    lat: 32.715736,
+    lng: -117.161087,
   };
 
   const getSites = () => {

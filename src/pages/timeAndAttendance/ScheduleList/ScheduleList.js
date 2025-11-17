@@ -48,7 +48,7 @@ const ScheduleList = () => {
       moment(d.date).isBetween(weekStart, weekEnd, "day", "[]")
     );
 
-  const [view, setView] = useState(Views.WEEK);
+  const [view, setView] = useState(Views.DAY);
   const [date, setDate] = useState();
   const [pdfLoading, setPdfLoading] = useState(false);
   const [isFilterVisible, setIsFilterVisible] = useState(false);

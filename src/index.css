@@ -3,7 +3,7 @@
 :root {
   --blue: rgb(8, 78, 138);
   --white: #ffffff;
-  --red: rgb(192, 61, 38)
+  --red: rgb(192, 61, 38);
 }
 * {
   margin: 0;
@@ -76,7 +76,7 @@ h6.colorHeadSix {
   align-items: center;
   justify-content: center;
   z-index: 99999;
-  background: rgba(0,0,0,0.4);
+  background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(3px);
 }
 .preLoader {
@@ -206,9 +206,9 @@ h6.colorHeadSix {
   -webkit-animation-delay: 0.845s;
   -moz-animation-delay: 0.845s;
 }
-.top-bar-sec-flex h1{
+.top-bar-sec-flex h1 {
   margin: 20px 0px;
-  color: #084E8A;
+  color: #084e8a;
   font-size: 32px;
 }
 
@@ -241,7 +241,6 @@ h6.colorHeadSix {
     padding: 7px 20px;
   }
 }
-
 
 th {
   font-size: 12px;
@@ -766,44 +765,44 @@ span {
   font-size: 16px !important;
   cursor: pointer;
 }
-.payFlex{
+.payFlex {
   display: flex;
   justify-content: flex-start;
   padding: 20px 20px 20px 60px;
   margin-right: 15px;
 }
-.payInner{
+.payInner {
   min-width: 300px;
 }
-.payInner dl{
+.payInner dl {
   display: flex;
   width: 100%;
   margin-bottom: 0px;
 }
-.payInner dl dt{
+.payInner dl dt {
   text-align: right;
   width: 75%;
   font-size: 13px;
 }
-.payInner dl dd{
+.payInner dl dd {
   width: 25%;
   font-size: 13px;
   padding-left: 5px;
   margin-bottom: 5px;
 }
-.rbc-day-slot .rbc-event-content{
+.rbc-day-slot .rbc-event-content {
   font-size: 14px;
 }
-.tableScroller{
+.tableScroller {
   overflow-y: scroll;
   max-width: 100%;
 }
-.docInner{
+.docInner {
   position: relative;
   overflow: visible !important;
   height: 100%;
 }
-.docInner .fa-times{
+.docInner .fa-times {
   position: absolute;
   top: -10px;
   right: -10px;
@@ -818,7 +817,7 @@ span {
   cursor: pointer;
   font-size: 16px !important;
 }
-.addMoreSec{
+.addMoreSec {
   border: 4px dashed #dfdfdf;
   border-radius: 10px;
   height: 100%;
@@ -829,17 +828,17 @@ span {
   align-items: center;
   cursor: pointer;
 }
-.addMoreSec .fa-plus{
+.addMoreSec .fa-plus {
   font-size: 52px;
   margin-bottom: 15px;
   color: #6b6b6b;
 }
-.addMoreSec p{
+.addMoreSec p {
   margin-bottom: 0;
   font-size: 22px;
   color: #6b6b6b;
 }
-.preLoader{
+.preLoader {
   background: #fff;
 }
 .event-popup {
@@ -850,7 +849,7 @@ span {
   background: white;
   padding: 20px;
   border-radius: 8px;
-  box-shadow: 0 0 15px rgba(0,0,0,0.3);
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
   z-index: 9999;
   backdrop-filter: blur(3px);
 }
@@ -863,14 +862,26 @@ span {
 .ag-theme-alpine .ag-center-cols-container .ag-cell,
 .ag-theme-alpine .ag-pinned-left-cols-container .ag-cell,
 .ag-theme-alpine .ag-pinned-right-cols-container .ag-cell {
-  border-right: 1px solid rgba(0,0,0,0.3) !important;
+  border-right: 1px solid rgba(0, 0, 0, 0.3) !important;
 }
 
 .ag-theme-alpine .ag-header {
-  border-bottom: 1px solid rgba(0,0,0,0.3);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.3);
 }
 
 .ag-theme-alpine .ag-center-cols-container .ag-row .ag-cell:last-child,
 .ag-theme-alpine .ag-pinned-right-cols-container .ag-row .ag-cell:last-child {
   border-right: none !important;
+}
+.rbc-day-slot .rbc-event {
+  position: relative;
+  padding: 7px;
+  transition: transform 0.5s ease, box-shadow 0.5s ease;
+}
+
+.rbc-day-slot .rbc-event:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  z-index: 999;
+  background-color: #26649b;
 }
