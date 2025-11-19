@@ -22,9 +22,9 @@ const flattenSchedules = (schedules = []) => {
       const start = startRaw ? moment.utc(startRaw) : null;
       const end = endRaw ? moment.utc(endRaw) : null;
       const dateDisplay = d?.date
-        ? moment(d.date).format("YYYY-MM-DD")
+        ? moment(d.date).format("MMM D, YYYY")
         : start
-        ? start.format("YYYY-MM-DD")
+        ? start.format("MMM D, YYYY")
         : "";
       const startDisplay = start ? start.format("h:mm A") : "";
       const endDisplay = end ? end.format("h:mm A") : "";

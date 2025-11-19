@@ -518,7 +518,7 @@ const DailyActivityReportsList = () => {
                       <input type="checkbox" />
                     </td> */}
                         <td>
-                          {moment(item?.updatedAt).format("DD/MM/YYYY hh:mm A")}
+                          {moment(item?.updatedAt).format("MMM D, YYYY, h:mm:ss A")}
                         </td>
                         <td>
                           {" "}

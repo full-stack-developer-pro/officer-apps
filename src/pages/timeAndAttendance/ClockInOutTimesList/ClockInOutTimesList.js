@@ -528,7 +528,7 @@ const ClockInOutTimesList = () => {
                             <div className="inOutR">
                               {item?.inDateLocal &&
                                 moment(item?.inDateLocal).format(
-                                  "DD/MM/YYYY, HH:mm"
+                                  "MMM D, YYYY, h:mm:ss A"
                                 )}
                             </div>
                           </div>
@@ -554,7 +554,7 @@ const ClockInOutTimesList = () => {
                             <div className="inOutR">
                               {item?.outDateLocal &&
                                 moment(item?.outDateLocal).format(
-                                  "DD/MM/YYYY, HH:mm"
+                                  "MMM D, YYYY, h:mm:ss A"
                                 )}
                             </div>
                           </div>
@@ -661,7 +661,7 @@ const ClockInOutTimesList = () => {
                               <div className="inOutR">
                                 {itemIn?.inDateLocal &&
                                   moment(itemIn?.inDateLocal).format(
-                                    "DD/MM/YYYY, HH:mm"
+                                    "MMM D, YYYY, h:mm:ss A"
                                   )}
                               </div>
                             </div>
@@ -687,7 +687,7 @@ const ClockInOutTimesList = () => {
                               <div className="inOutR">
                                 {itemIn?.outDateLocal &&
                                   moment(itemIn?.outDateLocal).format(
-                                    "DD/MM/YYYY, HH:mm"
+                                    "MMM D, YYYY, h:mm:ss A"
                                   )}
                               </div>
                             </div>
@@ -811,7 +811,7 @@ const ClockInOutTimesList = () => {
                       <p>
                         {selectedReport?.inDateLocal &&
                           moment(selectedReport?.inDateLocal).format(
-                            "DD/MM/YYYY, HH:mm"
+                            "MMM D, YYYY, h:mm:ss A"
                           )}
                       </p>
                     </div>
@@ -935,7 +935,7 @@ const ClockInOutTimesList = () => {
                       <p>
                         {selectedReport?.outDateLocal &&
                           moment(selectedReport?.outDateLocal).format(
-                            "DD/MM/YYYY, HH:mm"
+                            "MMM D, YYYY, h:mm:ss A"
                           )}
                       </p>
                     </div>

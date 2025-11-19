@@ -215,7 +215,7 @@ const ClockInOutListPopUp = ({ setDailyPopUp, selectedEdit }) => {
                         <td className="remove-border">
                           {data?.createdAt
                             ? moment(data?.createdAt).format(
-                                "DD/MM/YYYY HH:mm:ss A"
+                                "MMM D, YYYY, h:mm:ss A"
                               )
                             : ""}
                         </td>
@@ -273,7 +273,7 @@ const ClockInOutListPopUp = ({ setDailyPopUp, selectedEdit }) => {
                         <td className="remove-border">
                           {data?.createdAt
                             ? moment(data?.createdAt).format(
-                                "DD/MM/YYYY HH:mm:ss A"
+                                "MMM D, YYYY, h:mm:ss A"
                               )
                             : ""}
                         </td>
@@ -350,7 +350,7 @@ const ClockInOutListPopUp = ({ setDailyPopUp, selectedEdit }) => {
                             <p className="m-0">
                               <b>Date: </b>
                               {moment(data?.uploadedDate).format(
-                                "DD/MM/YYYY HH:mm A"
+                                "MMM D, YYYY, h:mm:ss A"
                               )}
                             </p>
                             <p className="m-0">
@@ -495,7 +495,7 @@ const ClockInOutListPopUp = ({ setDailyPopUp, selectedEdit }) => {
                               <td>
                                 {item?.createdAt
                                   ? moment(item.createdAt).format(
-                                      "DD/MM/YYYY HH:mm"
+                                      "MMM D, YYYY, h:mm:ss A"
                                     )
                                   : "N/A"}
                               </td>

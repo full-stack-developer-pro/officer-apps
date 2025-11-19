@@ -157,7 +157,7 @@ const AddSite = ({ setAddSitePopUp }) => {
         setCenter({ lat: location.lat(), lng: location.lng() });
         setGeofence({
           center: { lat: location.lat(), lng: location.lng() },
-          radius: 200,
+          radius: 10,
           // radius: 402.336,
         });
       } else {

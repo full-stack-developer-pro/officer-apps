@@ -94,7 +94,7 @@ const LocationAlerts = () => {
                         </td>
                         <td>{item?.siteId?.siteName}</td>
                         <td>
-                          {moment(item?.date).format("DD-MMM-YYYY hh:mm:ss A")}
+                          {moment(item?.date).format("MMM D, YYYY, h:mm:ss A")}
                         </td>
                         <td>{item?.message}</td>
                         <td>{Math.round(item?.distanceFromSite)}</td>

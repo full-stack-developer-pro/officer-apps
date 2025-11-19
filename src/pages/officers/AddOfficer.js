@@ -68,6 +68,7 @@ const AddOfficer = () => {
   const [regularRate, setRegularRate] = useState(0);
   const [overTimeRate, setOverTimeRate] = useState(0);
   const [overTimeTwoRate, setOverTimeTwoRate] = useState(0);
+  const [notes, setNotes] = useState("");
   const [documentDetails, setDocumentDetails] = useState([
     // {
     //   id: uuidv4(),
@@ -238,6 +239,7 @@ const AddOfficer = () => {
     formData.append("city", city || "");
     formData.append("state", addState || "");
     formData.append("postalCode", postalCode || "");
+    formData.append("notes", notes || "");
     formData.append("country", countryName || "");
     formData.append("userName", userName);
     formData.append("password", password);
@@ -616,6 +618,21 @@ const AddOfficer = () => {
                         size="small"
                         value={postalCode}
                         onChange={(e) => setPostalCode(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <div className="col-sm-4">
+                    <div className="mb-4">
+                      <TextField
+                        label="Notes"
+                        multiline
+                        minRows={3}
+                        maxRows={6}
+                        variant="outlined"
+                        fullWidth
+                        size="small"
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
                       />
                     </div>
                   </div>

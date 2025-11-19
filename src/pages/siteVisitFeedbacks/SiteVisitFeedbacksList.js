@@ -112,7 +112,7 @@ const SiteVisitFeedbacksList = () => {
                           <td>{item?.siteId?.siteName}</td>
                           <td>
                             {moment(item?.visitDate).format(
-                              "DD MMM YYYY"
+                              "MMM D, YYYY"
                             )}
                           </td>
                           <td>{item?.visitorName}</td>

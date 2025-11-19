@@ -419,7 +419,7 @@ const FieldInspectionsReportList = () => {
             ) : fieldData && fieldData.length > 0 ? (
               fieldData.map((item) => (
                 <tr key={item._id}>
-                  <td>{moment(item?.createdAt).format("DD/MM/YYYY HH:mm")}</td>
+                  <td>{moment(item?.createdAt).format("MMM D, YYYY, h:mm:ss A")}</td>
                   <td>
                     {item?.clientSiteId?.clientId?.companyName ||
                       item?.clientDetails?.companyName}

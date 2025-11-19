@@ -366,7 +366,7 @@ const SosLogList = () => {
                     <>
                       <tr>
                         <td>
-                          {moment(item?.createdAt).format("DD/MM/YYYY HH:mm")}
+                          {moment(item?.createdAt).format("MMM D, YYYY, h:mm:ss A")}
                         </td>
                         <td>
                           {item?.clientSiteId?.clientId?.companyName ||

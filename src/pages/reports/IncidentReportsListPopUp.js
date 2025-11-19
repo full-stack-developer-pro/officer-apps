@@ -290,7 +290,7 @@ const IncidentReportsListPopUp = ({ setDailyPopUp, selectedEdit }) => {
                           <b>Date Entered:</b>
                         </td>
                         <td className="remove-border">
-                          {moment(data?.createdAt).format("DD/MM/YYYY hh:mm A")}
+                          {moment(data?.createdAt).format("MMM D, YYYY, h:mm:ss A")}
                         </td>
                       </tr>
                       <tr className="table-row-pop">
@@ -363,7 +363,7 @@ const IncidentReportsListPopUp = ({ setDailyPopUp, selectedEdit }) => {
                           <b>Date and Time of Incident:</b>
                         </td>
                         <td className="remove-border">
-                          {moment(data?.createdAt).format("DD/MM/YYYY hh:mm A")}
+                          {moment(data?.createdAt).format("MMM D, YYYY, h:mm:ss A")}
                         </td>
                       </tr>
                       <tr className="table-row-pop">
@@ -537,7 +537,7 @@ const IncidentReportsListPopUp = ({ setDailyPopUp, selectedEdit }) => {
                             <p className="m-0">
                               <b>Date: </b>
                               {moment(image?.updatedAt).format(
-                                "DD/MM/YYYY HH:mm A"
+                                "MMM D, YYYY, h:mm:ss A"
                               )}
                             </p>
                             <p className="m-0">
@@ -732,7 +732,7 @@ const IncidentReportsListPopUp = ({ setDailyPopUp, selectedEdit }) => {
                               <td>
                                 {item?.createdAt
                                   ? moment(item.createdAt).format(
-                                      "DD/MM/YYYY HH:mm"
+                                      "MMM D, YYYY, h:mm:ss A"
                                     )
                                   : "N/A"}
                               </td>

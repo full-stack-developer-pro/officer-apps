@@ -105,7 +105,7 @@ const SitesList = () => {
           "Enabled Reports": enabledReports,
           "Visited Status": item?.siteVisited ? "Visited" : "Not Visited",
           "Created Date": item?.createdAt
-            ? moment(item.createdAt).format("DD/MM/YYYY HH:mm")
+            ? moment(item.createdAt).format("MMM D, YYYY, h:mm:ss A")
             : "-",
           Status: item?.isActive ? "Active" : "Inactive",
         };
@@ -389,7 +389,9 @@ const SitesList = () => {
                       </td>
 
                       <td>
-                        {moment(item.createdAt).format("DD/MM/YYYY HH:mm")}
+                        {moment(item.createdAt).format(
+                          "MMM D, YYYY, h:mm:ss A"
+                        )}
                       </td>
 
                       <td>

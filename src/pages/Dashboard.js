@@ -3,7 +3,6 @@ import Sidebar from "../sections/Sidebar";
 import "../customCss/Common.css";
 import "../customCss/Dashboard.css";
 import TopBar from "../sections/TopBar";
-import { Autocomplete, TextField } from "@mui/material";
 import DataService from "../services/data.service";
 import LoadingBar from "react-top-loading-bar";
 import { toast } from "react-toastify";
@@ -18,19 +17,16 @@ import OpenShifts from "../images/site.svg";
 import { GoogleMap, Marker, InfoWindow } from "@react-google-maps/api";
 import Icon from "../images/green-icon.png";
 import NoData from "../images/no-data-found.jpeg";
+import moment from "moment";
 
 const Dashboard = () => {
   const ref = useRef();
-
-  const [allClients, setAllClients] = useState([]);
-  const [allSites, setAllSites] = useState([]);
-  const [selectedClient, setSelectedClient] = useState(null);
-  const [selectedSite, setSelectedSite] = useState(null);
   const [activeMarker, setActiveMarker] = useState(null);
   const [sitesData, setSitesData] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [refreshingIndex, setRefreshingIndex] = useState(null);
   const [statsLoading, setStatsLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState("onDuty");
 
   const [statisticsData, setStatisticsData] = useState({
     onDutyOfficers: [],
@@ -45,7 +41,6 @@ const Dashboard = () => {
 
   useEffect(() => {
     document.title = "Dashboard || Officer Apps";
-    getAllClients();
     getSites();
     getStatistics();
     window.scrollTo(0, 0);
@@ -66,36 +61,6 @@ const Dashboard = () => {
 
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
-  };
-
-  const getAllClients = () => {
-    ref.current.continuousStart();
-    DataService.getClients()
-      .then((data) => {
-        setAllClients(data?.data?.data);
-        ref.current.complete();
-      })
-      .catch((error) => {
-        toast.error("Failed to fetch Client Details");
-        console.error("Failed to fetch client details", error);
-        ref.current.complete();
-      });
-  };
-
-  const getSitesById = (id) => {
-    if (id) {
-      ref.current.continuousStart();
-      DataService.getSitesByClientId(id)
-        .then((data) => {
-          setAllSites(data?.data?.data);
-          ref.current.complete();
-        })
-        .catch((error) => {
-          toast.error("Failed to fetch Site Details");
-          console.error("Failed to fetch site details", error);
-          ref.current.complete();
-        });
-    }
   };
 
   const getSites = () => {
@@ -151,49 +116,62 @@ const Dashboard = () => {
     setActiveMarker(null);
   };
 
-  // 🆕 Updated count section using API data
   const countSec = [
     {
+      key: "onDuty",
       title: "Officers on Duty",
       count: statisticsData?.onDutyCount || 0,
       img: OfficerDuty,
     },
     {
+      key: "vacation",
       title: "Officers on Vacation",
       count: statisticsData?.vacationOfficerCount || 0,
       img: OfficerVacation,
     },
     {
+      key: "lateArrival",
       title: "Late Arrival",
       count: statisticsData?.lateArrivalCount || 0,
       img: LateArrival,
     },
     {
+      key: "tourMissed",
       title: "Tour Missed",
       count: 0,
       img: TourMissed,
     },
     {
+      key: "vacationRequest",
       title: "Vacation Request",
       count: statisticsData?.pendingVacationRequests || 0,
       img: VacationReq,
     },
     {
+      key: "incidentReport",
       title: "Incident Report",
       count: statisticsData?.incidentReportCounts || 0,
       img: IncidentReport,
     },
     {
+      key: "dailyActivity",
       title: "Daily Activity Report",
       count: statisticsData?.dailyActivityReportCounts || 0,
       img: DailyReport,
     },
     {
+      key: "openShifts",
       title: "Open Shifts",
       count: statisticsData?.openShiftCount || 0,
       img: OpenShifts,
     },
   ];
+  const NoDataComp = () => (
+    <div className="text-center mt-4">
+      <img src={NoData} alt="noData" className="noData mb-2" />
+      <p className="m-0">No data available.</p>
+    </div>
+  );
 
   return (
     <>
@@ -209,10 +187,17 @@ const Dashboard = () => {
 
           {/* --- Filters --- */}
           <div className="row align-items-center py-4">
-            <div className="col-sm-6">
+            <div className="col-sm-3">
               <h4 className="colorHeadFour m-0">Dashboard</h4>
             </div>
-            <div className="col-sm-6">
+            <div className="col-sm-6 text-center">
+              <div className="d-inline-block alert alert-info py-2 px-3 mb-0 text-center" style={{fontSize: '15px'}}>
+                <strong>Note:</strong> The statistics shown below reflect data
+                for today —{" "}
+                {moment(new Date()).format("MMM D, YYYY")}
+              </div>
+            </div>
+            <div className="col-sm-3">
               <div className="rightSelecters row align-items-center justify-content-end">
                 <div className="col-sm-6 text-end">
                   <button
@@ -228,62 +213,19 @@ const Dashboard = () => {
                     Refresh
                   </button>
                 </div>
-                {/* <div className="col-sm-4">
-                  <Autocomplete
-                    options={allClients}
-                    getOptionLabel={(option) => option?.companyName}
-                    value={selectedClient}
-                    size="small"
-                    sx={{ width: "100%", background: "#fff" }}
-                    onChange={(event, newValue) => {
-                      setSelectedClient(newValue);
-                      getSitesById(newValue?._id);
-                      setSelectedSite(null);
-                    }}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="All Clients"
-                        variant="outlined"
-                      />
-                    )}
-                    isOptionEqualToValue={(option, value) =>
-                      option?._id === value?._id
-                    }
-                  />
-                </div>
-                <div className="col-sm-4">
-                  <Autocomplete
-                    options={allSites}
-                    getOptionLabel={(option) => option?.siteName}
-                    value={selectedSite}
-                    disabled={
-                      !allSites || allSites?.length < 1 || !selectedClient
-                    }
-                    size="small"
-                    sx={{ width: "100%", background: "#fff" }}
-                    onChange={(event, newValue) => setSelectedSite(newValue)}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="All Sites"
-                        variant="outlined"
-                      />
-                    )}
-                    isOptionEqualToValue={(option, value) =>
-                      option?._id === value?._id
-                    }
-                  />
-                </div> */}
               </div>
             </div>
           </div>
 
-          {/* --- Count Boxes --- */}
           <div className="row align-items-stretch g-4">
             {countSec.map((countInner, index) => (
               <div className="col-lg-3 col-md-4 col-sm-12" key={index}>
-                <div className="dashCountSec">
+                <div
+                  className={`dashCountSec ${
+                    activeTab === countInner.key ? "activeBox" : ""
+                  }`}
+                  onClick={() => setActiveTab(countInner.key)}
+                >
                   <div className="row align-items-center justify-content-between mb-3">
                     <div className="col-sm-6">
                       <h2 className="countText">{countInner.count}</h2>
@@ -321,43 +263,277 @@ const Dashboard = () => {
           </div>
 
           <div className="row mt-5">
-            <div className="col-sm-3">
-              <h5 className="m-0 colorHeadFive">Officers on Duty</h5>
-              {statisticsData?.onDutyOfficers?.length > 0 ? (
-                <div className="mt-3 officerCardList">
-                  {statisticsData.onDutyOfficers.map((officer, idx) => (
-                    <div
-                      key={idx}
-                      className="officerCard p-3 mb-2 border rounded"
-                    >
-                      <h6 className="mb-1">
-                        Officer Name: {officer.firstName} {officer.lastName}
-                      </h6>
-                      <p className="mb-1 small text-muted">
-                        Site: {officer.siteName || "N/A"}
-                      </p>
-                      <p className="m-0 small text-end">
-                        📍 {officer.siteAddress || "Address not available"}
-                      </p>
-                      <p className="m-0 small text-end">
-                        📞 {officer.phoneNumber || "N/A"}
-                      </p>
-                      <p className="m-0 small text-end">
-                        ✉️ {officer.emailAddress || "N/A"}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center mt-4">
-                  <img src={NoData} alt="noData" className="noData mb-2" />
-                  <p className="m-0">No Officers on Duty.</p>
-                </div>
-              )}
-            </div>
+            <div className="col-sm-4">
+              <h5 className="m-0 colorHeadFive">
+                {activeTab === "onDuty"
+                  ? "Officers on Duty"
+                  : activeTab === "vacation"
+                  ? "Officers on Vacation"
+                  : activeTab === "lateArrival"
+                  ? "Late Arrival Officers"
+                  : activeTab === "vacationRequest"
+                  ? "Pending Vacation Requests"
+                  : activeTab === "incidentReport"
+                  ? "Incident Reports"
+                  : activeTab === "dailyActivity"
+                  ? "Daily Activity Reports"
+                  : activeTab === "openShifts"
+                  ? "Open Shifts"
+                  : activeTab === "tourMissed"
+                  ? "Tour Missed"
+                  : "Details"}
+              </h5>
 
-            {/* --- Map --- */}
-            <div className="col-sm-9">
+              <div className="mt-3 officerCardList">
+                {activeTab === "onDuty" &&
+                  (statisticsData?.onDutyOfficers?.length > 0 ? (
+                    statisticsData.onDutyOfficers.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="officerCard p-3 mb-2 border rounded"
+                      >
+                        <h6 className="mb-1">
+                          Officer Name: {item?.firstName} {item?.lastName}
+                        </h6>
+                        <p className="mb-1 small text-muted">
+                          Site: {item?.siteName || "N/A"}
+                        </p>
+
+                        <p className="m-0 small text-end">
+                          📍 {item?.siteAddress || "Address not available"}
+                        </p>
+                        <p className="m-0 small text-end">
+                          📞 {item?.phoneNumber || "N/A"}
+                        </p>
+                        <p className="m-0 small text-end">
+                          ✉️ {item?.emailAddress || "N/A"}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <NoDataComp />
+                  ))}
+                {activeTab === "vacation" &&
+                  (statisticsData?.vacationOfficerList?.length > 0 ? (
+                    statisticsData.vacationOfficerList.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="officerCard p-3 mb-2 border rounded"
+                      >
+                        <h6 className="mb-1">
+                          {item?.firstName} {item?.lastName}
+                        </h6>
+
+                        <p className="small mb-1">
+                          📅{" "}
+                          {moment(item?.startDate).format(
+                            "MMM D, YYYY, h:mm A"
+                          )}{" "}
+                          →{" "}
+                          {moment(item?.endDate).format("MMM D, YYYY, h:mm A")}
+                        </p>
+
+                        <p className="m-0 small text-end">
+                          📞 {item?.phoneNumber}
+                        </p>
+                        <p className="m-0 small text-end">
+                          ✉️ {item?.emailAddress}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <NoDataComp />
+                  ))}
+
+                {activeTab === "lateArrival" &&
+                  (statisticsData?.lateArrivalList?.length > 0 ? (
+                    statisticsData.lateArrivalList.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="officerCard p-3 mb-2 border rounded"
+                      >
+                        <h6 className="mb-1">
+                          {item?.firstName} {item?.lastName}
+                        </h6>
+
+                        <p className="small mb-1">
+                          ⏱️ Scheduled:{" "}
+                          {moment(item?.scheduleStart).format(
+                            "MMM D, YYYY, h:mm A"
+                          )}
+                        </p>
+                        <p className="small mb-1">
+                          ⏰ Arrived:{" "}
+                          {moment(item?.inLocalDate).format(
+                            "MMM D, YYYY, h:mm A"
+                          )}
+                        </p>
+                        <p className="small mb-1 text-danger">
+                          ⚠️ Late by: {item?.lateDifference}min
+                        </p>
+
+                        <p className="m-0 small text-end">
+                          📞 {item?.phoneNumber}
+                        </p>
+                        <p className="m-0 small text-end">
+                          ✉️ {item?.emailAddress}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <NoDataComp />
+                  ))}
+
+                {activeTab === "vacationRequest" &&
+                  (statisticsData?.pendingVacationRequestList?.length > 0 ? (
+                    statisticsData.pendingVacationRequestList.map(
+                      (item, idx) => (
+                        <div
+                          key={idx}
+                          className="officerCard p-3 mb-2 border rounded"
+                        >
+                          <h6 className="mb-1">
+                            {item?.firstName} {item?.lastName}
+                          </h6>
+
+                          <p className="small mb-1">
+                            📝 Reason: {item?.reason || "N/A"}
+                          </p>
+                          <p className="small mb-1">
+                            📅 {moment(item?.startDate).format("MMM D, YYYY")} →{" "}
+                            {moment(item?.endDate).format("MMM D, YYYY")}
+                          </p>
+
+                          <p className="m-0 small text-end">
+                            ✉️ {item?.emailAddress}
+                          </p>
+                        </div>
+                      )
+                    )
+                  ) : (
+                    <NoDataComp />
+                  ))}
+
+                {activeTab === "incidentReport" &&
+                  (statisticsData?.incidentReportList?.length > 0 ? (
+                    statisticsData.incidentReportList.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="officerCard p-3 mb-2 border rounded"
+                      >
+                        <h6 className="mb-1">🚨 Incident #{idx + 1}</h6>
+
+                        <p className="small mb-1">
+                          👮 {item?.firstName} {item?.lastName}
+                        </p>
+                        <p className="small mb-1">📍 {item?.siteName}</p>
+
+                        <p className="small mb-1 text-muted">
+                          Summary: {item?.incidentSummary || "N/A"}
+                        </p>
+
+                        <p className="m-0 small text-end">
+                          🕒{" "}
+                          {moment(item?.createdAt).format(
+                            "MMM D, YYYY, h:mm A"
+                          )}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <NoDataComp />
+                  ))}
+
+                {activeTab === "dailyActivity" &&
+                  (statisticsData?.dailyActivityReportList?.length > 0 ? (
+                    statisticsData.dailyActivityReportList.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="officerCard p-3 mb-2 border rounded"
+                      >
+                        <h6 className="mb-1">📘 Report #{idx + 1}</h6>
+
+                        <p className="small mb-1">
+                          👮 {item?.firstName} {item?.lastName}
+                        </p>
+                        <p className="small mb-1">📍 {item?.siteName}</p>
+
+                        <p className="small mb-1 text-muted">
+                          Notes:{" "}
+                          {item?.additionalNotes || "No additional notes"}
+                        </p>
+
+                        <p className="m-0 small text-end">
+                          🕒{" "}
+                          {moment(item?.createdAt).format(
+                            "MMM D, YYYY, h:mm A"
+                          )}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <NoDataComp />
+                  ))}
+                {activeTab === "openShifts" &&
+                  (statisticsData?.openShiftList?.length > 0 ? (
+                    statisticsData.openShiftList.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="officerCard p-3 mb-2 border rounded"
+                      >
+                        <h6 className="mb-1">Site: {item?.siteName}</h6>
+
+                        <p className="small mb-1">
+                          📍 {item?.siteAddress || "N/A"}
+                        </p>
+
+                        <p className="m-0 small text-end">
+                          🕒{" "}
+                          {moment(item?.startDateTime).format(
+                            "MMM D, YYYY, h:mm A"
+                          )}{" "}
+                          →{" "}
+                          {moment(item?.endDateTime).format(
+                            "MMM D, YYYY, h:mm A"
+                          )}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <NoDataComp />
+                  ))}
+                {activeTab === "tourMissed" &&
+                  (statisticsData?.tourMissed?.length > 0 ? (
+                    statisticsData.tourMissed.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="officerCard p-3 mb-2 border rounded"
+                      >
+                        <h6 className="mb-1">🚨 Incident #{idx + 1}</h6>
+
+                        <p className="small mb-1">
+                          👮 {item?.firstName} {item?.lastName}
+                        </p>
+                        <p className="small mb-1">📍 {item?.siteName}</p>
+
+                        <p className="small mb-1 text-muted">
+                          Summary: {item?.incidentSummary || "N/A"}
+                        </p>
+
+                        <p className="m-0 small text-end">
+                          🕒{" "}
+                          {moment(item?.createdAt).format(
+                            "MMM D, YYYY, h:mm A"
+                          )}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <NoDataComp />
+                  ))}
+              </div>
+            </div>
+            <div className="col-sm-8">
               <GoogleMap
                 mapContainerStyle={mapStyles}
                 zoom={7}

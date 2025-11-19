@@ -474,7 +474,7 @@ const PayrollList = () => {
                             <tr>
                               <td>
                                 {moment(item?.inDateLocal).format(
-                                  "DD/MM/YYYY HH:mm"
+                                  "MMM D, YYYY, h:mm:ss A"
                                 )}{" "}
                               </td>
                               <td>{item?.day}</td>

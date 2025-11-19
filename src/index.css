@@ -885,3 +885,33 @@ span {
   z-index: 999;
   background-color: #26649b;
 }
+.notesData {
+  max-width: 220px;
+  background: #eaf3fb;
+  border-radius: 8px;
+  border: 2px solid #084e8a;
+  padding: 8px 7px 8px 12px;
+}
+.notesScroller {
+  max-width: 220px;
+  text-align: center;
+  max-height: 100px;
+  overflow-y: scroll;
+  padding-right: 5px;
+}
+.notesScroller::-webkit-scrollbar {
+  width: 3px;
+}
+
+.notesScroller::-webkit-scrollbar-track {
+  box-shadow: inset 0 0 5px grey;
+  border-radius: 5px;
+}
+
+.notesScroller::-webkit-scrollbar-thumb {
+  background: #084e8a;
+  border-radius: 5px;
+}
+.notesScroller p.tData {
+  white-space: wrap !important;
+}

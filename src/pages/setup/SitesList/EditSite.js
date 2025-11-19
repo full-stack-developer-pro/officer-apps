@@ -108,7 +108,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         setCenter({ lat: latitude, lng: longitude });
         setGeofence({
           center: { lat: latitude, lng: longitude },
-          radius: radius || 200,
+          radius: radius || 10,
         });
         setSiteAddress(
           [
@@ -224,7 +224,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         setCenter({ lat: location.lat(), lng: location.lng() });
         setGeofence({
           center: { lat: location.lat(), lng: location.lng() },
-          radius: 200,
+          radius: 10,
         });
       } else {
         console.error(

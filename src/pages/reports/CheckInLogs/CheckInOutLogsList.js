@@ -371,12 +371,12 @@ const CheckInOutLogsList = () => {
                   </td>
                   <td>
                     {item?.inScanDate
-                      ? moment(item?.inScanDate).format("DD/MM/YYYY HH:mm")
+                      ? moment(item?.inScanDate).format("MMM D, YYYY, h:mm:ss A")
                       : "-"}
                   </td>
                   <td>
                     {item?.outScanDate
-                      ? moment(item?.outScanDate).format("DD/MM/YYYY HH:mm")
+                      ? moment(item?.outScanDate).format("MMM D, YYYY, h:mm:ss A")
                       : "-"}
                   </td>
                   <td>{item?.qrCodeId?.codeName}</td>

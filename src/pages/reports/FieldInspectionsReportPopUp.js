@@ -33,16 +33,16 @@ const FieldInspectionsReportPopUp = ({
   }, []);
 
   const getIncedentReportById = () => {
-    setPreLoader(true)
+    setPreLoader(true);
     DataService.getFieldInspectionById(selectedEdit, latitude, longitude)
       .then((response) => {
         const responseData = response?.data?.data;
         setData(responseData);
-        setPreLoader(false)
+        setPreLoader(false);
       })
       .catch((error) => {
         console.error("Failed to fetch client details", error);
-        setPreLoader(false)
+        setPreLoader(false);
       });
   };
   const getAllComment = () => {
@@ -119,7 +119,7 @@ const FieldInspectionsReportPopUp = ({
               doc.internal.pageSize.height - 10
             );
             doc.save("Field_Inspection.pdf");
-            setPreLoader(false)
+            setPreLoader(false);
           })
           .catch((error) => {
             console.error("Error capturing the element:", error);
@@ -139,7 +139,10 @@ const FieldInspectionsReportPopUp = ({
         <div className="inner-sec-popup daily-activity-pop-width ">
           <div className="top-bar-sec-pop-up top-bar-flex border-botton-daily-report">
             <h4> Report Details</h4>
-            <i className="fas fa-times" onClick={() => setDailyPopUp(false)}></i>
+            <i
+              className="fas fa-times"
+              onClick={() => setDailyPopUp(false)}
+            ></i>
           </div>
           <div className="main-sec-daily-report-pop">
             <div className="top-bar-flex border-botton-daily-report p-1">
@@ -187,7 +190,9 @@ const FieldInspectionsReportPopUp = ({
                           <b>Date Entered:</b>
                         </td>
                         <td className="remove-border">
-                          {moment(data?.createdAt).format("DD/MM/YYYY hh:mm A")}
+                          {moment(data?.createdAt).format(
+                            "MMM D, YYYY, h:mm:ss A"
+                          )}
                         </td>
                       </tr>
                       <tr className="table-row-pop">
@@ -250,7 +255,7 @@ const FieldInspectionsReportPopUp = ({
                         </td>
                         <td className="remove-border">
                           {moment(data?.openedDateUtc).format(
-                            "DD/MM/YYYY hh:mm A"
+                            "MMM D, YYYY, h:mm:ss A"
                           )}
                         </td>
                       </tr>
@@ -259,7 +264,9 @@ const FieldInspectionsReportPopUp = ({
                           <b>Report Submitted: </b>
                         </td>
                         <td className="remove-border">
-                          {moment(data?.createdAt).format("DD/MM/YYYY hh:mm A")}
+                          {moment(data?.createdAt).format(
+                            "MMM D, YYYY, h:mm:ss A"
+                          )}
                         </td>
                       </tr>
                       <tr className="table-row-pop">
@@ -313,7 +320,7 @@ const FieldInspectionsReportPopUp = ({
                         </td>
                         <td className="remove-border">
                           {moment(data?.approvedDate).format(
-                            "DD/MM/YYYY hh:mm A"
+                            "MMM D, YYYY, h:mm:ss A"
                           )}
                         </td>
                       </tr>

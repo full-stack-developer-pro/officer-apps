@@ -505,11 +505,11 @@ const IncidentReportsList = () => {
                       <tr>
                         <td>{item?._id}</td>
                         <td>
-                          {moment(item?.incidentDate).format("DD/MM/YYYY ")}
+                          {moment(item?.incidentDate).format("MMM D, YYYY, h:mm:ss A")}
                         </td>
                         <td> {item?.incidentReportNumber}</td>
                         <td>
-                          {moment(item?.incidentDate).format("DD/MM/YYYY ")}
+                          {moment(item?.incidentDate).format("MMM D, YYYY, h:mm:ss A")}
                         </td>
                         <td>
                           {item?.clientSiteId?.clientId?.companyName ||

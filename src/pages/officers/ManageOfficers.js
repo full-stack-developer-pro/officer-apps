@@ -437,6 +437,7 @@ const ManageOfficers = () => {
                       <th scope="col">Name</th>
                       <th scope="col">Email</th>
                       <th scope="col">Phone</th>
+                      <th scope="col">Notes</th>
                       <th scope="col">Is Supervisor</th>
                       <th scope="col">Signed Handbook</th>
                     </tr>
@@ -533,6 +534,17 @@ const ManageOfficers = () => {
                           </td>
                           <td>
                             <p className="tData">{item?.phoneNumber}</p>
+                          </td>
+                          <td>
+                            {item?.notes ? (
+                              <div className="notesData">
+                              <div className="notesScroller">
+                                <p className="tData">{item?.notes}</p>
+                                </div>
+                              </div>
+                            ) : (
+                              <p className="tData">-</p>
+                            )}
                           </td>
                           <td>
                             <p className="tData">

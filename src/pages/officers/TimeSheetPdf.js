@@ -251,7 +251,7 @@ const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
               Date:{" "}
               <input
                 className="b_input noMax mb-0"
-                value={dayjs().format("MM-DD-YYYY")}
+                value={dayjs().format("MMM D, YYYY")}
                 readOnly
               />
             </p>

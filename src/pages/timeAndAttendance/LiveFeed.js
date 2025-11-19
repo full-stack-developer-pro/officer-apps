@@ -28,7 +28,7 @@ const LiveFeed = () => {
   useEffect(() => {
     document.title = "Live Feed";
   }, []);
-  const today = moment().format("DD/MM/YYYY HH:mm");
+  const today = moment().format("MMM D, YYYY, h:mm:ss A");
 
   const handleMarkerClick = (index) => {
     setActiveMarker(index);

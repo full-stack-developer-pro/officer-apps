@@ -107,7 +107,7 @@ const TourStopsList = () => {
               ? `${item.userId.firstName} ${item.userId.lastName}`
               : "Officer",
           Date: item?.createdAt
-            ? moment(item.createdAt).format("DD/MM/YYYY")
+            ? moment(item.createdAt).format("MMM D, YYYY, h:mm:ss A")
             : "-",
           Type: item?.tourStopId?.typeName || "-",
           "Distance (Ft.)": Math.round(item?.locationDistance ?? 0),
@@ -198,7 +198,7 @@ const TourStopsList = () => {
                         <td>
                           {item?.createdAt
                             ? moment(item.createdAt).format(
-                                "hh:mm A, MMM DD YYYY"
+                                "MMM D, YYYY, h:mm:ss A"
                               )
                             : "-"}
                         </td>

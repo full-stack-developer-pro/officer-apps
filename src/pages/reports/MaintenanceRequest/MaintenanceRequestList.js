@@ -414,7 +414,7 @@ const MaintenanceRequestList = () => {
                   data.map((item) => (
                     <>
                       <tr>
-                        <td>{moment(item?.createdAt).format("DD/MM/YYYY ")}</td>
+                        <td>{moment(item?.createdAt).format("MMM D, YYYY, h:mm:ss A")}</td>
                         <td>
                           {item?.clientSiteId?.clientId?.companyName ||
                             item?.clientDetails?.companyName}

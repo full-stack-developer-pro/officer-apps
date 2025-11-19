@@ -26,7 +26,7 @@ const PrintMaintenanceData = ({ data, commentData, includePhotos = true }) => {
                   <b>Date Entered:</b>
                 </td>
                 <td className="remove-border">
-                  {moment(data?.createdAt).format("DD/MM/YYYY hh:mm A")}
+                  {moment(data?.createdAt).format("MMM D, YYYY, h:mm:ss A")}
                 </td>
               </tr>
               <tr className="table-row-pop">
@@ -124,7 +124,7 @@ const PrintMaintenanceData = ({ data, commentData, includePhotos = true }) => {
                     </p>
                     <p className="m-0">
                       <b>Date: </b>
-                      {moment(image?.uploadedDate).format("DD/MM/YYYY HH:mm A")}
+                      {moment(image?.uploadedDate).format("MMM D, YYYY, h:mm:ss A")}
                     </p>
                     <p className="m-0">
                       <b>Description:</b>{" "}
@@ -160,7 +160,7 @@ const PrintMaintenanceData = ({ data, commentData, includePhotos = true }) => {
                 <tr className="padding-client-table" key={item.id}>
                   <td>
                     {item?.createdAt
-                      ? moment(item.createdAt).format("DD/MM/YYYY HH:mm")
+                      ? moment(item.createdAt).format("MMM D, YYYY, h:mm:ss A")
                       : "N/A"}
                   </td>
                   <td>{item?.adminId?.firstName}</td>

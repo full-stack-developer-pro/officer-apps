@@ -70,6 +70,7 @@ const EditOfficer = () => {
   const [regularRate, setRegularRate] = useState(0);
   const [overTimeRate, setOverTimeRate] = useState(0);
   const [overTimeTwoRate, setOverTimeTwoRate] = useState(0);
+  const [notes, setNotes] = useState("")
   const [documentDetails, setDocumentDetails] = useState([
     // {
     //   id: uuidv4(),
@@ -122,6 +123,7 @@ const EditOfficer = () => {
         setCity(officerData?.city);
         setAddState(officerData?.state);
         setPostalCode(officerData?.postalCode);
+        setNotes(officerData?.notes)
         const foundCountry = allCountryData?.find(
           (item) => item?.name?.common === officerData?.country
         );
@@ -274,6 +276,7 @@ const EditOfficer = () => {
     formData.append("city", city || "");
     formData.append("state", addState || "");
     formData.append("postalCode", postalCode || "");
+    formData.append("notes", notes || "");
     formData.append("country", countryName || "");
     formData.append("userName", userName);
     formData.append("payrollEmployeeNumber", empNumber || "");
@@ -626,6 +629,21 @@ const EditOfficer = () => {
                                 variant="outlined"
                               />
                             )}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-sm-4">
+                        <div className="mb-4">
+                          <TextField
+                            label="Notes"
+                            multiline
+                            minRows={3}
+                            maxRows={6}
+                            variant="outlined"
+                            fullWidth
+                            size="small"
+                            value={notes}
+                            onChange={(e) => setNotes(e.target.value)}
                           />
                         </div>
                       </div>
