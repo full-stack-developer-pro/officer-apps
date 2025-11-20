@@ -59,17 +59,27 @@ const ManageOfficers = () => {
   const [selectedOfficer, setSelectedOfficer] = useState({});
   const [deleteOfficerPop, setDeleteOfficerPop] = useState(false);
   const [passOfficerPop, setPassOfficerPop] = useState(false);
+  const [forgotPasswordPopup, setForgotPasswordPopup] = useState(false);
   const [btnLoading, setBtnLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confPassword, setConfPassword] = useState("");
+  const [showOld, setShowOld] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConf, setShowConf] = useState(false);
   const [fireOfficerPop, setFireOfficerPop] = useState(false);
   const [hireDate, setHireDate] = useState(null);
   const [disciplinaryDate, setDisciplinaryDate] = useState(null);
   const [selectedReasons, setSelectedReasons] = useState([]);
   const [comments, setComments] = useState("");
   const [updatingOfficerId, setUpdatingOfficerId] = useState("");
+  const [otpPopup, setOtpPopup] = useState(false);
+  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [newForgotPassword, setNewForgotPassword] = useState("");
+  const [confForgotPassword, setConfForgotPassword] = useState("");
+  const [showNewForgot, setShowNewForgot] = useState(false);
+  const [showConfForgot, setShowConfForgot] = useState(false);
 
   useEffect(() => {
     document.title = "Manage Officers || Officer Apps";
@@ -145,6 +155,14 @@ const ManageOfficers = () => {
     setDisciplinaryDate(null);
     setSelectedReasons([]);
     setComments("");
+    setOtp(["", "", "", "", "", ""]);
+    setNewForgotPassword("");
+    setConfForgotPassword("");
+    setShowOld(false);
+    setShowNew(false);
+    setShowConf(false);
+    setShowNewForgot(false);
+    setShowConfForgot(false);
   };
 
   const handleDeleteOfficer = () => {
@@ -350,6 +368,7 @@ const ManageOfficers = () => {
       toast.error(`Could not generate PDF: ${err.message || err}`);
     }
   };
+
   const filterData = (e) => {
     const searchTerm = e?.toLowerCase().trim();
     if (!searchTerm) {
@@ -375,6 +394,29 @@ const ManageOfficers = () => {
       .finally(() => setUpdatingOfficerId(null));
   };
 
+  const handleOtpChange = (e, index) => {
+    const value = e.target.value.replace(/\D/g, "");
+    const newOtpArray = [...otp];
+    newOtpArray[index] = value;
+    setOtp(newOtpArray);
+    if (value && index < 5) {
+      const next = document.getElementById(`otp-${index + 1}`);
+      if (next) next.focus();
+    }
+  };
+
+  const handleOtpBackspace = (e, index) => {
+    if (e.key === "Backspace" && otp[index] === "" && index > 0) {
+      const prev = document.getElementById(`otp-${index - 1}`);
+      if (prev) prev.focus();
+    }
+  };
+
+  const sendOtp = () => {
+    setForgotPasswordPopup(false);
+    setOtpPopup(true);
+  };
+  const handleResetPassword = () => {};
   return (
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
@@ -398,15 +440,19 @@ const ManageOfficers = () => {
                 </h3>
                 <div className="row mt-3">
                   <div className="col-sm-6">
-                    <TextField
-                      label="Search officer by name"
-                      variant="outlined"
-                      fullWidth
-                      size="small"
-                      sx={{ background: "#fff" }}
-                      type="search"
-                      onChange={(e) => filterData(e.target.value)}
-                    />
+                    <form autoComplete="off">
+                      <TextField
+                        label="Search officer by name"
+                        variant="outlined"
+                        autoComplete="new-password"
+                        name="random-search-input"
+                        fullWidth
+                        size="small"
+                        sx={{ background: "#fff" }}
+                        type="search"
+                        onChange={(e) => filterData(e.target.value)}
+                      />
+                    </form>
                   </div>
                 </div>
               </div>
@@ -477,6 +523,15 @@ const ManageOfficers = () => {
                                 }}
                               />
                               <i
+                                className="fas fa-unlock-alt me-3"
+                                title="Forgot Password"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  setSelectedOfficer(item);
+                                  setForgotPasswordPopup(true);
+                                }}
+                              />
+                              <i
                                 className="fas fa-user-alt-slash me-3"
                                 title="Fire Officer"
                                 onClick={(event) => {
@@ -516,7 +571,7 @@ const ManageOfficers = () => {
                                   },
                                   transform: "scale(0.98)",
                                   marginRight: "0px",
-                                  marginLeft: "-3px",
+                                  marginLeft: "-5px",
                                 }}
                               />
                             </div>
@@ -538,8 +593,8 @@ const ManageOfficers = () => {
                           <td>
                             {item?.notes ? (
                               <div className="notesData">
-                              <div className="notesScroller">
-                                <p className="tData">{item?.notes}</p>
+                                <div className="notesScroller">
+                                  <p className="tData">{item?.notes}</p>
                                 </div>
                               </div>
                             ) : (
@@ -631,7 +686,7 @@ const ManageOfficers = () => {
       >
         <Modal.Header closeButton>
           <Modal.Title>
-            Change Password for {selectedOfficer?.firstName}
+            Change Password for {selectedOfficer?.firstName || "this officer"}
           </Modal.Title>
         </Modal.Header>
         <Modal.Body>
@@ -640,10 +695,19 @@ const ManageOfficers = () => {
               label="Old Password*"
               variant="outlined"
               fullWidth
-              type="password"
+              type={showOld ? "text" : "password"}
               size="small"
               value={oldPassword}
               onChange={(e) => setOldPassword(e.target.value)}
+              InputProps={{
+                endAdornment: (
+                  <i
+                    className={`fas ${showOld ? "fa-eye-slash" : "fa-eye"}`}
+                    style={{ cursor: "pointer", fontSize: "16px" }}
+                    onClick={() => setShowOld(!showOld)}
+                  ></i>
+                ),
+              }}
             />
           </div>
           <div className="mb-3">
@@ -651,10 +715,19 @@ const ManageOfficers = () => {
               label="New Password*"
               variant="outlined"
               fullWidth
-              type="password"
+              type={showNew ? "text" : "password"}
               size="small"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
+              InputProps={{
+                endAdornment: (
+                  <i
+                    className={`fas ${showNew ? "fa-eye-slash" : "fa-eye"}`}
+                    style={{ cursor: "pointer", fontSize: "16px" }}
+                    onClick={() => setShowNew(!showNew)}
+                  ></i>
+                ),
+              }}
             />
           </div>
           <div className="mb-0">
@@ -662,10 +735,19 @@ const ManageOfficers = () => {
               label="Confirm Password*"
               variant="outlined"
               fullWidth
-              type="password"
+              type={showConf ? "text" : "password"}
               size="small"
               value={confPassword}
               onChange={(e) => setConfPassword(e.target.value)}
+              InputProps={{
+                endAdornment: (
+                  <i
+                    className={`fas ${showConf ? "fa-eye-slash" : "fa-eye"}`}
+                    style={{ cursor: "pointer", fontSize: "16px" }}
+                    onClick={() => setShowConf(!showConf)}
+                  ></i>
+                ),
+              }}
             />
           </div>
         </Modal.Body>
@@ -691,6 +773,155 @@ const ManageOfficers = () => {
         </Modal.Footer>
       </Modal>
       <Modal
+        show={forgotPasswordPopup}
+        onHide={() => {
+          resetFields();
+          setForgotPasswordPopup(false);
+        }}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>
+            Forgot Password for {selectedOfficer?.firstName || "this officer"} ?
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p className="text-center mb-0">
+            No issue. We will send OTP to admin email.
+          </p>
+        </Modal.Body>
+        <Modal.Footer>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={sendOtp}
+            disabled={btnLoading}
+          >
+            {btnLoading ? <Spinner /> : "Send OTP"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => {
+              setForgotPasswordPopup(false);
+              resetFields();
+            }}
+          >
+            Cancel
+          </button>
+        </Modal.Footer>
+      </Modal>
+      <Modal
+        show={otpPopup}
+        onHide={() => {
+          resetFields();
+          setOtpPopup(false);
+        }}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>
+            Reset Password for {selectedOfficer?.firstName || "this officer"}
+          </Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body>
+          <div className="mb-4">
+            <label className="form-label d-block mb-2 text-center">
+              Enter OTP*
+            </label>
+            <div
+              className="d-flex justify-content-center"
+              style={{ gap: "8px" }}
+            >
+              {[0, 1, 2, 3, 4, 5].map((index) => (
+                <TextField
+                  key={index}
+                  id={`otp-${index}`}
+                  inputProps={{
+                    maxLength: 1,
+                    style: { textAlign: "center", fontSize: "20px" },
+                  }}
+                  variant="outlined"
+                  size="small"
+                  value={otp[index] || ""}
+                  onChange={(e) => handleOtpChange(e, index)}
+                  onKeyDown={(e) => handleOtpBackspace(e, index)}
+                  style={{ width: "45px" }}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="mb-3">
+            <TextField
+              label="New Password*"
+              variant="outlined"
+              fullWidth
+              type={showNewForgot ? "text" : "password"}
+              size="small"
+              value={newForgotPassword}
+              onChange={(e) => setNewForgotPassword(e.target.value)}
+              InputProps={{
+                endAdornment: (
+                  <i
+                    className={`fas ${
+                      showNewForgot ? "fa-eye-slash" : "fa-eye"
+                    }`}
+                    style={{ cursor: "pointer", fontSize: "16px" }}
+                    onClick={() => setShowNewForgot(!showNewForgot)}
+                  ></i>
+                ),
+              }}
+            />
+          </div>
+          <div className="mb-0">
+            <TextField
+              label="Confirm Password*"
+              variant="outlined"
+              fullWidth
+              type={showConfForgot ? "text" : "password"}
+              size="small"
+              value={confForgotPassword}
+              onChange={(e) => setConfForgotPassword(e.target.value)}
+              InputProps={{
+                endAdornment: (
+                  <i
+                    className={`fas ${
+                      showConfForgot ? "fa-eye-slash" : "fa-eye"
+                    }`}
+                    style={{ cursor: "pointer", fontSize: "16px" }}
+                    onClick={() => setShowConfForgot(!showConfForgot)}
+                  ></i>
+                ),
+              }}
+            />
+          </div>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleResetPassword}
+            disabled={btnLoading}
+          >
+            {btnLoading ? <Spinner /> : "Reset Password"}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => {
+              setOtpPopup(false);
+              resetFields();
+            }}
+          >
+            Cancel
+          </button>
+        </Modal.Footer>
+      </Modal>
+
+      <Modal
         show={fireOfficerPop}
         onHide={() => {
           setFireOfficerPop(false);
@@ -704,11 +935,12 @@ const ManageOfficers = () => {
         </Modal.Header>
         <Modal.Body>
           <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <div className="mb-4">
+            <div className="mb-3">
               <TextField
                 label="Name of Officer"
                 variant="outlined"
                 fullWidth
+                size="small"
                 value={`${selectedOfficer?.firstName || ""} ${
                   selectedOfficer?.lastName || ""
                 }`}
@@ -720,8 +952,13 @@ const ManageOfficers = () => {
                 <DatePicker
                   label="Hire Date"
                   value={hireDate}
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                      size: "small",
+                    },
+                  }}
                   onChange={(newValue) => setHireDate(newValue)}
-                  slotProps={{ textField: { fullWidth: true } }}
                 />
               </div>
               <div className="col-md-6">
@@ -729,7 +966,12 @@ const ManageOfficers = () => {
                   label="Date of Disciplinary Action"
                   value={disciplinaryDate}
                   onChange={(newValue) => setDisciplinaryDate(newValue)}
-                  slotProps={{ textField: { fullWidth: true } }}
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                      size: "small",
+                    },
+                  }}
                 />
               </div>
             </div>

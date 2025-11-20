@@ -46,6 +46,7 @@ import TourStopsList from "./pages/tourTracking/TourStopsList";
 import TimeSheets from "./pages/officers/TimeSheets";
 import LocationAlerts from "./pages/checkoutAlerts/LocationAlerts";
 import SiteVisitFeedbacksList from "./pages/siteVisitFeedbacks/SiteVisitFeedbacksList";
+import CallOffDuties from "./pages/timeAndAttendance/CallOffDuties";
 
 const App = () => {
   return (
@@ -183,6 +184,7 @@ const App = () => {
             element={<CheckInOutLogsList />}
           />
           <Route exact path="/schedule" element={<ScheduleList />} />
+          <Route exact path="/call-off-schedules" element={<CallOffDuties />} />
           <Route
             exact
             path="/call-center-reps"

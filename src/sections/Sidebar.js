@@ -163,8 +163,14 @@ const Sidebar = ({ isSidebarOpen }) => {
           title: "Manage Officers",
           link: "#",
           submenu: [
-            { title: "Active Officers", link: "/officers/manage-officers?active=true" },
-            { title: "Inactive Officers", link: "/officers/manage-officers?active=false" },
+            {
+              title: "Active Officers",
+              link: "/officers/manage-officers?active=true",
+            },
+            {
+              title: "Inactive Officers",
+              link: "/officers/manage-officers?active=false",
+            },
           ],
         },
         { title: "Vacation Request", link: "/officers/vacation-request" },
@@ -223,6 +229,7 @@ const Sidebar = ({ isSidebarOpen }) => {
       link: "#",
       submenu: [
         { title: "Schedule", link: "/schedule" },
+        { title: "Call-off Schedules", link: "/call-off-schedules" },
         { title: "Clock In / Out Records", link: "/clock-in-out-records" },
         { title: "Officer Location Alerts", link: "/location-alerts" },
         {
