@@ -459,10 +459,27 @@ const ScheduleList = () => {
               onView={(newView) => setView(newView)}
               views={["month", "week", "day", "agenda"]}
               onSelectEvent={(event) => handleEventClick(event)}
+              eventPropGetter={(event) => {
+                if (view === "agenda") {
+                  return {};
+                }
+                const isPast = moment(event.start).isBefore(moment(), "day");
+                return {
+                  style: {
+                    backgroundColor: isPast && "#f35b58ff",
+                    color: "#fff",
+                    borderColor: isPast && '#e90402'
+                  },
+                };
+              }}
             />
+
             {sheetPopup && (
               <div className="popupOuter">
-                <div className="popupInner" style={{minWidth: '80%', maxWidth: '80%'}}>
+                <div
+                  className="popupInner"
+                  style={{ minWidth: "80%", maxWidth: "80%" }}
+                >
                   <i
                     className="fas fa-times hideMe"
                     onClick={() => {
