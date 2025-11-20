@@ -23,6 +23,7 @@ axios.interceptors.response.use(
       localStorage.removeItem("user");
       localStorage.removeItem("userId");
       localStorage.removeItem("token");
+      localStorage.removeItem("lastUnreadCount");
       window.location.href = "/";
     }
     return Promise.reject(error);

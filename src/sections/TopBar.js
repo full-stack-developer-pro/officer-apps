@@ -32,8 +32,10 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
         const all = res?.data?.data || [];
         const unread = all.filter((x) => x.isRead === false);
         setNotifications((prev) => {
-          if (prev.length < unread.length) {
-            const newItemsCount = unread.length - prev.length;
+          const lastCount =
+            Number(localStorage.getItem("lastUnreadCount")) || 0;
+          if (unread.length > lastCount) {
+            const newItems = unread.length - lastCount;
             const audio = new Audio("/notification.mp3");
             audio.play().catch(() => {});
             if (
@@ -41,14 +43,14 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
               Notification.permission === "granted"
             ) {
               new Notification("New Notification", {
-                body: `${newItemsCount} new notification${
-                  newItemsCount > 1 ? "s" : ""
+                body: `${newItems} new notification${
+                  newItems > 1 ? "s" : ""
                 } received`,
                 icon: "/security-guard.png",
               });
             }
           }
-
+          localStorage.setItem("lastUnreadCount", unread.length);
           return unread;
         });
       })
@@ -89,6 +91,7 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
     localStorage.removeItem("user");
     localStorage.removeItem("userId");
     localStorage.removeItem("token");
+    localStorage.removeItem("lastUnreadCount");
     navigate("/");
   };
 
