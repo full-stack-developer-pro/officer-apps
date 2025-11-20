@@ -426,6 +426,47 @@ span.runningTime {
   font-size: 16px !important;
 }
 
+
+.notiContent {
+  flex: 1;
+}
+.notiTimeTxt i{
+  font-size: 13px;
+}
+.notiTitle {
+  margin: 0;
+  font-size: 14px;
+  color: #084e8a;
+  font-weight: 600;
+}
+
+.notiMessage {
+  margin: 6px 0;
+  font-size: 13px;
+}
+
+.notiTimeRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.notiTimeTxt {
+  font-size: 12px;
+  color: #666;
+}
+
+.markAsReadBtn {
+  font-size: 12px;
+  color: #084e8a;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.markAsReadBtn:hover {
+  opacity: 0.7;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;

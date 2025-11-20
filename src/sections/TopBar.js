@@ -3,44 +3,66 @@ import moment from "moment";
 import Profile from "../images/profile.png";
 import ProfileInner from "../images/profileInner.png";
 import { useNavigate } from "react-router-dom";
+import DataService from "../services/data.service";
+import { toast } from "react-toastify";
 
 const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
   const navigate = useNavigate();
   const [time, setTime] = useState(moment());
   const [profileOpen, setProfileOpen] = useState(false);
   const [notiOpen, setNotiOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
   const notiRef = useRef(null);
-
-  const dummyNotifications = [
-    {
-      id: 1,
-      title: "New Guard Added",
-      desc: "Admin has added a new guard to your team.",
-      time: "2 min ago",
-    },
-    {
-      id: 2,
-      title: "Shift Reminder",
-      desc: "Your shift starts in 30 minutes.",
-      time: "1 hour ago",
-    },
-    {
-      id: 3,
-      title: "Report Submitted",
-      desc: "A daily report has been submitted by guard John.",
-      time: "3 hours ago",
-    },
-  ];
+  useEffect(() => {
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission();
+    }
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
       setTime(moment());
     }, 1000);
-
     return () => clearInterval(timer);
   }, []);
 
-  // Close notification popup on outside click
+  const fetchNotifications = () => {
+    DataService.getNotifications()
+      .then((res) => {
+        const all = res?.data?.data || [];
+        const unread = all.filter((x) => x.isRead === false);
+        setNotifications((prev) => {
+          if (prev.length < unread.length) {
+            const newItemsCount = unread.length - prev.length;
+            const audio = new Audio("/notification.mp3");
+            audio.play().catch(() => {});
+            if (
+              "Notification" in window &&
+              Notification.permission === "granted"
+            ) {
+              new Notification("New Notification", {
+                body: `${newItemsCount} new notification${
+                  newItemsCount > 1 ? "s" : ""
+                } received`,
+                icon: "/security-guard.png",
+              });
+            }
+          }
+
+          return unread;
+        });
+      })
+      .catch(() => {
+        toast.error("Failed to fetch notifications");
+      });
+  };
+
+  useEffect(() => {
+    fetchNotifications();
+    const interval = setInterval(fetchNotifications, 7000);
+    return () => clearInterval(interval);
+  }, []);
+
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (notiRef.current && !notiRef.current.contains(e.target)) {
@@ -50,6 +72,18 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const getTimeAgo = (date) => moment(date).fromNow();
+  const markAsRead = (id) => {
+    DataService.updateNotification(id)
+      .then(() => {
+        toast.success("Marked as read");
+        setNotifications((prev) => prev.filter((n) => n._id !== id));
+      })
+      .catch(() => {
+        toast.error("Failed to update notification");
+      });
+  };
 
   const logMeOut = () => {
     localStorage.removeItem("user");
@@ -90,25 +124,42 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                 ref={notiRef}
               >
                 <i className="far fa-bell"></i>
-                <span className="notiBubble">3</span>
+                <span className="notiBubble">{notifications.length}</span>
 
                 {notiOpen && (
-                  <div className="notificationsDropdown">
+                  <div
+                    className="notificationsDropdown"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <h5 className="notiHeading">Notifications</h5>
+
                     <div className="notificationsList">
-                      {dummyNotifications.map((n) => (
-                        <div key={n.id} className="notiItem">
-                          <div className="notiLeftBorder"></div>
-                          <div className="notiContent">
-                            <h6>{n.title}</h6>
-                            <p>{n.desc}</p>
-                            <span className="notiTime d-block text-end">
-                              <i className="far fa-clock me-1"></i>
-                              {n.time}
-                            </span>
+                      {notifications.length === 0 ? (
+                        <p className="text-center m-2">No notifications</p>
+                      ) : (
+                        notifications.map((n) => (
+                          <div key={n._id} className="notiItem">
+                            <div className="notiContent">
+                              <h6 className="notiTitle">{n.title}</h6>
+                              <p className="notiMessage">{n.message}</p>
+
+                              <div className="notiTimeRow">
+                                <span className="notiTimeTxt">
+                                  <i className="far fa-clock me-1"></i>
+                                  {getTimeAgo(n.createdAt)}
+                                </span>
+
+                                <span
+                                  className="markAsReadBtn"
+                                  onClick={() => markAsRead(n._id)}
+                                >
+                                  Mark as Read
+                                </span>
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ))
+                      )}
                     </div>
                   </div>
                 )}

@@ -736,6 +736,12 @@ const fireOfficer = (data) => {
 const filterDates = (data) => {
   return axios.post(API_URL + "api/schedule/filter-dates", data);
 };
+const getNotifications = () => {
+  return axios.get(API_URL + "api/admin/get-notifications");
+};
+const updateNotification = (id) => {
+  return axios.put(API_URL + `api/admin/update-notification/${id}`);
+};
 
 const DataService = {
   Getfilterschedule,
@@ -938,6 +944,8 @@ const DataService = {
   deleteOfficer,
   fireOfficer,
   filterDates,
+  getNotifications,
+  updateNotification,
 };
 
 export default DataService;
