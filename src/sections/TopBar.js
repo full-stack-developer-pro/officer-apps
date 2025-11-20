@@ -32,21 +32,25 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
         const all = res?.data?.data || [];
         const unread = all.filter((x) => x.isRead === false);
         setNotifications((prev) => {
-          const lastCount =
-            Number(localStorage.getItem("lastUnreadCount")) || 0;
-          if (unread.length > lastCount) {
-            const newItems = unread.length - lastCount;
+          const lastCount = localStorage.getItem("lastUnreadCount");
+          if (lastCount === null) {
+            localStorage.setItem("lastUnreadCount", unread.length);
+            return unread;
+          }
+          const last = Number(lastCount);
+          if (unread.length > last) {
+            const newItems = unread.slice(last);
             const audio = new Audio("/notification.mp3");
             audio.play().catch(() => {});
             if (
               "Notification" in window &&
               Notification.permission === "granted"
             ) {
-              new Notification("New Notification", {
-                body: `${newItems} new notification${
-                  newItems > 1 ? "s" : ""
-                } received`,
-                icon: "/security-guard.png",
+              newItems.forEach((item) => {
+                new Notification(item.title || "New Notification", {
+                  body: item.message || "",
+                  icon: "/security-guard.png",
+                });
               });
             }
           }
