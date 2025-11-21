@@ -70,7 +70,7 @@ const EditOfficer = () => {
   const [regularRate, setRegularRate] = useState(0);
   const [overTimeRate, setOverTimeRate] = useState(0);
   const [overTimeTwoRate, setOverTimeTwoRate] = useState(0);
-  const [notes, setNotes] = useState("")
+  const [notes, setNotes] = useState("");
   const [documentDetails, setDocumentDetails] = useState([
     // {
     //   id: uuidv4(),
@@ -123,7 +123,7 @@ const EditOfficer = () => {
         setCity(officerData?.city);
         setAddState(officerData?.state);
         setPostalCode(officerData?.postalCode);
-        setNotes(officerData?.notes)
+        setNotes(officerData?.notes);
         const foundCountry = allCountryData?.find(
           (item) => item?.name?.common === officerData?.country
         );
@@ -842,10 +842,16 @@ const EditOfficer = () => {
                           <h5 className="colorHeadFive mb-2">
                             Supervisor Site Assignment
                           </h5>
-                          <table className="table table-striped">
+                          <table className="table table-striped table-bordered">
                             <thead style={{ whiteSpace: "nowrap" }}>
                               <tr>
-                                <th scope="col">Assigned</th>
+                                <th
+                                  className="text-center"
+                                  style={{ width: "100px" }}
+                                  scope="col"
+                                >
+                                  Assigned
+                                </th>
                                 <th scope="col">Site Name</th>
                               </tr>
                             </thead>
@@ -855,7 +861,10 @@ const EditOfficer = () => {
                                 allSites?.map((item, i) => (
                                   <>
                                     <tr key={i}>
-                                      <td>
+                                      <td
+                                        className="text-center"
+                                        style={{ width: "100px" }}
+                                      >
                                         <FormControlLabel
                                           control={
                                             <Checkbox

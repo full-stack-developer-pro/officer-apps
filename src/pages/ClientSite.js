@@ -492,7 +492,7 @@ const ClientSite = () => {
                   </h3>
                   {allSites?.length > 0 ? (
                     <div className="tableScroller">
-                      <table className="table table-striped">
+                      <table className="table table-striped table-bordered">
                         <thead style={{ whiteSpace: "nowrap" }}>
                           <tr>
                             <th scope="col">Site Name</th>

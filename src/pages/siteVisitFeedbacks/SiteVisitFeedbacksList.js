@@ -92,7 +92,7 @@ const SiteVisitFeedbacksList = () => {
               </div>
             ) : siteVisitsList?.length > 0 ? (
               <div className="tableScroller">
-                <table className="table table-striped">
+                <table className="table table-striped table-bordered">
                   <thead style={{ whiteSpace: "nowrap" }}>
                     <tr>
                       <th>Client Name</th>

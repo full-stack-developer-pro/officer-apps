@@ -75,7 +75,7 @@ const LocationAlerts = () => {
               </div>
             ) : alerts?.length > 0 ? (
               <div className="tableScroller">
-                <table className="table table-striped">
+                <table className="table table-striped table-bordered">
                   <thead style={{ whiteSpace: "nowrap" }}>
                     <tr>
                       <th>Officer Name</th>

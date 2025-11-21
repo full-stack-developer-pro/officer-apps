@@ -475,7 +475,7 @@ const ManageOfficers = () => {
             </div>
             {filterOfficers?.length > 0 ? (
               <div className="tableScroller">
-                <table className="table table-striped">
+                <table className="table table-striped table-bordered">
                   <thead style={{ whiteSpace: "nowrap" }}>
                     <tr>
                       <th scope="col">Action</th>

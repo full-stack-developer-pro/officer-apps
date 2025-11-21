@@ -156,7 +156,7 @@ const CallOffDuties = () => {
 
             {filteredDuties && filteredDuties.length > 0 ? (
               <div className="tableScroller">
-                <table className="table table-striped">
+                <table className="table table-striped table-bordered">
                   <thead style={{ whiteSpace: "nowrap" }}>
                     <tr>
                       <th scope="col">Absent Guard</th>
@@ -198,9 +198,7 @@ const CallOffDuties = () => {
                         </td>
                         <td>
                           <p className="tData">
-                            <span role="img" aria-label="approved">
-                              ✅
-                            </span>{" "}
+                            <span role="img" aria-label="approved"></span>{" "}
                             {item.approvedAt}
                           </p>
                         </td>

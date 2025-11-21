@@ -809,10 +809,12 @@ const AddOfficer = () => {
                           <h5 className="colorHeadFive mb-2">
                             Supervisor Site Assignment
                           </h5>
-                          <table className="table table-striped">
+                          <table className="table table-striped table-bordered">
                             <thead style={{ whiteSpace: "nowrap" }}>
                               <tr>
-                                <th scope="col">Assigned</th>
+                                <th className="text-center" style={{ width: "100px" }} scope="col">
+                                  Assigned
+                                </th>
                                 <th scope="col">Site Name</th>
                               </tr>
                             </thead>
@@ -822,7 +824,7 @@ const AddOfficer = () => {
                                 allSites?.map((item, i) => (
                                   <>
                                     <tr key={i}>
-                                      <td>
+                                      <td className="text-center" style={{ width: "100px" }}>
                                         <FormControlLabel
                                           control={
                                             <Checkbox
