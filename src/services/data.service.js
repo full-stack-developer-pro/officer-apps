@@ -743,6 +743,9 @@ const getNotifications = () => {
 const updateNotification = (id) => {
   return axios.put(API_URL + `api/admin/update-notification/${id}`);
 };
+const getCallOffSchedules = () => {
+  return axios.get(API_URL + "api/schedule/call-off");
+};
 
 const DataService = {
   Getfilterschedule,
@@ -947,6 +950,7 @@ const DataService = {
   filterDates,
   getNotifications,
   updateNotification,
+  getCallOffSchedules
 };
 
 export default DataService;

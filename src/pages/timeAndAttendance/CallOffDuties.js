@@ -5,12 +5,13 @@ import Sidebar from "../../sections/Sidebar";
 import "../../customCss/ManageOfficers.css";
 import NotFound from "../../images/no-data-found.jpeg";
 import { TextField } from "@mui/material";
+import moment from "moment";
+import DataService from "../../services/data.service";
 
 const CallOffDuties = () => {
   const ref = useRef();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [loading, setLoading] = useState(false);
-
   const [allDuties, setAllDuties] = useState([]);
   const [filteredDuties, setFilteredDuties] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -18,10 +19,9 @@ const CallOffDuties = () => {
   useEffect(() => {
     document.title = "Call Off Officers Duties || Officer Apps";
     window.scrollTo(0, 0);
-    loadMockData();
+    loadCallOffSchedules();
   }, []);
 
-  // close sidebar on small screens (same behaviour as ManageOfficers)
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
@@ -37,48 +37,58 @@ const CallOffDuties = () => {
     setIsSidebarOpen((prev) => !prev);
   };
 
-  // TODO: replace this with actual API when backend is ready
-  const loadMockData = () => {
+  const loadCallOffSchedules = async () => {
     setLoading(true);
     ref.current?.continuousStart();
-
-    // Mock / demo data – just for UI
-    const mock = [
-      {
-        id: 1,
-        absentGuard: "John Smith",
-        proxyGuard: "Michael Brown",
-        site: "Downtown Plaza",
-        dutyTime: "08:00 AM - 04:00 PM",
-        timeOff: "10:30 AM",
-        timeLeft: "02:00 PM",
-      },
-      {
-        id: 2,
-        absentGuard: "Aman Kumar",
-        proxyGuard: "Harpreet Singh",
-        site: "Corporate Tower - A",
-        dutyTime: "04:00 PM - 12:00 AM",
-        timeOff: "Full Shift",
-        timeLeft: "-",
-      },
-      {
-        id: 3,
-        absentGuard: "Lisa Johnson",
-        proxyGuard: "Rahul Verma",
-        site: "Warehouse Block 3",
-        dutyTime: "12:00 AM - 08:00 AM",
-        timeOff: "02:00 AM",
-        timeLeft: "05:00 AM",
-      },
-    ];
-
-    setTimeout(() => {
-      setAllDuties(mock);
-      setFilteredDuties(mock);
+    try {
+      const res = await DataService.getCallOffSchedules();
+      const apiData = [...(res?.data?.data || [])].reverse();
+      const mapped = apiData.map((item) => {
+        const absentGuardName = `${item?.absentOfficerId?.firstName || ""} ${
+          item?.absentOfficerId?.lastName || ""
+        }`.trim();
+        const proxyGuardName = `${item?.officerId?.firstName || ""} ${
+          item?.officerId?.lastName || ""
+        }`.trim();
+        const siteName = item?.siteId?.siteName || "-";
+        const datesArr = item?.dates || [];
+        const datesLabel =
+          datesArr.length > 0
+            ? datesArr
+                .map((d) => moment(d.date).format("MMM DD, YYYY (ddd)"))
+                .join(" | ")
+            : "-";
+        const timesLabel =
+          datesArr.length > 0
+            ? datesArr
+                .map((d) => {
+                  const start = moment(d.startDateTime).format("hh:mm A");
+                  const end = moment(d.endDateTime).format("hh:mm A");
+                  return `${start} - ${end}`;
+                })
+                .join(" | ")
+            : "-";
+        const approvedAtLabel = item?.updatedAt
+          ? moment(item.updatedAt).format("MMM DD, YYYY, hh:mm A")
+          : "-";
+        return {
+          id: item._id,
+          absentGuard: absentGuardName || "N/A",
+          proxyGuard: proxyGuardName || "N/A",
+          site: siteName,
+          dates: datesLabel,
+          times: timesLabel,
+          approvedAt: approvedAtLabel,
+        };
+      });
+      setAllDuties(mapped);
+      setFilteredDuties(mapped);
+    } catch (error) {
+      console.error("Failed to load call-off schedules:", error);
+    } finally {
       setLoading(false);
       ref.current?.complete();
-    }, 400); // small delay just to show loading bar
+    }
   };
 
   const handleSearch = (value) => {
@@ -141,8 +151,6 @@ const CallOffDuties = () => {
                   </div>
                 </div>
               </div>
-
-              {/* Right side kept empty for now – you can add filters/export later */}
               <div className="col-sm-6 col-6 text-right"></div>
             </div>
 
@@ -154,11 +162,12 @@ const CallOffDuties = () => {
                       <th scope="col">Absent Guard</th>
                       <th scope="col">Proxy / Substitute Guard</th>
                       <th scope="col">Site</th>
-                      <th scope="col">Duty Time</th>
-                      <th scope="col">Time Off</th>
-                      <th scope="col">Time Left</th>
+                      <th scope="col">Schedule Dates</th>
+                      <th scope="col">Schedule Times</th>
+                      <th scope="col">Approved At</th>
                     </tr>
                   </thead>
+
                   <tbody style={{ whiteSpace: "nowrap" }}>
                     {filteredDuties.map((item) => (
                       <tr key={item.id}>
@@ -172,13 +181,28 @@ const CallOffDuties = () => {
                           <p className="tData">{item.site}</p>
                         </td>
                         <td>
-                          <p className="tData">{item.dutyTime}</p>
+                          <p className="tData">
+                            <span role="img" aria-label="dates">
+                              📅
+                            </span>{" "}
+                            {item.dates}
+                          </p>
                         </td>
                         <td>
-                          <p className="tData">{item.timeOff}</p>
+                          <p className="tData">
+                            <span role="img" aria-label="times">
+                              🕒
+                            </span>{" "}
+                            {item.times}
+                          </p>
                         </td>
                         <td>
-                          <p className="tData">{item.timeLeft}</p>
+                          <p className="tData">
+                            <span role="img" aria-label="approved">
+                              ✅
+                            </span>{" "}
+                            {item.approvedAt}
+                          </p>
                         </td>
                       </tr>
                     ))}

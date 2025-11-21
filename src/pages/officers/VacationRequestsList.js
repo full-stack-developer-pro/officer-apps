@@ -215,13 +215,16 @@ const VacationRequestsList = () => {
   const mapFilteredToCreatePayload = (filteredItem, targetOfficerId) => {
     const siteId =
       filteredItem.site?._1d || filteredItem.site?._id || filteredItem.site;
+
     const siteObj = sitesData?.find((s) => s._id === siteId) || {};
     const clientId = siteObj.clientId || siteObj?.clientId || null;
+
     const times = (filteredItem.filteredDates || []).map((d) => ({
       day: d?.day ? d.day.charAt(0).toUpperCase() + d.day.slice(1) : "",
       startTime: moment.utc(d.startDateTime).format("HH:mm"),
       endTime: moment.utc(d.endDateTime).format("HH:mm"),
     }));
+
     return {
       siteId,
       officerId: targetOfficerId,
@@ -231,6 +234,8 @@ const VacationRequestsList = () => {
       times,
       postItem: filteredItem.postItem || "",
       instruction: filteredItem.instruction || "",
+      absentOfficerId: vacationData?.userId?._id || null,
+      callOff: true,
     };
   };
 

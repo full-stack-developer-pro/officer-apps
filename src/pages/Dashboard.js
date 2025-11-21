@@ -191,10 +191,12 @@ const Dashboard = () => {
               <h4 className="colorHeadFour m-0">Dashboard</h4>
             </div>
             <div className="col-sm-6 text-center">
-              <div className="d-inline-block alert alert-info py-2 px-3 mb-0 text-center" style={{fontSize: '15px'}}>
+              <div
+                className="d-inline-block alert alert-info py-2 px-3 mb-0 text-center"
+                style={{ fontSize: "15px" }}
+              >
                 <strong>Note:</strong> The statistics shown below reflect data
-                for today —{" "}
-                {moment(new Date()).format("MMM D, YYYY")}
+                for today — {moment(new Date()).format("MMM D, YYYY")}
               </div>
             </div>
             <div className="col-sm-3">
@@ -287,107 +289,121 @@ const Dashboard = () => {
               <div className="mt-3 officerCardList">
                 {activeTab === "onDuty" &&
                   (statisticsData?.onDutyOfficers?.length > 0 ? (
-                    statisticsData.onDutyOfficers.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="officerCard p-3 mb-2 border rounded"
-                      >
-                        <h6 className="mb-1">
-                          Officer Name: {item?.firstName} {item?.lastName}
-                        </h6>
-                        <p className="mb-1 small text-muted">
-                          Site: {item?.siteName || "N/A"}
-                        </p>
+                    statisticsData.onDutyOfficers
+                      .slice()
+                      .reverse()
+                      .map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="officerCard p-3 mb-2 border rounded"
+                        >
+                          <h6 className="mb-1">
+                            Officer Name: {item?.firstName} {item?.lastName}
+                          </h6>
+                          <p className="mb-1 small text-muted">
+                            Site: {item?.siteName || "N/A"}
+                          </p>
 
-                        <p className="m-0 small text-end">
-                          📍 {item?.siteAddress || "Address not available"}
-                        </p>
-                        <p className="m-0 small text-end">
-                          📞 {item?.phoneNumber || "N/A"}
-                        </p>
-                        <p className="m-0 small text-end">
-                          ✉️ {item?.emailAddress || "N/A"}
-                        </p>
-                      </div>
-                    ))
+                          <p className="m-0 small text-end">
+                            📍 {item?.siteAddress || "Address not available"}
+                          </p>
+                          <p className="m-0 small text-end">
+                            📞 {item?.phoneNumber || "N/A"}
+                          </p>
+                          <p className="m-0 small text-end">
+                            ✉️ {item?.emailAddress || "N/A"}
+                          </p>
+                        </div>
+                      ))
                   ) : (
                     <NoDataComp />
                   ))}
+
                 {activeTab === "vacation" &&
                   (statisticsData?.vacationOfficerList?.length > 0 ? (
-                    statisticsData.vacationOfficerList.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="officerCard p-3 mb-2 border rounded"
-                      >
-                        <h6 className="mb-1">
-                          {item?.firstName} {item?.lastName}
-                        </h6>
+                    statisticsData.vacationOfficerList
+                      .slice()
+                      .reverse()
+                      .map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="officerCard p-3 mb-2 border rounded"
+                        >
+                          <h6 className="mb-1">
+                            {item?.firstName} {item?.lastName}
+                          </h6>
 
-                        <p className="small mb-1">
-                          📅{" "}
-                          {moment(item?.startDate).format(
-                            "MMM D, YYYY, h:mm A"
-                          )}{" "}
-                          →{" "}
-                          {moment(item?.endDate).format("MMM D, YYYY, h:mm A")}
-                        </p>
+                          <p className="small mb-1">
+                            📅{" "}
+                            {moment(item?.startDate).format(
+                              "MMM D, YYYY, h:mm A"
+                            )}{" "}
+                            →{" "}
+                            {moment(item?.endDate).format(
+                              "MMM D, YYYY, h:mm A"
+                            )}
+                          </p>
 
-                        <p className="m-0 small text-end">
-                          📞 {item?.phoneNumber}
-                        </p>
-                        <p className="m-0 small text-end">
-                          ✉️ {item?.emailAddress}
-                        </p>
-                      </div>
-                    ))
+                          <p className="m-0 small text-end">
+                            📞 {item?.phoneNumber}
+                          </p>
+                          <p className="m-0 small text-end">
+                            ✉️ {item?.emailAddress}
+                          </p>
+                        </div>
+                      ))
                   ) : (
                     <NoDataComp />
                   ))}
 
                 {activeTab === "lateArrival" &&
                   (statisticsData?.lateArrivalList?.length > 0 ? (
-                    statisticsData.lateArrivalList.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="officerCard p-3 mb-2 border rounded"
-                      >
-                        <h6 className="mb-1">
-                          {item?.firstName} {item?.lastName}
-                        </h6>
+                    statisticsData.lateArrivalList
+                      .slice()
+                      .reverse()
+                      .map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="officerCard p-3 mb-2 border rounded"
+                        >
+                          <h6 className="mb-1">
+                            {item?.firstName} {item?.lastName}
+                          </h6>
 
-                        <p className="small mb-1">
-                          ⏱️ Scheduled:{" "}
-                          {moment(item?.scheduleStart).format(
-                            "MMM D, YYYY, h:mm A"
-                          )}
-                        </p>
-                        <p className="small mb-1">
-                          ⏰ Arrived:{" "}
-                          {moment(item?.inLocalDate).format(
-                            "MMM D, YYYY, h:mm A"
-                          )}
-                        </p>
-                        <p className="small mb-1 text-danger">
-                          ⚠️ Late by: {item?.lateDifference}min
-                        </p>
+                          <p className="small mb-1">
+                            ⏱️ Scheduled:{" "}
+                            {moment(item?.scheduleStart).format(
+                              "MMM D, YYYY, h:mm A"
+                            )}
+                          </p>
+                          <p className="small mb-1">
+                            ⏰ Arrived:{" "}
+                            {moment(item?.inLocalDate).format(
+                              "MMM D, YYYY, h:mm A"
+                            )}
+                          </p>
+                          <p className="small mb-1 text-danger">
+                            ⚠️ Late by: {item?.lateDifference}min
+                          </p>
 
-                        <p className="m-0 small text-end">
-                          📞 {item?.phoneNumber}
-                        </p>
-                        <p className="m-0 small text-end">
-                          ✉️ {item?.emailAddress}
-                        </p>
-                      </div>
-                    ))
+                          <p className="m-0 small text-end">
+                            📞 {item?.phoneNumber}
+                          </p>
+                          <p className="m-0 small text-end">
+                            ✉️ {item?.emailAddress}
+                          </p>
+                        </div>
+                      ))
                   ) : (
                     <NoDataComp />
                   ))}
 
                 {activeTab === "vacationRequest" &&
                   (statisticsData?.pendingVacationRequestList?.length > 0 ? (
-                    statisticsData.pendingVacationRequestList.map(
-                      (item, idx) => (
+                    statisticsData.pendingVacationRequestList
+                      .slice()
+                      .reverse()
+                      .map((item, idx) => (
                         <div
                           key={idx}
                           className="officerCard p-3 mb-2 border rounded"
@@ -408,126 +424,137 @@ const Dashboard = () => {
                             ✉️ {item?.emailAddress}
                           </p>
                         </div>
-                      )
-                    )
+                      ))
                   ) : (
                     <NoDataComp />
                   ))}
 
                 {activeTab === "incidentReport" &&
                   (statisticsData?.incidentReportList?.length > 0 ? (
-                    statisticsData.incidentReportList.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="officerCard p-3 mb-2 border rounded"
-                      >
-                        <h6 className="mb-1">🚨 Incident #{idx + 1}</h6>
+                    statisticsData.incidentReportList
+                      .slice()
+                      .reverse()
+                      .map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="officerCard p-3 mb-2 border rounded"
+                        >
+                          <h6 className="mb-1">🚨 Incident #{idx + 1}</h6>
 
-                        <p className="small mb-1">
-                          👮 {item?.firstName} {item?.lastName}
-                        </p>
-                        <p className="small mb-1">📍 {item?.siteName}</p>
+                          <p className="small mb-1">
+                            👮 {item?.firstName} {item?.lastName}
+                          </p>
+                          <p className="small mb-1">📍 {item?.siteName}</p>
 
-                        <p className="small mb-1 text-muted">
-                          Summary: {item?.incidentSummary || "N/A"}
-                        </p>
+                          <p className="small mb-1 text-muted">
+                            Summary: {item?.incidentSummary || "N/A"}
+                          </p>
 
-                        <p className="m-0 small text-end">
-                          🕒{" "}
-                          {moment(item?.createdAt).format(
-                            "MMM D, YYYY, h:mm A"
-                          )}
-                        </p>
-                      </div>
-                    ))
+                          <p className="m-0 small text-end">
+                            🕒{" "}
+                            {moment(item?.createdAt).format(
+                              "MMM D, YYYY, h:mm A"
+                            )}
+                          </p>
+                        </div>
+                      ))
                   ) : (
                     <NoDataComp />
                   ))}
 
                 {activeTab === "dailyActivity" &&
                   (statisticsData?.dailyActivityReportList?.length > 0 ? (
-                    statisticsData.dailyActivityReportList.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="officerCard p-3 mb-2 border rounded"
-                      >
-                        <h6 className="mb-1">📘 Report #{idx + 1}</h6>
+                    statisticsData.dailyActivityReportList
+                      .slice()
+                      .reverse()
+                      .map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="officerCard p-3 mb-2 border rounded"
+                        >
+                          <h6 className="mb-1">📘 Report #{idx + 1}</h6>
 
-                        <p className="small mb-1">
-                          👮 {item?.firstName} {item?.lastName}
-                        </p>
-                        <p className="small mb-1">📍 {item?.siteName}</p>
+                          <p className="small mb-1">
+                            👮 {item?.firstName} {item?.lastName}
+                          </p>
+                          <p className="small mb-1">📍 {item?.siteName}</p>
 
-                        <p className="small mb-1 text-muted">
-                          Notes:{" "}
-                          {item?.additionalNotes || "No additional notes"}
-                        </p>
+                          <p className="small mb-1 text-muted">
+                            Notes:{" "}
+                            {item?.additionalNotes || "No additional notes"}
+                          </p>
 
-                        <p className="m-0 small text-end">
-                          🕒{" "}
-                          {moment(item?.createdAt).format(
-                            "MMM D, YYYY, h:mm A"
-                          )}
-                        </p>
-                      </div>
-                    ))
+                          <p className="m-0 small text-end">
+                            🕒{" "}
+                            {moment(item?.createdAt).format(
+                              "MMM D, YYYY, h:mm A"
+                            )}
+                          </p>
+                        </div>
+                      ))
                   ) : (
                     <NoDataComp />
                   ))}
                 {activeTab === "openShifts" &&
                   (statisticsData?.openShiftList?.length > 0 ? (
-                    statisticsData.openShiftList.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="officerCard p-3 mb-2 border rounded"
-                      >
-                        <h6 className="mb-1">Site: {item?.siteName}</h6>
+                    statisticsData.openShiftList
+                      .slice()
+                      .reverse()
+                      .map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="officerCard p-3 mb-2 border rounded"
+                        >
+                          <h6 className="mb-1">Site: {item?.siteName}</h6>
 
-                        <p className="small mb-1">
-                          📍 {item?.siteAddress || "N/A"}
-                        </p>
+                          <p className="small mb-1">
+                            📍 {item?.siteAddress || "N/A"}
+                          </p>
 
-                        <p className="m-0 small text-end">
-                          🕒{" "}
-                          {moment(item?.startDateTime).format(
-                            "MMM D, YYYY, h:mm A"
-                          )}{" "}
-                          →{" "}
-                          {moment(item?.endDateTime).format(
-                            "MMM D, YYYY, h:mm A"
-                          )}
-                        </p>
-                      </div>
-                    ))
+                          <p className="m-0 small text-end">
+                            🕒{" "}
+                            {moment(item?.startDateTime).format(
+                              "MMM D, YYYY, h:mm A"
+                            )}{" "}
+                            →{" "}
+                            {moment(item?.endDateTime).format(
+                              "MMM D, YYYY, h:mm A"
+                            )}
+                          </p>
+                        </div>
+                      ))
                   ) : (
                     <NoDataComp />
                   ))}
                 {activeTab === "tourMissed" &&
                   (statisticsData?.tourMissed?.length > 0 ? (
-                    statisticsData.tourMissed.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="officerCard p-3 mb-2 border rounded"
-                      >
-                        <h6 className="mb-1">🚨 Incident #{idx + 1}</h6>
+                    statisticsData.tourMissed
+                      .slice()
+                      .reverse()
+                      .map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="officerCard p-3 mb-2 border rounded"
+                        >
+                          <h6 className="mb-1">🚨 Incident #{idx + 1}</h6>
 
-                        <p className="small mb-1">
-                          👮 {item?.firstName} {item?.lastName}
-                        </p>
-                        <p className="small mb-1">📍 {item?.siteName}</p>
+                          <p className="small mb-1">
+                            👮 {item?.firstName} {item?.lastName}
+                          </p>
+                          <p className="small mb-1">📍 {item?.siteName}</p>
 
-                        <p className="small mb-1 text-muted">
-                          Summary: {item?.incidentSummary || "N/A"}
-                        </p>
+                          <p className="small mb-1 text-muted">
+                            Summary: {item?.incidentSummary || "N/A"}
+                          </p>
 
-                        <p className="m-0 small text-end">
-                          🕒{" "}
-                          {moment(item?.createdAt).format(
-                            "MMM D, YYYY, h:mm A"
-                          )}
-                        </p>
-                      </div>
-                    ))
+                          <p className="m-0 small text-end">
+                            🕒{" "}
+                            {moment(item?.createdAt).format(
+                              "MMM D, YYYY, h:mm A"
+                            )}
+                          </p>
+                        </div>
+                      ))
                   ) : (
                     <NoDataComp />
                   ))}
