@@ -364,10 +364,16 @@ const PassOnLogList = () => {
                 {preLoader ? (
                   <Loader />
                 ) : data && data.length > 0 ? (
-                  data.map((item) => (
-                    <>
-                      <tr>
-                        <td>{moment(item?.createdAt).format("MMM D, YYYY, h:mm:ss A")}</td>
+                  data
+                    .slice()
+                    .reverse()
+                    .map((item, i) => (
+                      <tr key={i}>
+                        <td>
+                          {moment(item?.createdAt).format(
+                            "MMM D, YYYY, h:mm:ss A"
+                          )}
+                        </td>
                         <td>
                           {item?.clientSiteId?.clientId?.companyName ||
                             item?.clientDetails?.companyName}
@@ -397,8 +403,7 @@ const PassOnLogList = () => {
                           </button>
                         </td>
                       </tr>
-                    </>
-                  ))
+                    ))
                 ) : (
                   <tr>
                     <td>

@@ -511,14 +511,15 @@ const DailyActivityReportsList = () => {
                 {preLoader ? (
                   <Loader />
                 ) : data && data.length > 0 ? (
-                  data.map((item) => (
-                    <>
-                      <tr>
-                        {/* <td>
-                      <input type="checkbox" />
-                    </td> */}
+                  data
+                    .slice()
+                    .reverse()
+                    .map((item, i) => (
+                      <tr key={i}>
                         <td>
-                          {moment(item?.updatedAt).format("MMM D, YYYY, h:mm:ss A")}
+                          {moment(item?.updatedAt).format(
+                            "MMM D, YYYY, h:mm:ss A"
+                          )}
                         </td>
                         <td>
                           {" "}
@@ -558,8 +559,7 @@ const DailyActivityReportsList = () => {
                           </button>
                         </td>
                       </tr>
-                    </>
-                  ))
+                    ))
                 ) : (
                   <tr>
                     <td colSpan={4} style={{ textAlign: "center" }}>

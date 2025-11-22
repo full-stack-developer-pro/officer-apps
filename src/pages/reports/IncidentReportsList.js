@@ -500,16 +500,22 @@ const IncidentReportsList = () => {
                 {preLoader ? (
                   <Loader />
                 ) : data && data.length > 0 ? (
-                  data.map((item) => (
-                    <>
-                      <tr>
+                  data
+                    .slice()
+                    .reverse()
+                    .map((item, i) => (
+                      <tr key={i}>
                         <td>{item?._id}</td>
                         <td>
-                          {moment(item?.incidentDate).format("MMM D, YYYY, h:mm:ss A")}
+                          {moment(item?.incidentDate).format(
+                            "MMM D, YYYY, h:mm:ss A"
+                          )}
                         </td>
                         <td> {item?.incidentReportNumber}</td>
                         <td>
-                          {moment(item?.incidentDate).format("MMM D, YYYY, h:mm:ss A")}
+                          {moment(item?.incidentDate).format(
+                            "MMM D, YYYY, h:mm:ss A"
+                          )}
                         </td>
                         <td>
                           {item?.clientSiteId?.clientId?.companyName ||
@@ -540,8 +546,7 @@ const IncidentReportsList = () => {
                           </button>
                         </td>
                       </tr>
-                    </>
-                  ))
+                    ))
                 ) : (
                   <tr>
                     <td>No data found.</td>

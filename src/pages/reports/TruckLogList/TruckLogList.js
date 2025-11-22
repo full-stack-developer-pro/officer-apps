@@ -450,16 +450,23 @@ const TruckLogList = () => {
                 {preLoader ? (
                   <Loader />
                 ) : data && data.length > 0 ? (
-                  data.map((item) => (
-                    <>
-                      <tr>
-                        <td>{moment(item?.createdAt).format("MMM D, YYYY, h:mm:ss A")}</td>
+                  data
+                    .slice()
+                    .reverse()
+                    .map((item, i) => (
+                      <tr key={i}>
+                        <td>
+                          {moment(item?.createdAt).format(
+                            "MMM D, YYYY, h:mm:ss A"
+                          )}
+                        </td>
                         <td>
                           {item?.outDate
-                            ? moment(item?.outDate).format("MMM D, YYYY, h:mm:ss A")
+                            ? moment(item?.outDate).format(
+                                "MMM D, YYYY, h:mm:ss A"
+                              )
                             : ""}
                         </td>
-
                         <td>
                           {item?.clientSiteId?.clientId?.companyName ||
                             item?.clientDetails?.companyName}
@@ -485,8 +492,7 @@ const TruckLogList = () => {
                           </button>
                         </td>
                       </tr>
-                    </>
-                  ))
+                    ))
                 ) : (
                   <tr>
                     <td>

@@ -33,21 +33,21 @@ const VisitorLogList = () => {
   const [sitesData, setSitesData] = useState([]);
   const [preLoader, setPreLoader] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-      useEffect(() => {
-        const handleResize = () => {
-          if (window.innerWidth < 768) {
-            setIsSidebarOpen(false);
-          }
-        };
-    
-        window.addEventListener("resize", handleResize);
-        handleResize();
-    
-        return () => window.removeEventListener("resize", handleResize);
-      }, []);
-      const toggleSidebar = () => {
-        setIsSidebarOpen((prev) => !prev);
-      };
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    handleResize();
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+  const toggleSidebar = () => {
+    setIsSidebarOpen((prev) => !prev);
+  };
   const toggleFilter = () => {
     setIsFilterVisible(!isFilterVisible);
   };
@@ -416,13 +416,21 @@ const VisitorLogList = () => {
                 {preLoader ? (
                   <Loader />
                 ) : data && data.length > 0 ? (
-                  data.map((item) => (
-                    <>
-                      <tr>
-                        <td>{moment(item?.createdAt).format("MMM D, YYYY, h:mm:ss A")}</td>
+                  data
+                    .slice()
+                    .reverse()
+                    .map((item, i) => (
+                      <tr key={i}>
+                        <td>
+                          {moment(item?.createdAt).format(
+                            "MMM D, YYYY, h:mm:ss A"
+                          )}
+                        </td>
                         <td>
                           {item?.outDate
-                            ? moment(item?.outDate).format("MMM D, YYYY, h:mm:ss A")
+                            ? moment(item?.outDate).format(
+                                "MMM D, YYYY, h:mm:ss A"
+                              )
                             : ""}
                         </td>
 
@@ -451,8 +459,7 @@ const VisitorLogList = () => {
                           </button>
                         </td>
                       </tr>
-                    </>
-                  ))
+                    ))
                 ) : (
                   <tr>
                     <td>

@@ -362,11 +362,15 @@ const SosLogList = () => {
                 {preLoader ? (
                   <Loader />
                 ) : data && data.length > 0 ? (
-                  data.map((item) => (
-                    <>
-                      <tr>
+                  data
+                    .slice()
+                    .reverse()
+                    .map((item, i) => (
+                      <tr key={i}>
                         <td>
-                          {moment(item?.createdAt).format("MMM D, YYYY, h:mm:ss A")}
+                          {moment(item?.createdAt).format(
+                            "MMM D, YYYY, h:mm:ss A"
+                          )}
                         </td>
                         <td>
                           {item?.clientSiteId?.clientId?.companyName ||
@@ -424,8 +428,7 @@ const SosLogList = () => {
                           </button>
                         </td>
                       </tr>
-                    </>
-                  ))
+                    ))
                 ) : (
                   <tr>
                     <td>No data found.</td>

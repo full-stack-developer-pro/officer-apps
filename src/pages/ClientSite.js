@@ -344,134 +344,142 @@ const ClientSite = () => {
                       )}
                       {filterClients &&
                         filterClients?.length > 0 &&
-                        filterClients?.map((item, i) => (
-                          <div
-                            className={`clientInner ${
-                              selectedClient?._id === item?._id
-                                ? "activated"
-                                : ""
-                            }`}
-                            key={i}
-                            onClick={() => {
-                              setSelectedClient(item);
-                              setAllSites([]);
-                              getSitesById(item?._id);
-                            }}
-                          >
-                            <div className="row">
-                              <div className="col-sm-2">
-                                <label className="tLabel">Actions</label>
-                                <div className="tIco d-flex align-items-center gap-2">
-                                  <i
-                                    className="fas fa-trash-alt me-2"
-                                    onClick={(event) => {
-                                      event.stopPropagation();
-                                      setEditClient(item);
-                                      setDeleteClientPop(true);
-                                    }}
-                                  />
-                                  <i
-                                    className="fas fa-pencil-alt me-2"
-                                    onClick={(event) => {
-                                      event.stopPropagation();
-                                      setEditClient(item);
-                                      setCompanyName(item?.companyName || "");
-                                      setClientName(item?.clientName || "");
-                                      setEmail(item?.emailAddress || "");
-                                      setPhoneNumber(item?.phoneNumber || "");
-                                      setEmailIncident(
-                                        item?.emailIncidentsToUsers || false
-                                      );
-                                      setEditClientPop(true);
-                                    }}
-                                  />
-                                  <div
-                                    className="d-flex align-items-center"
-                                    onClick={(event) => event.stopPropagation()}
-                                  >
-                                    <Switch
-                                      checked={item?.isActive}
-                                      onChange={() =>
-                                        handleStatusToggle(
-                                          item?._id,
-                                          !item?.isActive
-                                        )
+                        filterClients
+                          ?.slice()
+                          .reverse()
+                          .map((item, i) => (
+                            <div
+                              className={`clientInner ${
+                                selectedClient?._id === item?._id
+                                  ? "activated"
+                                  : ""
+                              }`}
+                              key={i}
+                              onClick={() => {
+                                setSelectedClient(item);
+                                setAllSites([]);
+                                getSitesById(item?._id);
+                              }}
+                            >
+                              <div className="row">
+                                <div className="col-sm-2">
+                                  <label className="tLabel">Actions</label>
+                                  <div className="tIco d-flex align-items-center gap-2">
+                                    <i
+                                      className="fas fa-trash-alt me-2"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        setEditClient(item);
+                                        setDeleteClientPop(true);
+                                      }}
+                                    />
+                                    <i
+                                      className="fas fa-pencil-alt me-2"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        setEditClient(item);
+                                        setCompanyName(item?.companyName || "");
+                                        setClientName(item?.clientName || "");
+                                        setEmail(item?.emailAddress || "");
+                                        setPhoneNumber(item?.phoneNumber || "");
+                                        setEmailIncident(
+                                          item?.emailIncidentsToUsers || false
+                                        );
+                                        setEditClientPop(true);
+                                      }}
+                                    />
+                                    <div
+                                      className="d-flex align-items-center"
+                                      onClick={(event) =>
+                                        event.stopPropagation()
                                       }
-                                      disabled={updatingClientId === item?._id}
-                                      size="small"
-                                      sx={{
-                                        "& .MuiSwitch-switchBase.Mui-checked": {
-                                          color: "#2e7d32",
-                                        },
-                                        "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                                          {
-                                            backgroundColor: "#2e7d32",
+                                    >
+                                      <Switch
+                                        checked={item?.isActive}
+                                        onChange={() =>
+                                          handleStatusToggle(
+                                            item?._id,
+                                            !item?.isActive
+                                          )
+                                        }
+                                        disabled={
+                                          updatingClientId === item?._id
+                                        }
+                                        size="small"
+                                        sx={{
+                                          "& .MuiSwitch-switchBase.Mui-checked":
+                                            {
+                                              color: "#2e7d32",
+                                            },
+                                          "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
+                                            {
+                                              backgroundColor: "#2e7d32",
+                                            },
+                                          "& .MuiSwitch-track": {
+                                            backgroundColor: "#d32f2f",
                                           },
-                                        "& .MuiSwitch-track": {
-                                          backgroundColor: "#d32f2f",
-                                        },
-                                        "& .MuiSwitch-thumb": {
+                                          "& .MuiSwitch-thumb": {
+                                            color: item?.isActive
+                                              ? "#2e7d32"
+                                              : "#d32f2f",
+                                          },
+                                          transform: "scale(0.95)",
+                                          marginRight: "0px",
+                                          marginLeft: "-4px",
+                                        }}
+                                      />
+                                      <span
+                                        style={{
+                                          fontSize: "0.8rem",
+                                          fontWeight: 500,
                                           color: item?.isActive
                                             ? "#2e7d32"
                                             : "#d32f2f",
-                                        },
-                                        transform: "scale(0.95)",
-                                        marginRight: "0px",
-                                        marginLeft: "-4px",
-                                      }}
-                                    />
-                                    <span
-                                      style={{
-                                        fontSize: "0.8rem",
-                                        fontWeight: 500,
-                                        color: item?.isActive
-                                          ? "#2e7d32"
-                                          : "#d32f2f",
-                                        marginLeft: "2px",
-                                      }}
-                                    >
-                                      {item?.isActive ? "Active" : "Inactive"}
-                                    </span>
+                                          marginLeft: "2px",
+                                        }}
+                                      >
+                                        {item?.isActive ? "Active" : "Inactive"}
+                                      </span>
+                                    </div>
                                   </div>
                                 </div>
+                                <div className="col-sm-2">
+                                  <label className="tLabel">Client Name</label>
+                                  <p className="tData">
+                                    {item?.clientName || "N/A"}
+                                  </p>
+                                </div>
+                                <div className="col-sm-2">
+                                  <label className="tLabel">Company Name</label>
+                                  <p className="tData">
+                                    {item?.companyName || "N/A"}
+                                  </p>
+                                </div>
+                                <div className="col-sm-2">
+                                  <label className="tLabel">Client Email</label>
+                                  <p
+                                    className="tData"
+                                    style={{ wordBreak: "break-all" }}
+                                  >
+                                    {item?.emailAddress || "N/A"}
+                                  </p>
+                                </div>
+                                <div className="col-sm-2">
+                                  <label className="tLabel">Client Phone</label>
+                                  <p className="tData">
+                                    {item?.phoneNumber || "N/A"}
+                                  </p>
+                                </div>
+                                <div className="col-sm-2">
+                                  <label className="tLabel">No. of Sites</label>
+                                  <p className="tData">{item?.siteCount}</p>
+                                </div>
                               </div>
-                              <div className="col-sm-2">
-                                <label className="tLabel">Client Name</label>
-                                <p className="tData">
-                                  {item?.clientName || "N/A"}
-                                </p>
-                              </div>
-                              <div className="col-sm-2">
-                                <label className="tLabel">Company Name</label>
-                                <p className="tData">
-                                  {item?.companyName || "N/A"}
-                                </p>
-                              </div>
-                              <div className="col-sm-2">
-                                <label className="tLabel">Client Email</label>
-                                <p
-                                  className="tData"
-                                  style={{ wordBreak: "break-all" }}
-                                >
-                                  {item?.emailAddress || "N/A"}
-                                </p>
-                              </div>
-                              <div className="col-sm-2">
-                                <label className="tLabel">Client Phone</label>
-                                <p className="tData">
-                                  {item?.phoneNumber || "N/A"}
-                                </p>
-                              </div>
-                              <div className="col-sm-2">
-                                <label className="tLabel">No. of Sites</label>
-                                <p className="tData">{item?.siteCount}</p>
-                              </div>
+                              {selectedClient?._id === item?._id && (
+                                <i className="fas fa-caret-right" />
+                              )}
                             </div>
-                            {selectedClient?._id === item?._id && (
-                              <i className="fas fa-caret-right" />
-                            )}
-                          </div>
-                        ))}
+                          ))}
                     </>
                   ) : (
                     <div className="text-center mt-4">
@@ -503,8 +511,10 @@ const ClientSite = () => {
                         <tbody style={{ whiteSpace: "nowrap" }}>
                           {allSites &&
                             allSites?.length > 0 &&
-                            allSites?.map((item, i) => (
-                              <>
+                            allSites
+                              ?.slice()
+                              .reverse()
+                              .map((item, i) => (
                                 <tr key={i}>
                                   <td>
                                     <p className="tData">{item?.siteName}</p>
@@ -535,8 +545,7 @@ const ClientSite = () => {
                                     </button>
                                   </td>
                                 </tr>
-                              </>
-                            ))}
+                              ))}
                         </tbody>
                       </table>
                     </div>

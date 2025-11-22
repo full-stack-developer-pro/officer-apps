@@ -502,9 +502,11 @@ const ClockInOutTimesList = () => {
               </thead>
               <tbody>
                 {filterData?.length > 0 &&
-                  filterData?.map((item) => (
-                    <>
-                      <tr>
+                  filterData
+                    ?.slice()
+                    .reverse()
+                    .map((item, i) => (
+                      <tr key={i}>
                         <td>{item?.officerDetails?.firstName}</td>
                         <td>{item?.siteDetails?.siteName}</td>
                         <td>
@@ -626,18 +628,19 @@ const ClockInOutTimesList = () => {
                           </button>
                         </td>
                       </tr>
-                    </>
-                  ))}
+                    ))}
                 {preLoader ? (
                   <Loader />
                 ) : (
                   data &&
                   data.length > 0 &&
                   filterData?.length === 0 &&
-                  data.map((item) =>
-                    item?.records?.map((itemIn) => (
-                      <>
-                        <tr>
+                  data
+                    .slice()
+                    .reverse()
+                    .map((item) =>
+                      item?.records?.map((itemIn, i) => (
+                        <tr key={i}>
                           <td>{itemIn?.userId?.firstName}</td>
                           <td>{itemIn?.clientSiteId?.siteName}</td>
                           <td>
@@ -760,9 +763,8 @@ const ClockInOutTimesList = () => {
                             </button>
                           </td>
                         </tr>
-                      </>
-                    ))
-                  )
+                      ))
+                    )
                 )}
               </tbody>
             </table>
@@ -1173,7 +1175,10 @@ const ClockInOutTimesList = () => {
           >
             <div className="top-bar-sec-pop-up top-bar-flex">
               <h4>Add Time Clock Entry</h4>
-              <i className="fas fa-times" onClick={() => setClockEntry(false)}></i>
+              <i
+                className="fas fa-times"
+                onClick={() => setClockEntry(false)}
+              ></i>
             </div>
             <div className="pop-up-label-sec">
               <div className="clock-edit-time-pop-sec">
