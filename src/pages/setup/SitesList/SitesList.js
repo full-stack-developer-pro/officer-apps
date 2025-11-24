@@ -398,21 +398,23 @@ const SitesList = () => {
                         </td>
 
                         <td>
-                          <button
-                            className="filter-button site-btn-padding site-margin-btn"
-                            onClick={() => handleEditClick(item?._id)}
-                          >
-                            <i className="far fa-clock"></i> Edit
-                          </button>
+                          <div className="d-flex gap-1 mb-2">
+                            <button
+                              className="filter-button site-btn-padding site-margin-btn w-50"
+                              onClick={() => handleEditClick(item?._id)}
+                            >
+                              <i className="far fa-clock"></i> Edit
+                            </button>
 
+                            <button
+                              className="filter-button w-50"
+                              onClick={() => handleOptionClick(item)}
+                            >
+                              Option
+                            </button>
+                          </div>
                           <button
-                            className="filter-button"
-                            onClick={() => handleOptionClick(item)}
-                          >
-                            Option
-                          </button>
-                          <button
-                            className="filter-button site-btn-padding site-margin-btn"
+                            className="filter-button site-btn-padding site-margin-btn w-100"
                             onClick={() => handleDeleteId(item)}
                           >
                             Remove

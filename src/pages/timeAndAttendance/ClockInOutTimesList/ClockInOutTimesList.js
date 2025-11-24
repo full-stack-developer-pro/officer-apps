@@ -17,6 +17,7 @@ import {
 import axios from "axios";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
+import * as XLSX from "xlsx";
 
 const ClockInOutTimesList = () => {
   const filterRef = useRef(null);
@@ -264,31 +265,54 @@ const ClockInOutTimesList = () => {
         toast.error(resMessage);
       });
   };
-  const DownloadTrackReportsXl = async () => {
-    setPreLoader(true);
-    try {
-      const response = await axios({
-        url: "https://officer-reports-backend-6o1u.onrender.com/api/clockInOut/download-file",
-        method: "POST",
-        responseType: "blob",
+  const exportToExcel = () => {
+    let dataToExport = [];
+
+    if (filterData && filterData.length > 0) {
+      dataToExport = filterData;
+    } else if (data && data.length > 0) {
+      // Flatten data if it's nested in records
+      // The render logic reverses the main data array, so we should too if we want to match UI order
+      // data.slice().reverse().map(...)
+      const reversedData = data.slice().reverse();
+      reversedData.forEach((group) => {
+        if (group?.records && group.records.length > 0) {
+          dataToExport.push(...group.records);
+        }
       });
-      const blob = new Blob([response.data], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", "Clock_In_Out_Report.xlsx");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      setPreLoader(false);
-    } catch (error) {
-      console.error("Error downloading file:", error);
-      alert("An error occurred while downloading the file.");
-      setPreLoader(false);
     }
+
+    if (dataToExport.length === 0) {
+      toast.error("No Data Available to Export");
+      return;
+    }
+
+    setPreLoader(true);
+    setTimeout(() => {
+      const formattedData = dataToExport.map((item, index) => ({
+        "S. No.": index + 1,
+        Officer: item?.officerDetails?.firstName || item?.userId?.firstName || "-",
+        Site: item?.siteDetails?.siteName || item?.clientSiteId?.siteName || "-",
+        "Time In": item?.inDateLocal
+          ? moment(item.inDateLocal).format("MMM D, YYYY, h:mm:ss A")
+          : "-",
+        "Time Out": item?.outDateLocal
+          ? moment(item.outDateLocal).format("MMM D, YYYY, h:mm:ss A")
+          : "-",
+        "Location Rating In": item?.locationRatingIn || "-",
+        "Location Rating Out": item?.locationRatingOut || "-",
+        Minutes: item?.minutesBetween || "0",
+        Hours: item?.hoursBetween || "0",
+        Modifications: "0", // As per UI hardcoded value
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(formattedData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Clock In Out Times");
+      XLSX.writeFile(workbook, "Clock_In_Out_Report.xlsx");
+
+      setPreLoader(false);
+    }, 1000);
   };
   return (
     <>
@@ -453,7 +477,7 @@ const ClockInOutTimesList = () => {
             <div className="inner-sec-middle-home flex-sec">
               <button
                 className="filter-button"
-                onClick={DownloadTrackReportsXl}
+                onClick={exportToExcel}
                 disabled={preLoader}
               >
                 <img src={icon} alt="icon" className="me-1" />

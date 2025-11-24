@@ -37,7 +37,12 @@
   cursor: pointer;
 }
 .loginOuter p span {
-    color: var(--blue);
-    text-decoration: underline;
-    cursor: pointer;
+  color: var(--blue);
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media screen and (max-width: 767px) {
+  .logSecRow {
+    height: 85vh;
   }
+}

@@ -9,6 +9,7 @@ import axios from "axios";
 import icon from "../../images/excel.png";
 import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
+import * as XLSX from "xlsx";
 
 const IncidentReportsList = () => {
   const filterRef = useRef(null);
@@ -230,31 +231,42 @@ const IncidentReportsList = () => {
         setPreLoader(false);
       });
   };
-  const DownloadReports = async () => {
-    setPreLoader(true);
-    try {
-      const response = await axios({
-        url: "https://officer-reports-backend-6o1u.onrender.com/api/incedent-report/download",
-        method: "POST",
-        responseType: "blob",
-      });
-      const blob = new Blob([response.data], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", "Incident_Report.xlsx");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      setPreLoader(false);
-    } catch (error) {
-      console.error("Error downloading file:", error);
-      alert("An error occurred while downloading the file.");
-      setPreLoader(false);
+  const exportToExcel = () => {
+    if (!data || data.length === 0) {
+      toast.error("No Data Available to Export");
+      return;
     }
+
+    setPreLoader(true);
+    setTimeout(() => {
+      const formattedData = data.map((item, index) => ({
+        "S. No.": index + 1,
+        Id: item?._id || "-",
+        "Date Entered": item?.incidentDate
+          ? moment(item.incidentDate).format("MMM D, YYYY, h:mm:ss A")
+          : "-",
+        Number: item?.incidentReportNumber || "-",
+        "Incident Date": item?.incidentDate
+          ? moment(item.incidentDate).format("MMM D, YYYY, h:mm:ss A")
+          : "-",
+        Client:
+          item?.clientSiteId?.clientId?.companyName ||
+          item?.clientDetails?.companyName ||
+          "-",
+        Site:
+          item?.clientSiteId?.siteName || item?.siteDetails?.siteName || "-",
+        "Incident Type":
+          item?.incidentTypeId?.typeName || item?.typeDetails?.typeName || "-",
+        "Other Type": item?.incidentOtherType || "-",
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(formattedData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Incident Reports");
+      XLSX.writeFile(workbook, "Incident_Report.xlsx");
+
+      setPreLoader(false);
+    }, 1000);
   };
   return (
     <>
@@ -477,7 +489,7 @@ const IncidentReportsList = () => {
           </div>
           <div className="middle-sec-home">
             <div className="inner-sec-middle-home">
-              <button className="filter-button" onClick={DownloadReports}>
+              <button className="filter-button" onClick={exportToExcel}>
                 <img src={icon} alt="icon" className="me-1" /> Export
               </button>
               <button className="filter-button">Record Count: {count}</button>

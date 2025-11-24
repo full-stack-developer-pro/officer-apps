@@ -7,6 +7,7 @@ import icon from "../../../images/excel.png";
 import Loader from "../../../common/Loader";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
+import * as XLSX from "xlsx";
 
 const CheckInOutLogsList = () => {
   const filterRef = useRef(null);
@@ -158,31 +159,43 @@ const CheckInOutLogsList = () => {
       });
   };
 
-  const DownloadFieldInspection = async () => {
-    setPreLoader(true);
-    try {
-      const response = await axios({
-        url: "https://officer-reports-backend-6o1u.onrender.com/api/scan/file-download",
-        method: "POST",
-        responseType: "blob",
-      });
-      const blob = new Blob([response.data], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", "Check_In_Out_Logs.xlsx");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      setPreLoader(false);
-    } catch (error) {
-      console.error("Error downloading file:", error);
-      alert("An error occurred while downloading the file.");
-      setPreLoader(false);
+  const exportToExcel = () => {
+    if (!fieldData || fieldData.length === 0) {
+      toast.error("No Data Available to Export");
+      return;
     }
+
+    setPreLoader(true);
+    setTimeout(() => {
+      const formattedData = fieldData
+        .slice()
+        .reverse()
+        .map((item, index) => ({
+        "S. No.": index + 1,
+        Client:
+          item?.clientSiteId?.clientId?.companyName ||
+          item?.clientDetails?.companyName ||
+          "-",
+        Site:
+          item?.clientSiteId?.siteName || item?.siteDetails?.siteName || "-",
+        "In Date": item?.inScanDate
+          ? moment(item.inScanDate).format("MMM D, YYYY, h:mm:ss A")
+          : "-",
+        "Out Date": item?.outScanDate
+          ? moment(item.outScanDate).format("MMM D, YYYY, h:mm:ss A")
+          : "-",
+        "Name/Code": item?.qrCodeId?.codeName || "-",
+        "Scanned In By": item?.inUserId?.firstName || "-",
+        "Scanned Out By": item?.outUserId?.firstName || "-",
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(formattedData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Check In Out Logs");
+      XLSX.writeFile(workbook, "Check_In_Out_Logs.xlsx");
+
+      setPreLoader(false);
+    }, 1000);
   };
 
   return (
@@ -341,7 +354,7 @@ const CheckInOutLogsList = () => {
             <div className="inner-sec-middle-home">
               <button
                 className="filter-button"
-                onClick={DownloadFieldInspection}
+                onClick={exportToExcel}
               >
                 <img src={icon} alt="icon" className="me-1" />
                 Export

@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import axios from "axios";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
+import * as XLSX from "xlsx";
 
 const TimeClockSummaryReportsList = () => {
   const [selectedOption, setSelectedOption] = useState("");
@@ -170,31 +171,43 @@ const TimeClockSummaryReportsList = () => {
         toast.error(resMessage);
       });
   };
-  const DownloadTrackReportsXl = async () => {
-    setPreLoader(true);
-    try {
-      const response = await axios({
-        url: "https://officer-reports-backend-6o1u.onrender.com/api/clockInOut/download-file",
-        method: "POST",
-        responseType: "blob",
+  const exportToExcel = () => {
+    let dataToExport = [];
+
+    if (filterData && filterData.length > 0) {
+      dataToExport = filterData;
+    } else if (data && data.length > 0) {
+      // Flatten data if it's nested in records
+      data.forEach((group) => {
+        if (group?.records && group.records.length > 0) {
+          dataToExport.push(...group.records);
+        }
       });
-      const blob = new Blob([response.data], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", "Time_Clock_Summary_Report.xlsx");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
-      setPreLoader(false);
-    } catch (error) {
-      console.error("Error downloading file:", error);
-      alert("An error occurred while downloading the file.");
-      setPreLoader(false);
     }
+
+    if (dataToExport.length === 0) {
+      toast.error("No Data Available to Export");
+      return;
+    }
+
+    setPreLoader(true);
+    setTimeout(() => {
+      const formattedData = dataToExport.map((item, index) => ({
+        "S. No.": index + 1,
+        Officer: item?.officerDetails?.firstName || item?.userId?.firstName || "-",
+        "User Name": item?.officerDetails?.userName || item?.userId?.userName || "-",
+        "Employee #": item?.officerDetails?.employeeNumber || item?.userId?.employeeNumber || "-",
+        "Total Minutes": item?.minutesBetween || "0",
+        "Total Hours": item?.hoursBetween || "0",
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(formattedData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Time Clock Summary");
+      XLSX.writeFile(workbook, "Time_Clock_Summary_Report.xlsx");
+
+      setPreLoader(false);
+    }, 1000);
   };
   return (
     <>
@@ -364,7 +377,7 @@ const TimeClockSummaryReportsList = () => {
                 <div className="flex-sec time-clock-page-btn-top">
                   <button
                     className="filter-button"
-                    onClick={DownloadTrackReportsXl}
+                    onClick={exportToExcel}
                     disabled={preLoader}
                   >
                     <img src={icon} alt="icon" className="me-1" />
@@ -485,7 +498,7 @@ const TimeClockSummaryReportsList = () => {
                 <div className="flex-sec time-clock-page-btn-top">
                   <button
                     className="filter-button"
-                    onClick={DownloadTrackReportsXl}
+                    onClick={exportToExcel}
                     disabled={preLoader}
                   >
                     <img src={icon} alt="icon" className="me-1" />
