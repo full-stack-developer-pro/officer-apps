@@ -285,6 +285,7 @@ const ScheduleList = () => {
         const end = new Date(rawEnd);
         return {
           title: `Officer: ${item?.officerId?.firstName} | Site: ${item?.siteId?.siteName}`,
+          isOfficerActive: item?.officerId?.isActive,
           start,
           end,
           allDay: false,
@@ -318,10 +319,19 @@ const ScheduleList = () => {
             <div className="top-bar-sec-flex">
               <div className="schedule-sec-top-bar flex-column align-items-start">
                 <h1 className="mb-2">Schedule</h1>
-                <div className="colorGuideSec d-flex gap-3">
-                <p className="mb-0 ms-0 upcomingDate"><span></span>Upcoming Dates</p>
-                  <p className="mb-0 ms-0 pastDate"><span></span>Past Dates</p>
-                  <p className="mb-0 ms-0 officerDeleteDate"><span></span>Officer Deleted</p>
+                <div className="colorGuideSec d-flex gap-3 mb-2">
+                  <p className="mb-0 ms-0 upcomingDate">
+                    <span></span>Upcoming Dates
+                  </p>
+                  <p className="mb-0 ms-0 pastDate">
+                    <span></span>Past Dates
+                  </p>
+                  <p className="mb-0 ms-0 inactiveOfficer">
+                    <span></span>Inactive Officer
+                  </p>
+                  <p className="mb-0 ms-0 officerDeleteDate">
+                    <span></span>Officer Deleted
+                  </p>
                 </div>
               </div>
               <div className="top-bar-schedule-sec">
@@ -471,18 +481,23 @@ const ScheduleList = () => {
                 }
                 const isPast = moment(event.start).isBefore(moment(), "day");
                 const isOfficerDeleted = event?.isOfficerDeleted;
+                const isOfficerActive = !event?.isOfficerActive;
                 return {
                   style: {
                     backgroundColor: isOfficerDeleted
                       ? "grey"
                       : isPast
                       ? "#f35b58ff"
+                      : isOfficerActive
+                      ? "#168873"
                       : undefined,
                     color: isOfficerDeleted || isPast ? "#fff" : undefined,
                     borderColor: isOfficerDeleted
                       ? "#4a4a4a"
                       : isPast
                       ? "#e90402"
+                      : isOfficerActive
+                      ? "#0f584bff"
                       : undefined,
                   },
                 };
