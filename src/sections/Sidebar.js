@@ -216,10 +216,8 @@ const Sidebar = ({ isSidebarOpen }) => {
           link: "#",
           submenu: [
             { title: "Live Feed", link: "/live-feed" },
-            { title: "Historical", link: "#" },
           ],
         },
-        { title: "Tour Exception Report", link: "#" },
         { title: "Tour Stop Report", link: "/tour-stop-scans" },
       ],
     },
