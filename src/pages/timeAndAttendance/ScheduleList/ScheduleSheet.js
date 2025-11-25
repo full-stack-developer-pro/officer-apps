@@ -34,10 +34,8 @@ const flattenSchedules = (schedules = []) => {
           : startDisplay || endDisplay || "";
       rows.push({
         scheduleId: sched._id || "",
-        officerName:
-          (officer?.firstName || "") +
-          (officer?.lastName ? " " + officer?.lastName : ""),
-        siteName: site?.siteName || "",
+        officerName:(officer?.firstName || "Undefined") + (officer?.lastName ? " " + officer?.lastName : ""),
+        siteName: site?.siteName || "Undefined",
         date: dateDisplay,
         time: timeDisplay,
         raw: sched,
