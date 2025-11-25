@@ -942,6 +942,28 @@ input::-webkit-inner-spin-button {
   margin: 0px;
   margin-left: 20px;
 }
+.colorGuideSec p{
+  display: flex;
+  align-items: center;
+}
+.colorGuideSec span{
+  display: inline-block;
+  height: 17px;
+  width: 17px;
+  background: transparent;
+  border: 1px solid #333;
+  margin-right: 5px;
+}
+.colorGuideSec p.pastDate span{
+ background: #f35b58ff;
+}
+.colorGuideSec p.upcomingDate span{
+  background: #3174AD;
+}
+.colorGuideSec p.officerDeleteDate span{
+  background: grey;
+}
+
 .top-bar-schedule-sec {
   display: flex;
   align-items: center;

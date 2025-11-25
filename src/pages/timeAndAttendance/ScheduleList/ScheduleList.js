@@ -289,6 +289,7 @@ const ScheduleList = () => {
           end,
           allDay: false,
           resourceId: item._id,
+          isOfficerDeleted: item?.isOfficerDeleted ? true : false,
         };
       })
     );
@@ -315,8 +316,13 @@ const ScheduleList = () => {
           <TopBar title="Schedule" toggleSidebar={toggleSidebar} />
           <div className="main-sec-allpage" style={{ paddingLeft: 0 }}>
             <div className="top-bar-sec-flex">
-              <div className="schedule-sec-top-bar">
-                <h1>Schedule</h1>
+              <div className="schedule-sec-top-bar flex-column align-items-start">
+                <h1 className="mb-2">Schedule</h1>
+                <div className="colorGuideSec d-flex gap-3">
+                <p className="mb-0 ms-0 upcomingDate"><span></span>Upcoming Dates</p>
+                  <p className="mb-0 ms-0 pastDate"><span></span>Past Dates</p>
+                  <p className="mb-0 ms-0 officerDeleteDate"><span></span>Officer Deleted</p>
+                </div>
               </div>
               <div className="top-bar-schedule-sec">
                 <button
@@ -464,11 +470,20 @@ const ScheduleList = () => {
                   return {};
                 }
                 const isPast = moment(event.start).isBefore(moment(), "day");
+                const isOfficerDeleted = event?.isOfficerDeleted;
                 return {
                   style: {
-                    backgroundColor: isPast && "#f35b58ff",
-                    color: "#fff",
-                    borderColor: isPast && '#e90402'
+                    backgroundColor: isOfficerDeleted
+                      ? "grey"
+                      : isPast
+                      ? "#f35b58ff"
+                      : undefined,
+                    color: isOfficerDeleted || isPast ? "#fff" : undefined,
+                    borderColor: isOfficerDeleted
+                      ? "#4a4a4a"
+                      : isPast
+                      ? "#e90402"
+                      : undefined,
                   },
                 };
               }}
