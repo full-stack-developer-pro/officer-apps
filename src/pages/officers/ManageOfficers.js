@@ -485,7 +485,7 @@ const ManageOfficers = () => {
                       <th scope="col">Phone</th>
                       <th scope="col">Notes</th>
                       <th scope="col">Is Supervisor</th>
-                      <th scope="col">Signed Handbook</th>
+                      <th className="text-center" scope="col">Documents</th>
                     </tr>
                   </thead>
                   <tbody style={{ whiteSpace: "nowrap" }}>
@@ -606,20 +606,65 @@ const ManageOfficers = () => {
                               {item?.isSupervisor ? "Y" : "N"}
                             </p>
                           </td>
-                          <td style={{ width: "150px" }}>
-                            {item?.isHandbookSigned ? (
-                              <button
-                                className="btn btn-primary w-100"
-                                onClick={() => handleGenerateOfficerPdf(item)}
-                                disabled={loading}
-                              >
-                                View Signed Handbook
-                              </button>
-                            ) : (
-                              <button className="btn btn-danger w-100">
-                                Handbook Not Available
-                              </button>
-                            )}
+                          <td>
+                            <div className="d-flex justify-content-around gap-1">
+                              {[
+                                {
+                                  key: "w4",
+                                  label: "W4",
+                                  icon: "fa-file-invoice-dollar",
+                                  color: "#0d6efd",
+                                },
+                                {
+                                  key: "i9",
+                                  label: "I9",
+                                  icon: "fa-passport",
+                                  color: "#6610f2",
+                                },
+                                {
+                                  key: "handbook",
+                                  label: "Handbook",
+                                  icon: "fa-book-open",
+                                  color: "#198754",
+                                },
+                                {
+                                  key: "employeeRecord",
+                                  label: "Employee Record",
+                                  icon: "fa-file-alt",
+                                  color: "#fd7e14",
+                                },
+                              ].map((doc) => {
+                                const docData = item?.[doc.key];
+                                const url = docData?.path || docData;
+                                const isAvailable = !!url;
+
+                                return (
+                                  <i
+                                    key={doc.key}
+                                    className={`fas ${doc.icon} offDocIco ${isAvailable ? "" : "disabled"}`}
+                                    title={
+                                      isAvailable
+                                        ? `View ${doc.label}`
+                                        : `${doc.label} Not Available`
+                                    }
+                                    style={{
+                                      cursor: "pointer",
+                                      fontSize: "16px",
+                                      color: isAvailable ? doc.color : "#ccc",
+                                    }}
+                                    onClick={() => {
+                                      if (isAvailable) {
+                                        window.open(url, "_blank");
+                                      } else {
+                                        toast.error(
+                                          `${doc.label} not available for this officer`
+                                        );
+                                      }
+                                    }}
+                                  />
+                                );
+                              })}
+                            </div>
                           </td>
                         </tr>
                       ))}
