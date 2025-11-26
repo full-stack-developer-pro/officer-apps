@@ -413,10 +413,53 @@ const ManageOfficers = () => {
   };
 
   const sendOtp = () => {
-    setForgotPasswordPopup(false);
-    setOtpPopup(true);
+    setBtnLoading(true);
+    DataService.officerForgotPassword({ officerId: selectedOfficer?._id })
+      .then(() => {
+        setForgotPasswordPopup(false);
+        setOtpPopup(true);
+        toast.success("OTP sent successfully to admin email");
+        setBtnLoading(false);
+      })
+      .catch((error) => {
+        setBtnLoading(false);
+        const resMessage =
+          error?.response?.data?.message || "Failed to send OTP";
+        toast.error(resMessage);
+      });
   };
-  const handleResetPassword = () => {};
+
+  const handleResetPassword = () => {
+    if (newForgotPassword !== confForgotPassword) {
+      toast.error("Passwords do not match!");
+      return;
+    }
+    if (otp.some((digit) => digit === "")) {
+      toast.error("Please enter a valid 6-digit OTP");
+      return;
+    }
+
+    setBtnLoading(true);
+    const payload = {
+      otp: otp.join(""),
+      newPassword: newForgotPassword,
+      confirmPassword: confForgotPassword,
+    };
+
+    DataService.officerVerifyOtp(payload)
+      .then(() => {
+        toast.success("Password reset successfully!");
+        setOtpPopup(false);
+        resetFields();
+        setBtnLoading(false);
+      })
+      .catch((error) => {
+        setBtnLoading(false);
+        const resMessage =
+          error?.response?.data?.message || "Failed to reset password";
+        toast.error(resMessage);
+      });
+  };
   return (
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />

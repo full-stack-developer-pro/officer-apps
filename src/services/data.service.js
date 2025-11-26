@@ -246,6 +246,14 @@ const ChangeOfficerPass = (id, data) => {
   return axios.put(API_URL + "api/officer/change-password/" + id, data);
 };
 
+const officerForgotPassword = (data) => {
+  return axios.post(API_URL + "api/officer/forgot-password", data);
+};
+
+const officerVerifyOtp = (data) => {
+  return axios.post(API_URL + "api/officer/verify-otp", data);
+};
+
 const addEquipmentType = (data) => {
   return axios.post(API_URL + "api/type/add", data);
 };
@@ -793,6 +801,8 @@ const DataService = {
   getCcrs,
   forgetUserName,
   forgetUserPassword,
+  officerForgotPassword,
+  officerVerifyOtp,
   addNewPassword,
   getProfileById,
   addClient,
