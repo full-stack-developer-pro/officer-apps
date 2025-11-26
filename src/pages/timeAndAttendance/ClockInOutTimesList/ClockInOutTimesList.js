@@ -1,5 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState, useRef } from "react";
 import DataService from "../../../services/data.service";
 import Loader from "../../../common/Loader";
 import ShiftIcon from "../../../images/IconShift.png";
@@ -8,16 +7,25 @@ import BreakIcon from "../../../images/IconBreak.png";
 import icon from "../../../images/excel.png";
 import moment from "moment";
 import { toast } from "react-toastify";
-import {
-  GoogleMap,
-  LoadScript,
-  Marker,
-  useJsApiLoader,
-} from "@react-google-maps/api";
-import axios from "axios";
+import { GoogleMap, Marker } from "@react-google-maps/api";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
 import * as XLSX from "xlsx";
+import { Modal } from "react-bootstrap";
+import {
+  Autocomplete,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+} from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import dayjs from "dayjs";
+import { DateTimePicker } from "@mui/x-date-pickers";
+import Spinner from "../../../sections/Spinner";
 
 const ClockInOutTimesList = () => {
   const filterRef = useRef(null);
@@ -26,6 +34,10 @@ const ClockInOutTimesList = () => {
   const [isFilterVisible, setIsFilterVisible] = useState(true);
   const [clockEntry, setClockEntry] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [deleteEntryPop, setDeleteEntryPop] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
@@ -176,34 +188,34 @@ const ClockInOutTimesList = () => {
     lat: (coordinates.in.lat + coordinates.out.lat) / 2,
     lng: (coordinates.in.lng + coordinates.out.lng) / 2,
   };
-  const handleDeleteEntry = (id) => {
-    const userConfirmed = window.confirm(
-      "Are you sure you want to delete this entry?"
-    );
-    if (userConfirmed) {
-      setLoading(true);
-      setPreLoader(true);
-      DataService.deleteClockSummary(id).then(
-        () => {
-          toast.success(`Entry Deleted Successfully!!`);
-          timeClockSummaryList();
-          setLoading(false);
-          setPreLoader(false);
-        },
-        (error) => {
-          const resMessage =
-            (error.response &&
-              error.response.data &&
-              error.response.data.msg) ||
-            error.message ||
-            error.toString();
-          toast.error(resMessage, {});
-          setLoading(false);
-          setPreLoader(false);
-        }
-      );
-    }
+  const handleDeleteEntry = () => {
+    if (!deleteId) return;
+
+    setDeleteLoading(true);
+    setPreLoader(true);
+
+    DataService.deleteClockSummary(deleteId)
+      .then(() => {
+        toast.success("Entry Deleted Successfully!!");
+        timeClockSummaryList();
+
+        setDeleteLoading(false);
+        setPreLoader(false);
+        setDeleteEntryPop(false);
+        setDeleteId(null);
+      })
+      .catch((error) => {
+        const resMessage =
+          (error.response && error.response.data && error.response.data.msg) ||
+          error.message ||
+          error.toString();
+
+        toast.error(resMessage);
+        setDeleteLoading(false);
+        setPreLoader(false);
+      });
   };
+
   const [inTime, setInTime] = useState("");
   const [outTime, setOutTime] = useState("");
   const [inType, setInType] = useState("");
@@ -224,7 +236,7 @@ const ClockInOutTimesList = () => {
     e.preventDefault();
     setLoading(true);
     setPreLoader(true);
-    console.log(selectedReport);
+
     const date = new Date(inTime);
     const dayNames = [
       "Sunday",
@@ -235,15 +247,16 @@ const ClockInOutTimesList = () => {
       "Friday",
       "Saturday",
     ];
-    const day = dayNames[date.getDay()];
+
     const data = {
-      inDateLocal: inTime,
-      outDateLocal: outTime,
-      day: day,
+      inDateLocal: inTime, // ISO string
+      outDateLocal: outTime, // ISO string
+      day: dayNames[date.getDay()],
       comment: comments,
       clockInType: Number(inType),
       clockOutType: Number(outType),
     };
+
     DataService.updateClockSummary(selectedReport?._id, data)
       .then((res) => {
         toast.success("Entry Updated Successfully!!");
@@ -256,15 +269,14 @@ const ClockInOutTimesList = () => {
       .catch((error) => {
         setLoading(false);
         setPreLoader(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage);
+        toast.error(
+          error?.response?.data?.message ||
+            error.message ||
+            "Something went wrong"
+        );
       });
   };
+
   const exportToExcel = () => {
     let dataToExport = [];
 
@@ -291,8 +303,10 @@ const ClockInOutTimesList = () => {
     setTimeout(() => {
       const formattedData = dataToExport.map((item, index) => ({
         "S. No.": index + 1,
-        Officer: item?.officerDetails?.firstName || item?.userId?.firstName || "-",
-        Site: item?.siteDetails?.siteName || item?.clientSiteId?.siteName || "-",
+        Officer:
+          item?.officerDetails?.firstName || item?.userId?.firstName || "-",
+        Site:
+          item?.siteDetails?.siteName || item?.clientSiteId?.siteName || "-",
         "Time In": item?.inDateLocal
           ? moment(item.inDateLocal).format("MMM D, YYYY, h:mm:ss A")
           : "-",
@@ -340,137 +354,134 @@ const ClockInOutTimesList = () => {
             <div
               ref={filterRef}
               className={`${
-                isFilterVisible ? "" : "activated"
+                isFilterVisible ? "activated" : ""
               } filter-main-sec`}
             >
-              <div className="inner-sec-filter-sec">
-                <div className="left-side-filter-sec">
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Officer </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <select
-                        onChange={(e) => setSelectedOfficer(e.target.value)}
-                        value={selectedOfficer}
-                      >
-                        <option value="" disabled>
-                          --All Officers--
-                        </option>
-                        {officerData && officerData.length > 0 ? (
-                          officerData.map((item) => {
-                            return (
-                              <>
-                                <option key={item?._id} value={item?._id}>
-                                  {item?.firstName}
-                                </option>
-                              </>
-                            );
-                          })
-                        ) : (
-                          <option>--No data Found--</option>
-                        )}
-                      </select>
-                    </div>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <div className="row g-3">
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Officer</label>
+                    <Autocomplete
+                      options={officerData || []}
+                      getOptionLabel={(opt) =>
+                        `${opt?.firstName || ""} ${opt?.lastName || ""}`
+                      }
+                      value={
+                        officerData?.find((o) => o?._id === selectedOfficer) ||
+                        null
+                      }
+                      onChange={(e, newValue) =>
+                        setSelectedOfficer(newValue?._id || "")
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          placeholder="--All Officers--"
+                          size="small"
+                          variant="outlined"
+                        />
+                      )}
+                      sx={{ background: "#fff", mb: 1 }}
+                      isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                    />
+
+                    <label className="form-label fw-bold">Client</label>
+                    <Autocomplete
+                      options={clients || []}
+                      getOptionLabel={(opt) => opt?.companyName || ""}
+                      value={
+                        clients?.find((c) => c?._id === selectedClient) || null
+                      }
+                      onChange={(e, newValue) => {
+                        setSelectedClient(newValue?._id || "");
+                        if (newValue?._id) getSites(newValue._id);
+                      }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          placeholder="--All Clients--"
+                          size="small"
+                          variant="outlined"
+                        />
+                      )}
+                      sx={{ background: "#fff" }}
+                      isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                    />
                   </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Client </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <select
-                        value={selectedClient}
-                        onChange={(e) => {
-                          setSelectedClient(e.target.value);
-                          getSites(e.target.value);
-                        }}
-                      >
-                        <option value="" disabled>
-                          --All Clients--
-                        </option>
-                        {clients && clients.length > 0 ? (
-                          clients?.map((item) => {
-                            return (
-                              <>
-                                <option key={item?._id} value={item?._id}>
-                                  {item?.companyName}
-                                </option>
-                              </>
-                            );
-                          })
-                        ) : (
-                          <option>--No data Found--</option>
-                        )}
-                      </select>
-                    </div>
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Site</label>
+                    <Autocomplete
+                      options={sites || []}
+                      getOptionLabel={(opt) => opt?.siteName || ""}
+                      value={
+                        sites?.find((s) => s?._id === selectedSite) || null
+                      }
+                      onChange={(e, newValue) =>
+                        setSelectedSite(newValue?._id || "")
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          placeholder="--All Sites--"
+                          size="small"
+                          variant="outlined"
+                        />
+                      )}
+                      sx={{ background: "#fff", mb: 1 }}
+                      disabled={sites?.length < 1}
+                      isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                    />
+
+                    <label className="form-label fw-bold">From</label>
+                    <DatePicker
+                      format="MM-DD-YYYY"
+                      value={
+                        selectedEnterFrom ? dayjs(selectedEnterFrom) : null
+                      }
+                      onChange={(newValue) =>
+                        setSelectedEnterFrom(
+                          newValue ? newValue.format("YYYY-MM-DD") : ""
+                        )
+                      }
+                      slotProps={{
+                        textField: {
+                          size: "small",
+                          fullWidth: true,
+                          sx: { background: "#fff" },
+                        },
+                      }}
+                    />
                   </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Site </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <select
-                        value={selectedSite}
-                        onChange={(e) => setSelectedSite(e.target.value)}
-                        disabled={sites?.length < 1}
-                      >
-                        <option value="" disabled>
-                          --All Sites--
-                        </option>
-                        {sites && sites.length > 0 ? (
-                          sites?.map((item) => {
-                            return (
-                              <>
-                                <option key={item?._id} value={item?._id}>
-                                  {item?.siteName}
-                                </option>
-                              </>
-                            );
-                          })
-                        ) : (
-                          <option>--No data Found--</option>
-                        )}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-                <div className="left-side-filter-sec">
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> From: </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <input
-                        type="date"
-                        value={selectedEnterFrom}
-                        onChange={(e) => setSelectedEnterFrom(e.target.value)}
-                        className="main-section"
-                      />
-                    </div>
-                  </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> To: </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <input
-                        type="date"
-                        value={selectedEnterTo}
-                        onChange={(e) => setSelectdEnterTo(e.target.value)}
-                        className="main-section"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="left-side-filter-sec">
-                  <div className="left-side-inner-filter">
-                    <button className="filter-button" onClick={getFilter}>
-                      {" "}
+
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">To</label>
+                    <DatePicker
+                      format="MM-DD-YYYY"
+                      value={selectedEnterTo ? dayjs(selectedEnterTo) : null}
+                      onChange={(newValue) =>
+                        setSelectdEnterTo(
+                          newValue ? newValue.format("YYYY-MM-DD") : ""
+                        )
+                      }
+                      slotProps={{
+                        textField: {
+                          size: "small",
+                          fullWidth: true,
+                          sx: { background: "#fff", mb: 1 },
+                        },
+                      }}
+                    />
+
+                    <button
+                      className="btn btn-primary w-100"
+                      style={{ marginTop: "33px" }}
+                      onClick={getFilter}
+                    >
                       Apply Filter
                     </button>
                   </div>
                 </div>
-              </div>
+              </LocalizationProvider>
             </div>
           </div>
           <div className="middle-sec-home">
@@ -483,12 +494,7 @@ const ClockInOutTimesList = () => {
                 <img src={icon} alt="icon" className="me-1" />
                 Export
               </button>
-              <button
-                className="filter-button"
-                onClick={() => setClockEntry(true)}
-              >
-                <i className="fas fa-plus-circle"></i> Add Time Clock Entry
-              </button>
+
               <p>Record Count: {count}</p>
             </div>
             <table className="table table-bordered table-margin">
@@ -627,10 +633,14 @@ const ClockInOutTimesList = () => {
                           </button>
                           <button
                             className="filter-button table-btn-margin"
-                            onClick={() => handleDeleteEntry(item?._id)}
+                            onClick={() => {
+                              setDeleteId(item?._id);
+                              setDeleteEntryPop(true);
+                            }}
                           >
                             <i className="far fa-times-circle"></i> Delete
                           </button>
+
                           <button
                             className="filter-button table-btn-margin"
                             onClick={() => {
@@ -762,10 +772,14 @@ const ClockInOutTimesList = () => {
                             </button>
                             <button
                               className="filter-button table-btn-margin"
-                              onClick={() => handleDeleteEntry(itemIn?._id)}
+                              onClick={() => {
+                                setDeleteId(itemIn?._id);
+                                setDeleteEntryPop(true);
+                              }}
                             >
                               <i className="far fa-times-circle"></i> Delete
                             </button>
+
                             <button
                               className="filter-button table-btn-margin"
                               onClick={() => {
@@ -1108,89 +1122,160 @@ const ClockInOutTimesList = () => {
           </div>
         </>
       )}
-      {editPopup && (
-        <>
-          <div className="detPopupOuter">
-            <div className="detPopupInner">
-              <div className="detTopBar">
-                <h5>Edit Time Clock Entry</h5>
-                <i
-                  className="fas fa-times"
-                  onClick={() => {
-                    setSelectedReport(null);
-                    setEditPopup(false);
-                  }}
+      <Modal
+        show={editPopup}
+        onHide={() => {
+          setSelectedReport(null);
+          setEditPopup(false);
+        }}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>Edit Time Clock Entry</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body>
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <div className="row g-3">
+              {/* Clock In */}
+              <div className="col-sm-6">
+                <DateTimePicker
+                  label="Clock In Date"
+                  value={inTime ? dayjs(inTime) : null}
+                  onChange={(newVal) =>
+                    setInTime(dayjs(newVal).format("YYYY-MM-DDTHH:mm"))
+                  }
+                  views={["year", "month", "day", "hours", "minutes"]}
+                  timeSteps={{ minutes: 1 }}
+                  slotProps={{ textField: { fullWidth: true, size: "small" } }}
                 />
               </div>
-              <div className="editOuter">
-                <div className="editFlex">
-                  <div className="editFlexL">
-                    <label>Clock In Date</label>
-                    <input
-                      type="datetime-local"
-                      value={inTime}
-                      onChange={(e) => setInTime(e.target.value)}
-                      className="main-section"
-                    />
-                  </div>
-                  <div className="editFlexR">
-                    <label>Type</label>
-                    <select
-                      value={inType}
-                      onChange={(e) => setInType(e.target.value)}
-                    >
-                      <option value={1}>Shift</option>
-                      <option value={2}>Lunch</option>
-                      <option value={3}>Break</option>
-                    </select>
-                  </div>
-                </div>
-                <div className="editFlex">
-                  <div className="editFlexL">
-                    <label>Clock Out Date</label>
-                    <input
-                      type="datetime-local"
-                      value={outTime}
-                      onChange={(e) => console.log(e.target.value)}
-                      className="main-section"
-                    />
-                  </div>
-                  <div className="editFlexR">
-                    <label>Type</label>
-                    <select
-                      value={outType}
-                      onChange={(e) => setOutType(e.target.value)}
-                    >
-                      <option value={1}>Shift</option>
-                      <option value={2}>Lunch</option>
-                      <option value={3}>Break</option>
-                    </select>
-                  </div>
-                </div>
-                <label>Comments</label>
-                <br />
-                <textarea
+
+              <div className="col-sm-6">
+                <FormControl fullWidth size="small">
+                  <InputLabel>Clock In Type</InputLabel>
+                  <Select
+                    value={inType}
+                    label="Clock In Type"
+                    onChange={(e) => setInType(e.target.value)}
+                  >
+                    <MenuItem value={1}>Shift</MenuItem>
+                    <MenuItem value={2}>Lunch</MenuItem>
+                    <MenuItem value={3}>Break</MenuItem>
+                  </Select>
+                </FormControl>
+              </div>
+
+              {/* Clock Out */}
+              <div className="col-sm-6">
+                <DateTimePicker
+                  label="Clock Out Date"
+                  value={outTime ? dayjs(outTime) : null}
+                  onChange={(newVal) =>
+                    setOutTime(dayjs(newVal).format("YYYY-MM-DDTHH:mm"))
+                  }
+                  views={["year", "month", "day", "hours", "minutes"]}
+                  timeSteps={{ minutes: 1 }}
+                  slotProps={{ textField: { fullWidth: true, size: "small" } }}
+                />
+              </div>
+
+              <div className="col-sm-6">
+                <FormControl fullWidth size="small">
+                  <InputLabel>Clock Out Type</InputLabel>
+                  <Select
+                    value={outType}
+                    label="Clock Out Type"
+                    onChange={(e) => setOutType(e.target.value)}
+                  >
+                    <MenuItem value={1}>Shift</MenuItem>
+                    <MenuItem value={2}>Lunch</MenuItem>
+                    <MenuItem value={3}>Break</MenuItem>
+                  </Select>
+                </FormControl>
+              </div>
+
+              {/* Comments */}
+              <div className="col-12">
+                <TextField
+                  label="Comments"
                   value={comments}
                   onChange={(e) => setComments(e.target.value)}
+                  fullWidth
+                  multiline
+                  minRows={3}
+                  size="small"
                 />
-                <div className="editBottom">
-                  <button disabled={preLoader} onClick={handleUpdate}>
-                    <i className="fas fa-check"></i>Update
-                  </button>
-                  <button
-                    onClick={() => {
-                      setSelectedReport(null);
-                      setEditPopup(false);
-                    }}
-                  >
-                    <i className="fas fa-times"></i>Cancel
-                  </button>
-                </div>
               </div>
             </div>
+          </LocalizationProvider>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={preLoader}
+            onClick={handleUpdate}
+          >
+            {preLoader ? <Spinner /> : "Update"}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => {
+              setSelectedReport(null);
+              setEditPopup(false);
+            }}
+          >
+            Cancel
+          </button>
+        </Modal.Footer>
+      </Modal>
+      <Modal
+        show={deleteEntryPop}
+        onHide={() => {
+          setDeleteEntryPop(false);
+          setDeleteId(null);
+        }}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>Delete Entry</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body>
+          <div className="text-center">
+            <p className="mb-0">
+              Are you sure you want to delete this time clock entry?
+            </p>
           </div>
-        </>
-      )}
+        </Modal.Body>
+
+        <Modal.Footer>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleDeleteEntry}
+            disabled={deleteLoading}
+          >
+            {deleteLoading ? <Spinner /> : "Delete"}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => {
+              setDeleteEntryPop(false);
+              setDeleteId(null);
+            }}
+          >
+            Cancel
+          </button>
+        </Modal.Footer>
+      </Modal>
+
       {clockEntry && (
         <div className="main-sec-popup ">
           <div
