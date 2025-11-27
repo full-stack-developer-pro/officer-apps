@@ -316,8 +316,7 @@ const ClockInOutTimesList = () => {
         "Location Rating In": item?.locationRatingIn || "-",
         "Location Rating Out": item?.locationRatingOut || "-",
         Minutes: item?.minutesBetween || "0",
-        Hours: item?.hoursBetween || "0",
-        Modifications: "0", // As per UI hardcoded value
+        "Total Time": item?.hoursBetween || "0",
       }));
 
       const worksheet = XLSX.utils.json_to_sheet(formattedData);
@@ -522,10 +521,7 @@ const ClockInOutTimesList = () => {
                     Minutes
                   </th>
                   <th className="common-col-clock" scope="col">
-                    Hours
-                  </th>
-                  <th className="common-col-clock" scope="col">
-                    Modifications
+                    Total Time
                   </th>
                   <th className="last-col-clock" scope="col"></th>
                 </tr>
@@ -621,7 +617,6 @@ const ClockInOutTimesList = () => {
                         </td>
                         <td>{item?.minutesBetween}</td>
                         <td>{item?.hoursBetween}</td>
-                        <td>0</td>
                         <td>
                           <button
                             className="filter-button table-btn-margin"
@@ -760,7 +755,6 @@ const ClockInOutTimesList = () => {
                           </td>
                           <td>{itemIn?.minutesBetween}</td>
                           <td>{itemIn?.hoursBetween}</td>
-                          <td>0</td>
                           <td>
                             <button
                               className="filter-button table-btn-margin"

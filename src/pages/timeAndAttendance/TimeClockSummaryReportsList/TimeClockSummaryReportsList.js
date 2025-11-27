@@ -198,7 +198,7 @@ const TimeClockSummaryReportsList = () => {
         "User Name": item?.officerDetails?.userName || item?.userId?.userName || "-",
         "Employee #": item?.officerDetails?.employeeNumber || item?.userId?.employeeNumber || "-",
         "Total Minutes": item?.minutesBetween || "0",
-        "Total Hours": item?.hoursBetween || "0",
+        "Total Time": item?.hoursBetween || "0",
       }));
 
       const worksheet = XLSX.utils.json_to_sheet(formattedData);
@@ -391,7 +391,7 @@ const TimeClockSummaryReportsList = () => {
                       <th scope="col">User Name</th>
                       <th scope="col">Employee #</th>
                       <th scope="col">Total Minutes</th>
-                      <th scope="col">Total Hours</th>
+                      <th scope="col">Total Time</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -514,7 +514,7 @@ const TimeClockSummaryReportsList = () => {
                       <th scope="col">User Name</th>
                       <th scope="col">Employee #</th>
                       <th scope="col">Total Minutes</th>
-                      <th scope="col">Total Hours</th>
+                      <th scope="col">Total Time</th>
                     </tr>
                   </thead>
                   <tbody>
