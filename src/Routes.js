@@ -47,6 +47,8 @@ import TimeSheets from "./pages/officers/TimeSheets";
 import LocationAlerts from "./pages/checkoutAlerts/LocationAlerts";
 import SiteVisitFeedbacksList from "./pages/siteVisitFeedbacks/SiteVisitFeedbacksList";
 import CallOffDuties from "./pages/timeAndAttendance/CallOffDuties";
+import TimeSheetsPdf from "./pages/officers/TimeSheetsPdf";
+import OfficerTimeSheetFiles from "./pages/officers/OfficerTimeSheetFiles";
 
 const App = () => {
   return (
@@ -68,6 +70,12 @@ const App = () => {
           />
           <Route exact path="/location-alerts" element={<LocationAlerts />} />
           <Route exact path="/officers/time-sheets" element={<TimeSheets />} />
+          <Route exact path="/officers/time-sheet-pdf" element={<TimeSheetsPdf />} />
+          <Route
+            exact
+            path="/officer-timesheet-files/:officerId"
+            element={<OfficerTimeSheetFiles />}
+          />
           <Route
             exact
             path="/officers/manage-officers/add-officer"

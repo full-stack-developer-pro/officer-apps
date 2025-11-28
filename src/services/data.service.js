@@ -701,7 +701,7 @@ const updateSheetById = (id, data) => {
 const getScheduleByUserId = (officerId, siteId) => {
   return axios.get(
     API_URL +
-      `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`
+    `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`
   );
 };
 const getChekoutAlerts = () => {
@@ -798,6 +798,9 @@ const DataService = {
   incidentFilter,
   maintenanceFilter,
   officerFilter,
+  getTimeSheetFiles: (userId) => {
+    return axios.get(`${API_URL}api/time-sheet/files/${userId}`);
+  },
   getCcrs,
   forgetUserName,
   forgetUserPassword,
