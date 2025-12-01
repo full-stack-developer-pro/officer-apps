@@ -9,6 +9,18 @@ import icon from "../../images/excel.png";
 import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
 import * as XLSX from "xlsx";
+import {
+  Autocomplete,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+} from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import dayjs from "dayjs";
 
 const DailyActivityReportsList = () => {
   const filterRef = useRef(null);
@@ -67,19 +79,9 @@ const DailyActivityReportsList = () => {
     getDailyActivityReport();
     getOfficers();
     getClients();
-    getSites();
     getObservationType();
   }, []);
 
-  const handleChange = (event) => {
-    setSelectedOfficer(event.target.value);
-  };
-  const handleChangeClient = (event) => {
-    setSelectedClient(event.target.value);
-  };
-  const handleChangeSite = (event) => {
-    setSelectedSite(event.target.value);
-  };
   const handleChangeObservation = (event) => {
     setSelectedObservation(event.target.value);
   };
@@ -142,8 +144,8 @@ const DailyActivityReportsList = () => {
         console.error("Failed to fetch client details", error);
       });
   };
-  const getSites = () => {
-    DataService.getSites()
+  const getSites = (id) => {
+    DataService.getSitesByClientId(id)
       .then((data) => {
         setSitesData(data?.data?.data);
       })
@@ -289,9 +291,8 @@ const DailyActivityReportsList = () => {
   return (
     <>
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -304,188 +305,177 @@ const DailyActivityReportsList = () => {
               <h1>Daily Activity Reports</h1>
               <button className="filter-btn" onClick={toggleFilter}>
                 <i
-                  className={` filter-icon fas fa-caret-${
-                    isFilterVisible ? "up" : "down"
-                  }`}
+                  className={` filter-icon fas fa-caret-${isFilterVisible ? "up" : "down"
+                    }`}
                 ></i>
                 {isFilterVisible ? " Hide Filter" : " Show Filter"}
               </button>
             </div>
             <div
               ref={filterRef}
-              className={`${
-                isFilterVisible ? "" : "activated"
-              } filter-main-sec`}
+              className={`${isFilterVisible ? "activated" : ""
+                } filter-main-sec`}
             >
-              <div className="inner-sec-filter-sec">
-                <div className="left-side-filter-sec">
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Officer </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <select onChange={handleChange} value={selectedOfficer}>
-                        <option value="" disabled>
-                          --All Officers--
-                        </option>
-                        {officers && officers.length > 0 ? (
-                          officers.map((item) => {
-                            return (
-                              <>
-                                <option key={item?._id} value={item?._id}>
-                                  {item?.firstName}
-                                </option>
-                              </>
-                            );
-                          })
-                        ) : (
-                          <option>--No data Found--</option>
-                        )}
-                      </select>
-                    </div>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <div className="row g-3">
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Officer</label>
+                    <Autocomplete
+                      options={officers || []}
+                      getOptionLabel={(opt) =>
+                        `${opt?.firstName || ""} ${opt?.lastName || ""}`
+                      }
+                      value={
+                        officers?.find((o) => o?._id === selectedOfficer) ||
+                        null
+                      }
+                      onChange={(e, newValue) =>
+                        setSelectedOfficer(newValue?._id || "")
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          placeholder="--All Officers--"
+                          size="small"
+                          variant="outlined"
+                        />
+                      )}
+                      sx={{ background: "#fff", mb: 1 }}
+                      isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                    />
+
+                    <label className="form-label fw-bold">Client</label>
+                    <Autocomplete
+                      options={clientData || []}
+                      getOptionLabel={(opt) => opt?.companyName || ""}
+                      value={
+                        clientData?.find((c) => c?._id === selectedClient) || null
+                      }
+                      onChange={(e, newValue) => {
+                        setSelectedClient(newValue?._id || "");
+                        setSelectedSite("");
+                        setSitesData([]);
+                        if (newValue?._id) getSites(newValue._id);
+                      }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          placeholder="--All Clients--"
+                          size="small"
+                          variant="outlined"
+                        />
+                      )}
+                      sx={{ background: "#fff", mb: 1 }}
+                      isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                    />
+
+                    <label className="form-label fw-bold">Site</label>
+                    <Autocomplete
+                      options={sitesData || []}
+                      getOptionLabel={(opt) => opt?.siteName || ""}
+                      value={
+                        sitesData?.find((s) => s?._id === selectedSite) || null
+                      }
+                      onChange={(e, newValue) =>
+                        setSelectedSite(newValue?._id || "")
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          placeholder="--All Sites--"
+                          size="small"
+                          variant="outlined"
+                        />
+                      )}
+                      sx={{ background: "#fff" }}
+                      disabled={sitesData?.length < 1}
+                      isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                    />
                   </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Client </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <select
-                        onChange={handleChangeClient}
-                        value={selectedClient}
-                      >
-                        <option value="" disabled>
-                          --All Clients--
-                        </option>
-                        {clientData && clientData.length > 0 ? (
-                          clientData.map((item) => {
-                            return (
-                              <>
-                                <option key={item?._id} value={item?._id}>
-                                  {item?.companyName}
-                                </option>
-                              </>
-                            );
-                          })
-                        ) : (
-                          <option>--No data Found--</option>
-                        )}
-                      </select>
-                    </div>
+
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Observation Type</label>
+                    <Autocomplete
+                      options={observationData || []}
+                      getOptionLabel={(opt) => opt?.typeName || ""}
+                      value={
+                        observationData?.find((o) => o?._id === selectedObservation) || null
+                      }
+                      onChange={(e, newValue) =>
+                        setSelectedObservation(newValue?._id || "")
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          placeholder="--All Observations--"
+                          size="small"
+                          variant="outlined"
+                        />
+                      )}
+                      sx={{ background: "#fff", mb: 1 }}
+                      isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                    />
+                    <label className="form-label fw-bold">From</label>
+                    <DatePicker
+                      format="MM-DD-YYYY"
+                      value={
+                        selectedEnterFrom ? dayjs(selectedEnterFrom) : null
+                      }
+                      onChange={(newValue) =>
+                        setSelectedEnterFrom(
+                          newValue ? newValue.format("YYYY-MM-DD") : ""
+                        )
+                      }
+                      slotProps={{
+                        textField: {
+                          size: "small",
+                          fullWidth: true,
+                          sx: { background: "#fff", mb: 1 },
+                        },
+                      }}
+                    />
+                    <label className="form-label fw-bold">To</label>
+                    <DatePicker
+                      format="MM-DD-YYYY"
+                      value={selectedEnterTo ? dayjs(selectedEnterTo) : null}
+                      onChange={(newValue) =>
+                        setSelectedEnterTo(
+                          newValue ? newValue.format("YYYY-MM-DD") : ""
+                        )
+                      }
+                      slotProps={{
+                        textField: {
+                          size: "small",
+                          fullWidth: true,
+                          sx: { background: "#fff", mb: 1 },
+                        },
+                      }}
+                    />
+
                   </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Site </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <select onChange={handleChangeSite} value={selectedSite}>
-                        <option value="" disabled>
-                          --All Sites--
-                        </option>
-                        {sitesData && sitesData.length > 0 ? (
-                          sitesData.map((item) => {
-                            return (
-                              <>
-                                <option key={item?._id} value={item?._id}>
-                                  {item?.siteName}
-                                </option>
-                              </>
-                            );
-                          })
-                        ) : (
-                          <option>--No data Found--</option>
-                        )}
-                      </select>
-                    </div>
-                  </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Observation Type </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <select
-                        onChange={handleChangeObservation}
-                        value={selectedObservation}
-                      >
-                        <option value="" disabled>
-                          --All Observations--
-                        </option>
-                        {observationData && observationData.length > 0 ? (
-                          observationData.map((item) => {
-                            return (
-                              <>
-                                <option key={item?._id} value={item?._id}>
-                                  {item?.typeName}
-                                </option>
-                              </>
-                            );
-                          })
-                        ) : (
-                          <option>--No data Found--</option>
-                        )}
-                      </select>
-                    </div>
-                  </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Observation Search: </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <input
-                        type="text"
-                        value={obs}
-                        onChange={(e) => setObs(e.target.value)}
-                        className="main-section"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="left-side-filter-sec">
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Entered From: </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <input
-                        value={selectedEnterFrom}
-                        type="date"
-                        onChange={(e) => setSelectedEnterFrom(e.target.value)}
-                        className="main-section"
-                      />
-                    </div>
-                  </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Entered To: </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <input
-                        value={selectedEnterTo}
-                        type="date"
-                        onChange={(e) => setSelectedEnterTo(e.target.value)}
-                        className="main-section"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="left-side-filter-sec">
-                  <div className="left-side-inner-filter">
-                    <button className="filter-button" onClick={getFilter}>
-                      {" "}
+
+                  <div className="col-md-3">
+
+                    <button
+                      className="btn btn-primary w-100"
+                      style={{ marginTop: "33px" }}
+                      onClick={getFilter}
+                    >
                       Apply Filter
                     </button>
                   </div>
                 </div>
-              </div>
+              </LocalizationProvider>
             </div>
           </div>
           <div className="middle-sec-home">
-            <div className="inner-sec-middle-home">
+            <div className="inner-sec-middle-home flex-sec">
               <button className="filter-button" onClick={exportToExcel}>
                 <img src={icon} alt="icon" className="me-1" />
                 Export
               </button>
-              {/* <button className="filter-button">Print Selected</button> */}
-              <button className="filter-button">Record Count: {count}</button>
+
+              <p>Record Count: {count}</p>
             </div>
             <table className="table table-bordered table-margin">
               <thead>

@@ -191,7 +191,6 @@ const Sidebar = ({ isSidebarOpen }) => {
         { title: "Maintenance Requests", link: "/maintenance-requests" },
         { title: "Parking Violations", link: "/parking-violations" },
         { title: "Pass On Logs", link: "/pass-on-logs" },
-        { title: "Sign In Log", link: "/sign-in-log" },
         { title: "SOS Logs", link: "/sos-logs" },
         { title: "Temperature Logs", link: "/temperature-log" },
         { title: "Truck Logs", link: "/truck-logs" },

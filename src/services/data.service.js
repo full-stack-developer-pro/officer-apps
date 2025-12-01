@@ -332,6 +332,9 @@ const getVisitorIdTypeLists = () => {
 const getfieldInspection = () => {
   return axios.get(`${API_URL}api/field-inspection/getAll`);
 };
+const fieldInspectionFilter = (data) => {
+  return axios.post(API_URL + "api/field-inspection/filter", data);
+};
 // const getfieldInspectionById = (id) => {
 //   return axios.get(`${API_URL}api/field-inspection/get/${id}`);
 // };
@@ -963,7 +966,8 @@ const DataService = {
   filterDates,
   getNotifications,
   updateNotification,
-  getCallOffSchedules
+  getCallOffSchedules,
+  fieldInspectionFilter
 };
 
 export default DataService;

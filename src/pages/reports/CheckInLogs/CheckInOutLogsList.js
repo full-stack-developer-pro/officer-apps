@@ -171,23 +171,23 @@ const CheckInOutLogsList = () => {
         .slice()
         .reverse()
         .map((item, index) => ({
-        "S. No.": index + 1,
-        Client:
-          item?.clientSiteId?.clientId?.companyName ||
-          item?.clientDetails?.companyName ||
-          "-",
-        Site:
-          item?.clientSiteId?.siteName || item?.siteDetails?.siteName || "-",
-        "In Date": item?.inScanDate
-          ? moment(item.inScanDate).format("MMM D, YYYY, h:mm:ss A")
-          : "-",
-        "Out Date": item?.outScanDate
-          ? moment(item.outScanDate).format("MMM D, YYYY, h:mm:ss A")
-          : "-",
-        "Name/Code": item?.qrCodeId?.codeName || "-",
-        "Scanned In By": item?.inUserId?.firstName || "-",
-        "Scanned Out By": item?.outUserId?.firstName || "-",
-      }));
+          "S. No.": index + 1,
+          Client:
+            item?.clientSiteId?.clientId?.companyName ||
+            item?.clientDetails?.companyName ||
+            "-",
+          Site:
+            item?.clientSiteId?.siteName || item?.siteDetails?.siteName || "-",
+          "In Date": item?.inScanDate
+            ? moment(item.inScanDate).format("MMM D, YYYY, h:mm:ss A")
+            : "-",
+          "Out Date": item?.outScanDate
+            ? moment(item.outScanDate).format("MMM D, YYYY, h:mm:ss A")
+            : "-",
+          "Name/Code": item?.qrCodeId?.codeName || "-",
+          "Scanned In By": item?.inUserId?.firstName || "-",
+          "Scanned Out By": item?.outUserId?.firstName || "-",
+        }));
 
       const worksheet = XLSX.utils.json_to_sheet(formattedData);
       const workbook = XLSX.utils.book_new();
@@ -201,9 +201,8 @@ const CheckInOutLogsList = () => {
   return (
     <>
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -214,18 +213,16 @@ const CheckInOutLogsList = () => {
               <h1>Check In/Out Logs</h1>
               <button className="filter-btn" onClick={toggleFilter}>
                 <i
-                  className={` filter-icon fas fa-caret-${
-                    isFilterVisible ? "up" : "down"
-                  }`}
+                  className={` filter-icon fas fa-caret-${isFilterVisible ? "up" : "down"
+                    }`}
                 ></i>
                 {isFilterVisible ? " Hide Filter" : " Show Filter"}
               </button>
             </div>
             <div
               ref={filterRef}
-              className={`${
-                isFilterVisible ? "" : "activated"
-              } filter-main-sec`}
+              className={`${isFilterVisible ? "" : "activated"
+                } filter-main-sec`}
             >
               <div className="inner-sec-filter-sec">
                 <div className="left-side-filter-sec">
@@ -393,15 +390,15 @@ const CheckInOutLogsList = () => {
                         <td>
                           {item?.inScanDate
                             ? moment(item?.inScanDate).format(
-                                "MMM D, YYYY, h:mm:ss A"
-                              )
+                              "MMM D, YYYY, h:mm:ss A"
+                            )
                             : "-"}
                         </td>
                         <td>
                           {item?.outScanDate
                             ? moment(item?.outScanDate).format(
-                                "MMM D, YYYY, h:mm:ss A"
-                              )
+                              "MMM D, YYYY, h:mm:ss A"
+                            )
                             : "-"}
                         </td>
                         <td>{item?.qrCodeId?.codeName}</td>

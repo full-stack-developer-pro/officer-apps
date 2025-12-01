@@ -49,6 +49,7 @@ import SiteVisitFeedbacksList from "./pages/siteVisitFeedbacks/SiteVisitFeedback
 import CallOffDuties from "./pages/timeAndAttendance/CallOffDuties";
 import TimeSheetsPdf from "./pages/officers/TimeSheetsPdf";
 import OfficerTimeSheetFiles from "./pages/officers/OfficerTimeSheetFiles";
+import NotificationDetails from "./pages/NotificationDetails";
 
 const App = () => {
   return (
@@ -199,6 +200,11 @@ const App = () => {
             element={<CallCenterRepsList />}
           />
           <Route exact path="/tour-stop-scans" element={<TourStopsList />} />
+          <Route
+            exact
+            path="/notification-details/:officerId/:siteId"
+            element={<NotificationDetails />}
+          />
         </Route>
       </Routes>
     </BrowserRouter>

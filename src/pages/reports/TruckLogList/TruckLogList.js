@@ -10,6 +10,18 @@ import icon from "../../../images/excel.png";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
 import * as XLSX from "xlsx";
+import {
+  Autocomplete,
+  TextField,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+} from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import dayjs from "dayjs";
 
 const TruckLogList = () => {
   const filterRef = useRef(null);
@@ -65,17 +77,11 @@ const TruckLogList = () => {
       [sectionIndex]: !prevState[sectionIndex],
     }));
   };
-  const handleChangeClient = (event) => {
-    setSelectedClient(event.target.value);
-  };
-  const handleChangeSite = (event) => {
-    setSelectedSite(event.target.value);
-  };
+
 
   useEffect(() => {
     getTruckCheckIn();
     getClients();
-    getSites();
   }, []);
   const getClients = () => {
     DataService.getClients()
@@ -86,8 +92,8 @@ const TruckLogList = () => {
         console.error("Failed to fetch client details", error);
       });
   };
-  const getSites = () => {
-    DataService.getSites()
+  const getSites = (id) => {
+    DataService.getSitesByClientId(id)
       .then((data) => {
         setSitesData(data?.data?.data);
       })
@@ -246,9 +252,8 @@ const TruckLogList = () => {
   return (
     <>
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -259,191 +264,198 @@ const TruckLogList = () => {
               <h1>Truck Logs</h1>
               <button className="filter-btn" onClick={toggleFilter}>
                 <i
-                  className={` filter-icon fas fa-caret-${
-                    isFilterVisible ? "up" : "down"
-                  }`}
+                  className={` filter-icon fas fa-caret-${isFilterVisible ? "up" : "down"
+                    }`}
                 ></i>
                 {isFilterVisible ? " Hide Filter" : " Show Filter"}
               </button>
             </div>
             <div
               ref={filterRef}
-              className={`${
-                isFilterVisible ? "" : "activated"
-              } filter-main-sec`}
+              className={`${isFilterVisible ? "activated" : ""
+                } filter-main-sec`}
             >
-              <div className="inner-sec-filter-sec">
-                <div className="left-side-filter-sec">
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Client </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <select
-                        onChange={handleChangeClient}
-                        value={selectedClient}
-                      >
-                        <option value="" disabled>
-                          -- All Clients --
-                        </option>
-                        {clientData && clientData.length > 0 ? (
-                          clientData.map((item) => {
-                            return (
-                              <>
-                                <option key={item?._id} value={item?._id}>
-                                  {item?.companyName}
-                                </option>
-                              </>
-                            );
-                          })
-                        ) : (
-                          <option>--No data Found--</option>
-                        )}
-                      </select>
-                    </div>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <div className="row g-3">
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Client</label>
+                    <Autocomplete
+                      options={clientData || []}
+                      getOptionLabel={(opt) => opt?.companyName || ""}
+                      value={
+                        clientData?.find((c) => c?._id === selectedClient) || null
+                      }
+                      onChange={(e, newValue) => {
+                        setSelectedClient(newValue?._id || "");
+                        setSelectedSite("");
+                        setSitesData([]);
+                        if (newValue?._id) getSites(newValue._id);
+                      }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          placeholder="--All Clients--"
+                          size="small"
+                          variant="outlined"
+                        />
+                      )}
+                      sx={{ background: "#fff", mb: 1 }}
+                      isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                    />
                   </div>
-
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Site </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <select onChange={handleChangeSite} value={selectedSite}>
-                        <option value="" disabled>
-                          -- All Sites --
-                        </option>
-                        {sitesData && sitesData.length > 0 ? (
-                          sitesData.map((item) => {
-                            return (
-                              <>
-                                <option key={item?._id} value={item?._id}>
-                                  {item?.siteName}
-                                </option>
-                              </>
-                            );
-                          })
-                        ) : (
-                          <option>--No data Found--</option>
-                        )}
-                      </select>
-                    </div>
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Site</label>
+                    <Autocomplete
+                      options={sitesData || []}
+                      getOptionLabel={(opt) => opt?.siteName || ""}
+                      value={
+                        sitesData?.find((s) => s?._id === selectedSite) || null
+                      }
+                      onChange={(e, newValue) =>
+                        setSelectedSite(newValue?._id || "")
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          placeholder="--All Sites--"
+                          size="small"
+                          variant="outlined"
+                        />
+                      )}
+                      sx={{ background: "#fff", mb: 1 }}
+                      disabled={sitesData?.length < 1}
+                      isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                    />
                   </div>
-                </div>
-                <div className="left-side-filter-sec">
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Company Name: </label>
-                    </div>
-                    <div className="d-flex align-items-center justify-content-center">
-                      <div className="select-filter-sec">
-                        <select
-                          onChange={(e) => setCompanyFilter(e.target.value)}
-                          value={companyFilter}
-                        >
-                          <option value="is_equal_to">is equal to</option>
-                          <option value="starts_with">starts with</option>
-                          <option value="contains">contains</option>
-                        </select>
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Company Name</label>
+                    <div className="row g-2">
+                      <div className="col-5">
+                        <FormControl size="small" fullWidth sx={{ background: "#fff" }}>
+                          <Select
+                            value={companyFilter}
+                            onChange={(e) => setCompanyFilter(e.target.value)}
+                          >
+                            <MenuItem value="is_equal_to">is equal to</MenuItem>
+                            <MenuItem value="starts_with">starts with</MenuItem>
+                            <MenuItem value="contains">contains</MenuItem>
+                          </Select>
+                        </FormControl>
                       </div>
-                      <div className="select-filter-sec">
-                        <input
-                          style={{ height: "23px", marginLeft: "10px" }}
-                          type="text"
+                      <div className="col-7">
+                        <TextField
+                          size="small"
+                          fullWidth
                           value={companyField}
                           onChange={(e) => setCompanyField(e.target.value)}
-                          className="main-section"
+                          sx={{ background: "#fff" }}
                         />
                       </div>
                     </div>
                   </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Driver Name: </label>
-                    </div>
-                    <div className="d-flex align-items-center justify-content-center">
-                      <div className="select-filter-sec">
-                        <select
-                          onChange={(e) => setDriverFilter(e.target.value)}
-                          value={driverFilter}
-                        >
-                          <option value="is_equal_to">is equal to</option>
-                          <option value="starts_with">starts with</option>
-                          <option value="contains">contains</option>
-                        </select>
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Driver Name</label>
+                    <div className="row g-2">
+                      <div className="col-5">
+                        <FormControl size="small" fullWidth sx={{ background: "#fff" }}>
+                          <Select
+                            value={driverFilter}
+                            onChange={(e) => setDriverFilter(e.target.value)}
+                          >
+                            <MenuItem value="is_equal_to">is equal to</MenuItem>
+                            <MenuItem value="starts_with">starts with</MenuItem>
+                            <MenuItem value="contains">contains</MenuItem>
+                          </Select>
+                        </FormControl>
                       </div>
-                      <div className="select-filter-sec">
-                        <input
-                          style={{ height: "23px", marginLeft: "10px" }}
-                          type="text"
+                      <div className="col-7">
+                        <TextField
+                          size="small"
+                          fullWidth
                           value={driverField}
                           onChange={(e) => setDriverField(e.target.value)}
-                          className="main-section"
+                          sx={{ background: "#fff" }}
                         />
                       </div>
                     </div>
                   </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Out Trailer #: </label>
-                    </div>
-                    <div className="d-flex align-items-center justify-content-center">
-                      <div className="select-filter-sec">
-                        <select
-                          onChange={(e) => setOutFilter(e.target.value)}
-                          value={outFilter}
-                        >
-                          <option value="is_equal_to">is equal to</option>
-                          <option value="starts_with">starts with</option>
-                          <option value="contains">contains</option>
-                        </select>
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Out Trailer #</label>
+                    <div className="row g-2">
+                      <div className="col-5">
+                        <FormControl size="small" fullWidth sx={{ background: "#fff" }}>
+                          <Select
+                            value={outFilter}
+                            onChange={(e) => setOutFilter(e.target.value)}
+                          >
+                            <MenuItem value="is_equal_to">is equal to</MenuItem>
+                            <MenuItem value="starts_with">starts with</MenuItem>
+                            <MenuItem value="contains">contains</MenuItem>
+                          </Select>
+                        </FormControl>
                       </div>
-                      <div className="select-filter-sec">
-                        <input
-                          style={{ height: "23px", marginLeft: "10px" }}
-                          type="text"
+                      <div className="col-7">
+                        <TextField
+                          size="small"
+                          fullWidth
                           value={outField}
                           onChange={(e) => setOutField(e.target.value)}
-                          className="main-section"
+                          sx={{ background: "#fff" }}
                         />
                       </div>
                     </div>
                   </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> In Date From: </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <input
-                        type="date"
-                        value={selectedEnterFrom}
-                        onChange={(e) => setSelectedEnterFrom(e.target.value)}
-                        className="main-section"
-                      />
-                    </div>
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">In Date From</label>
+                    <DatePicker
+                      format="MM-DD-YYYY"
+                      value={
+                        selectedEnterFrom ? dayjs(selectedEnterFrom) : null
+                      }
+                      onChange={(newValue) =>
+                        setSelectedEnterFrom(
+                          newValue ? newValue.format("YYYY-MM-DD") : ""
+                        )
+                      }
+                      slotProps={{
+                        textField: {
+                          size: "small",
+                          fullWidth: true,
+                          sx: { background: "#fff", mb: 1 },
+                        },
+                      }}
+                    />
                   </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> In Date To: </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <input
-                        type="date"
-                        value={selectedEnterTo}
-                        onChange={(e) => setSelectedEnterTo(e.target.value)}
-                        className="main-section"
-                      />
-                    </div>
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">In Date To</label>
+                    <DatePicker
+                      format="MM-DD-YYYY"
+                      value={selectedEnterTo ? dayjs(selectedEnterTo) : null}
+                      onChange={(newValue) =>
+                        setSelectedEnterTo(
+                          newValue ? newValue.format("YYYY-MM-DD") : ""
+                        )
+                      }
+                      slotProps={{
+                        textField: {
+                          size: "small",
+                          fullWidth: true,
+                          sx: { background: "#fff", mb: 1 },
+                        },
+                      }}
+                    />
                   </div>
-                </div>
-                <div className="left-side-filter-sec">
-                  <div className="left-side-inner-filter">
-                    <button className="filter-button" onClick={getFilter}>
-                      {" "}
+                  <div className="col-md-3">
+                    <button
+                      className="btn btn-primary w-100"
+                      style={{ marginTop: "33px" }}
+                      onClick={getFilter}
+                    >
                       Apply Filter
                     </button>
                   </div>
                 </div>
-              </div>
+              </LocalizationProvider>
             </div>
           </div>
           <div className="middle-sec-home">
@@ -483,8 +495,8 @@ const TruckLogList = () => {
                         <td>
                           {item?.outDate
                             ? moment(item?.outDate).format(
-                                "MMM D, YYYY, h:mm:ss A"
-                              )
+                              "MMM D, YYYY, h:mm:ss A"
+                            )
                             : ""}
                         </td>
                         <td>
@@ -523,9 +535,9 @@ const TruckLogList = () => {
                 )}
               </tbody>
             </table>
-          </div>
-        </div>
-      </div>
+          </div >
+        </div >
+      </div >
 
       {deleteUser && (
         <div className="main_email_outer">
@@ -562,12 +574,14 @@ const TruckLogList = () => {
         </div>
       )}
 
-      {dailyPopUp && (
-        <TruckLogListPopUp
-          setDailyPopUp={setDailyPopUp}
-          selectedEdit={selectedEdit}
-        />
-      )}
+      {
+        dailyPopUp && (
+          <TruckLogListPopUp
+            setDailyPopUp={setDailyPopUp}
+            selectedEdit={selectedEdit}
+          />
+        )
+      }
     </>
   );
 };

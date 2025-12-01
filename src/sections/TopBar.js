@@ -41,7 +41,7 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
           if (unread.length > last) {
             const newItems = unread.slice(last);
             const audio = new Audio("/notification.mp3");
-            audio.play().catch(() => {});
+            audio.play().catch(() => { });
             if (
               "Notification" in window &&
               Notification.permission === "granted"
@@ -97,6 +97,43 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
     localStorage.removeItem("token");
     localStorage.removeItem("lastUnreadCount");
     navigate("/");
+  };
+
+  const handleView = (n) => {
+    switch (n.type) {
+      case "late_officer":
+      case "officer_left_site":
+      case "clock_in":
+      case "clock_out":
+        if (n.officerId?._id && n.siteId?._id) {
+          navigate(`/notification-details/${n.officerId._id}/${n.siteId._id}`, {
+            state: { message: n.message, type: n.type, title: n.title },
+          });
+          setNotiOpen(false);
+        }
+        break;
+      case "document_expiry":
+      case "officer_document_cycle":
+        if (n.officerId?._id) {
+          navigate(`/officers/manage-officers/update-officer/${n.officerId._id}`);
+          setNotiOpen(false);
+        }
+        break;
+      case "site_visit":
+        navigate("/site-visit-feedbacks");
+        setNotiOpen(false);
+        break;
+      case "incident_report":
+        navigate("/incident-reports");
+        setNotiOpen(false);
+        break;
+      case "tool_expiry":
+        window.open("https://admin-tools-panel-cdma.vercel.app/", "_blank");
+        setNotiOpen(false);
+        break;
+      default:
+        break;
+    }
   };
 
   return (
@@ -156,12 +193,21 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                                   {getTimeAgo(n.createdAt)}
                                 </span>
 
-                                <span
-                                  className="markAsReadBtn"
-                                  onClick={() => markAsRead(n._id)}
-                                >
-                                  Mark as Read
-                                </span>
+                                <div>
+                                  <span
+                                    className="markAsReadBtn me-2"
+                                    onClick={() => handleView(n)}
+                                    style={{ cursor: "pointer", color: "#E90602", textDecoration: "underline" }}
+                                  >
+                                    View
+                                  </span>
+                                  <span
+                                    className="markAsReadBtn"
+                                    onClick={() => markAsRead(n._id)}
+                                  >
+                                    Mark as Read
+                                  </span>
+                                </div>
                               </div>
                             </div>
                           </div>

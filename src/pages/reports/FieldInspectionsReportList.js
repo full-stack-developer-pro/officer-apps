@@ -10,6 +10,18 @@ import TopBar from "../../sections/TopBar";
 import FieldInspectionsReportPopUp from "./FieldInspectionsReportPopUp";
 import Loader from "../../common/Loader";
 import * as XLSX from "xlsx";
+import {
+  Autocomplete,
+  FormControl,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+} from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import dayjs from "dayjs";
 
 const FieldInspectionsReportList = () => {
   const filterRef = useRef(null);
@@ -68,18 +80,9 @@ const FieldInspectionsReportList = () => {
   useEffect(() => {
     getOfficers();
     getClients();
-    getSites();
   }, []);
 
-  const handleChangeOfficer = (event) => {
-    setSelectedOfficer(event.target.value);
-  };
-  const handleChangeClient = (event) => {
-    setSelectedClient(event.target.value);
-  };
-  const handleChangeSite = (event) => {
-    setSelectedSite(event.target.value);
-  };
+
 
   const getOfficers = () => {
     DataService.getOfficers()
@@ -99,8 +102,8 @@ const FieldInspectionsReportList = () => {
         console.error("Failed to fetch client details", error);
       });
   };
-  const getSites = () => {
-    DataService.getSites()
+  const getSites = (id) => {
+    DataService.getSitesByClientId(id)
       .then((data) => {
         setSitesData(data?.data?.data);
       })
@@ -190,7 +193,7 @@ const FieldInspectionsReportList = () => {
       fromDate: selectedEnterFrom,
       toDate: selectedEnterTo,
     };
-    DataService.officerFilter(data)
+    DataService.fieldInspectionFilter(data)
       .then((res) => {
         setLoading(false);
         setPreLoader(false);
@@ -246,21 +249,21 @@ const FieldInspectionsReportList = () => {
           item?.DARCompleted === "N/A"
             ? "N/A"
             : item?.DARCompleted === true || item?.DARCompleted === "true"
-            ? "Yes"
-            : "No",
+              ? "Yes"
+              : "No",
         "Know Post Orders": item?.knowPostOrders ? "Yes" : "No",
         "Admin Questions": item?.adminQuestions ? "Yes" : "No",
         "Vehicle Good Condition":
           item?.vehicleGoodCondition === "false"
             ? "No"
             : item?.vehicleGoodCondition === "true"
-            ? "Yes"
-            : "N/A",
+              ? "Yes"
+              : "N/A",
         "Vehicle Service Required": !item?.vehicleServiceRequired
           ? "N/A"
           : item?.vehicleServiceRequired
-          ? "Yes"
-          : "No",
+            ? "Yes"
+            : "No",
         "Vehicle Docs Present": item?.vehicleDocsPresent ? "Yes" : "No",
         "Met With Client": item?.meetClient ? "Yes" : "No",
         Approved: item?.isApproved || "-",
@@ -278,9 +281,8 @@ const FieldInspectionsReportList = () => {
   return (
     <>
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -291,144 +293,150 @@ const FieldInspectionsReportList = () => {
               <h1>Field Inspections</h1>
               <button className="filter-btn" onClick={toggleFilter}>
                 <i
-                  className={` filter-icon fas fa-caret-${
-                    isFilterVisible ? "up" : "down"
-                  }`}
+                  className={` filter-icon fas fa-caret-${isFilterVisible ? "up" : "down"
+                    }`}
                 ></i>
                 {isFilterVisible ? " Hide Filter" : " Show Filter"}
               </button>
             </div>
             <div
               ref={filterRef}
-              className={`${
-                isFilterVisible ? "" : "activated"
-              } filter-main-sec`}
+              className={`${isFilterVisible ? "activated" : ""
+                } filter-main-sec`}
             >
-              <div className="inner-sec-filter-sec">
-                <div className="left-side-filter-sec">
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Officer </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <select
-                        onChange={handleChangeOfficer}
-                        value={selectedOfficer}
-                      >
-                        <option value="" disabled>
-                          --All Officers--
-                        </option>
-                        {officerData && officerData.length > 0 ? (
-                          officerData.map((item) => {
-                            return (
-                              <>
-                                <option key={item?._id} value={item?._id}>
-                                  {item?.firstName}
-                                </option>
-                              </>
-                            );
-                          })
-                        ) : (
-                          <option>--No data Found--</option>
-                        )}
-                      </select>
-                    </div>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <div className="row g-3">
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Officer</label>
+                    <Autocomplete
+                      options={officerData || []}
+                      getOptionLabel={(opt) =>
+                        `${opt?.firstName || ""} ${opt?.lastName || ""}`
+                      }
+                      value={
+                        officerData?.find((o) => o?._id === selectedOfficer) ||
+                        null
+                      }
+                      onChange={(e, newValue) =>
+                        setSelectedOfficer(newValue?._id || "")
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          placeholder="--All Officers--"
+                          size="small"
+                          variant="outlined"
+                        />
+                      )}
+                      sx={{ background: "#fff", mb: 1 }}
+                      isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                    />
+
+                    <label className="form-label fw-bold">Client</label>
+                    <Autocomplete
+                      options={clientData || []}
+                      getOptionLabel={(opt) => opt?.companyName || ""}
+                      value={
+                        clientData?.find((c) => c?._id === selectedClient) || null
+                      }
+                      onChange={(e, newValue) => {
+                        setSelectedClient(newValue?._id || "");
+                        setSelectedSite("");
+                        setSitesData([]);
+                        if (newValue?._id) getSites(newValue._id);
+                      }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          placeholder="--All Clients--"
+                          size="small"
+                          variant="outlined"
+                        />
+                      )}
+                      sx={{ background: "#fff", mb: 1 }}
+                      isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                    />
+
+
                   </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Client </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <select
-                        onChange={handleChangeClient}
-                        value={selectedClient}
-                      >
-                        <option value="" disabled>
-                          --All Clients--
-                        </option>
-                        {clientData && clientData.length > 0 ? (
-                          clientData.map((item) => {
-                            return (
-                              <>
-                                <option key={item?._id} value={item?._id}>
-                                  {item?.companyName}
-                                </option>
-                              </>
-                            );
-                          })
-                        ) : (
-                          <option>--No data Found--</option>
-                        )}
-                      </select>
-                    </div>
+
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">Site</label>
+                    <Autocomplete
+                      options={sitesData || []}
+                      getOptionLabel={(opt) => opt?.siteName || ""}
+                      value={
+                        sitesData?.find((s) => s?._id === selectedSite) || null
+                      }
+                      onChange={(e, newValue) =>
+                        setSelectedSite(newValue?._id || "")
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          placeholder="--All Sites--"
+                          size="small"
+                          variant="outlined"
+                        />
+                      )}
+                      sx={{ background: "#fff", mb: 1 }}
+                      disabled={sitesData?.length < 1}
+                      isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                    />
+                    <label className="form-label fw-bold">From</label>
+                    <DatePicker
+                      format="MM-DD-YYYY"
+                      value={
+                        selectedEnterFrom ? dayjs(selectedEnterFrom) : null
+                      }
+                      onChange={(newValue) =>
+                        setSelectedEnterFrom(
+                          newValue ? newValue.format("YYYY-MM-DD") : ""
+                        )
+                      }
+                      slotProps={{
+                        textField: {
+                          size: "small",
+                          fullWidth: true,
+                          sx: { background: "#fff", mb: 1 },
+                        },
+                      }}
+                    />
+
                   </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> Site </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <select onChange={handleChangeSite} value={selectedSite}>
-                        <option value="" disabled>
-                          --All Sites--
-                        </option>
-                        {sitesData && sitesData.length > 0 ? (
-                          sitesData.map((item) => {
-                            return (
-                              <>
-                                <option key={item?._id} value={item?._id}>
-                                  {item?.siteName}
-                                </option>
-                              </>
-                            );
-                          })
-                        ) : (
-                          <option>--No data Found--</option>
-                        )}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-                <div className="left-side-filter-sec">
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> From: </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <input
-                        type="date"
-                        value={selectedEnterFrom}
-                        onChange={(e) => setSelectedEnterFrom(e.target.value)}
-                        className="main-section"
-                      />
-                    </div>
-                  </div>
-                  <div className="left-side-inner-filter">
-                    <div className="label-filter-sec">
-                      <label> To: </label>
-                    </div>
-                    <div className="select-filter-sec">
-                      <input
-                        type="date"
-                        value={selectedEnterTo}
-                        onChange={(e) => setSelectdEnterTo(e.target.value)}
-                        className="main-section"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="left-side-filter-sec">
-                  <div className="left-side-inner-filter">
-                    <button className="filter-button" onClick={getFilter}>
-                      {" "}
+                  <div className="col-md-3">
+                    <label className="form-label fw-bold">To</label>
+                    <DatePicker
+                      format="MM-DD-YYYY"
+                      value={selectedEnterTo ? dayjs(selectedEnterTo) : null}
+                      onChange={(newValue) =>
+                        setSelectdEnterTo(
+                          newValue ? newValue.format("YYYY-MM-DD") : ""
+                        )
+                      }
+                      slotProps={{
+                        textField: {
+                          size: "small",
+                          fullWidth: true,
+                          sx: { background: "#fff", mb: 1 },
+                        },
+                      }}
+                    />
+
+                    <button
+                      className="btn btn-primary w-100"
+                      style={{ marginTop: "33px" }}
+                      onClick={getFilter}
+                    >
                       Apply Filter
                     </button>
                   </div>
                 </div>
-              </div>
+              </LocalizationProvider>
             </div>
           </div>
           <div className="middle-sec-home">
-            <div className="inner-sec-middle-home">
+            <div className="inner-sec-middle-home flex-sec">
               <button
                 className="filter-button"
                 onClick={exportToExcel}
@@ -448,7 +456,6 @@ const FieldInspectionsReportList = () => {
                   <th scope="col">Officer</th>
                   <th scope="col">Inspected Officer</th>
                   <th scope="col">Information</th>
-                  <th scope="col">Approved</th>
                   <th className="last-col-fied-inspection" scope="col"></th>
                 </tr>
               </thead>
@@ -535,11 +542,11 @@ const FieldInspectionsReportList = () => {
                             style={{
                               color:
                                 item?.DARCompleted === true ||
-                                item?.DARCompleted === "true"
+                                  item?.DARCompleted === "true"
                                   ? "grey"
                                   : item?.DARCompleted === "N/A"
-                                  ? "grey"
-                                  : "red",
+                                    ? "grey"
+                                    : "red",
                               fontWeight: "bold",
                             }}
                           >
@@ -547,8 +554,8 @@ const FieldInspectionsReportList = () => {
                               ? "N/A"
                               : item?.DARCompleted === true ||
                                 item?.DARCompleted === "true"
-                              ? "Yes"
-                              : "No"}
+                                ? "Yes"
+                                : "No"}
                           </span>
                           <br />
                           Know Post Orders:
@@ -584,8 +591,8 @@ const FieldInspectionsReportList = () => {
                             {item?.vehicleGoodCondition === "false"
                               ? "No" // Display "No" if condition is false
                               : item?.vehicleGoodCondition === "true"
-                              ? "Yes" // Display "Yes" if condition is true
-                              : "N/A"}
+                                ? "Yes" // Display "Yes" if condition is true
+                                : "N/A"}
                           </span>
                           <br />
                           Vehicle Service Required:
@@ -594,18 +601,18 @@ const FieldInspectionsReportList = () => {
                               color: !item?.vehicleServiceRequired
                                 ? "grey"
                                 : item?.vehicleServiceRequired === "N/A"
-                                ? "grey"
-                                : item?.vehicleServiceRequired
-                                ? "red"
-                                : "grey",
+                                  ? "grey"
+                                  : item?.vehicleServiceRequired
+                                    ? "red"
+                                    : "grey",
                               fontWeight: "bold",
                             }}
                           >
                             {!item?.vehicleServiceRequired
                               ? "N/A"
                               : item?.vehicleServiceRequired
-                              ? "Yes"
-                              : "No"}
+                                ? "Yes"
+                                : "No"}
                           </span>
                           <br />
                           Vehicle Docs Present:
@@ -628,7 +635,6 @@ const FieldInspectionsReportList = () => {
                             {item?.meetClient ? "Yes" : "No"}
                           </span>
                         </td>
-                        <td>{item?.isApproved}</td>
                         <td>
                           <button
                             className="filter-button table-btn-margin"
@@ -658,7 +664,7 @@ const FieldInspectionsReportList = () => {
             </table>
           </div>
         </div>
-      </div>
+      </div >
 
       {deleteUser && (
         <div className="main_email_outer">
@@ -694,17 +700,20 @@ const FieldInspectionsReportList = () => {
             </div>
           </div>
         </div>
-      )}
+      )
+      }
 
-      {dailyPopUp && (
-        <FieldInspectionsReportPopUp
-          setDailyPopUp={setDailyPopUp}
-          selectedEdit={selectedEdit}
-          latitude={latitude}
-          longitude={longitude}
-          getfieldInspection={getfieldInspection}
-        />
-      )}
+      {
+        dailyPopUp && (
+          <FieldInspectionsReportPopUp
+            setDailyPopUp={setDailyPopUp}
+            selectedEdit={selectedEdit}
+            latitude={latitude}
+            longitude={longitude}
+            getfieldInspection={getfieldInspection}
+          />
+        )
+      }
     </>
   );
 };
