@@ -184,14 +184,6 @@ const Sidebar = ({ isSidebarOpen }) => {
       link: "#",
       submenu: [
         { title: "Site Activity Summary", link: "/site-activity" },
-        {
-          title: "Smart Feature Summary",
-          link: "#",
-          submenu: [
-            { title: "Clock In/Out", link: "#" },
-            { title: "Tour Stops", link: "#" },
-          ],
-        },
         { title: "Daily Activity Reports", link: "/daily-activity-reports" },
         { title: "Field Inspections", link: "/field-inspections" },
         { title: "Incident Analysis", link: "/incident-analysis" },

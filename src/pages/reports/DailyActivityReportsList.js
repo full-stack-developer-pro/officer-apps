@@ -505,12 +505,6 @@ const DailyActivityReportsList = () => {
                   <th className="common-col-daily" scope="col">
                     Officer
                   </th>
-                  <th className="common-col-daily" scope="col">
-                    Post/Shift
-                  </th>
-                  <th className="common-col-daily" scope="col">
-                    Approved
-                  </th>
                   <th className="last-col-daily" scope="col"></th>
                 </tr>
               </thead>
@@ -543,8 +537,6 @@ const DailyActivityReportsList = () => {
                           {item?.userId?.firstName ||
                             item?.officerDetails?.firstName}
                         </td>
-                        <td> {item?.postShift}</td>
-                        <td> {item?.isApproved}</td>
                         <td>
                           <button
                             className="filter-button table-btn-margin"
