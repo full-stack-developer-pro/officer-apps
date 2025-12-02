@@ -270,8 +270,8 @@ const VacationRequestsList = () => {
       console.error("Assign + approve failed", err);
       toast.error(
         err?.response?.data?.message ||
-          err?.message ||
-          "Failed while assigning schedules or approving."
+        err?.message ||
+        "Failed while assigning schedules or approving."
       );
     } finally {
       setAssignLoading(false);
@@ -385,12 +385,34 @@ const VacationRequestsList = () => {
     });
   };
 
+  const handleDeleteClick = (item) => {
+    showConfirm({
+      title: "Delete Vacation Request",
+      message: `Are you sure you want to delete the vacation request for ${item?.userId?.firstName || "this officer"
+        }?`,
+      confirmText: "Delete",
+      cancelText: "Cancel",
+      onConfirm: async () => {
+        try {
+          await DataService.deleteVacation(item._id);
+          toast.success("Vacation request deleted successfully.");
+          getVacationsList();
+        } catch (err) {
+          console.error("Delete failed", err);
+          toast.error(
+            err?.response?.data?.message || "Failed to delete request."
+          );
+        }
+      },
+    });
+  };
+
+
   return (
     <>
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -442,24 +464,22 @@ const VacationRequestsList = () => {
                         <td>{item?.reason}</td>
                         <td className="text-center">
                           <span
-                            className={`vacBadge ${
-                              item?.vacationRequestStatus === "Approved"
-                                ? "vac-approved"
-                                : item?.vacationRequestStatus === "Rejected"
+                            className={`vacBadge ${item?.vacationRequestStatus === "Approved"
+                              ? "vac-approved"
+                              : item?.vacationRequestStatus === "Rejected"
                                 ? "vac-rejected"
                                 : item?.vacationRequestStatus === "Pending"
-                                ? "vac-pending"
-                                : "vac-default"
-                            }`}
+                                  ? "vac-pending"
+                                  : "vac-default"
+                              }`}
                           >
                             {item?.vacationRequestStatus}
                           </span>
                         </td>
                         <td className="text-center">
                           <button
-                            className={`filter-button vacAcButton table-btn-margin ${
-                              isDisabled ? "disabled-btn" : ""
-                            }`}
+                            className={`filter-button vacAcButton table-btn-margin ${isDisabled ? "disabled-btn" : ""
+                              }`}
                             onClick={() => {
                               if (isDisabled) {
                                 toast.warning(
@@ -474,6 +494,16 @@ const VacationRequestsList = () => {
                           >
                             Actions
                           </button>
+                          <i
+                            className="fas fa-trash-alt ms-3"
+                            title="Delete Request"
+                            style={{
+                              cursor: "pointer",
+                              color: "#d32f2f",
+                              fontSize: "16px",
+                            }}
+                            onClick={() => handleDeleteClick(item)}
+                          />
                         </td>
                       </tr>
                     );

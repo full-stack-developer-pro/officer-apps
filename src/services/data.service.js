@@ -630,6 +630,9 @@ const getVacationRequestById = (id) => {
 const updateVacation = (id, data) => {
   return axios.put(API_URL + "api/vacation/update/" + id, data);
 };
+const deleteVacation = (id) => {
+  return axios.delete(API_URL + "api/vacation/delete/" + id);
+};
 const trainingSubmit = (data) => {
   return axios.post(API_URL + "api/training-session/create", data);
 };
@@ -798,6 +801,7 @@ const DataService = {
   tempFilter,
   passOnFilter,
   parkingFilter,
+  deleteVacation,
   incidentFilter,
   maintenanceFilter,
   officerFilter,
