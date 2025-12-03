@@ -271,8 +271,8 @@ const ClockInOutTimesList = () => {
         setPreLoader(false);
         toast.error(
           error?.response?.data?.message ||
-            error.message ||
-            "Something went wrong"
+          error.message ||
+          "Something went wrong"
         );
       });
   };
@@ -283,15 +283,7 @@ const ClockInOutTimesList = () => {
     if (filterData && filterData.length > 0) {
       dataToExport = filterData;
     } else if (data && data.length > 0) {
-      // Flatten data if it's nested in records
-      // The render logic reverses the main data array, so we should too if we want to match UI order
-      // data.slice().reverse().map(...)
-      const reversedData = data.slice().reverse();
-      reversedData.forEach((group) => {
-        if (group?.records && group.records.length > 0) {
-          dataToExport.push(...group.records);
-        }
-      });
+      dataToExport = data;
     }
 
     if (dataToExport.length === 0) {
@@ -330,9 +322,8 @@ const ClockInOutTimesList = () => {
   return (
     <>
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -343,18 +334,16 @@ const ClockInOutTimesList = () => {
               <h1>Clock In/Out Times</h1>
               <button className="filter-btn" onClick={toggleFilter}>
                 <i
-                  className={` filter-icon fas fa-caret-${
-                    isFilterVisible ? "up" : "down"
-                  }`}
+                  className={` filter-icon fas fa-caret-${isFilterVisible ? "up" : "down"
+                    }`}
                 ></i>
                 {isFilterVisible ? " Hide Filter" : " Show Filter"}
               </button>
             </div>
             <div
               ref={filterRef}
-              className={`${
-                isFilterVisible ? "activated" : ""
-              } filter-main-sec`}
+              className={`${isFilterVisible ? "activated" : ""
+                } filter-main-sec`}
             >
               <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <div className="row g-3">
@@ -528,275 +517,265 @@ const ClockInOutTimesList = () => {
               </thead>
               <tbody>
                 {filterData?.length > 0 &&
-                  filterData
-                    ?.slice()
-                    .reverse()
-                    .map((item, i) => (
-                      <tr key={i}>
-                        <td>{item?.officerDetails?.firstName}</td>
-                        <td>{item?.siteDetails?.siteName}</td>
-                        <td>
-                          <div className="inOut">
-                            <div className="inOutL">
-                              {item?.clockInType && (
-                                <img
-                                  src={
-                                    item.clockInType === 1
-                                      ? ShiftIcon
-                                      : item.clockInType === 2
+                  filterData?.map((item, i) => (
+                    <tr key={i}>
+                      <td>{item?.officerDetails?.firstName}</td>
+                      <td>{item?.siteDetails?.siteName}</td>
+                      <td>
+                        <div className="inOut">
+                          <div className="inOutL">
+                            {item?.clockInType && (
+                              <img
+                                src={
+                                  item.clockInType === 1
+                                    ? ShiftIcon
+                                    : item.clockInType === 2
                                       ? LunchIcon
                                       : item.clockInType === 3
-                                      ? BreakIcon
-                                      : undefined
-                                  }
-                                  alt="Clock In Type Icon"
-                                />
-                              )}
-                            </div>
-                            <div className="inOutR">
-                              {item?.inDateLocal &&
-                                moment(item?.inDateLocal).format(
-                                  "MMM D, YYYY, h:mm:ss A"
-                                )}
-                            </div>
+                                        ? BreakIcon
+                                        : undefined
+                                }
+                                alt="Clock In Type Icon"
+                              />
+                            )}
                           </div>
-                        </td>
-                        <td>
-                          <div className="inOut">
-                            <div className="inOutL">
-                              {item?.clockOutType && (
-                                <img
-                                  src={
-                                    item.clockOutType === 1
-                                      ? ShiftIcon
-                                      : item.clockOutType === 2
+                          <div className="inOutR">
+                            {item?.inDateLocal &&
+                              moment(item?.inDateLocal).format(
+                                "MMM D, YYYY, h:mm:ss A"
+                              )}
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="inOut">
+                          <div className="inOutL">
+                            {item?.clockOutType && (
+                              <img
+                                src={
+                                  item.clockOutType === 1
+                                    ? ShiftIcon
+                                    : item.clockOutType === 2
                                       ? LunchIcon
                                       : item.clockOutType === 3
-                                      ? BreakIcon
-                                      : undefined
-                                  }
-                                  alt="Clock Out Type Icon"
-                                />
-                              )}
-                            </div>
-                            <div className="inOutR">
-                              {item?.outDateLocal &&
-                                moment(item?.outDateLocal).format(
-                                  "MMM D, YYYY, h:mm:ss A"
-                                )}
-                            </div>
+                                        ? BreakIcon
+                                        : undefined
+                                }
+                                alt="Clock Out Type Icon"
+                              />
+                            )}
                           </div>
-                        </td>
-                        <td>
-                          <span
-                            className={`locationIn ${
-                              item?.locationRatingIn === "Very Good"
-                                ? "vg"
-                                : item?.locationRatingIn === "Good"
-                                ? "g"
-                                : item?.locationRatingIn === "Average"
+                          <div className="inOutR">
+                            {item?.outDateLocal &&
+                              moment(item?.outDateLocal).format(
+                                "MMM D, YYYY, h:mm:ss A"
+                              )}
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span
+                          className={`locationIn ${item?.locationRatingIn === "Very Good"
+                            ? "vg"
+                            : item?.locationRatingIn === "Good"
+                              ? "g"
+                              : item?.locationRatingIn === "Average"
                                 ? "a"
                                 : ""
                             }`}
-                          ></span>
-                          {item?.locationRatingIn}
-                        </td>
-                        <td>
-                          <span
-                            className={`locationIn ${
-                              item?.locationRatingOut === "Very Good"
-                                ? "vg"
-                                : item?.locationRatingOut === "Good"
-                                ? "g"
-                                : item?.locationRatingOut === "Average"
+                        ></span>
+                        {item?.locationRatingIn}
+                      </td>
+                      <td>
+                        <span
+                          className={`locationIn ${item?.locationRatingOut === "Very Good"
+                            ? "vg"
+                            : item?.locationRatingOut === "Good"
+                              ? "g"
+                              : item?.locationRatingOut === "Average"
                                 ? "a"
                                 : ""
                             }`}
-                          ></span>
-                          {item?.locationRatingOut}
-                        </td>
-                        <td>{item?.minutesBetween}</td>
-                        <td>{item?.hoursBetween}</td>
-                        <td>
-                          <button
-                            className="filter-button table-btn-margin"
-                            onClick={() => {
-                              settingData(item);
-                            }}
-                          >
-                            <i className="fas fa-pencil-alt"></i> Edit
-                          </button>
-                          <button
-                            className="filter-button table-btn-margin"
-                            onClick={() => {
-                              setDeleteId(item?._id);
-                              setDeleteEntryPop(true);
-                            }}
-                          >
-                            <i className="far fa-times-circle"></i> Delete
-                          </button>
+                        ></span>
+                        {item?.locationRatingOut}
+                      </td>
+                      <td>{item?.minutesBetween}</td>
+                      <td>{item?.hoursBetween}</td>
+                      <td>
+                        <button
+                          className="filter-button table-btn-margin"
+                          onClick={() => {
+                            settingData(item);
+                          }}
+                        >
+                          <i className="fas fa-pencil-alt"></i> Edit
+                        </button>
+                        <button
+                          className="filter-button table-btn-margin"
+                          onClick={() => {
+                            setDeleteId(item?._id);
+                            setDeleteEntryPop(true);
+                          }}
+                        >
+                          <i className="far fa-times-circle"></i> Delete
+                        </button>
 
-                          <button
-                            className="filter-button table-btn-margin"
-                            onClick={() => {
-                              setDetailsPopup(true);
-                              setSelectedReport(item);
-                              setCoordinates({
-                                in: {
-                                  lat: item?.latitude,
-                                  lng: item?.longitude,
-                                },
-                                out: {
-                                  lat: item?.outLatitude,
-                                  lng: item?.outLongitude,
-                                },
-                              });
-                            }}
-                          >
-                            Details
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                        <button
+                          className="filter-button table-btn-margin"
+                          onClick={() => {
+                            setDetailsPopup(true);
+                            setSelectedReport(item);
+                            setCoordinates({
+                              in: {
+                                lat: item?.latitude,
+                                lng: item?.longitude,
+                              },
+                              out: {
+                                lat: item?.outLatitude,
+                                lng: item?.outLongitude,
+                              },
+                            });
+                          }}
+                        >
+                          Details
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
                 {preLoader ? (
                   <Loader />
                 ) : (
                   data &&
                   data.length > 0 &&
                   filterData?.length === 0 &&
-                  data
-                    .slice()
-                    .reverse()
-                    .map((item) =>
-                      item?.records?.map((itemIn, i) => (
-                        <tr key={i}>
-                          <td>{itemIn?.userId?.firstName}</td>
-                          <td>{itemIn?.clientSiteId?.siteName}</td>
-                          <td>
-                            <div className="inOut">
-                              <div className="inOutL">
-                                {itemIn?.clockInType && (
-                                  <img
-                                    src={
-                                      itemIn.clockInType === 1
-                                        ? ShiftIcon
-                                        : itemIn.clockInType === 2
-                                        ? LunchIcon
-                                        : itemIn.clockInType === 3
+                  data?.map((item, i) =>
+                  (
+                    <tr key={i}>
+                      <td>{item?.userId?.firstName}</td>
+                      <td>{item?.clientSiteId?.siteName}</td>
+                      <td>
+                        <div className="inOut">
+                          <div className="inOutL">
+                            {item?.clockInType && (
+                              <img
+                                src={
+                                  item?.clockInType === 1
+                                    ? ShiftIcon
+                                    : item?.clockInType === 2
+                                      ? LunchIcon
+                                      : item?.clockInType === 3
                                         ? BreakIcon
                                         : undefined
-                                    }
-                                    alt="Clock In Type Icon"
-                                  />
-                                )}
-                              </div>
-                              <div className="inOutR">
-                                {itemIn?.inDateLocal &&
-                                  moment(itemIn?.inDateLocal).format(
-                                    "MMM D, YYYY, h:mm:ss A"
-                                  )}
-                              </div>
-                            </div>
-                          </td>
-                          <td>
-                            <div className="inOut">
-                              <div className="inOutL">
-                                {itemIn?.clockOutType && (
-                                  <img
-                                    src={
-                                      itemIn.clockOutType === 1
-                                        ? ShiftIcon
-                                        : itemIn.clockOutType === 2
-                                        ? LunchIcon
-                                        : itemIn.clockOutType === 3
+                                }
+                                alt="Clock In Type Icon"
+                              />
+                            )}
+                          </div>
+                          <div className="inOutR">
+                            {item?.inDateLocal &&
+                              moment(item?.inDateLocal).format(
+                                "MMM D, YYYY, h:mm:ss A"
+                              )}
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="inOut">
+                          <div className="inOutL">
+                            {item?.clockOutType && (
+                              <img
+                                src={
+                                  item?.clockOutType === 1
+                                    ? ShiftIcon
+                                    : item?.clockOutType === 2
+                                      ? LunchIcon
+                                      : item?.clockOutType === 3
                                         ? BreakIcon
                                         : undefined
-                                    }
-                                    alt="Clock Out Type Icon"
-                                  />
-                                )}
-                              </div>
-                              <div className="inOutR">
-                                {itemIn?.outDateLocal &&
-                                  moment(itemIn?.outDateLocal).format(
-                                    "MMM D, YYYY, h:mm:ss A"
-                                  )}
-                              </div>
-                            </div>
-                          </td>
-                          <td>
-                            <span
-                              className={`locationIn ${
-                                itemIn?.locationRatingIn === "Very Good"
-                                  ? "vg"
-                                  : itemIn?.locationRatingIn === "Good"
-                                  ? "g"
-                                  : itemIn?.locationRatingIn === "Average"
-                                  ? "a"
-                                  : ""
-                              }`}
-                            ></span>
-                            {itemIn?.locationRatingIn}
-                          </td>
+                                }
+                                alt="Clock Out Type Icon"
+                              />
+                            )}
+                          </div>
+                          <div className="inOutR">
+                            {item?.outDateLocal &&
+                              moment(item?.outDateLocal).format(
+                                "MMM D, YYYY, h:mm:ss A"
+                              )}
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span
+                          className={`locationIn ${item?.locationRatingIn === "Very Good"
+                            ? "vg"
+                            : item?.locationRatingIn === "Good"
+                              ? "g"
+                              : item?.locationRatingIn === "Average"
+                                ? "a"
+                                : ""
+                            }`}
+                        ></span>
+                        {item?.locationRatingIn}
+                      </td>
 
-                          <td>
-                            <span
-                              className={`locationIn ${
-                                itemIn?.locationRatingOut === "Very Good"
-                                  ? "vg"
-                                  : itemIn?.locationRatingOut === "Good"
-                                  ? "g"
-                                  : itemIn?.locationRatingOut === "Average"
-                                  ? "a"
-                                  : ""
-                              }`}
-                            ></span>
-                            {itemIn?.locationRatingOut}
-                          </td>
-                          <td>{itemIn?.minutesBetween}</td>
-                          <td>{itemIn?.hoursBetween}</td>
-                          <td>
-                            <button
-                              className="filter-button table-btn-margin"
-                              onClick={() => {
-                                settingData(itemIn);
-                              }}
-                            >
-                              <i className="fas fa-pencil-alt"></i> Edit
-                            </button>
-                            <button
-                              className="filter-button table-btn-margin"
-                              onClick={() => {
-                                setDeleteId(itemIn?._id);
-                                setDeleteEntryPop(true);
-                              }}
-                            >
-                              <i className="far fa-times-circle"></i> Delete
-                            </button>
+                      <td>
+                        <span
+                          className={`locationIn ${item?.locationRatingOut === "Very Good"
+                            ? "vg"
+                            : item?.locationRatingOut === "Good"
+                              ? "g"
+                              : item?.locationRatingOut === "Average"
+                                ? "a"
+                                : ""
+                            }`}
+                        ></span>
+                        {item?.locationRatingOut}
+                      </td>
+                      <td>{item?.minutesBetween}</td>
+                      <td>{item?.hoursBetween}</td>
+                      <td>
+                        <button
+                          className="filter-button table-btn-margin"
+                          onClick={() => {
+                            settingData(item);
+                          }}
+                        >
+                          <i className="fas fa-pencil-alt"></i> Edit
+                        </button>
+                        <button
+                          className="filter-button table-btn-margin"
+                          onClick={() => {
+                            setDeleteId(item?._id);
+                            setDeleteEntryPop(true);
+                          }}
+                        >
+                          <i className="far fa-times-circle"></i> Delete
+                        </button>
 
-                            <button
-                              className="filter-button table-btn-margin"
-                              onClick={() => {
-                                setDetailsPopup(true);
-                                setSelectedReport(itemIn);
-                                setCoordinates({
-                                  in: {
-                                    lat: itemIn?.latitude,
-                                    lng: itemIn?.longitude,
-                                  },
-                                  out: {
-                                    lat: itemIn?.outLatitude,
-                                    lng: itemIn?.outLongitude,
-                                  },
-                                });
-                              }}
-                            >
-                              Details
-                            </button>
-                          </td>
-                        </tr>
-                      ))
-                    )
+                        <button
+                          className="filter-button table-btn-margin"
+                          onClick={() => {
+                            setDetailsPopup(true);
+                            setSelectedReport(item);
+                            setCoordinates({
+                              in: {
+                                lat: item?.latitude,
+                                lng: item?.longitude,
+                              },
+                              out: {
+                                lat: item?.outLatitude,
+                                lng: item?.outLongitude,
+                              },
+                            });
+                          }}
+                        >
+                          Details
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                  )
                 )}
               </tbody>
             </table>
@@ -942,15 +921,14 @@ const ClockInOutTimesList = () => {
                       <p>
                         {" "}
                         <span
-                          className={`locationIn ${
-                            selectedReport?.locationRatingIn === "Very Good"
-                              ? "vg"
-                              : selectedReport?.locationRatingIn === "Good"
+                          className={`locationIn ${selectedReport?.locationRatingIn === "Very Good"
+                            ? "vg"
+                            : selectedReport?.locationRatingIn === "Good"
                               ? "g"
                               : selectedReport?.locationRatingIn === "Average"
-                              ? "a"
-                              : ""
-                          }`}
+                                ? "a"
+                                : ""
+                            }`}
                         ></span>
                         {selectedReport?.locationRatingIn}
                       </p>
@@ -1066,15 +1044,14 @@ const ClockInOutTimesList = () => {
                       <p>
                         {" "}
                         <span
-                          className={`locationIn ${
-                            selectedReport?.locationRatingOut === "Very Good"
-                              ? "vg"
-                              : selectedReport?.locationRatingOut === "Good"
+                          className={`locationIn ${selectedReport?.locationRatingOut === "Very Good"
+                            ? "vg"
+                            : selectedReport?.locationRatingOut === "Good"
                               ? "g"
                               : selectedReport?.locationRatingOut === "Average"
-                              ? "a"
-                              : ""
-                          }`}
+                                ? "a"
+                                : ""
+                            }`}
                         ></span>
                         {selectedReport?.locationRatingOut}
                       </p>

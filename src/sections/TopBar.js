@@ -123,6 +123,10 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
         navigate("/site-visit-feedbacks");
         setNotiOpen(false);
         break;
+      case "vacation_request":
+        navigate("/officers/vacation-request");
+        setNotiOpen(false);
+        break;
       case "incident_report":
         navigate("/incident-reports");
         setNotiOpen(false);
