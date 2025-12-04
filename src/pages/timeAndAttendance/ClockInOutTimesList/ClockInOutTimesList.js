@@ -31,7 +31,7 @@ const ClockInOutTimesList = () => {
   const filterRef = useRef(null);
   const [selectedOption, setSelectedOption] = useState("");
   const [openSections, setOpenSections] = useState({ 0: true });
-  const [isFilterVisible, setIsFilterVisible] = useState(true);
+  const [isFilterVisible, setIsFilterVisible] = useState(false);
   const [clockEntry, setClockEntry] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [deleteEntryPop, setDeleteEntryPop] = useState(false);
