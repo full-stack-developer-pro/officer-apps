@@ -660,6 +660,9 @@ const trackFilter = (data) => {
 const deleteClockSummary = (id) => {
   return axios.delete(API_URL + `api/clockInOut/delete/${id}`);
 };
+const addClockSummary = (data) => {
+  return axios.post(API_URL + "api/clockInOut/add", data);
+};
 const updateClockSummary = (id, data) => {
   return axios.put(API_URL + "api/clockInOut/update/" + id, data);
 };
@@ -707,7 +710,7 @@ const updateSheetById = (id, data) => {
 const getScheduleByUserId = (officerId, siteId) => {
   return axios.get(
     API_URL +
-    `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`
+      `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`
   );
 };
 const getChekoutAlerts = () => {
@@ -776,6 +779,7 @@ const DataService = {
   singlePayroll,
   payrollFilter,
   updateClockSummary,
+  addClockSummary,
   deleteClockSummary,
   trackFilter,
   timeClockSummary,
@@ -971,7 +975,7 @@ const DataService = {
   getNotifications,
   updateNotification,
   getCallOffSchedules,
-  fieldInspectionFilter
+  fieldInspectionFilter,
 };
 
 export default DataService;

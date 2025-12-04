@@ -112,6 +112,7 @@ const ClockInOutTimesList = () => {
   const [loading, setLoading] = useState(false);
   const [detailsPopup, setDetailsPopup] = useState(false);
   const [editPopup, setEditPopup] = useState(false);
+  const [addPopup, setAddPopup] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
   const getAllClients = () => {
     DataService.getClients()
@@ -221,6 +222,9 @@ const ClockInOutTimesList = () => {
   const [inType, setInType] = useState("");
   const [outType, setOutType] = useState("");
   const [comments, setComments] = useState("");
+  const [addOfficerId, setAddOfficerId] = useState("");
+  const [addSiteId, setAddSiteId] = useState("");
+  const [addClientId, setAddClientId] = useState("");
   const settingData = (item) => {
     const momentIn = moment(item?.inDateLocal);
     const momentOut = moment(item?.outDateLocal);
@@ -234,10 +238,26 @@ const ClockInOutTimesList = () => {
   };
   const handleUpdate = (e) => {
     e.preventDefault();
+    if (!inTime) {
+      return toast.error("Please select Start Time!");
+    }
+
+    if (inTime && !inType) {
+      return toast.error("Please select Start Type!");
+    }
+
+    if (outTime && !outType) {
+      return toast.error("Please select End Type!");
+    }
+
     setLoading(true);
     setPreLoader(true);
 
-    const date = new Date(inTime);
+    const dateIn = new Date(inTime);
+    const dateOut = new Date(outTime);
+
+    const isValidDate = (d) => d instanceof Date && !isNaN(d);
+
     const dayNames = [
       "Sunday",
       "Monday",
@@ -248,14 +268,18 @@ const ClockInOutTimesList = () => {
       "Saturday",
     ];
 
-    const data = {
-      inDateLocal: inTime, // ISO string
-      outDateLocal: outTime, // ISO string
-      day: dayNames[date.getDay()],
-      comment: comments,
-      clockInType: Number(inType),
-      clockOutType: Number(outType),
+    let data = {
+      inDateLocal: isValidDate(dateIn) ? inTime : undefined,
+      outDateLocal: isValidDate(dateOut) ? outTime : undefined,
+      day: isValidDate(dateIn) ? dayNames[dateIn.getDay()] : undefined,
+      comment: comments || undefined,
+      clockInType: inType ? Number(inType) : undefined,
+      clockOutType: outType ? Number(outType) : undefined,
     };
+
+    data = Object.fromEntries(
+      Object.entries(data).filter(([_, v]) => v !== undefined && v !== "")
+    );
 
     DataService.updateClockSummary(selectedReport?._id, data)
       .then((res) => {
@@ -264,6 +288,7 @@ const ClockInOutTimesList = () => {
         setPreLoader(false);
         setEditPopup(false);
         setSelectedReport(null);
+        resetFields();
         timeClockSummaryList();
       })
       .catch((error) => {
@@ -271,10 +296,92 @@ const ClockInOutTimesList = () => {
         setPreLoader(false);
         toast.error(
           error?.response?.data?.message ||
-          error.message ||
-          "Something went wrong"
+            error.message ||
+            "Something went wrong"
         );
       });
+  };
+
+  const handleAddNew = (e) => {
+    e.preventDefault();
+    if (!addOfficerId) {
+      return toast.error("Please select an Officer!");
+    }
+
+    if (!addSiteId) {
+      return toast.error("Please select a Site!");
+    }
+
+    if (!inTime) {
+      return toast.error("Please select Start Time!");
+    }
+
+    if (inTime && !inType) {
+      return toast.error("Please select Start Type!");
+    }
+
+    if (outTime && !outType) {
+      return toast.error("Please select End Type!");
+    }
+    setLoading(true);
+    setPreLoader(true);
+
+    const dateIn = new Date(inTime);
+    const dateOut = new Date(outTime);
+
+    const isValidDate = (d) => d instanceof Date && !isNaN(d);
+
+    const dayNames = [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+    ];
+
+    let data = {
+      userId: addOfficerId,
+      clientSiteId: addSiteId,
+      inDateLocal: isValidDate(dateIn) ? inTime : undefined,
+      outDateLocal: isValidDate(dateOut) ? outTime : undefined,
+      day: isValidDate(dateIn) ? dayNames[dateIn.getDay()] : undefined,
+      comment: comments || undefined,
+      clockInType: inType ? Number(inType) : undefined,
+      clockOutType: outType ? Number(outType) : undefined,
+    };
+
+    data = Object.fromEntries(
+      Object.entries(data).filter(([_, v]) => v !== undefined && v !== "")
+    );
+
+    DataService.addClockSummary(data)
+      .then((res) => {
+        toast.success("Clock Entry added Successfully!!");
+        setLoading(false);
+        setPreLoader(false);
+        setAddPopup(false);
+        resetFields();
+        timeClockSummaryList();
+      })
+      .catch((error) => {
+        setLoading(false);
+        setPreLoader(false);
+        toast.error(
+          error?.response?.data?.message ||
+            error.message ||
+            "Something went wrong"
+        );
+      });
+  };
+
+  const resetFields = () => {
+    setInTime(null);
+    setOutTime(null);
+    setInType("");
+    setOutType("");
+    setComments("");
   };
 
   const exportToExcel = () => {
@@ -322,8 +429,9 @@ const ClockInOutTimesList = () => {
   return (
     <>
       <div
-        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-          }`}
+        className={`main_layout ${
+          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+        }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -334,16 +442,18 @@ const ClockInOutTimesList = () => {
               <h1>Clock In/Out Times</h1>
               <button className="filter-btn" onClick={toggleFilter}>
                 <i
-                  className={` filter-icon fas fa-caret-${isFilterVisible ? "up" : "down"
-                    }`}
+                  className={` filter-icon fas fa-caret-${
+                    isFilterVisible ? "up" : "down"
+                  }`}
                 ></i>
                 {isFilterVisible ? " Hide Filter" : " Show Filter"}
               </button>
             </div>
             <div
               ref={filterRef}
-              className={`${isFilterVisible ? "activated" : ""
-                } filter-main-sec`}
+              className={`${
+                isFilterVisible ? "activated" : ""
+              } filter-main-sec`}
             >
               <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <div className="row g-3">
@@ -482,6 +592,13 @@ const ClockInOutTimesList = () => {
                 <img src={icon} alt="icon" className="me-1" />
                 Export
               </button>
+              <button
+                className="filter-button"
+                onClick={() => setAddPopup(true)}
+              >
+                <i className="fas fa-plus-circle client-add-icon"></i> Add Clock
+                Entry
+              </button>
 
               <p>Record Count: {count}</p>
             </div>
@@ -530,10 +647,10 @@ const ClockInOutTimesList = () => {
                                   item.clockInType === 1
                                     ? ShiftIcon
                                     : item.clockInType === 2
-                                      ? LunchIcon
-                                      : item.clockInType === 3
-                                        ? BreakIcon
-                                        : undefined
+                                    ? LunchIcon
+                                    : item.clockInType === 3
+                                    ? BreakIcon
+                                    : undefined
                                 }
                                 alt="Clock In Type Icon"
                               />
@@ -556,10 +673,10 @@ const ClockInOutTimesList = () => {
                                   item.clockOutType === 1
                                     ? ShiftIcon
                                     : item.clockOutType === 2
-                                      ? LunchIcon
-                                      : item.clockOutType === 3
-                                        ? BreakIcon
-                                        : undefined
+                                    ? LunchIcon
+                                    : item.clockOutType === 3
+                                    ? BreakIcon
+                                    : undefined
                                 }
                                 alt="Clock Out Type Icon"
                               />
@@ -575,27 +692,29 @@ const ClockInOutTimesList = () => {
                       </td>
                       <td>
                         <span
-                          className={`locationIn ${item?.locationRatingIn === "Very Good"
-                            ? "vg"
-                            : item?.locationRatingIn === "Good"
+                          className={`locationIn ${
+                            item?.locationRatingIn === "Very Good"
+                              ? "vg"
+                              : item?.locationRatingIn === "Good"
                               ? "g"
                               : item?.locationRatingIn === "Average"
-                                ? "a"
-                                : ""
-                            }`}
+                              ? "a"
+                              : ""
+                          }`}
                         ></span>
                         {item?.locationRatingIn}
                       </td>
                       <td>
                         <span
-                          className={`locationIn ${item?.locationRatingOut === "Very Good"
-                            ? "vg"
-                            : item?.locationRatingOut === "Good"
+                          className={`locationIn ${
+                            item?.locationRatingOut === "Very Good"
+                              ? "vg"
+                              : item?.locationRatingOut === "Good"
                               ? "g"
                               : item?.locationRatingOut === "Average"
-                                ? "a"
-                                : ""
-                            }`}
+                              ? "a"
+                              : ""
+                          }`}
                         ></span>
                         {item?.locationRatingOut}
                       </td>
@@ -648,8 +767,7 @@ const ClockInOutTimesList = () => {
                   data &&
                   data.length > 0 &&
                   filterData?.length === 0 &&
-                  data?.map((item, i) =>
-                  (
+                  data?.map((item, i) => (
                     <tr key={i}>
                       <td>{item?.userId?.firstName}</td>
                       <td>{item?.clientSiteId?.siteName}</td>
@@ -662,10 +780,10 @@ const ClockInOutTimesList = () => {
                                   item?.clockInType === 1
                                     ? ShiftIcon
                                     : item?.clockInType === 2
-                                      ? LunchIcon
-                                      : item?.clockInType === 3
-                                        ? BreakIcon
-                                        : undefined
+                                    ? LunchIcon
+                                    : item?.clockInType === 3
+                                    ? BreakIcon
+                                    : undefined
                                 }
                                 alt="Clock In Type Icon"
                               />
@@ -688,10 +806,10 @@ const ClockInOutTimesList = () => {
                                   item?.clockOutType === 1
                                     ? ShiftIcon
                                     : item?.clockOutType === 2
-                                      ? LunchIcon
-                                      : item?.clockOutType === 3
-                                        ? BreakIcon
-                                        : undefined
+                                    ? LunchIcon
+                                    : item?.clockOutType === 3
+                                    ? BreakIcon
+                                    : undefined
                                 }
                                 alt="Clock Out Type Icon"
                               />
@@ -707,28 +825,30 @@ const ClockInOutTimesList = () => {
                       </td>
                       <td>
                         <span
-                          className={`locationIn ${item?.locationRatingIn === "Very Good"
-                            ? "vg"
-                            : item?.locationRatingIn === "Good"
+                          className={`locationIn ${
+                            item?.locationRatingIn === "Very Good"
+                              ? "vg"
+                              : item?.locationRatingIn === "Good"
                               ? "g"
                               : item?.locationRatingIn === "Average"
-                                ? "a"
-                                : ""
-                            }`}
+                              ? "a"
+                              : ""
+                          }`}
                         ></span>
                         {item?.locationRatingIn}
                       </td>
 
                       <td>
                         <span
-                          className={`locationIn ${item?.locationRatingOut === "Very Good"
-                            ? "vg"
-                            : item?.locationRatingOut === "Good"
+                          className={`locationIn ${
+                            item?.locationRatingOut === "Very Good"
+                              ? "vg"
+                              : item?.locationRatingOut === "Good"
                               ? "g"
                               : item?.locationRatingOut === "Average"
-                                ? "a"
-                                : ""
-                            }`}
+                              ? "a"
+                              : ""
+                          }`}
                         ></span>
                         {item?.locationRatingOut}
                       </td>
@@ -774,8 +894,7 @@ const ClockInOutTimesList = () => {
                         </button>
                       </td>
                     </tr>
-                  )
-                  )
+                  ))
                 )}
               </tbody>
             </table>
@@ -921,14 +1040,15 @@ const ClockInOutTimesList = () => {
                       <p>
                         {" "}
                         <span
-                          className={`locationIn ${selectedReport?.locationRatingIn === "Very Good"
-                            ? "vg"
-                            : selectedReport?.locationRatingIn === "Good"
+                          className={`locationIn ${
+                            selectedReport?.locationRatingIn === "Very Good"
+                              ? "vg"
+                              : selectedReport?.locationRatingIn === "Good"
                               ? "g"
                               : selectedReport?.locationRatingIn === "Average"
-                                ? "a"
-                                : ""
-                            }`}
+                              ? "a"
+                              : ""
+                          }`}
                         ></span>
                         {selectedReport?.locationRatingIn}
                       </p>
@@ -1044,14 +1164,15 @@ const ClockInOutTimesList = () => {
                       <p>
                         {" "}
                         <span
-                          className={`locationIn ${selectedReport?.locationRatingOut === "Very Good"
-                            ? "vg"
-                            : selectedReport?.locationRatingOut === "Good"
+                          className={`locationIn ${
+                            selectedReport?.locationRatingOut === "Very Good"
+                              ? "vg"
+                              : selectedReport?.locationRatingOut === "Good"
                               ? "g"
                               : selectedReport?.locationRatingOut === "Average"
-                                ? "a"
-                                : ""
-                            }`}
+                              ? "a"
+                              : ""
+                          }`}
                         ></span>
                         {selectedReport?.locationRatingOut}
                       </p>
@@ -1098,6 +1219,7 @@ const ClockInOutTimesList = () => {
         onHide={() => {
           setSelectedReport(null);
           setEditPopup(false);
+          resetFields();
         }}
         centered
       >
@@ -1198,6 +1320,186 @@ const ClockInOutTimesList = () => {
             onClick={() => {
               setSelectedReport(null);
               setEditPopup(false);
+              resetFields();
+            }}
+          >
+            Cancel
+          </button>
+        </Modal.Footer>
+      </Modal>
+      <Modal
+        show={addPopup}
+        onHide={() => {
+          setAddPopup(false);
+          resetFields();
+        }}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>Add Time Clock Entry</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body>
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <div className="row g-3">
+              <div className="col-sm-12">
+                <label className="form-label fw-bold">Officer*</label>
+                <Autocomplete
+                  options={officerData || []}
+                  getOptionLabel={(opt) =>
+                    `${opt?.firstName || ""} ${opt?.lastName || ""}`
+                  }
+                  value={
+                    officerData?.find((o) => o?._id === addOfficerId) || null
+                  }
+                  onChange={(e, newValue) =>
+                    setAddOfficerId(newValue?._id || "")
+                  }
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      placeholder="--All Officers--"
+                      size="small"
+                      variant="outlined"
+                    />
+                  )}
+                  sx={{ background: "#fff" }}
+                  isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                />
+              </div>
+
+              <div className="col-sm-6">
+                <label className="form-label fw-bold">Client*</label>
+                <Autocomplete
+                  options={clients || []}
+                  getOptionLabel={(opt) => opt?.companyName || ""}
+                  value={clients?.find((c) => c?._id === addClientId) || null}
+                  onChange={(e, newValue) => {
+                    setAddClientId(newValue?._id || "");
+                    if (newValue?._id) getSites(newValue._id);
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      placeholder="--All Clients--"
+                      size="small"
+                      variant="outlined"
+                    />
+                  )}
+                  sx={{ background: "#fff" }}
+                  isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                />
+              </div>
+              <div className="col-sm-6">
+                <label className="form-label fw-bold">Site*</label>
+                <Autocomplete
+                  options={sites || []}
+                  getOptionLabel={(opt) => opt?.siteName || ""}
+                  value={sites?.find((s) => s?._id === addSiteId) || null}
+                  onChange={(e, newValue) => setAddSiteId(newValue?._id || "")}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      placeholder="--All Sites--"
+                      size="small"
+                      variant="outlined"
+                    />
+                  )}
+                  sx={{ background: "#fff" }}
+                  disabled={sites?.length < 1}
+                  isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                />
+              </div>
+              {/* Clock In */}
+              <div className="col-sm-6">
+                <DateTimePicker
+                  label="Clock In Date"
+                  value={inTime ? dayjs(inTime) : null}
+                  onChange={(newVal) =>
+                    setInTime(dayjs(newVal).format("YYYY-MM-DDTHH:mm"))
+                  }
+                  views={["year", "month", "day", "hours", "minutes"]}
+                  timeSteps={{ minutes: 1 }}
+                  slotProps={{ textField: { fullWidth: true, size: "small" } }}
+                />
+              </div>
+
+              <div className="col-sm-6">
+                <FormControl fullWidth size="small">
+                  <InputLabel>Clock In Type</InputLabel>
+                  <Select
+                    value={inType}
+                    label="Clock In Type"
+                    onChange={(e) => setInType(e.target.value)}
+                  >
+                    <MenuItem value={1}>Shift</MenuItem>
+                    <MenuItem value={2}>Lunch</MenuItem>
+                    <MenuItem value={3}>Break</MenuItem>
+                  </Select>
+                </FormControl>
+              </div>
+
+              {/* Clock Out */}
+              <div className="col-sm-6">
+                <DateTimePicker
+                  label="Clock Out Date"
+                  value={outTime ? dayjs(outTime) : null}
+                  onChange={(newVal) =>
+                    setOutTime(dayjs(newVal).format("YYYY-MM-DDTHH:mm"))
+                  }
+                  views={["year", "month", "day", "hours", "minutes"]}
+                  timeSteps={{ minutes: 1 }}
+                  slotProps={{ textField: { fullWidth: true, size: "small" } }}
+                />
+              </div>
+
+              <div className="col-sm-6">
+                <FormControl fullWidth size="small">
+                  <InputLabel>Clock Out Type</InputLabel>
+                  <Select
+                    value={outType}
+                    label="Clock Out Type"
+                    onChange={(e) => setOutType(e.target.value)}
+                  >
+                    <MenuItem value={1}>Shift</MenuItem>
+                    <MenuItem value={2}>Lunch</MenuItem>
+                    <MenuItem value={3}>Break</MenuItem>
+                  </Select>
+                </FormControl>
+              </div>
+
+              {/* Comments */}
+              <div className="col-12">
+                <TextField
+                  label="Comments"
+                  value={comments}
+                  onChange={(e) => setComments(e.target.value)}
+                  fullWidth
+                  multiline
+                  minRows={3}
+                  size="small"
+                />
+              </div>
+            </div>
+          </LocalizationProvider>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={preLoader}
+            onClick={handleAddNew}
+          >
+            {preLoader ? <Spinner /> : "Submit"}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => {
+              setAddPopup(false);
+              resetFields();
             }}
           >
             Cancel
