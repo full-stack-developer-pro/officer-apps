@@ -108,7 +108,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         setCenter({ lat: latitude, lng: longitude });
         setGeofence({
           center: { lat: latitude, lng: longitude },
-          radius: radius || 10,
+          radius: radius || 100,
         });
         setSiteAddress(
           [
