@@ -193,10 +193,21 @@ const downloadPdfTourStop = (id) => {
   return axios.post(API_URL + "api/siteTourStop/download-pdf/" + id);
 };
 const getOfficers = (filters = {}) => {
-  let url = `${API_URL}api/officer/getAll?role=officer`;
-  if (filters.hasOwnProperty("isActive")) {
-    url += `&isActive=${filters.isActive}`;
+  let url = `${API_URL}api/officer/getAll`;
+
+  const params = [];
+  params.push(`role=officer`);
+  if (typeof filters.isTemp === "boolean") {
+    params.push(`isPermanent=${!filters.isTemp}`);
   }
+  if (typeof filters.isActive === "boolean") {
+    params.push(`isActive=${filters.isActive}`);
+  }
+
+  if (params.length > 0) {
+    url += `?${params.join("&")}`;
+  }
+
   return axios.get(url);
 };
 

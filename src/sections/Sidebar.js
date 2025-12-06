@@ -165,11 +165,31 @@ const Sidebar = ({ isSidebarOpen }) => {
           submenu: [
             {
               title: "Active Officers",
-              link: "/officers/manage-officers?active=true",
+              link: "#",
+              submenu: [
+                {
+                  title: "Permanent Officers",
+                  link: "/officers/manage-officers?temp=false&active=true",
+                },
+                {
+                  title: "Temporary Officers",
+                  link: "/officers/manage-officers?temp=true&active=true",
+                },
+              ],
             },
             {
               title: "Inactive Officers",
-              link: "/officers/manage-officers?active=false",
+              link: "#",
+              submenu: [
+                {
+                  title: "Permanent Officers",
+                  link: "/officers/manage-officers?temp=false&active=false",
+                },
+                {
+                  title: "Temporary Officers",
+                  link: "/officers/manage-officers?temp=true&active=false",
+                },
+              ],
             },
           ],
         },

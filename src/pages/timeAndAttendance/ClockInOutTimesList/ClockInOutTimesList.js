@@ -114,6 +114,12 @@ const ClockInOutTimesList = () => {
   const [editPopup, setEditPopup] = useState(false);
   const [addPopup, setAddPopup] = useState(false);
   const [selectedReport, setSelectedReport] = useState(null);
+  const formatWithTZ = (dateString) => {
+    if (!dateString) return undefined;
+    const m = moment(dateString);
+    return m.isValid() ? m.format("YYYY-MM-DDTHH:mm:ssZ") : undefined;
+  };
+
   const getAllClients = () => {
     DataService.getClients()
       .then((data) => {
@@ -269,8 +275,8 @@ const ClockInOutTimesList = () => {
     ];
 
     let data = {
-      inDateLocal: isValidDate(dateIn) ? inTime : undefined,
-      outDateLocal: isValidDate(dateOut) ? outTime : undefined,
+      inDateLocal: isValidDate(dateIn) ? formatWithTZ(inTime) : undefined,
+      outDateLocal: isValidDate(dateOut) ? formatWithTZ(outTime) : undefined,
       day: isValidDate(dateIn) ? dayNames[dateIn.getDay()] : undefined,
       comment: comments || undefined,
       clockInType: inType ? Number(inType) : undefined,
@@ -344,8 +350,8 @@ const ClockInOutTimesList = () => {
     let data = {
       userId: addOfficerId,
       clientSiteId: addSiteId,
-      inDateLocal: isValidDate(dateIn) ? inTime : undefined,
-      outDateLocal: isValidDate(dateOut) ? outTime : undefined,
+      inDateLocal: isValidDate(dateIn) ? formatWithTZ(inTime) : undefined,
+      outDateLocal: isValidDate(dateOut) ? formatWithTZ(outTime) : undefined,
       day: isValidDate(dateIn) ? dayNames[dateIn.getDay()] : undefined,
       comment: comments || undefined,
       clockInType: inType ? Number(inType) : undefined,

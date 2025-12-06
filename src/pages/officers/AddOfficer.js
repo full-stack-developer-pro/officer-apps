@@ -69,6 +69,7 @@ const AddOfficer = () => {
   const [overTimeRate, setOverTimeRate] = useState(0);
   const [overTimeTwoRate, setOverTimeTwoRate] = useState(0);
   const [notes, setNotes] = useState("");
+  const [isTemporary, setIsTemporary] = useState(false);
   const [documentDetails, setDocumentDetails] = useState([
     // {
     //   id: uuidv4(),
@@ -255,7 +256,7 @@ const AddOfficer = () => {
     formData.append("payRateOvertime", overTimeRate || "");
     formData.append("payRateOvertime2", overTimeTwoRate || "");
     formData.append("clientId", userID);
-
+    formData.append("isPermanent", !isTemporary);
     // Site IDs - convert array to JSON string
     (selectedSites || []).forEach((siteId, index) => {
       formData.append(`assignSiteIds[${index}]`, siteId);
@@ -273,7 +274,11 @@ const AddOfficer = () => {
       .then(() => {
         ref.current.continuousStart();
         setTimeout(() => {
-          navigate("/officers/manage-officers?active=true");
+          navigate(
+            `/officers/manage-officers?temp=${
+              isTemporary ? "true" : "false"
+            }&active=true`
+          );
         }, 1000);
         toast.success("Officer Added Successfully!");
         setBtnLoading(false);
@@ -623,6 +628,27 @@ const AddOfficer = () => {
                   </div>
                   <div className="col-sm-4">
                     <div className="mb-4">
+                      <Autocomplete
+                        options={["Temporary", "Permanent"]}
+                        value={isTemporary ? "Temporary" : "Permanent"}
+                        onChange={(event, newValue) => {
+                          setIsTemporary(newValue === "Temporary");
+                        }}
+                        size="small"
+                        sx={{ width: "100%", background: "#fff" }}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            label="Officer Type"
+                            variant="outlined"
+                          />
+                        )}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="col-sm-4">
+                    <div className="mb-4">
                       <TextField
                         label="Notes"
                         multiline
@@ -812,7 +838,11 @@ const AddOfficer = () => {
                           <table className="table table-striped table-bordered">
                             <thead style={{ whiteSpace: "nowrap" }}>
                               <tr>
-                                <th className="text-center" style={{ width: "100px" }} scope="col">
+                                <th
+                                  className="text-center"
+                                  style={{ width: "100px" }}
+                                  scope="col"
+                                >
                                   Assigned
                                 </th>
                                 <th scope="col">Site Name</th>
@@ -824,7 +854,10 @@ const AddOfficer = () => {
                                 allSites?.map((item, i) => (
                                   <>
                                     <tr key={i}>
-                                      <td className="text-center" style={{ width: "100px" }}>
+                                      <td
+                                        className="text-center"
+                                        style={{ width: "100px" }}
+                                      >
                                         <FormControlLabel
                                           control={
                                             <Checkbox

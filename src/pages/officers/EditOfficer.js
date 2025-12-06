@@ -71,6 +71,7 @@ const EditOfficer = () => {
   const [overTimeRate, setOverTimeRate] = useState(0);
   const [overTimeTwoRate, setOverTimeTwoRate] = useState(0);
   const [notes, setNotes] = useState("");
+  const [isTemporary, setIsTemporary] = useState(false);
   const [documentDetails, setDocumentDetails] = useState([
     // {
     //   id: uuidv4(),
@@ -140,6 +141,7 @@ const EditOfficer = () => {
         setRegularRate(officerData?.payRate);
         setOverTimeRate(officerData?.payRateOvertime);
         setOverTimeTwoRate(officerData?.payRateOvertime2);
+        setIsTemporary(!officerData?.isPermanent);
         setDocumentDetails(
           officerData?.documentDetails?.length > 0
             ? officerData?.documentDetails?.map((doc) => ({
@@ -290,6 +292,7 @@ const EditOfficer = () => {
     formData.append("payRateOvertime", overTimeRate || "");
     formData.append("payRateOvertime2", overTimeTwoRate || "");
     formData.append("clientId", userID);
+    formData.append("isPermanent", !isTemporary);
     (selectedSites || []).forEach((siteId, index) => {
       formData.append(`assignSiteIds[${index}]`, siteId);
     });
@@ -318,7 +321,11 @@ const EditOfficer = () => {
     DataService.updateOfficerById(params?.id, formData)
       .then(() => {
         setTimeout(() => {
-          navigate("/officers/manage-officers?active=true");
+          navigate(
+            `/officers/manage-officers?temp=${
+              isTemporary ? "true" : "false"
+            }&active=true`
+          );
         }, 1000);
         toast.success("Officer Updated Successfully!");
         setBtnLoading(false);
@@ -626,6 +633,26 @@ const EditOfficer = () => {
                               <TextField
                                 {...params}
                                 label="Branch"
+                                variant="outlined"
+                              />
+                            )}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-sm-4">
+                        <div className="mb-4">
+                          <Autocomplete
+                            options={["Temporary", "Permanent"]}
+                            value={isTemporary ? "Temporary" : "Permanent"}
+                            onChange={(event, newValue) => {
+                              setIsTemporary(newValue === "Temporary");
+                            }}
+                            size="small"
+                            sx={{ width: "100%", background: "#fff" }}
+                            renderInput={(params) => (
+                              <TextField
+                                {...params}
+                                label="Officer Type"
                                 variant="outlined"
                               />
                             )}

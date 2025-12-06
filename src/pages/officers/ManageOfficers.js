@@ -52,7 +52,12 @@ const ManageOfficers = () => {
   const navigate = useNavigate();
   const { search } = useLocation();
   const [searchParams] = useSearchParams();
-  const isActive = searchParams.get("active") === "true";
+  const tempParam = searchParams.get("temp");
+  const activeParam = searchParams.get("active");
+  const isTemp =
+    tempParam === "true" ? true : tempParam === "false" ? false : null;
+  const isActive =
+    activeParam === "true" ? true : activeParam === "false" ? false : null;
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [allOfficers, setAllOfficers] = useState([]);
   const [filterOfficers, setFilterOfficers] = useState([]);
@@ -131,7 +136,10 @@ const ManageOfficers = () => {
   const getAllOfficers = () => {
     ref.current.continuousStart();
     setLoading(true);
-    DataService.getOfficers({ isActive })
+    const filters = {};
+    if (typeof isTemp === "boolean") filters.isTemp = isTemp;
+    if (typeof isActive === "boolean") filters.isActive = isActive;
+    DataService.getOfficers(filters)
       .then((data) => {
         setAllOfficers(data?.data?.data);
         setFilterOfficers(data?.data?.data);
@@ -528,7 +536,9 @@ const ManageOfficers = () => {
                       <th scope="col">Phone</th>
                       <th scope="col">Notes</th>
                       <th scope="col">Is Supervisor</th>
-                      <th className="text-center" scope="col">Documents</th>
+                      <th className="text-center" scope="col">
+                        Documents
+                      </th>
                     </tr>
                   </thead>
                   <tbody style={{ whiteSpace: "nowrap" }}>
@@ -684,7 +694,9 @@ const ManageOfficers = () => {
                                 return (
                                   <i
                                     key={doc.key}
-                                    className={`fas ${doc.icon} offDocIco ${isAvailable ? "" : "disabled"}`}
+                                    className={`fas ${doc.icon} offDocIco ${
+                                      isAvailable ? "" : "disabled"
+                                    }`}
                                     title={
                                       isAvailable
                                         ? `View ${doc.label}`
