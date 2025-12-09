@@ -55,22 +55,29 @@ const CallOffDuties = () => {
         const datesLabel =
           datesArr.length > 0
             ? datesArr
-                .map((d) => moment(d.date).format("MMM DD, YYYY (ddd)"))
+                .map((d) =>
+                  moment.parseZone(d.date).format("MMM DD, YYYY (ddd)")
+                )
                 .join(" | ")
             : "-";
+
         const timesLabel =
           datesArr.length > 0
             ? datesArr
                 .map((d) => {
-                  const start = moment(d.startDateTime).format("hh:mm A");
-                  const end = moment(d.endDateTime).format("hh:mm A");
+                  const start = moment
+                    .parseZone(d.startDateTime)
+                    .format("hh:mm A");
+                  const end = moment.parseZone(d.endDateTime).format("hh:mm A");
                   return `${start} - ${end}`;
                 })
                 .join(" | ")
             : "-";
+
         const approvedAtLabel = item?.updatedAt
-          ? moment(item.updatedAt).format("MMM DD, YYYY, hh:mm A")
+          ? moment.parseZone(item.updatedAt).format("MMM DD, YYYY, hh:mm A")
           : "-";
+
         return {
           id: item._id,
           absentGuard: absentGuardName || "N/A",

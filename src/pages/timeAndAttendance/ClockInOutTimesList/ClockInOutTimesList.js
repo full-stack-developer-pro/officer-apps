@@ -248,13 +248,13 @@ const ClockInOutTimesList = () => {
       return toast.error("Please select Start Time!");
     }
 
-    if (inTime && !inType) {
-      return toast.error("Please select Start Type!");
-    }
+    // if (inTime && !inType) {
+    //   return toast.error("Please select Start Type!");
+    // }
 
-    if (outTime && !outType) {
-      return toast.error("Please select End Type!");
-    }
+    // if (outTime && !outType) {
+    //   return toast.error("Please select End Type!");
+    // }
 
     setLoading(true);
     setPreLoader(true);
@@ -322,13 +322,13 @@ const ClockInOutTimesList = () => {
       return toast.error("Please select Start Time!");
     }
 
-    if (inTime && !inType) {
-      return toast.error("Please select Start Type!");
-    }
+    // if (inTime && !inType) {
+    //   return toast.error("Please select Start Type!");
+    // }
 
-    if (outTime && !outType) {
-      return toast.error("Please select End Type!");
-    }
+    // if (outTime && !outType) {
+    //   return toast.error("Please select End Type!");
+    // }
     setLoading(true);
     setPreLoader(true);
 
@@ -664,9 +664,9 @@ const ClockInOutTimesList = () => {
                           </div>
                           <div className="inOutR">
                             {item?.inDateLocal &&
-                              moment(item?.inDateLocal).format(
-                                "MMM D, YYYY, h:mm:ss A"
-                              )}
+                              moment
+                                .parseZone(item?.inDateLocal)
+                                .format("MMM D, YYYY, h:mm:ss A")}
                           </div>
                         </div>
                       </td>
@@ -690,9 +690,9 @@ const ClockInOutTimesList = () => {
                           </div>
                           <div className="inOutR">
                             {item?.outDateLocal &&
-                              moment(item?.outDateLocal).format(
-                                "MMM D, YYYY, h:mm:ss A"
-                              )}
+                              moment
+                                .parseZone(item?.outDateLocal)
+                                .format("MMM D, YYYY, h:mm:ss A")}
                           </div>
                         </div>
                       </td>
