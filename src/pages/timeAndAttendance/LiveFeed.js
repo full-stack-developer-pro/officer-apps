@@ -321,8 +321,8 @@ const LiveFeed = () => {
                       {activeMarker === officerId && (
                         <InfoWindow
                           position={{
-                            lat: officer.currentLocation.latitude,
-                            lng: officer.currentLocation.longitude,
+                            lat: officer?.currentLocation?.latitude || 0,
+                            lng: officer?.currentLocation?.longitude || 0,
                           }}
                           onCloseClick={handleCloseClick}
                         >
