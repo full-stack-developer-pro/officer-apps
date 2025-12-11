@@ -308,9 +308,8 @@ const ScheduleList = () => {
     <>
       {dataLoading && <Loader />}
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -321,16 +320,10 @@ const ScheduleList = () => {
                 <h1 className="mb-2">Schedule</h1>
                 <div className="colorGuideSec d-flex gap-3 mb-2">
                   <p className="mb-0 ms-0 upcomingDate">
-                    <span></span>Upcoming Dates
+                    <span></span>Today & Upcoming Dates
                   </p>
                   <p className="mb-0 ms-0 pastDate">
                     <span></span>Past Dates
-                  </p>
-                  <p className="mb-0 ms-0 inactiveOfficer">
-                    <span></span>Inactive Officer
-                  </p>
-                  <p className="mb-0 ms-0 officerDeleteDate">
-                    <span></span>Officer Deleted
                   </p>
                 </div>
               </div>
@@ -341,9 +334,8 @@ const ScheduleList = () => {
                   style={{ background: "#EF671A", color: "#fff" }}
                 >
                   <i
-                    className={` filter-icon fas fa-caret-${
-                      sheetPopup ? "up" : "down"
-                    }`}
+                    className={` filter-icon fas fa-caret-${sheetPopup ? "up" : "down"
+                      }`}
                   ></i>
                   {sheetPopup ? "Hide Table" : "Show Table"}
                 </button>
@@ -356,9 +348,8 @@ const ScheduleList = () => {
                 </button>
                 <button className="filter-btn py-2" onClick={toggleFilter}>
                   <i
-                    className={` filter-icon fas fa-caret-${
-                      isFilterVisible ? "up" : "down"
-                    }`}
+                    className={` filter-icon fas fa-caret-${isFilterVisible ? "up" : "down"
+                      }`}
                   ></i>
                   {isFilterVisible ? " Hide Filter" : " Show Filter"}
                 </button>
@@ -366,9 +357,8 @@ const ScheduleList = () => {
             </div>
             <div
               ref={filterRef}
-              className={`${
-                isFilterVisible ? "activated" : ""
-              } filter-main-sec`}
+              className={`${isFilterVisible ? "activated" : ""
+                } filter-main-sec`}
             >
               <div className="row g-3">
                 <div className="col-md-2">
@@ -481,23 +471,15 @@ const ScheduleList = () => {
                 }
                 const isPast = moment(event.start).isBefore(moment(), "day");
                 const isOfficerDeleted = event?.isOfficerDeleted;
-                const isOfficerActive = !event?.isOfficerActive;
                 return {
                   style: {
-                    backgroundColor: isOfficerDeleted
-                      ? "grey"
+                    backgroundColor
                       : isPast
-                      ? "#f35b58ff"
-                      : isOfficerActive
-                      ? "#168873"
-                      : undefined,
+                        ? "#f35b58ff"
+                        : undefined,
                     color: isOfficerDeleted || isPast ? "#fff" : undefined,
-                    borderColor: isOfficerDeleted
-                      ? "#4a4a4a"
-                      : isPast
+                    borderColor: isPast
                       ? "#e90402"
-                      : isOfficerActive
-                      ? "#0f584bff"
                       : undefined,
                   },
                 };
@@ -605,9 +587,9 @@ const ScheduleList = () => {
                             transform: "translateX(20px)",
                           },
                           "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                            {
-                              backgroundColor: "#1976d2",
-                            },
+                          {
+                            backgroundColor: "#1976d2",
+                          },
                           "& .MuiSwitch-thumb": {
                             boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
                           },
@@ -994,8 +976,8 @@ const ScheduleList = () => {
                   {siteScheduleLoading
                     ? "Please wait..."
                     : showSiteSchedule
-                    ? "Hide Site's Schedules"
-                    : "View Site's Schedules"}
+                      ? "Hide Site's Schedules"
+                      : "View Site's Schedules"}
                 </button>
                 <button
                   className="btn btn-danger hideInMob"
