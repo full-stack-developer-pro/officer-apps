@@ -277,11 +277,11 @@ const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
           </div>
         </div>
       </div>
-      <div className="col-12 text-center mt-3">
+      {/* <div className="col-12 text-center mt-3">
         <button className="btn btn-primary" onClick={handlePrint}>
           Print to PDF
         </button>
-      </div>
+      </div> */}
     </div>
   );
 };
