@@ -14,22 +14,10 @@ const API_URL =
 // };
 
 const login = (username, password) => {
-  return axios
-    .post(API_URL + "api/admin/login", {
-      userName: username,
-      password: password,
-    })
-    .then((response) => {
-      if (response?.data?.data?.accessToken) {
-        localStorage.setItem("user", JSON.stringify(response?.data?.data?.userData));
-        localStorage.setItem("userId", JSON.stringify(response?.data?.data?.userData?._id));
-        localStorage.setItem(
-          "token",
-          JSON.stringify(response?.data?.data?.accessToken)
-        );
-      }
-      return response?.data;
-    });
+  return axios.post(API_URL + "api/admin/login", {
+    userName: username,
+    password,
+  });
 };
 
 const logout = () => {

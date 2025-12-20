@@ -7,9 +7,11 @@ import AuthService from "../services/auth.service";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Spinner from "../sections/Spinner";
+import { useAuth } from "./AuthContext";
 
 const Login = () => {
   const ref = useRef(null);
+  const { login } = useAuth();
   const navigate = useNavigate();
   useEffect(() => {
     const auth = AuthService.getCurrentUser();
@@ -25,36 +27,31 @@ const Login = () => {
     document.title = "Officer App || Login";
     window.scrollTo(0, 0);
   }, []);
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
+
     const trimmedUserName = userName.trim();
     const trimmedPassword = password.trim();
-    if (trimmedUserName === "" || trimmedPassword === "") {
+
+    if (!trimmedUserName || !trimmedPassword) {
       toast.error("Username and password cannot be empty!");
       setLoading(false);
       return;
     }
+
     ref.current.continuousStart();
-    AuthService.login(trimmedUserName, trimmedPassword)
-      .then((response) => {
-        if (response?.data?.accessToken) {
-          setTimeout(() => {
-            navigate("/dashboard");
-          }, 1000);
-          toast.success("Logged In Successfully !!!");
-          ref.current.complete();
-          setLoading(false);
-        } else {
-          throw new Error("Login failed. Please check your credentials.");
-        }
-      })
-      .catch((error) => {
-        const resMessage = error?.response?.data?.message;
-        toast.error(resMessage);
-        setLoading(false);
-        ref.current.complete();
-      });
+
+    const success = await login(trimmedUserName, trimmedPassword);
+
+    if (success) {
+      setTimeout(() => {
+        navigate("/dashboard");
+      }, 1000);
+    }
+
+    ref.current.complete();
+    setLoading(false);
   };
   return (
     <>

@@ -21,18 +21,18 @@ import DataService from "../../services/data.service";
 import { Link } from "react-router-dom";
 import ProfilePhoto from "../../images/profile_img.png";
 import NotFound from "../../images/no-data-found.jpeg";
-import moment from "moment-timezone";
 import { toast } from "react-toastify";
 import { useNavigate, useParams } from "react-router-dom";
 import Spinner from "../../sections/Spinner";
 import dayjs from "dayjs";
+import { useAuth } from "../../authPages/AuthContext";
 
 const EditOfficer = () => {
-  const timeZones = moment.tz.names();
   const navigate = useNavigate();
   const params = useParams();
   const userID = JSON.parse(localStorage.getItem("userId"));
   const ref = useRef();
+  const { role } = useAuth();
   const fileInputRef = useRef(null);
   const [fileData, setFileData] = useState(null);
   const [allSites, setAllSites] = useState([]);
@@ -45,8 +45,6 @@ const EditOfficer = () => {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [hireDate, setHireDate] = useState(null);
   const [userName, setUserName] = useState("");
-  const [password, setPassword] = useState("");
-  const [confPassword, setConfPassword] = useState("");
   const [addressOne, setAddressOne] = useState("");
   const [addressTwo, setAddressTwo] = useState("");
   const [city, setCity] = useState("");
@@ -677,166 +675,175 @@ const EditOfficer = () => {
                     </di>
                   </div>
                 </div>
-                <div className="row align-items-stretch g-4 mb-3">
-                  {documentDetails.map((doc, index) => (
-                    <div className="col-sm-4" key={doc.id}>
-                      <Card
-                        variant="outlined"
-                        className="docInner"
-                        style={{ padding: 8 }}
-                      >
-                        <i
-                          className="fas fa-times"
-                          onClick={() => removeDocument(doc.id)}
-                        />
-
-                        <CardContent>
-                          <Typography
-                            variant="h6"
-                            gutterBottom
-                            sx={{ textAlign: "left", marginBottom: "20px" }}
-                          >
-                            Document {index + 1}
-                          </Typography>
-                          <div className="row">
-                            <div className="col-sm-6">
-                              <TextField
-                                label="Document Name"
-                                fullWidth
-                                size="small"
-                                value={doc.documentName}
-                                onChange={(e) =>
-                                  handleInputChange(
-                                    doc.id,
-                                    "documentName",
-                                    e.target.value
-                                  )
-                                }
-                                sx={{ mb: 2 }}
-                              />
-                            </div>
-                            <div className="col-sm-6">
-                              <TextField
-                                label="Document Number"
-                                fullWidth
-                                size="small"
-                                value={doc.documentNumber}
-                                onChange={(e) =>
-                                  handleInputChange(
-                                    doc.id,
-                                    "documentNumber",
-                                    e.target.value
-                                  )
-                                }
-                                sx={{ mb: 2 }}
-                              />
-                            </div>
-                          </div>
-                          <LocalizationProvider dateAdapter={AdapterDayjs}>
-                            <div className="row mb-3">
-                              <div className="col-sm-6">
-                                <DatePicker
-                                  label="Start Date"
-                                  value={doc.startDate}
-                                  onChange={(date) =>
-                                    handleInputChange(doc.id, "startDate", date)
-                                  }
-                                  slotProps={{
-                                    textField: {
-                                      fullWidth: true,
-                                      size: "small",
-                                    },
-                                  }}
-                                />
-                              </div>
-                              <div className="col-sm-6">
-                                <DatePicker
-                                  label="Expiry Date"
-                                  value={doc.expiryDate}
-                                  disablePast
-                                  onChange={(date) =>
-                                    handleInputChange(
-                                      doc.id,
-                                      "expiryDate",
-                                      date
-                                    )
-                                  }
-                                  slotProps={{
-                                    textField: {
-                                      fullWidth: true,
-                                      size: "small",
-                                    },
-                                  }}
-                                />
-                              </div>
-                            </div>
-                          </LocalizationProvider>
-                          <input
-                            type="file"
-                            accept=".pdf,.doc,.docx,image/*"
-                            style={{ display: "none" }}
-                            id={`file-input-${doc.id}`}
-                            onChange={(e) => handleFileChange(e, doc.id)}
+                {role === "superadmin" && (
+                  <div className="row align-items-stretch g-4 mb-3">
+                    {documentDetails.map((doc, index) => (
+                      <div className="col-sm-4" key={doc.id}>
+                        <Card
+                          variant="outlined"
+                          className="docInner"
+                          style={{ padding: 8 }}
+                        >
+                          <i
+                            className="fas fa-times"
+                            onClick={() => removeDocument(doc.id)}
                           />
 
-                          {doc.documentFile ? (
-                            <div
-                              style={{
-                                fontSize: 40,
-                                textAlign: "center",
-                                color: "#dc3545",
-                                marginBottom: 10,
-                              }}
+                          <CardContent>
+                            <Typography
+                              variant="h6"
+                              gutterBottom
+                              sx={{ textAlign: "left", marginBottom: "20px" }}
                             >
-                              <i className="far fa-file-pdf"></i>
-                              <div style={{ fontSize: 14, color: "#333" }}>
-                                {doc.documentFile.name}
+                              Document {index + 1}
+                            </Typography>
+                            <div className="row">
+                              <div className="col-sm-6">
+                                <TextField
+                                  label="Document Name"
+                                  fullWidth
+                                  size="small"
+                                  value={doc.documentName}
+                                  onChange={(e) =>
+                                    handleInputChange(
+                                      doc.id,
+                                      "documentName",
+                                      e.target.value
+                                    )
+                                  }
+                                  sx={{ mb: 2 }}
+                                />
+                              </div>
+                              <div className="col-sm-6">
+                                <TextField
+                                  label="Document Number"
+                                  fullWidth
+                                  size="small"
+                                  value={doc.documentNumber}
+                                  onChange={(e) =>
+                                    handleInputChange(
+                                      doc.id,
+                                      "documentNumber",
+                                      e.target.value
+                                    )
+                                  }
+                                  sx={{ mb: 2 }}
+                                />
                               </div>
                             </div>
-                          ) : doc.documentUrl ? (
-                            <div
-                              style={{ textAlign: "center", marginBottom: 10 }}
-                            >
-                              <a
-                                href={doc.documentUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-decoration-none"
-                                style={{ color: "#1976d2" }}
-                              >
-                                <i
-                                  className="far fa-file-pdf"
-                                  style={{ marginRight: 8 }}
-                                ></i>
-                                View Existing File
-                              </a>
-                            </div>
-                          ) : null}
+                            <LocalizationProvider dateAdapter={AdapterDayjs}>
+                              <div className="row mb-3">
+                                <div className="col-sm-6">
+                                  <DatePicker
+                                    label="Start Date"
+                                    value={doc.startDate}
+                                    onChange={(date) =>
+                                      handleInputChange(
+                                        doc.id,
+                                        "startDate",
+                                        date
+                                      )
+                                    }
+                                    slotProps={{
+                                      textField: {
+                                        fullWidth: true,
+                                        size: "small",
+                                      },
+                                    }}
+                                  />
+                                </div>
+                                <div className="col-sm-6">
+                                  <DatePicker
+                                    label="Expiry Date"
+                                    value={doc.expiryDate}
+                                    disablePast
+                                    onChange={(date) =>
+                                      handleInputChange(
+                                        doc.id,
+                                        "expiryDate",
+                                        date
+                                      )
+                                    }
+                                    slotProps={{
+                                      textField: {
+                                        fullWidth: true,
+                                        size: "small",
+                                      },
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            </LocalizationProvider>
+                            <input
+                              type="file"
+                              accept=".pdf,.doc,.docx,image/*"
+                              style={{ display: "none" }}
+                              id={`file-input-${doc.id}`}
+                              onChange={(e) => handleFileChange(e, doc.id)}
+                            />
 
-                          <label
-                            className="d-block"
-                            htmlFor={`file-input-${doc.id}`}
-                          >
-                            <Button
-                              variant="contained"
-                              component="span"
-                              fullWidth
-                              sx={{ width: "100%" }}
+                            {doc.documentFile ? (
+                              <div
+                                style={{
+                                  fontSize: 40,
+                                  textAlign: "center",
+                                  color: "#dc3545",
+                                  marginBottom: 10,
+                                }}
+                              >
+                                <i className="far fa-file-pdf"></i>
+                                <div style={{ fontSize: 14, color: "#333" }}>
+                                  {doc.documentFile.name}
+                                </div>
+                              </div>
+                            ) : doc.documentUrl ? (
+                              <div
+                                style={{
+                                  textAlign: "center",
+                                  marginBottom: 10,
+                                }}
+                              >
+                                <a
+                                  href={doc.documentUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="text-decoration-none"
+                                  style={{ color: "#1976d2" }}
+                                >
+                                  <i
+                                    className="far fa-file-pdf"
+                                    style={{ marginRight: 8 }}
+                                  ></i>
+                                  View Existing File
+                                </a>
+                              </div>
+                            ) : null}
+
+                            <label
+                              className="d-block"
+                              htmlFor={`file-input-${doc.id}`}
                             >
-                              Upload File
-                            </Button>
-                          </label>
-                        </CardContent>
-                      </Card>
-                    </div>
-                  ))}
-                  <div className="col-sm-4">
-                    <div className="addMoreSec" onClick={addNewDocument}>
-                      <i className="fas fa-plus" />
-                      <p>Add Document</p>
+                              <Button
+                                variant="contained"
+                                component="span"
+                                fullWidth
+                                sx={{ width: "100%" }}
+                              >
+                                Upload File
+                              </Button>
+                            </label>
+                          </CardContent>
+                        </Card>
+                      </div>
+                    ))}
+                    <div className="col-sm-4">
+                      <div className="addMoreSec" onClick={addNewDocument}>
+                        <i className="fas fa-plus" />
+                        <p>Add Document</p>
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
                 <div className="row">
                   <div className="col-sm-4">
                     <div className="mb-0">

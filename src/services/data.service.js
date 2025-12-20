@@ -20,11 +20,8 @@ axios.interceptors.response.use(
   },
   function (error) {
     if (error.response && error.response.status === 401) {
-      localStorage.removeItem("user");
-      localStorage.removeItem("userId");
-      localStorage.removeItem("token");
-      localStorage.removeItem("lastUnreadCount");
-      window.location.href = "/";
+      localStorage.clear();
+      window.location.replace("/");
     }
     return Promise.reject(error);
   }

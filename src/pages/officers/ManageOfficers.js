@@ -24,6 +24,7 @@ import fontkit from "@pdf-lib/fontkit";
 import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
+import { useAuth } from "../../authPages/AuthContext";
 
 const reasonsList = [
   "No Show/No Call",
@@ -50,6 +51,7 @@ const ManageOfficers = () => {
   const ref = useRef();
   const templateCacheRef = useRef(new Map());
   const navigate = useNavigate();
+  const { role } = useAuth();
   const { search } = useLocation();
   const [searchParams] = useSearchParams();
   const tempParam = searchParams.get("temp");
@@ -536,9 +538,11 @@ const ManageOfficers = () => {
                       <th scope="col">Phone</th>
                       <th scope="col">Notes</th>
                       <th scope="col">Is Supervisor</th>
-                      <th className="text-center" scope="col">
-                        Documents
-                      </th>
+                      {role === "superadmin" && (
+                        <th className="text-center" scope="col">
+                          Documents
+                        </th>
+                      )}
                     </tr>
                   </thead>
                   <tbody style={{ whiteSpace: "nowrap" }}>
@@ -659,68 +663,70 @@ const ManageOfficers = () => {
                               {item?.isSupervisor ? "Y" : "N"}
                             </p>
                           </td>
-                          <td>
-                            <div className="d-flex justify-content-around gap-1">
-                              {[
-                                {
-                                  key: "w4",
-                                  label: "W4",
-                                  icon: "fa-file-invoice-dollar",
-                                  color: "#0d6efd",
-                                },
-                                {
-                                  key: "i9",
-                                  label: "I9",
-                                  icon: "fa-passport",
-                                  color: "#6610f2",
-                                },
-                                {
-                                  key: "handbook",
-                                  label: "Handbook",
-                                  icon: "fa-book-open",
-                                  color: "#198754",
-                                },
-                                {
-                                  key: "employeeRecord",
-                                  label: "Employee Record",
-                                  icon: "fa-file-alt",
-                                  color: "#fd7e14",
-                                },
-                              ].map((doc) => {
-                                const docData = item?.[doc.key];
-                                const url = docData?.path || docData;
-                                const isAvailable = !!url;
+                          {role === "superadmin" && (
+                            <td>
+                              <div className="d-flex justify-content-around gap-1">
+                                {[
+                                  {
+                                    key: "w4",
+                                    label: "W4",
+                                    icon: "fa-file-invoice-dollar",
+                                    color: "#0d6efd",
+                                  },
+                                  {
+                                    key: "i9",
+                                    label: "I9",
+                                    icon: "fa-passport",
+                                    color: "#6610f2",
+                                  },
+                                  {
+                                    key: "handbook",
+                                    label: "Handbook",
+                                    icon: "fa-book-open",
+                                    color: "#198754",
+                                  },
+                                  {
+                                    key: "employeeRecord",
+                                    label: "Employee Record",
+                                    icon: "fa-file-alt",
+                                    color: "#fd7e14",
+                                  },
+                                ].map((doc) => {
+                                  const docData = item?.[doc.key];
+                                  const url = docData?.path || docData;
+                                  const isAvailable = !!url;
 
-                                return (
-                                  <i
-                                    key={doc.key}
-                                    className={`fas ${doc.icon} offDocIco ${
-                                      isAvailable ? "" : "disabled"
-                                    }`}
-                                    title={
-                                      isAvailable
-                                        ? `View ${doc.label}`
-                                        : `${doc.label} Not Available`
-                                    }
-                                    style={{
-                                      cursor: "pointer",
-                                      fontSize: "16px",
-                                      color: isAvailable ? doc.color : "#ccc",
-                                    }}
-                                    onClick={() => {
-                                      if (isAvailable) {
-                                        window.open(url, "_blank");
-                                      } else {
-                                        toast.error(
-                                          `${doc.label} not available for this officer`
-                                        );
+                                  return (
+                                    <i
+                                      key={doc.key}
+                                      className={`fas ${doc.icon} offDocIco ${
+                                        isAvailable ? "" : "disabled"
+                                      }`}
+                                      title={
+                                        isAvailable
+                                          ? `View ${doc.label}`
+                                          : `${doc.label} Not Available`
                                       }
-                                    }}
-                                  />
-                                );
-                              })}
-                            </div>
-                          </td>
+                                      style={{
+                                        cursor: "pointer",
+                                        fontSize: "16px",
+                                        color: isAvailable ? doc.color : "#ccc",
+                                      }}
+                                      onClick={() => {
+                                        if (isAvailable) {
+                                          window.open(url, "_blank");
+                                        } else {
+                                          toast.error(
+                                            `${doc.label} not available for this officer`
+                                          );
+                                        }
+                                      }}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            </td>
+                          )}
                         </tr>
                       ))}
                   </tbody>

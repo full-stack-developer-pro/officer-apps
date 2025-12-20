@@ -8,6 +8,7 @@ import "aos/dist/aos.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min";
 import { useJsApiLoader } from "@react-google-maps/api";
+import { AuthProvider } from "./authPages/AuthContext";
 
 const libraries = ["places"];
 
@@ -30,8 +31,10 @@ function App() {
 
   return (
     <div className="App">
-      <Routes />
-      <ToastContainer />
+      <AuthProvider>
+        <Routes />
+        <ToastContainer />
+      </AuthProvider>
     </div>
   );
 }

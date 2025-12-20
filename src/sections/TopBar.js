@@ -5,8 +5,10 @@ import ProfileInner from "../images/profileInner.png";
 import { useNavigate } from "react-router-dom";
 import DataService from "../services/data.service";
 import { toast } from "react-toastify";
+import { useAuth } from "../authPages/AuthContext";
 
 const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
+  const { user, role, logout } = useAuth();
   const navigate = useNavigate();
   const [time, setTime] = useState(moment());
   const [profileOpen, setProfileOpen] = useState(false);
@@ -41,7 +43,7 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
           if (unread.length > last) {
             const newItems = unread.slice(last);
             const audio = new Audio("/notification.mp3");
-            audio.play().catch(() => { });
+            audio.play().catch(() => {});
             if (
               "Notification" in window &&
               Notification.permission === "granted"
@@ -92,11 +94,8 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
   };
 
   const logMeOut = () => {
-    localStorage.removeItem("user");
-    localStorage.removeItem("userId");
-    localStorage.removeItem("token");
-    localStorage.removeItem("lastUnreadCount");
-    navigate("/");
+    logout(); 
+    navigate("/"); 
   };
 
   const handleView = (n) => {
@@ -115,7 +114,9 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
       case "document_expiry":
       case "officer_document_cycle":
         if (n.officerId?._id) {
-          navigate(`/officers/manage-officers/update-officer/${n.officerId._id}`);
+          navigate(
+            `/officers/manage-officers/update-officer/${n.officerId._id}`
+          );
           setNotiOpen(false);
         }
         break;
@@ -201,7 +202,11 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                                   <span
                                     className="markAsReadBtn me-2"
                                     onClick={() => handleView(n)}
-                                    style={{ cursor: "pointer", color: "#E90602", textDecoration: "underline" }}
+                                    style={{
+                                      cursor: "pointer",
+                                      color: "#E90602",
+                                      textDecoration: "underline",
+                                    }}
                                   >
                                     View
                                   </span>
@@ -228,7 +233,7 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                 onClick={() => setProfileOpen(!profileOpen)}
               >
                 <img src={Profile} alt="profile" className="profile_image" />
-                <span>securitybasegroup</span>
+                <span>{user?.userName || "securitybasegroup"}</span>
                 <i className="fas fa-chevron-down" />
 
                 {profileOpen && (
@@ -242,10 +247,10 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                         />
                       </div>
                       <div className="col-sm-9 col-9">
-                        <h5 className="colorHeadFive">
-                          <strong>securitybasegroup</strong>
+                        <h5 className="colorHeadFive mb-1">
+                          <strong>{user?.userName || "securitybasegroup"}</strong>
                         </h5>
-                        <p className="mb-1">info@securitybasegroup.com</p>
+                        <p className="mb-1">{role && role === "superadmin" ? "SuperAdmin" : "Admin"}</p>
                       </div>
                     </div>
                     <div className="row">
