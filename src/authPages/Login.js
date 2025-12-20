@@ -63,7 +63,7 @@ const Login = () => {
             <div className="col-sm-5">
               <div className="loginOuter">
                 <img src={Logo} className="main_logo mb-3" alt="main_logo" />
-                <h2 className="mb-3">Sign In</h2>
+                <h2 className="mb-3">SBG Staff Login</h2>
                 <hr />
                 <form className="mt-4" onSubmit={handleLogin}>
                   <div className="mb-4">
