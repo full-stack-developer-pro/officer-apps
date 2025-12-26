@@ -72,12 +72,6 @@ const LiveFeed = () => {
     });
 
     socketRef.current.on("active-officers-list", (data) => {
-      console.log("📋 Received active-officers-list event:", data);
-      console.log("📋 Number of officers:", data?.length || 0);
-      if (data && data.length > 0) {
-        console.log("📋 First officer structure:", data[0]);
-        console.log("📋 Does first officer have currentLocation?", data[0]?.currentLocation);
-      }
       updateOfficersList(data);
     });
 

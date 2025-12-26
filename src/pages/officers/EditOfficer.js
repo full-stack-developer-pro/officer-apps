@@ -35,6 +35,8 @@ const EditOfficer = () => {
   const { role } = useAuth();
   const fileInputRef = useRef(null);
   const [fileData, setFileData] = useState(null);
+  const [allOrganizations, setAllOrganizations] = useState([]);
+  const [selectedOrganization, setSelectedOrganization] = useState(null);
   const [allSites, setAllSites] = useState([]);
   const [btnLoading, setBtnLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -85,9 +87,9 @@ const EditOfficer = () => {
   useEffect(() => {
     document.title = "Edit Officer || Officer Apps";
     window.scrollTo(0, 0);
-    getAllCountries();
-    getSites();
+    loadData();
   }, []);
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
@@ -100,13 +102,44 @@ const EditOfficer = () => {
 
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
-  const getOfficersById = (allCountryData) => {
+
+  const loadData = async () => {
+    try {
+      ref.current.continuousStart();
+
+      const [countriesRes, sitesRes, orgsRes] = await Promise.all([
+        DataService.getCountries(),
+        DataService.getSites(),
+        DataService.getOfficers({ role: "organization", isPermanent: true, isActive: true })
+      ]);
+
+      const countries = countriesRes?.data || [];
+      const sites = sitesRes?.data?.data || [];
+      const organizations = orgsRes?.data?.data || [];
+
+      setAllCountry(countries);
+      setAllSites(sites);
+      setAllOrganizations(organizations);
+
+      if (userID && params?.id) {
+        getOfficersById(countries, organizations);
+      } else {
+        ref.current.complete();
+      }
+
+    } catch (error) {
+      console.error("Error loading initial data:", error);
+      ref.current.complete();
+    }
+  };
+
+  const getOfficersById = (allCountryData, allOrgsData) => {
     DataService.getOfficersById(params?.id)
       .then((data) => {
-        ref.current.continuousStart();
         const officerData = data?.data?.data;
         setFirstName(officerData?.firstName);
         setLastName(officerData?.lastName);
@@ -143,44 +176,35 @@ const EditOfficer = () => {
         setDocumentDetails(
           officerData?.documentDetails?.length > 0
             ? officerData?.documentDetails?.map((doc) => ({
-                id: uuidv4(),
-                documentName: doc.documentName || "",
-                documentNumber: doc.documentNumber || "",
-                documentFile: null,
-                documentUrl: doc.documentFile?.path || "",
-                startDate: doc.startDate ? dayjs(doc.startDate) : null,
-                expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
-              }))
+              id: uuidv4(),
+              documentName: doc.documentName || "",
+              documentNumber: doc.documentNumber || "",
+              documentFile: null,
+              documentUrl: doc.documentFile?.path || "",
+              startDate: doc.startDate ? dayjs(doc.startDate) : null,
+              expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
+            }))
             : []
         );
+
+        // Prefill organization
+        if (officerData?.organizationId) {
+          const foundOrg = allOrgsData.find(org => org._id === officerData.organizationId);
+          setSelectedOrganization(foundOrg || null);
+        }
 
         ref.current.complete();
       })
       .catch((error) => {
-        console.error("Error fetching sites details:", error);
+        console.error("Error fetching officer details:", error);
         ref.current.complete();
       });
   };
-  const getAllCountries = () => {
-    DataService.getCountries()
-      .then((data) => {
-        const country = data?.data;
-        setAllCountry(country);
-        return country;
-      })
-      .then((country) => {
-        if (country && userID && params?.id) {
-          getOfficersById(country);
-        }
-      })
-      .catch((error) => {
-        console.error("Failed to fetch country details", error);
-        getOfficersById([]);
-      });
-  };
+
   const handleButtonClick = () => {
     fileInputRef.current.click();
   };
+
   const onFileChangeCapture = (e) => {
     const selectedFiles = Array.from(e.target.files);
     if (selectedFiles.length > 0) {
@@ -192,15 +216,6 @@ const EditOfficer = () => {
       reader.readAsDataURL(file);
     }
   };
-  const getSites = () => {
-    DataService.getSites()
-      .then((data) => {
-        setAllSites(data?.data?.data);
-      })
-      .catch((error) => {
-        console.error("Error fetching Sites:", error);
-      });
-  };
   const handleCheckboxChange = (siteId) => {
     if (selectedSites?.includes(siteId)) {
       setSelectedSites(selectedSites?.filter((id) => id !== siteId));
@@ -211,16 +226,12 @@ const EditOfficer = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setBtnLoading(true);
-    // if (!firstName) {
-    //   toast.error("First Name is Required.");
-    //   setBtnLoading(false);
-    //   return;
-    // }
-    // if (!lastName) {
-    //   toast.error("Last Name is Required.");
-    //   setBtnLoading(false);
-    //   return;
-    // }
+
+    if (!selectedOrganization) {
+      toast.error("Please select an Organization.");
+      setBtnLoading(false);
+      return;
+    }
 
     if (!userName) {
       toast.error("User Name is Required.");
@@ -291,6 +302,7 @@ const EditOfficer = () => {
     formData.append("payRateOvertime2", overTimeTwoRate || "");
     formData.append("clientId", userID);
     formData.append("isPermanent", !isTemporary);
+    formData.append("organizationId", selectedOrganization?._id);
     (selectedSites || []).forEach((siteId, index) => {
       formData.append(`assignSiteIds[${index}]`, siteId);
     });
@@ -320,8 +332,7 @@ const EditOfficer = () => {
       .then(() => {
         setTimeout(() => {
           navigate(
-            `/officers/manage-officers?temp=${
-              isTemporary ? "true" : "false"
+            `/officers/manage-officers?temp=${isTemporary ? "true" : "false"
             }&active=true`
           );
         }, 1000);
@@ -380,9 +391,8 @@ const EditOfficer = () => {
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -396,17 +406,15 @@ const EditOfficer = () => {
             <div className="tabOfficeSec">
               <ul>
                 <li
-                  className={`${
-                    selectedTab === "profile" ? "tabActivated" : ""
-                  }`}
+                  className={`${selectedTab === "profile" ? "tabActivated" : ""
+                    }`}
                   onClick={() => setSelectedTab("profile")}
                 >
                   Officer
                 </li>
                 <li
-                  className={`${
-                    selectedTab === "payroll" ? "tabActivated" : ""
-                  }`}
+                  className={`${selectedTab === "payroll" ? "tabActivated" : ""
+                    }`}
                   onClick={() => setSelectedTab("payroll")}
                 >
                   Payroll Settings
@@ -495,6 +503,27 @@ const EditOfficer = () => {
                             size="small"
                             value={phoneNumber}
                             onChange={(e) => setPhoneNumber(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-sm-4">
+                        <div className="mb-4">
+                          <Autocomplete
+                            options={allOrganizations}
+                            getOptionLabel={(option) => option?.firstName || ""}
+                            value={selectedOrganization}
+                            size="small"
+                            sx={{ width: "100%", background: "#fff" }}
+                            onChange={(event, newValue) => {
+                              setSelectedOrganization(newValue);
+                            }}
+                            renderInput={(params) => (
+                              <TextField
+                                {...params}
+                                label="Organization*"
+                                variant="outlined"
+                              />
+                            )}
                           />
                         </div>
                       </div>
@@ -615,28 +644,7 @@ const EditOfficer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-sm-4">
-                        <div className="mb-4">
-                          <Autocomplete
-                            options={[]}
-                            //   getOptionLabel={(option) => option?.name?.common}
-                            //   value={country}
-                            size="small"
-                            sx={{ width: "100%", background: "#fff" }}
-                            //   onChange={(event, newValue) => {
-                            //     setCountry(newValue);
-                            //     setCountryName(newValue?.name?.common);
-                            //   }}
-                            renderInput={(params) => (
-                              <TextField
-                                {...params}
-                                label="Branch"
-                                variant="outlined"
-                              />
-                            )}
-                          />
-                        </div>
-                      </div>
+
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <Autocomplete
@@ -913,7 +921,7 @@ const EditOfficer = () => {
                                               }
                                             />
                                           }
-                                          // label="Is supervisor*"
+                                        // label="Is supervisor*"
                                         />
                                       </td>
                                       <td>

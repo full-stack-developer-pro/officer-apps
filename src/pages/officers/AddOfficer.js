@@ -32,6 +32,8 @@ const AddOfficer = () => {
   const { role } = useAuth();
   const fileInputRef = useRef(null);
   const [fileData, setFileData] = useState(null);
+  const [allOrganizations, setAllOrganizations] = useState([]);
+  const [selectedOrganization, setSelectedOrganization] = useState(null);
   const [allSites, setAllSites] = useState([]);
   const [btnLoading, setBtnLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -86,6 +88,7 @@ const AddOfficer = () => {
     window.scrollTo(0, 0);
     getAllCountries();
     getSites();
+    getOrganizations();
   }, []);
   useEffect(() => {
     const handleResize = () => {
@@ -135,6 +138,15 @@ const AddOfficer = () => {
         console.error("Error fetching Sites:", error);
       });
   };
+  const getOrganizations = () => {
+    DataService.getOfficers({ role: "organization", isPermanent: true, isActive: true })
+      .then((data) => {
+        setAllOrganizations(data?.data?.data || []);
+      })
+      .catch((error) => {
+        console.error("Error fetching Organizations:", error);
+      });
+  };
   const handleCheckboxChange = (siteId) => {
     if (selectedSites?.includes(siteId)) {
       setSelectedSites(selectedSites?.filter((id) => id !== siteId));
@@ -145,16 +157,12 @@ const AddOfficer = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setBtnLoading(true);
-    // if (!firstName) {
-    //   toast.error("First Name is Required.");
-    //   setBtnLoading(false);
-    //   return;
-    // }
-    // if (!lastName) {
-    //   toast.error("Last Name is Required.");
-    //   setBtnLoading(false);
-    //   return;
-    // }
+
+    if (!selectedOrganization) {
+      toast.error("Please select an Organization.");
+      setBtnLoading(false);
+      return;
+    }
 
     if (!userName) {
       toast.error("User Name is Required.");
@@ -256,6 +264,7 @@ const AddOfficer = () => {
     formData.append("payRateOvertime2", overTimeTwoRate || "");
     formData.append("clientId", userID);
     formData.append("isPermanent", !isTemporary);
+    formData.append("organizationId", selectedOrganization?._id);
     // Site IDs - convert array to JSON string
     (selectedSites || []).forEach((siteId, index) => {
       formData.append(`assignSiteIds[${index}]`, siteId);
@@ -274,8 +283,7 @@ const AddOfficer = () => {
         ref.current.continuousStart();
         setTimeout(() => {
           navigate(
-            `/officers/manage-officers?temp=${
-              isTemporary ? "true" : "false"
+            `/officers/manage-officers?temp=${isTemporary ? "true" : "false"
             }&active=true`
           );
         }, 1000);
@@ -338,9 +346,8 @@ const AddOfficer = () => {
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -354,17 +361,15 @@ const AddOfficer = () => {
             <div className="tabOfficeSec">
               <ul>
                 <li
-                  className={`${
-                    selectedTab === "profile" ? "tabActivated" : ""
-                  }`}
+                  className={`${selectedTab === "profile" ? "tabActivated" : ""
+                    }`}
                   onClick={() => setSelectedTab("profile")}
                 >
                   Officer
                 </li>
                 <li
-                  className={`${
-                    selectedTab === "payroll" ? "tabActivated" : ""
-                  }`}
+                  className={`${selectedTab === "payroll" ? "tabActivated" : ""
+                    }`}
                   onClick={() => setSelectedTab("payroll")}
                 >
                   Payroll Settings
@@ -458,6 +463,27 @@ const AddOfficer = () => {
                       </div>
                       <div className="col-sm-4">
                         <div className="mb-4">
+                          <Autocomplete
+                            options={allOrganizations}
+                            getOptionLabel={(option) => option?.firstName || ""}
+                            value={selectedOrganization}
+                            size="small"
+                            sx={{ width: "100%", background: "#fff" }}
+                            onChange={(event, newValue) => {
+                              setSelectedOrganization(newValue);
+                            }}
+                            renderInput={(params) => (
+                              <TextField
+                                {...params}
+                                label="Organization*"
+                                variant="outlined"
+                              />
+                            )}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-sm-4">
+                        <div className="mb-4">
                           <LocalizationProvider dateAdapter={AdapterDayjs}>
                             <DatePicker
                               label="Hire Date"
@@ -512,28 +538,7 @@ const AddOfficer = () => {
                           />
                         </div>
                       </div>
-                      <div className="col-sm-4">
-                        <div className="mb-4">
-                          <Autocomplete
-                            options={[]}
-                            //   getOptionLabel={(option) => option?.name?.common}
-                            //   value={country}
-                            size="small"
-                            sx={{ width: "100%", background: "#fff" }}
-                            //   onChange={(event, newValue) => {
-                            //     setCountry(newValue);
-                            //     setCountryName(newValue?.name?.common);
-                            //   }}
-                            renderInput={(params) => (
-                              <TextField
-                                {...params}
-                                label="Branch"
-                                variant="outlined"
-                              />
-                            )}
-                          />
-                        </div>
-                      </div>
+
                     </di>
                   </div>
                 </div>
@@ -877,7 +882,7 @@ const AddOfficer = () => {
                                               }
                                             />
                                           }
-                                          // label="Is supervisor*"
+                                        // label="Is supervisor*"
                                         />
                                       </td>
                                       <td>

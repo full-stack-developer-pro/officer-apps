@@ -50,6 +50,10 @@ import CallOffDuties from "./pages/timeAndAttendance/CallOffDuties";
 import TimeSheetsPdf from "./pages/officers/TimeSheetsPdf";
 import OfficerTimeSheetFiles from "./pages/officers/OfficerTimeSheetFiles";
 import NotificationDetails from "./pages/NotificationDetails";
+import AdminChat from "./pages/chat/AdminChat";
+import ManageOrganizations from "./pages/organizations/ManageOrganizations";
+import AddOrganization from "./pages/organizations/AddOrganization";
+import EditOrganization from "./pages/organizations/EditOrganization";
 
 const App = () => {
   return (
@@ -64,6 +68,21 @@ const App = () => {
             element={<CompanyInfo />}
           />
           <Route exact path="/clients-site" element={<ClientSite />} />
+          <Route
+            exact
+            path="/organizations/manage-organizations"
+            element={<ManageOrganizations />}
+          />
+          <Route
+            exact
+            path="/organizations/add-organization"
+            element={<AddOrganization />}
+          />
+          <Route
+            exact
+            path="/organizations/edit-organization/:id"
+            element={<EditOrganization />}
+          />
           <Route
             exact
             path="/officers/manage-officers"
@@ -205,6 +224,7 @@ const App = () => {
             path="/notification-details/:officerId/:siteId"
             element={<NotificationDetails />}
           />
+          <Route exact path="/chat" element={<AdminChat />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -119,6 +119,7 @@ const ManageOfficers = () => {
         Name: `${item?.firstName || ""} ${item?.lastName || ""}`.trim() || "-",
         Email: item?.emailAddress || "-",
         Phone: item?.phoneNumber || "-",
+        Organization: item?.organizationId?.firstName || "-",
         "Is Supervisor": item?.isSupervisor ? "Y" : "N",
       }));
 
@@ -474,9 +475,8 @@ const ManageOfficers = () => {
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -536,6 +536,7 @@ const ManageOfficers = () => {
                       <th scope="col">Name</th>
                       <th scope="col">Email</th>
                       <th scope="col">Phone</th>
+                      <th scope="col">Organization</th>
                       <th scope="col">Notes</th>
                       <th scope="col">Is Supervisor</th>
                       {role === "superadmin" && (
@@ -615,9 +616,9 @@ const ManageOfficers = () => {
                                     color: "#2e7d32",
                                   },
                                   "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                                    {
-                                      backgroundColor: "#2e7d32",
-                                    },
+                                  {
+                                    backgroundColor: "#2e7d32",
+                                  },
                                   "& .MuiSwitch-track": {
                                     backgroundColor: "#d32f2f",
                                   },
@@ -648,6 +649,9 @@ const ManageOfficers = () => {
                             <p className="tData">{item?.phoneNumber}</p>
                           </td>
                           <td>
+                            <p className="tData">{item?.organizationId?.firstName || "-"}</p>
+                          </td>
+                          <td>
                             {item?.notes ? (
                               <div className="notesData">
                                 <div className="notesScroller">
@@ -658,6 +662,7 @@ const ManageOfficers = () => {
                               <p className="tData">-</p>
                             )}
                           </td>
+
                           <td>
                             <p className="tData">
                               {item?.isSupervisor ? "Y" : "N"}
@@ -699,9 +704,8 @@ const ManageOfficers = () => {
                                   return (
                                     <i
                                       key={doc.key}
-                                      className={`fas ${doc.icon} offDocIco ${
-                                        isAvailable ? "" : "disabled"
-                                      }`}
+                                      className={`fas ${doc.icon} offDocIco ${isAvailable ? "" : "disabled"
+                                        }`}
                                       title={
                                         isAvailable
                                           ? `View ${doc.label}`
@@ -970,9 +974,8 @@ const ManageOfficers = () => {
               InputProps={{
                 endAdornment: (
                   <i
-                    className={`fas ${
-                      showNewForgot ? "fa-eye-slash" : "fa-eye"
-                    }`}
+                    className={`fas ${showNewForgot ? "fa-eye-slash" : "fa-eye"
+                      }`}
                     style={{ cursor: "pointer", fontSize: "16px" }}
                     onClick={() => setShowNewForgot(!showNewForgot)}
                   ></i>
@@ -992,9 +995,8 @@ const ManageOfficers = () => {
               InputProps={{
                 endAdornment: (
                   <i
-                    className={`fas ${
-                      showConfForgot ? "fa-eye-slash" : "fa-eye"
-                    }`}
+                    className={`fas ${showConfForgot ? "fa-eye-slash" : "fa-eye"
+                      }`}
                     style={{ cursor: "pointer", fontSize: "16px" }}
                     onClick={() => setShowConfForgot(!showConfForgot)}
                   ></i>
@@ -1047,9 +1049,8 @@ const ManageOfficers = () => {
                 variant="outlined"
                 fullWidth
                 size="small"
-                value={`${selectedOfficer?.firstName || ""} ${
-                  selectedOfficer?.lastName || ""
-                }`}
+                value={`${selectedOfficer?.firstName || ""} ${selectedOfficer?.lastName || ""
+                  }`}
                 InputProps={{ readOnly: true }}
               />
             </div>

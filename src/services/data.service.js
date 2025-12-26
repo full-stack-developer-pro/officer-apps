@@ -193,7 +193,14 @@ const getOfficers = (filters = {}) => {
   let url = `${API_URL}api/officer/getAll`;
 
   const params = [];
-  params.push(`role=officer`);
+
+  // Add role parameter if provided, otherwise default to 'officer'
+  if (filters.role) {
+    params.push(`role=${filters.role}`);
+  } else {
+    params.push(`role=officer`);
+  }
+
   if (typeof filters.isTemp === "boolean") {
     params.push(`isPermanent=${!filters.isTemp}`);
   }
@@ -718,7 +725,7 @@ const updateSheetById = (id, data) => {
 const getScheduleByUserId = (officerId, siteId) => {
   return axios.get(
     API_URL +
-      `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`
+    `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`
   );
 };
 const getChekoutAlerts = () => {
@@ -772,7 +779,12 @@ const getCallOffSchedules = () => {
   return axios.get(API_URL + "api/schedule/call-off");
 };
 
+const getChatHistory = (from, to) => {
+  return axios.get(`${API_URL}api/chat/get?from=${from}&to=${to}`);
+};
+
 const DataService = {
+  getChatHistory,
   Getfilterschedule,
   getAllTimeSheets,
   deletSheetById,
