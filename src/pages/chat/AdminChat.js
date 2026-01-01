@@ -6,11 +6,19 @@ import {
     Badge,
     InputAdornment,
     CircularProgress,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
+    Button
 } from "@mui/material";
 import SendIcon from "@mui/icons-material/Send";
 import SearchIcon from "@mui/icons-material/Search";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import InsertEmoticonIcon from "@mui/icons-material/InsertEmoticon";
+import AttachFileIcon from "@mui/icons-material/AttachFile";
+import CloseIcon from "@mui/icons-material/Close";
+import DescriptionIcon from "@mui/icons-material/Description";
 import EmojiPicker from "emoji-picker-react";
 import io from "socket.io-client";
 import moment from "moment";
@@ -31,6 +39,9 @@ const AdminChat = () => {
     const [newMessage, setNewMessage] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
     const [showPicker, setShowPicker] = useState(false);
+    const [selectedFile, setSelectedFile] = useState(null);
+    const [previewUrl, setPreviewUrl] = useState(null);
+    const [isUploading, setIsUploading] = useState(false);
 
     const onEmojiClick = (emojiObject) => {
         setNewMessage((prev) => prev + emojiObject.emoji);
@@ -42,6 +53,8 @@ const AdminChat = () => {
 
     const socketRef = useRef();
     const messagesEndRef = useRef(null);
+    const fileInputRef = useRef(null);
+
     useEffect(() => {
         const user = AuthService.getCurrentUser();
         if (user) {
@@ -84,6 +97,19 @@ const AdminChat = () => {
 
         socketRef.current.on("admin-message-sent", (payload) => {
             console.log("✅ Admin message send confirmed by server:", payload);
+        });
+
+        // Listen for incoming files
+        socketRef.current.on("receive-officer-file", (payload) => {
+            console.log("📩 Admin received officer FILE:", payload);
+            setMessages((prev) => [
+                ...prev,
+                { ...payload, createdAt: payload.createdAt || new Date().toISOString() }
+            ]);
+        });
+
+        socketRef.current.on("admin-file-sent", (payload) => {
+            console.log("✅ Admin FILE send confirmed:", payload);
         });
 
         handleResize();
@@ -171,10 +197,163 @@ const AdminChat = () => {
         }
     };
 
+    const handleFileSelect = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setSelectedFile(file);
+            setPreviewUrl(URL.createObjectURL(file));
+        }
+    };
+
+    const handleSendFile = async () => {
+        if (!selectedFile || !selectedOfficer || !currentUser) return;
+
+        setIsUploading(true);
+        const officerId = selectedOfficer._id || selectedOfficer.id;
+        const adminId = currentUser._id || currentUser.id;
+
+        try {
+            const formData = new FormData();
+            formData.append("file", selectedFile);
+
+            // 1. Upload API
+            const res = await DataService.uploadChatFile(formData);
+            const fileUrl = res.data?.url || res.data?.fileUrl; // Adjust based on actual API response
+
+            if (fileUrl) {
+                const payload = {
+                    file: fileUrl,  // This matches backend requirement
+                    from: { _id: adminId },
+                    to: { _id: officerId },
+                    createdAt: new Date().toISOString()
+                };
+
+                // 2. Socket Emit
+                socketRef.current.emit("admin-send-file", {
+                    officerId,
+                    adminId,
+                    file: fileUrl
+                });
+
+                // Optimistic UI
+                setMessages((prev) => [...prev, payload]);
+                handleClosePreview();
+            }
+        } catch (err) {
+            console.error("File upload failed:", err);
+            alert("Failed to send file.");
+        } finally {
+            setIsUploading(false);
+        }
+    };
+
+    const handleClosePreview = () => {
+        setSelectedFile(null);
+        setPreviewUrl(null);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+    };
+
+    // Helper to determine file type
     const filteredOfficers = officers.filter((officer) => {
         const name = `${officer.firstName} ${officer.lastName}`.toLowerCase();
         return name.includes(searchTerm.toLowerCase());
     });
+
+    const getFileType = (fileUrlOrName) => {
+        if (!fileUrlOrName) return 'unknown';
+        const lower = fileUrlOrName.toLowerCase();
+        if (lower.match(/\.(jpeg|jpg|gif|png|webp)$/)) return 'image';
+        if (lower.match(/\.(mp4|webm|ogg|mov)$/)) return 'video';
+        if (lower.match(/\.(pdf)$/)) return 'pdf';
+        return 'file';
+    };
+
+    const renderMessageContent = (msg) => {
+        if (msg.file) {
+            const type = getFileType(msg.file);
+
+            if (type === 'image') {
+                return (
+                    <div style={{ maxWidth: '250px' }}>
+                        <img
+                            src={msg.file}
+                            alt="attachment"
+                            style={{ width: '100%', borderRadius: '8px', cursor: 'pointer' }}
+                            onClick={() => window.open(msg.file, '_blank')}
+                        />
+                    </div>
+                );
+            }
+
+            if (type === 'video') {
+                return (
+                    <div style={{ maxWidth: '300px' }}>
+                        <video controls style={{ width: '100%', borderRadius: '8px' }}>
+                            <source src={msg.file} />
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                );
+            }
+
+            if (type === 'pdf') {
+                return (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '5px', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '4px' }}>
+                        <DescriptionIcon sx={{ color: '#E15759', fontSize: 40 }} />
+                        <div>
+                            <div style={{ fontWeight: 500, fontSize: '13px' }}>Document.pdf</div>
+                            <a href={msg.file} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline', fontSize: '12px' }}>
+                                View PDF
+                            </a>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                    <DescriptionIcon />
+                    <a href={msg.file} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>
+                        Download File
+                    </a>
+                </div>
+            );
+        }
+        return msg.message;
+    };
+
+    const renderPreview = () => {
+        if (!selectedFile) return null;
+
+        if (selectedFile.type.startsWith('image/')) {
+            return <img src={previewUrl} alt="Preview" style={{ width: '100%', borderRadius: '8px', objectFit: 'contain', maxHeight: '300px' }} />;
+        }
+
+        if (selectedFile.type.startsWith('video/')) {
+            return (
+                <video controls style={{ width: '100%', borderRadius: '8px', maxHeight: '300px' }}>
+                    <source src={previewUrl} />
+                </video>
+            );
+        }
+
+        if (selectedFile.type === 'application/pdf') {
+            return (
+                <div className="text-center p-4" style={{ backgroundColor: '#f8f9fa', borderRadius: '8px', border: '1px dashed #ccc' }}>
+                    <DescriptionIcon sx={{ fontSize: 60, color: '#E15759', mb: 1 }} />
+                    <p className="mb-0 font-weight-bold">{selectedFile.name}</p>
+                    <small className="text-muted">PDF Document</small>
+                </div>
+            );
+        }
+
+        return (
+            <div className="text-center p-4" style={{ backgroundColor: '#f8f9fa', borderRadius: '8px', border: '1px dashed #ccc' }}>
+                <DescriptionIcon sx={{ fontSize: 60, color: '#6c757d', mb: 1 }} />
+                <p className="mb-0">{selectedFile.name}</p>
+            </div>
+        );
+    };
 
     return (
         <div className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"}`}>
@@ -304,7 +483,7 @@ const AdminChat = () => {
                                                 key={index}
                                                 className={`message-bubble ${isAdmin ? 'outgoing' : 'incoming'}`}
                                             >
-                                                {msg?.message}
+                                                {renderMessageContent(msg)}
                                                 <span className="message-time">
                                                     {moment(msg?.createdAt).fromNow()}
                                                 </span>
@@ -321,6 +500,15 @@ const AdminChat = () => {
                                             <EmojiPicker onEmojiClick={onEmojiClick} />
                                         </div>
                                     )}
+                                    <input
+                                        type="file"
+                                        hidden
+                                        ref={fileInputRef}
+                                        onChange={handleFileSelect}
+                                    />
+                                    <IconButton onClick={() => fileInputRef.current?.click()}>
+                                        <AttachFileIcon />
+                                    </IconButton>
                                     <IconButton onClick={() => setShowPicker(val => !val)}>
                                         <InsertEmoticonIcon />
                                     </IconButton>
@@ -360,6 +548,28 @@ const AdminChat = () => {
                     </div>
                 </div>
             </div>
+
+            {/* File Preview Modal with Fixed Width */}
+            <Dialog
+                open={!!selectedFile}
+                onClose={handleClosePreview}
+                maxWidth="sm"
+                fullWidth
+                PaperProps={{
+                    style: { width: '500px', maxWidth: '95%' }
+                }}
+            >
+                <DialogTitle>Send File</DialogTitle>
+                <DialogContent dividers>
+                    {renderPreview()}
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleClosePreview}>Cancel</Button>
+                    <Button onClick={handleSendFile} disabled={isUploading} variant="contained">
+                        {isUploading ? <CircularProgress size={24} /> : "Send"}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </div>
     );
 };

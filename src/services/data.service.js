@@ -798,6 +798,9 @@ const DataService = {
   siteActivityFilter,
   singlePayroll,
   payrollFilter,
+  uploadChatFile: (data) => {
+    return axios.post(API_URL + "api/chat/file-send", data);
+  },
   updateClockSummary,
   addClockSummary,
   deleteClockSummary,
