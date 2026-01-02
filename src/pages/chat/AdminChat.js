@@ -63,12 +63,9 @@ const AdminChat = () => {
 
         fetchOfficers();
 
-        // Socket Connection
-        const token = AuthService.getCurrentUserTokken();
         socketRef.current = io(SOCKET_SERVER_URL, {
             transports: ["websocket", "polling"],
             reconnection: true,
-            query: { token }
         });
 
         socketRef.current.on("connect", () => {
