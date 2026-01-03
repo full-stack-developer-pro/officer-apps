@@ -15,6 +15,8 @@ import {
 import SendIcon from "@mui/icons-material/Send";
 import SearchIcon from "@mui/icons-material/Search";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
+import DoneAllIcon from "@mui/icons-material/DoneAll";
+import DoneIcon from "@mui/icons-material/Done";
 import InsertEmoticonIcon from "@mui/icons-material/InsertEmoticon";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import CloseIcon from "@mui/icons-material/Close";
@@ -42,6 +44,7 @@ const AdminChat = () => {
     const [selectedFile, setSelectedFile] = useState(null);
     const [previewUrl, setPreviewUrl] = useState(null);
     const [isUploading, setIsUploading] = useState(false);
+    const [unreadCounts, setUnreadCounts] = useState({});
 
     const onEmojiClick = (emojiObject) => {
         setNewMessage((prev) => prev + emojiObject.emoji);
@@ -54,6 +57,38 @@ const AdminChat = () => {
     const socketRef = useRef();
     const messagesEndRef = useRef(null);
     const fileInputRef = useRef(null);
+    const selectedOfficerRef = useRef(null); // Track selected officer for socket
+    const officersRef = useRef([]);
+
+    useEffect(() => {
+        officersRef.current = officers;
+    }, [officers]);
+
+    useEffect(() => {
+        if ("Notification" in window) {
+            Notification.requestPermission();
+        }
+    }, []);
+
+    const showNotification = (title, body) => {
+        if ("Notification" in window && Notification.permission === "granted" && !document.hasFocus()) {
+            try {
+                const notification = new Notification(title, {
+                    body: body,
+                    icon: "/favicon.ico" // You can change this to a specific chat icon if available
+                });
+                notification.onclick = () => {
+                    window.focus();
+                };
+            } catch (err) {
+                console.error("Error showing notification:", err);
+            }
+        }
+    };
+
+    useEffect(() => {
+        selectedOfficerRef.current = selectedOfficer;
+    }, [selectedOfficer]);
 
     useEffect(() => {
         const user = AuthService.getCurrentUser();
@@ -69,46 +104,101 @@ const AdminChat = () => {
         });
 
         socketRef.current.on("connect", () => {
-            console.log("🔌 Admin Socket Connected:", socketRef.current.id);
-            setSocketConnected(true);
             const rawUserId = user?.id || user?._id || Date.now();
-            console.log("📤 Admin joining with ID:", rawUserId);
             socketRef.current.emit("admin-chat-join", rawUserId);
+
+            setTimeout(() => {
+                socketRef.current.emit("officer-chat-join", rawUserId);
+            }, 1000);
         });
 
         socketRef.current.on("disconnect", () => setSocketConnected(false));
 
-        // Listen for active officers list
         socketRef.current.on("active-officers-list", (data) => {
-            console.log("🌐 Active Officers List received (full data):", JSON.stringify(data));
             const activeIds = data.map(o => o.officerId || o._id);
-            console.log("📍 Active Officer IDs extracted:", activeIds);
             setActiveOfficers(activeIds);
         });
 
-        // Listen for incoming messages
         socketRef.current.on("receive-officer-message", (payload) => {
-            console.log("📩 Admin received officer message:", payload);
             setMessages((prev) => {
                 return [...prev, { ...payload, createdAt: payload.createdAt || new Date().toISOString() }];
             });
+
+            // Trigger notification
+            const senderId = payload.from?._id || payload.from;
+            const officer = officersRef.current.find(o => (o._id === senderId || o.id === senderId));
+            const senderName = officer ? `${officer.firstName} ${officer.lastName}` : "New Message";
+            showNotification(senderName, payload.message || "Sent a message");
+
+            // Update Unread Counts if not active chat
+            const currentOfficer = selectedOfficerRef.current;
+            const isCurrentlySelected = currentOfficer && (currentOfficer._id === senderId || currentOfficer.id === senderId);
+
+            if (!isCurrentlySelected) {
+                setUnreadCounts((prev) => ({
+                    ...prev,
+                    [senderId]: (prev[senderId] || 0) + 1
+                }));
+            }
+
+            if (isCurrentlySelected) {
+                const adminId = user?.id || user?._id;
+                socketRef.current.emit("mark-messages-read", {
+                    fromUserId: senderId,
+                    toUserId: adminId
+                });
+            }
         });
 
         socketRef.current.on("admin-message-sent", (payload) => {
-            console.log("✅ Admin message send confirmed by server:", payload);
         });
 
-        // Listen for incoming files
         socketRef.current.on("receive-officer-file", (payload) => {
-            console.log("📩 Admin received officer FILE:", payload);
             setMessages((prev) => [
                 ...prev,
                 { ...payload, createdAt: payload.createdAt || new Date().toISOString() }
             ]);
+
+            // Trigger notification
+            const senderId = payload.from?._id || payload.from;
+            const officer = officersRef.current.find(o => (o._id === senderId || o.id === senderId));
+            const senderName = officer ? `${officer.firstName} ${officer.lastName}` : "New Message";
+            showNotification(senderName, "Sent a file");
+
+            // Update Unread Counts if not active chat
+            const currentOfficer = selectedOfficerRef.current;
+            const isCurrentlySelected = currentOfficer && (currentOfficer._id === senderId || currentOfficer.id === senderId);
+
+            if (!isCurrentlySelected) {
+                setUnreadCounts((prev) => ({
+                    ...prev,
+                    [senderId]: (prev[senderId] || 0) + 1
+                }));
+            }
+
+            if (isCurrentlySelected) {
+                const adminId = user?.id || user?._id;
+                socketRef.current.emit("mark-messages-read", {
+                    fromUserId: senderId,
+                    toUserId: adminId
+                });
+            }
         });
 
         socketRef.current.on("admin-file-sent", (payload) => {
-            console.log("✅ Admin FILE send confirmed:", payload);
+        });
+
+        // Listen for message read status
+        socketRef.current.on("messages-read", ({ from, to }) => {
+            setMessages((prev) =>
+                prev.map((msg) => {
+                    const msgToId = msg.to?._id || msg.to;
+                    if (msgToId === to) {
+                        return { ...msg, isRead: true };
+                    }
+                    return msg;
+                })
+            );
         });
 
         handleResize();
@@ -142,7 +232,28 @@ const AdminChat = () => {
     const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
     const handleOfficerClick = async (officer) => {
+        const officerId = officer._id || officer.id;
         setSelectedOfficer(officer);
+
+        // Reset unread count for this officer
+        setUnreadCounts((prev) => ({
+            ...prev,
+            [officerId]: 0
+        }));
+
+        // Mark messages as read immediately
+        if (currentUser && officer) {
+            const adminId = currentUser._id || currentUser.id;
+
+            // Emit mark-messages-read
+            // I am reading messages FROM Officer.
+            // Payload expects { fromUserId: SENDER, toUserId: RECEIVER (Me) }
+            socketRef.current.emit("mark-messages-read", {
+                fromUserId: officerId,
+                toUserId: adminId
+            });
+        }
+
         // Fetch History
         if (currentUser) {
             setLoadingHistory(true);
@@ -176,7 +287,6 @@ const AdminChat = () => {
             createdAt: new Date().toISOString()
         };
 
-        console.log("📤 Admin sending message to:", officerId, "payload:", { officerId, adminId, message: newMessage });
         // Emit socket event
         socketRef.current.emit("admin-send-message", {
             officerId,
@@ -253,10 +363,28 @@ const AdminChat = () => {
     };
 
     // Helper to determine file type
-    const filteredOfficers = officers.filter((officer) => {
-        const name = `${officer.firstName} ${officer.lastName}`.toLowerCase();
-        return name.includes(searchTerm.toLowerCase());
-    });
+    // Sorting is now dynamic based on unread counts and online status
+    const filteredOfficers = officers
+        .filter((officer) => {
+            const name = `${officer.firstName} ${officer.lastName}`.toLowerCase();
+            return name.includes(searchTerm.toLowerCase());
+        })
+        .sort((a, b) => {
+            const idA = a._id || a.id;
+            const idB = b._id || b.id;
+            const countA = unreadCounts[idA] || 0;
+            const countB = unreadCounts[idB] || 0;
+
+            // 1. Sort by Unread Count (descending)
+            if (countB !== countA) return countB - countA;
+
+            // 2. Sort by Online Status
+            const onlineA = activeOfficers.includes(idA);
+            const onlineB = activeOfficers.includes(idB);
+            if (onlineA !== onlineB) return onlineB ? 1 : -1;
+
+            return 0;
+        });
 
     const getFileType = (fileUrlOrName) => {
         if (!fileUrlOrName) return 'unknown';
@@ -412,11 +540,17 @@ const AdminChat = () => {
                                             )}
                                         </div>
                                         <div style={{ flex: 1 }}>
-                                            <div className="d-flex justify-content-between">
+                                            <div className="d-flex justify-content-between align-items-center">
                                                 <h6 className="mb-0" style={{ fontSize: 15 }}>
                                                     {officer.firstName} {officer.lastName}
                                                 </h6>
-                                                {/* Optional: Last message time */}
+                                                {unreadCounts[officerId] > 0 && (
+                                                    <Badge
+                                                        badgeContent={unreadCounts[officerId]}
+                                                        color="error"
+                                                        sx={{ ml: 1 }}
+                                                    />
+                                                )}
                                             </div>
                                             <p className="mb-0 text-muted small text-truncate">
                                                 {officer.role || 'Officer'}
@@ -483,9 +617,16 @@ const AdminChat = () => {
                                                 className={`message-bubble ${isAdmin ? 'outgoing' : 'incoming'}`}
                                             >
                                                 {renderMessageContent(msg)}
-                                                <span className="message-time">
-                                                    {moment(msg?.createdAt).fromNow()}
-                                                </span>
+                                                <div className="message-meta d-flex justify-content-end align-items-center gap-1" style={{ marginTop: '4px' }}>
+                                                    <span className="message-time" style={{ fontSize: '10px', color: '#999' }}>
+                                                        {moment(msg?.createdAt).fromNow()}
+                                                    </span>
+                                                    {isAdmin && (
+                                                        msg.isRead ?
+                                                            <DoneAllIcon sx={{ fontSize: 16, color: '#34b7f1' }} /> :
+                                                            <DoneAllIcon sx={{ fontSize: 16, color: 'grey' }} />
+                                                    )}
+                                                </div>
                                             </div>
                                         );
                                     })}
