@@ -222,14 +222,15 @@ const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
           <a href="mailto: Teamsupport@securitybasegroup.com">
             Teamsupport@securitybasegroup.com
           </a>
-          , or hand it to your supervisor. Pay periods are always from 11th to
-          15th Due on the 22th of the month and second pay period starts from
-          16th to end of the month and due on the 7<sup>th</sup> of the month.
-          The payroll checks are mailed on the 7<sup>th</sup> and the 22
-          <sup>nd</sup>
-          of every month. If payday falls on a Saturday then the check will be
-          mailed on Friday. If it falls on Sunday the check will be mailed on
-          Monday. Please allow three business days for delivery by U.S. Mail.
+          , or hand it to your supervisor. Pay periods are always from the 1
+          <sup>st</sup> to the 15<sup>th</sup>, due on the 20<sup>th</sup> of
+          the month, and the second pay period starts from the 16<sup>th</sup>{" "}
+          to the end of the month and is due on the 5<sup>th</sup> of the month.
+          The payroll checks are mailed on the 5<sup>th</sup> and the 20
+          <sup>th</sup> of every month. If payday falls on a Saturday then the
+          check will be mailed on Friday. If it falls on Sunday the check will
+          be mailed on Monday. Please allow three business days for delivery by
+          U.S. Mail.
           <br />
           <span class="spacer"></span>I hereby certify that the time and hours
           recorded on this time record accurately and fully identify all the

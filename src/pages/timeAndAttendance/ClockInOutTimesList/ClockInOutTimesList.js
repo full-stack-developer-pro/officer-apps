@@ -413,11 +413,13 @@ const ClockInOutTimesList = () => {
         Site:
           item?.siteDetails?.siteName || item?.clientSiteId?.siteName || "-",
         "Time In": item?.inDateLocal
-          ? moment(item.inDateLocal).format("MMM D, YYYY, h:mm:ss A")
+          ? moment.parseZone(item.inDateLocal).format("MMM D, YYYY, h:mm:ss A")
           : "-",
+
         "Time Out": item?.outDateLocal
-          ? moment(item.outDateLocal).format("MMM D, YYYY, h:mm:ss A")
+          ? moment.parseZone(item.outDateLocal).format("MMM D, YYYY, h:mm:ss A")
           : "-",
+
         "Location Rating In": item?.locationRatingIn || "-",
         "Location Rating Out": item?.locationRatingOut || "-",
         Minutes: item?.minutesBetween || "0",
@@ -797,9 +799,9 @@ const ClockInOutTimesList = () => {
                           </div>
                           <div className="inOutR">
                             {item?.inDateLocal &&
-                              moment(item?.inDateLocal).format(
-                                "MMM D, YYYY, h:mm:ss A"
-                              )}
+                              moment
+                                .parseZone(item.inDateLocal)
+                                .format("MMM D, YYYY, h:mm:ss A")}
                           </div>
                         </div>
                       </td>
@@ -823,9 +825,9 @@ const ClockInOutTimesList = () => {
                           </div>
                           <div className="inOutR">
                             {item?.outDateLocal &&
-                              moment(item?.outDateLocal).format(
-                                "MMM D, YYYY, h:mm:ss A"
-                              )}
+                              moment
+                                .parseZone(item.outDateLocal)
+                                .format("MMM D, YYYY, h:mm:ss A")}
                           </div>
                         </div>
                       </td>

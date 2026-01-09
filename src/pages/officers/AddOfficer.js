@@ -158,11 +158,11 @@ const AddOfficer = () => {
     e.preventDefault();
     setBtnLoading(true);
 
-    if (!selectedOrganization) {
-      toast.error("Please select an Organization.");
-      setBtnLoading(false);
-      return;
-    }
+    // if (!selectedOrganization) {
+    //   toast.error("Please select an Organization.");
+    //   setBtnLoading(false);
+    //   return;
+    // }
 
     if (!userName) {
       toast.error("User Name is Required.");
@@ -264,7 +264,9 @@ const AddOfficer = () => {
     formData.append("payRateOvertime2", overTimeTwoRate || "");
     formData.append("clientId", userID);
     formData.append("isPermanent", !isTemporary);
+    if(selectedOrganization){
     formData.append("organizationId", selectedOrganization?._id);
+    }
     // Site IDs - convert array to JSON string
     (selectedSites || []).forEach((siteId, index) => {
       formData.append(`assignSiteIds[${index}]`, siteId);
@@ -475,7 +477,7 @@ const AddOfficer = () => {
                             renderInput={(params) => (
                               <TextField
                                 {...params}
-                                label="Organization*"
+                                label="Organization"
                                 variant="outlined"
                               />
                             )}
