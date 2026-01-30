@@ -1,0 +1,145 @@
+.work-order-container {
+  background-color: #f0f2f5;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  gap: 30px;
+}
+
+.work-order-paper {
+  background-color: white;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 20mm;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  box-sizing: border-box;
+  font-family: "Times New Roman", Times, serif;
+  color: #000;
+  display: flex;
+  flex-direction: column;
+}
+
+.work-order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.logo-section img {
+  max-width: 150px;
+  height: auto;
+}
+
+.title-section h1 {
+  font-size: 24px;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin: 0;
+  text-align: center;
+  flex-grow: 1;
+}
+
+.job-number-section {
+  margin-bottom: 30px;
+  font-weight: bold;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+}
+
+.form-input-line {
+  border: none;
+  border-bottom: 1px solid #000;
+  outline: none;
+  margin-left: 10px;
+  width: 200px;
+  font-family: inherit;
+  font-size: inherit;
+  background: transparent;
+}
+
+.section-header {
+  font-weight: bold;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  font-size: 14px;
+  margin-top: 30px;
+}
+
+.work-order-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+}
+
+.work-order-table td {
+  border: 2px solid #000;
+  padding: 5px 10px;
+  vertical-align: middle;
+}
+
+.label-cell {
+  width: 30%;
+  font-weight: bold;
+  background-color: #fff;
+  font-size: 14px;
+}
+
+.input-cell {
+  width: 70%;
+  position: relative;
+  padding: 0 !important;
+}
+
+.table-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  padding: 5px 10px;
+  font-family: inherit;
+  font-size: 14px;
+  background: transparent;
+  box-sizing: border-box;
+  resize: none;
+}
+
+.currency-symbol {
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-weight: bold;
+}
+
+.currency-input {
+  padding-left: 20px !important;
+}
+
+@media print {
+  .work-order-container {
+    padding: 0;
+    background-color: white;
+  }
+
+  .work-order-paper {
+    width: 100%;
+    box-shadow: none;
+    padding: 0mm;
+  }
+
+  .main_layout,
+  .sidebar,
+  .topbar {
+    display: none !important;
+  }
+
+  .innerRight {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+  }
+}

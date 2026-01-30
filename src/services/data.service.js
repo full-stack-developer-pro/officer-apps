@@ -1,10 +1,10 @@
 import axios from "axios";
 import AuthService from "../services/auth.service";
 
-const API_URL =
-  process.env.NODE_ENV != "production"
-    ? "https://sbgbackend.ingenioushitech.site/"
-    : "https://sbgbackend.ingenioushitech.site/";
+const API_URL = "http://localhost:8000/";
+// process.env.NODE_ENV != "production"
+//   ? "https://sbgbackend.ingenioushitech.site/"
+//   : "https://sbgbackend.ingenioushitech.site/";
 
 axios.interceptors.request.use(function (config) {
   const token = AuthService.getCurrentUserTokken();
@@ -24,7 +24,7 @@ axios.interceptors.response.use(
       window.location.replace("/");
     }
     return Promise.reject(error);
-  }
+  },
 );
 const forgetUserName = (data) => {
   return axios.post(API_URL + "api/admin/forgot-username", data);
@@ -76,7 +76,7 @@ const addClientUser = (data) => {
 // };
 const getClientsUsersById = (id) => {
   return axios.get(
-    `${API_URL}api/client-user/getByClientId/${id}?role=clientUser`
+    `${API_URL}api/client-user/getByClientId/${id}?role=clientUser`,
   );
 };
 
@@ -369,13 +369,13 @@ const deleteDailyActivity = (id) => {
 };
 const deletedailyActivityImage = (id, imageId) => {
   return axios.delete(
-    API_URL + `api/daily-activity-report/remove/${id}/${imageId}`
+    API_URL + `api/daily-activity-report/remove/${id}/${imageId}`,
   );
 };
 
 const getSupervisorOfficer = () => {
   return axios.get(
-    `${API_URL}api/officer/getSupervisor?role=officer&isSupervisor=true`
+    `${API_URL}api/officer/getSupervisor?role=officer&isSupervisor=true`,
   );
 };
 const addTourStops = (data) => {
@@ -452,7 +452,7 @@ const getFieldInspection = () => {
 };
 const getFieldInspectionById = (id, lat, long) => {
   return axios.get(
-    `${API_URL}api/field-inspection/get/${id}?openedLatitude=${lat}&openedLongitude=${long}`
+    `${API_URL}api/field-inspection/get/${id}?openedLatitude=${lat}&openedLongitude=${long}`,
   );
 };
 const updateFieldInspection = (id, data) => {
@@ -484,7 +484,7 @@ const deleteIncedentReport = (id) => {
 
 const deleteIncedentReportImage = (id, imageId) => {
   return axios.delete(
-    API_URL + `api/incedent-report/file/remove/${id}/${imageId}`
+    API_URL + `api/incedent-report/file/remove/${id}/${imageId}`,
   );
 };
 
@@ -504,7 +504,7 @@ const updateMaintenanceReport = (id, data) => {
 
 const deleteMaintenanceReportImage = (id, imageId) => {
   return axios.delete(
-    API_URL + `api/maintenance-report/file/remove/${id}/${imageId}`
+    API_URL + `api/maintenance-report/file/remove/${id}/${imageId}`,
   );
 };
 
@@ -528,7 +528,7 @@ const updatParkingViolation = (id, data) => {
 
 const deletParkingReportImage = (id, imageId) => {
   return axios.delete(
-    API_URL + `api/parking-violation/file/remove/${id}/${imageId}`
+    API_URL + `api/parking-violation/file/remove/${id}/${imageId}`,
   );
 };
 
@@ -547,7 +547,7 @@ const updatPassOnLog = (id, data) => {
 };
 const deletPassOnLogImage = (id, imageId) => {
   return axios.delete(
-    API_URL + `api/passOnLogWrite/remove-file/${id}/${imageId}`
+    API_URL + `api/passOnLogWrite/remove-file/${id}/${imageId}`,
   );
 };
 const deletPassOnLog = (id) => {
@@ -572,7 +572,7 @@ const updateTruckCheckIn = (id, data) => {
 };
 const deleteTruckCheckInImage = (id, imageId) => {
   return axios.delete(
-    API_URL + `api/truckCheckIn/remove-file/${id}/${imageId}`
+    API_URL + `api/truckCheckIn/remove-file/${id}/${imageId}`,
   );
 };
 const getVisitorLog = () => {
@@ -612,7 +612,7 @@ const updateTemperatureLog = (id, data) => {
 
 const deleteTemperatureLogImage = (id, imageId) => {
   return axios.delete(
-    API_URL + `api/temperatureLog/remove-file/${id}/${imageId}`
+    API_URL + `api/temperatureLog/remove-file/${id}/${imageId}`,
   );
 };
 const getAllCommentTemperatureLog = () => {
@@ -710,7 +710,7 @@ const updateTool = (id, data) => {
 };
 const Getfilterschedule = (sId, oId) => {
   return axios.get(
-    API_URL + "api/schedule/filter?siteId=" + sId + "&officerId=" + oId
+    API_URL + "api/schedule/filter?siteId=" + sId + "&officerId=" + oId,
   );
 };
 const getAllTimeSheets = () => {
@@ -725,7 +725,7 @@ const updateSheetById = (id, data) => {
 const getScheduleByUserId = (officerId, siteId) => {
   return axios.get(
     API_URL +
-    `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`
+      `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`,
   );
 };
 const getChekoutAlerts = () => {
@@ -739,7 +739,7 @@ const createSiteVisitFeedback = (data) => {
 };
 const getTimeSheet = (startDate, endDate, userId) => {
   return axios.get(
-    `${API_URL}api/time-sheet/getAll?startDate=${startDate}&endDate=${endDate}&userId=${userId}`
+    `${API_URL}api/time-sheet/getAll?startDate=${startDate}&endDate=${endDate}&userId=${userId}`,
   );
 };
 const updateSchedule = (id, payload) => {
@@ -783,72 +783,43 @@ const getChatHistory = (from, to) => {
   return axios.get(`${API_URL}api/chat/get?from=${from}&to=${to}`);
 };
 
+const createWorkOrder = (data) => {
+  return axios.post(API_URL + "api/workorder", data);
+};
+const getAllWorkOrders = () => {
+  return axios.get(API_URL + "api/workorder");
+};
+const getWorkOrderBySerial = (serialNumber) => {
+  return axios.get(API_URL + "api/workorder/serial/" + serialNumber);
+};
+const getWorkOrderById = (id) => {
+  return axios.get(API_URL + "api/workorder/" + id);
+};
+const updateWorkOrder = (id, data) => {
+  return axios.put(API_URL + "api/workorder/" + id, data);
+};
+const deleteWorkOrder = (id) => {
+  return axios.delete(API_URL + "api/workorder/" + id);
+};
+const getWorkOrderByOrganizationId = (organizationId) => {
+  return axios.get(API_URL + "api/workorder/organization/" + organizationId);
+};
+const getAllWorkOrderStatuses = () => {
+  return axios.get(API_URL + "api/workorder/all/status");
+};
+
 const DataService = {
-  getChatHistory,
-  Getfilterschedule,
-  getAllTimeSheets,
-  deletSheetById,
-  updateSheetById,
-  addNewTool,
-  deleteTool,
-  updateTool,
-  getToolDetails,
-  getTourStopScans,
-  getCountries,
-  siteActivityFilter,
-  singlePayroll,
-  payrollFilter,
-  uploadChatFile: (data) => {
-    return axios.post(API_URL + "api/chat/file-send", data);
-  },
-  updateClockSummary,
-  addClockSummary,
-  deleteClockSummary,
-  trackFilter,
-  timeClockSummary,
-  getAdminData,
-  updateAdmin,
-  checkInOutFilter,
-  getCheckInOutLog,
-  filterIncident,
-  trainingSubmit,
-  updateVacation,
-  getVacationRequestById,
-  getVacationsList,
-  sosFilter,
-  updateSosLog,
-  getSosById,
-  getSosLog,
-  getSitesByClientId,
-  addIncidentReport,
-  getSitesById,
-  downloadFieldReports,
-  visitorFilter,
-  truckFilter,
-  tempFilter,
-  passOnFilter,
-  parkingFilter,
-  deleteVacation,
-  incidentFilter,
-  maintenanceFilter,
-  officerFilter,
-  getTimeSheetFiles: (userId) => {
-    return axios.get(`${API_URL}api/time-sheet/files/${userId}`);
-  },
-  getCcrs,
+  getProfileById,
   forgetUserName,
   forgetUserPassword,
-  officerForgotPassword,
-  officerVerifyOtp,
   addNewPassword,
-  getProfileById,
   addClient,
   getClients,
   getSingleClient,
   updateClient,
   deleteClient,
   addClientUser,
-  getScheduleByUserId,
+  // getClientsUsers,
   getClientsUsersById,
   getClientsUserSingle,
   updateClientUser,
@@ -861,12 +832,13 @@ const DataService = {
   updateSiteUserPassword,
   deleteSiteUser,
   addSites,
-  getLoaction,
   getSites,
+  getSitesById,
   updateSitesById,
   deleteSites,
   addIncidentCheck,
   getIncidentCheckList,
+  getIncidentCheckListBySiteId,
   getIncidentCheckListById,
   updateIncidentCheckList,
   deleteIncidentCheckList,
@@ -877,13 +849,25 @@ const DataService = {
   deleteCheckInOutCode,
   downloadPdfCheckIn,
   downloadPdfTourStop,
+  getLoaction,
   getOfficers,
+  getCcrs,
   getOfficersById,
   Createschedule,
   Getschedule,
   CreateOfficer,
+  officerFilter,
+  incidentFilter,
+  maintenanceFilter,
+  parkingFilter,
+  passOnFilter,
+  truckFilter,
+  visitorFilter,
+  tempFilter,
   updateOfficerById,
   ChangeOfficerPass,
+  officerForgotPassword,
+  officerVerifyOtp,
   addEquipmentType,
   getEquipmentType,
   getEquipmentTypeById,
@@ -909,6 +893,7 @@ const DataService = {
   getVisitorIdTypeType,
   getVisitorIdTypeLists,
   getfieldInspection,
+  fieldInspectionFilter,
   // getfieldInspectionById,
   getDailyActivityReport,
   getDailyActivityReportById,
@@ -936,6 +921,7 @@ const DataService = {
   addComment,
   sendEmail,
   getAllComment,
+  getAllCommentById,
   getFieldInspection,
   getFieldInspectionById,
   updateFieldInspection,
@@ -976,13 +962,47 @@ const DataService = {
   deleteVisitorReportImage,
   getAllCommentVisitor,
   getTemperatureLog,
+  getSosLog,
   getTemperatureLogById,
   deleteTemperatureLog,
   updateTemperatureLog,
   deleteTemperatureLogImage,
   getAllCommentTemperatureLog,
-  getIncidentCheckListBySiteId,
-  getAllCommentById,
+  downloadFieldReports,
+  addIncidentReport,
+  getSitesByClientId,
+  getSosById,
+  updateSosLog,
+  sosFilter,
+  getVacationsList,
+  getVacationRequestById,
+  updateVacation,
+  deleteVacation,
+  trainingSubmit,
+  filterIncident,
+  getCheckInOutLog,
+  checkInOutFilter,
+  updateAdmin,
+  getAdminData,
+  timeClockSummary,
+  trackFilter,
+  deleteClockSummary,
+  addClockSummary,
+  updateClockSummary,
+  payrollFilter,
+  singlePayroll,
+  siteActivityFilter,
+  getCountries,
+  getTourStopScans,
+  getToolDetails,
+  addNewTool,
+  deleteTool,
+  updateTool,
+  Getfilterschedule,
+  getAllTimeSheets,
+  deletSheetById,
+  updateSheetById,
+  getScheduleByUserId,
   getChekoutAlerts,
   getSiteVisitsFeedback,
   createSiteVisitFeedback,
@@ -992,13 +1012,21 @@ const DataService = {
   deleteSchedule,
   getScheduleById,
   getStatistics,
-  deleteOfficer,
   fireOfficer,
+  deleteOfficer,
   filterDates,
   getNotifications,
   updateNotification,
   getCallOffSchedules,
-  fieldInspectionFilter,
+  getChatHistory,
+  createWorkOrder,
+  getAllWorkOrders,
+  getWorkOrderBySerial,
+  getWorkOrderById,
+  updateWorkOrder,
+  deleteWorkOrder,
+  getWorkOrderByOrganizationId,
+  getAllWorkOrderStatuses,
 };
 
 export default DataService;
