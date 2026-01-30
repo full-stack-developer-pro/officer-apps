@@ -92,10 +92,16 @@ const ManageOrganizations = () => {
     setLoading(true);
     const filters = { role: "organization", isPermanent: true, isActive: true };
 
-    Promise.all([
-      DataService.getOfficers(filters),
-      DataService.getAllWorkOrderStatuses(),
-    ])
+    const p1 = DataService.getOfficers(filters);
+    const p2 = DataService.getAllWorkOrderStatuses().catch((err) => {
+      console.warn(
+        "Failed to fetch Work Order Statuses (possibly missing endpoint):",
+        err,
+      );
+      return { data: { data: {} } };
+    });
+
+    Promise.all([p1, p2])
       .then(([orgData, statusData]) => {
         setAllOrganizations(orgData?.data?.data);
         setFilterOrganizations(orgData?.data?.data);

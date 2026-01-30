@@ -1,10 +1,11 @@
 import axios from "axios";
 import AuthService from "../services/auth.service";
 
-const API_URL = "http://localhost:8000/";
-// process.env.NODE_ENV != "production"
-//   ? "https://sbgbackend.ingenioushitech.site/"
-//   : "https://sbgbackend.ingenioushitech.site/";
+// "http://localhost:8000/";
+const API_URL =
+  process.env.NODE_ENV != "production"
+    ? "https://sbgbackend.ingenioushitech.site/"
+    : "https://sbgbackend.ingenioushitech.site/";
 
 axios.interceptors.request.use(function (config) {
   const token = AuthService.getCurrentUserTokken();

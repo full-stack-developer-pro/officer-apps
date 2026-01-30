@@ -1,9 +1,10 @@
 import axios from "axios";
+// "http://localhost:8000/";
 
-const API_URL = "http://localhost:8000/";
-  // process.env.NODE_ENV != "production"
-  //   ? "https://sbgbackend.ingenioushitech.site/"
-  //   : "https://sbgbackend.ingenioushitech.site/";
+const API_URL = 
+  process.env.NODE_ENV != "production"
+    ? "https://sbgbackend.ingenioushitech.site/"
+    : "https://sbgbackend.ingenioushitech.site/";
 
 // const register = (username, email, password) => {
 //   return axios.post(API_URL + "api/users/register", {
