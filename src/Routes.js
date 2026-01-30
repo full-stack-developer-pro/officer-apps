@@ -54,6 +54,7 @@ import AdminChat from "./pages/chat/AdminChat";
 import ManageOrganizations from "./pages/organizations/ManageOrganizations";
 import AddOrganization from "./pages/organizations/AddOrganization";
 import EditOrganization from "./pages/organizations/EditOrganization";
+import WorkOrderForm from "./pages/WorkOrderForm";
 
 const App = () => {
   return (
@@ -90,7 +91,11 @@ const App = () => {
           />
           <Route exact path="/location-alerts" element={<LocationAlerts />} />
           <Route exact path="/officers/time-sheets" element={<TimeSheets />} />
-          <Route exact path="/officers/time-sheet-pdf" element={<TimeSheetsPdf />} />
+          <Route
+            exact
+            path="/officers/time-sheet-pdf"
+            element={<TimeSheetsPdf />}
+          />
           <Route
             exact
             path="/officer-timesheet-files/:officerId"
@@ -225,6 +230,11 @@ const App = () => {
             element={<NotificationDetails />}
           />
           <Route exact path="/chat" element={<AdminChat />} />
+          <Route
+            exact
+            path="/organizations/work-order-form"
+            element={<WorkOrderForm />}
+          />
         </Route>
       </Routes>
     </BrowserRouter>
