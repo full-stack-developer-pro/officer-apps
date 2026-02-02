@@ -14,7 +14,7 @@ import { generateWorkOrderPDF } from "../utils/pdfGenerator";
 const WorkOrderForm = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const { organizationId: orgIdFromState, organizationName: orgNameFromState, mode: modeFromState, workOrderData } = location.state || {};
+    const { organizationId: orgIdFromState, organizationName: orgNameFromState, organizationEmail: orgEmailFromState, organizationPhone: orgPhoneFromState, mode: modeFromState, workOrderData } = location.state || {};
 
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [serialNumber, setSerialNumber] = useState("");
@@ -25,13 +25,13 @@ const WorkOrderForm = () => {
 
     const initialFormData = {
         jobNumber: "",
-        providerCompanyName: "",
-        providerContactPhone: "",
+        providerCompanyName: orgNameFromState || "",
+        providerContactPhone: orgPhoneFromState || "",
         providerPayRate: "",
         providerContactName: "",
-        providerContactEmail: "",
+        providerContactEmail: orgEmailFromState || "",
         providerAdditionalComments: "",
-        clientCustomer: orgNameFromState || "",
+        clientCustomer: "",
         clientRequestNumber: "",
         clientAddress: "",
         clientCityStateZip: "",
