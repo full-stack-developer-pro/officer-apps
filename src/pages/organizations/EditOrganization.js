@@ -202,6 +202,8 @@ const EditOrganization = () => {
                           state: {
                             organizationId: params.id,
                             organizationName,
+                            organizationEmail: email,
+                            organizationPhone: phoneNumber,
                             mode: "CREATE",
                           },
                         })
