@@ -86,7 +86,6 @@ const EditOrganization = () => {
         }
       })
       .catch((err) => {
-        // It's okay if not found, just means no work order yet
         console.log("No work order found or error", err);
       });
   };
@@ -202,8 +201,6 @@ const EditOrganization = () => {
                           state: {
                             organizationId: params.id,
                             organizationName,
-                            organizationEmail: email,
-                            organizationPhone: phoneNumber,
                             mode: "CREATE",
                           },
                         })
