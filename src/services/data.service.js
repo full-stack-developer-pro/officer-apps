@@ -726,7 +726,7 @@ const updateSheetById = (id, data) => {
 const getScheduleByUserId = (officerId, siteId) => {
   return axios.get(
     API_URL +
-      `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`,
+    `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`,
   );
 };
 const getChekoutAlerts = () => {
@@ -858,6 +858,9 @@ const DataService = {
   Getschedule,
   CreateOfficer,
   officerFilter,
+  getTimeSheetFiles: (userId) => {
+    return axios.get(`${API_URL}api/time-sheet/files/${userId}`);
+  },
   incidentFilter,
   maintenanceFilter,
   parkingFilter,
@@ -991,6 +994,9 @@ const DataService = {
   addClockSummary,
   updateClockSummary,
   payrollFilter,
+  uploadChatFile: (data) => {
+    return axios.post(API_URL + "api/chat/file-send", data);
+  },
   singlePayroll,
   siteActivityFilter,
   getCountries,
