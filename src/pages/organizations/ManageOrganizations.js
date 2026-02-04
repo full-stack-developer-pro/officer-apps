@@ -261,11 +261,6 @@ const ManageOrganizations = () => {
     const workOrder = workOrderStatuses[orgId];
     if (!workOrder) return;
 
-    // If we only have summary data (like id), we might need to fetch full WO data to generate PDF
-    // However, for now let's assume we need to fetch full data if the status map is lightweight
-    // Actually, generateWorkOrderPDF needs full formData.
-    // So we should fetch the full WO by ID before generating.
-
     setLoading(true);
     try {
       const response = await DataService.getWorkOrderById(workOrder._id);
@@ -425,23 +420,18 @@ const ManageOrganizations = () => {
                                 style={{
                                   height: "25px",
                                   width: "25px",
-                                  cursor: workOrderStatuses[item?._id]
-                                    ? "pointer"
-                                    : "default",
+                                  cursor: "pointer",
                                 }}
                                 className={`border rounded-circle d-flex align-items-center justify-content-center ${workOrderStatuses[item?._id] ? "bg-light-success border-success" : "bg-light-secondary border-secondary"}`}
                                 onClick={() =>
-                                  workOrderStatuses[item?._id] &&
-                                  handleDownloadWorkOrder(item?._id)
+                                  navigate(
+                                    `/organizations/${item?._id}/work-orders`,
+                                  )
                                 }
                               >
                                 <i
                                   className={`fas fa-book ${workOrderStatuses[item?._id] ? "text-success" : "text-secondary"}`}
-                                  title={
-                                    workOrderStatuses[item?._id]
-                                      ? "Download Work Order"
-                                      : "No Work Order"
-                                  }
+                                  title="View Work Orders"
                                 ></i>
                               </div>
                             </div>

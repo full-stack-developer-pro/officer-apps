@@ -169,46 +169,14 @@ const EditOrganization = () => {
               <div className="d-flex justify-content-between align-items-center mb-4">
                 <h2>Edit Organization</h2>
                 <div className="d-flex gap-2">
-                  {workOrder ? (
-                    <>
-                      <button
-                        className="btn btn-warning text-white"
-                        onClick={() =>
-                          navigate("/organizations/work-order-form", {
-                            state: {
-                              organizationId: params.id,
-                              organizationName,
-                              mode: "EDIT",
-                              workOrderData: workOrder,
-                            },
-                          })
-                        }
-                      >
-                        <i className="fas fa-edit me-2"></i> Edit Work Order
-                      </button>
-                      <button
-                        className="btn btn-danger"
-                        onClick={() => setDeleteWoPop(true)}
-                      >
-                        <i className="fas fa-trash me-2"></i> Delete Work Order
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      className="btn btn-primary"
-                      onClick={() =>
-                        navigate("/organizations/work-order-form", {
-                          state: {
-                            organizationId: params.id,
-                            organizationName,
-                            mode: "CREATE",
-                          },
-                        })
-                      }
-                    >
-                      <i className="fas fa-plus me-2"></i> Create Work Order
-                    </button>
-                  )}
+                  <button
+                    className="btn btn-info text-white"
+                    onClick={() =>
+                      navigate(`/organizations/${params.id}/work-orders`)
+                    }
+                  >
+                    <i className="fas fa-list me-2"></i> Work Orders
+                  </button>
                 </div>
               </div>
               <div className="row">

@@ -270,8 +270,8 @@ const VacationRequestsList = () => {
       console.error("Assign + approve failed", err);
       toast.error(
         err?.response?.data?.message ||
-        err?.message ||
-        "Failed while assigning schedules or approving."
+          err?.message ||
+          "Failed while assigning schedules or approving.",
       );
     } finally {
       setAssignLoading(false);
@@ -388,8 +388,9 @@ const VacationRequestsList = () => {
   const handleDeleteClick = (item) => {
     showConfirm({
       title: "Delete Vacation Request",
-      message: `Are you sure you want to delete the vacation request for ${item?.userId?.firstName || "this officer"
-        }?`,
+      message: `Are you sure you want to delete the vacation request for ${
+        item?.userId?.firstName || "this officer"
+      }?`,
       confirmText: "Delete",
       cancelText: "Cancel",
       onConfirm: async () => {
@@ -400,19 +401,19 @@ const VacationRequestsList = () => {
         } catch (err) {
           console.error("Delete failed", err);
           toast.error(
-            err?.response?.data?.message || "Failed to delete request."
+            err?.response?.data?.message || "Failed to delete request.",
           );
         }
       },
     });
   };
 
-
   return (
     <>
       <div
-        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-          }`}
+        className={`main_layout ${
+          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+        }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -451,7 +452,6 @@ const VacationRequestsList = () => {
                 {data.length > 0 ? (
                   data.map((item) => {
                     const isDisabled =
-                      moment(item?.startDate).isBefore(moment()) ||
                       item?.vacationRequestStatus === "Approved";
                     return (
                       <tr key={item._id}>
@@ -464,28 +464,30 @@ const VacationRequestsList = () => {
                         <td>{item?.reason}</td>
                         <td className="text-center">
                           <span
-                            className={`vacBadge ${item?.vacationRequestStatus === "Approved"
-                              ? "vac-approved"
-                              : item?.vacationRequestStatus === "Rejected"
-                                ? "vac-rejected"
-                                : item?.vacationRequestStatus === "Pending"
-                                  ? "vac-pending"
-                                  : "vac-default"
-                              }`}
+                            className={`vacBadge ${
+                              item?.vacationRequestStatus === "Approved"
+                                ? "vac-approved"
+                                : item?.vacationRequestStatus === "Rejected"
+                                  ? "vac-rejected"
+                                  : item?.vacationRequestStatus === "Pending"
+                                    ? "vac-pending"
+                                    : "vac-default"
+                            }`}
                           >
                             {item?.vacationRequestStatus}
                           </span>
                         </td>
                         <td className="text-center">
                           <button
-                            className={`filter-button vacAcButton table-btn-margin ${isDisabled ? "disabled-btn" : ""
-                              }`}
+                            className={`filter-button vacAcButton table-btn-margin ${
+                              isDisabled ? "disabled-btn" : ""
+                            }`}
                             onClick={() => {
                               if (isDisabled) {
                                 toast.warning(
                                   item?.vacationRequestStatus === "Approved"
                                     ? "This request is already approved."
-                                    : "Cannot perform actions for past dates."
+                                    : "Cannot perform actions on this request.",
                                 );
                                 return;
                               }
@@ -557,7 +559,7 @@ const VacationRequestsList = () => {
                 </h5>
                 <Autocomplete
                   options={(officers || []).filter(
-                    (o) => o._id !== vacationData.userId._id
+                    (o) => o._id !== vacationData.userId._id,
                   )}
                   getOptionLabel={(option) =>
                     `${option?.firstName} ${option?.lastName}` || ""

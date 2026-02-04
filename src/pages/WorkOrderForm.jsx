@@ -179,7 +179,11 @@ const WorkOrderForm = () => {
             setMode("VIEW");
             toast.success("Work Order created successfully!");
 
-            if (orgIdFromState) {
+            if (location.state?.fromList && orgIdFromState) {
+                setTimeout(() => {
+                    navigate(`/organizations/${orgIdFromState}/work-orders`);
+                }, 1500);
+            } else if (orgIdFromState) {
                 setTimeout(() => {
                     navigate("/organizations/manage-organizations");
                 }, 1500);
@@ -208,7 +212,11 @@ const WorkOrderForm = () => {
             setMode("VIEW");
             toast.success("Work Order updated successfully!");
 
-            if (orgIdFromState) {
+            if (location.state?.fromList && orgIdFromState) {
+                setTimeout(() => {
+                    navigate(`/organizations/${orgIdFromState}/work-orders`);
+                }, 1500);
+            } else if (orgIdFromState) {
                 setTimeout(() => {
                     navigate("/organizations/manage-organizations");
                 }, 1500);
@@ -278,6 +286,16 @@ const WorkOrderForm = () => {
         return otherFieldsEmpty && clientCustomerEmpty;
     };
 
+    const handleBack = () => {
+        if (location.state?.fromList && orgIdFromState) {
+            navigate(`/organizations/${orgIdFromState}/work-orders`);
+        } else if (orgIdFromState) {
+            navigate("/organizations/manage-organizations");
+        } else {
+            navigate(-1);
+        }
+    };
+
     return (
         <div
             className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
@@ -292,19 +310,16 @@ const WorkOrderForm = () => {
                 />
 
                 <div className="work-order-container">
-                    {mode === "VIEW" && (
-                        <div style={{ width: "210mm", marginBottom: "20px", display: "flex", justifyContent: "flex-end", alignItems: 'center', background: '#fff', padding: '15px', borderRadius: '8px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginRight: 'auto' }}>
-                                {/* <button
-                                onClick={fillDemoData}
-                                className="btn btn-outline-secondary"
-                                style={{ padding: '8px 15px', background: '#f0f0f0', border: '1px dashed #999' }}
-                                title="Fill form with sample data for testing"
-                            >
-                                Fill Demo Data
-                            </button> */}
-                            </div>
+                    <div style={{ width: "210mm", display: "flex", justifyContent: "end", alignItems: 'center', borderRadius: '8px' }}>
+                        <button
+                            className="btn btn-secondary"
+                            onClick={handleBack}
+                            style={{ display: 'flex', alignItems: 'center', gap: '5px' }}
+                        >
+                            <i className="fas fa-arrow-left"></i> Back
+                        </button>
 
+                        {mode === "VIEW" && (
                             <div style={{ display: "flex", gap: "10px" }}>
                                 <button
                                     className="btn btn-info"
@@ -315,8 +330,8 @@ const WorkOrderForm = () => {
                                     {isDownloading ? "Downloading..." : "Download"}
                                 </button>
                             </div>
-                        </div>
-                    )}
+                        )}
+                    </div>
 
                     <div className="work-order-paper">
                         <div className="work-order-header">
@@ -550,17 +565,12 @@ const WorkOrderForm = () => {
                         </div>
 
                     </div>
-                    {/* Action Buttons moved outside the paper */}
                     <div style={{
                         width: "210mm",
                         marginTop: '20px',
-                        padding: '20px',
-                        background: '#fff',
-                        borderRadius: '8px',
                         display: 'flex',
                         justifyContent: 'center',
                         gap: '15px',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
                     }}>
                         {mode === "CREATE" && (
                             <button
@@ -586,61 +596,7 @@ const WorkOrderForm = () => {
                                 )}
                             </button>
                         )}
-                        {mode === "VIEW" && (
-                            <>
-                                <button
-                                    className="btn btn-info"
-                                    onClick={handleDownloadPDF}
-                                    disabled={isDownloading}
-                                    style={{
-                                        padding: '12px 30px',
-                                        fontSize: '16px',
-                                        fontWeight: 'bold',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '8px'
-                                    }}
-                                >
-                                    {isDownloading ? (
-                                        <>
-                                            <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                                            Downloading...
-                                        </>
-                                    ) : (
-                                        <>Download PDF</>
-                                    )}
-                                </button>
-                                <button
-                                    className="btn btn-warning"
-                                    onClick={() => setMode("EDIT")}
-                                    style={{
-                                        padding: '12px 30px',
-                                        fontSize: '16px',
-                                        fontWeight: 'bold',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '8px'
-                                    }}
-                                >
-                                    Edit
-                                </button>
-                                <button
-                                    className="btn btn-danger"
-                                    onClick={handleDelete}
-                                    disabled={isLoading}
-                                    style={{
-                                        padding: '12px 30px',
-                                        fontSize: '16px',
-                                        fontWeight: 'bold',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '8px'
-                                    }}
-                                >
-                                    Delete
-                                </button>
-                            </>
-                        )}
+
                         {mode === "EDIT" && (
                             <>
                                 <button
@@ -668,7 +624,9 @@ const WorkOrderForm = () => {
                                 <button
                                     className="btn btn-secondary"
                                     onClick={() => {
-                                        if (orgIdFromState) {
+                                        if (location.state?.fromList && orgIdFromState) {
+                                            navigate(`/organizations/${orgIdFromState}/work-orders`);
+                                        } else if (orgIdFromState) {
                                             navigate("/organizations/manage-organizations");
                                         } else {
                                             setMode("VIEW");

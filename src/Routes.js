@@ -55,6 +55,7 @@ import ManageOrganizations from "./pages/organizations/ManageOrganizations";
 import AddOrganization from "./pages/organizations/AddOrganization";
 import EditOrganization from "./pages/organizations/EditOrganization";
 import WorkOrderForm from "./pages/WorkOrderForm";
+import OrganizationWorkOrders from "./pages/organizations/OrganizationWorkOrders";
 
 const App = () => {
   return (
@@ -83,6 +84,11 @@ const App = () => {
             exact
             path="/organizations/edit-organization/:id"
             element={<EditOrganization />}
+          />
+          <Route
+            exact
+            path="/organizations/:id/work-orders"
+            element={<OrganizationWorkOrders />}
           />
           <Route
             exact

@@ -1,7 +1,7 @@
 import axios from "axios";
 import AuthService from "../services/auth.service";
 
-// "http://localhost:8000/";
+// const API_URL = "http://localhost:8000/";
 const API_URL =
   process.env.NODE_ENV != "production"
     ? "https://sbgbackend.ingenioushitech.site/"
@@ -726,7 +726,7 @@ const updateSheetById = (id, data) => {
 const getScheduleByUserId = (officerId, siteId) => {
   return axios.get(
     API_URL +
-    `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`,
+      `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`,
   );
 };
 const getChekoutAlerts = () => {
