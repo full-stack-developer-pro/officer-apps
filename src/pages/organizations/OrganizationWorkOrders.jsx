@@ -22,6 +22,7 @@ const OrganizationWorkOrders = () => {
     const [deleteModal, setDeleteModal] = useState({ show: false, id: null, serial: "" });
     const [btnLoading, setBtnLoading] = useState(false);
     const [downloadingId, setDownloadingId] = useState(null);
+    const [searchQuery, setSearchQuery] = useState("");
 
     useEffect(() => {
         document.title = "Organization Work Orders || Officer Apps";
@@ -144,7 +145,7 @@ const OrganizationWorkOrders = () => {
                     />
 
                     <div className="main-sec-allpage officersSec">
-                        <div className="d-flex justify-content-between align-items-center mb-4">
+                        <div className="d-flex justify-content-between align-items-center">
                             <div>
                                 <h2>Work Orders for {organization?.firstName}</h2>
                                 <p className="text-muted">Manage all work orders for this organization</p>
@@ -157,6 +158,16 @@ const OrganizationWorkOrders = () => {
                                     Back to Organizations
                                 </button>
                             </div>
+                        </div>
+
+                        <div className="d-flex justify-content-end">
+                            <input
+                                type="text"
+                                className="form-control mb-3 w-25 ml-auto"
+                                placeholder="Search by Serial Number..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                            />
                         </div>
 
                         <div className="middle-sec-home">
@@ -173,8 +184,8 @@ const OrganizationWorkOrders = () => {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {workOrders.length > 0 ? (
-                                            workOrders.map((wo) => (
+                                        {workOrders.filter(wo => wo.serialNumber.toLowerCase().includes(searchQuery.toLowerCase())).length > 0 ? (
+                                            workOrders.filter(wo => wo.serialNumber.toLowerCase().includes(searchQuery.toLowerCase())).map((wo) => (
                                                 <tr key={wo._id}>
                                                     <td>
                                                         <div className="d-flex tIco">
@@ -214,7 +225,7 @@ const OrganizationWorkOrders = () => {
                                         ) : (
                                             <tr>
                                                 <td colSpan="5" className="text-center py-4">
-                                                    No Work Orders found. Click "Create Work Order" to add one.
+                                                    {searchQuery ? "No Work Orders found matching your search." : "No Work Orders found. Click \"Create Work Order\" to add one."}
                                                 </td>
                                             </tr>
                                         )}
