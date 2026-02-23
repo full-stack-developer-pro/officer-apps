@@ -11,7 +11,10 @@ import {
   Typography,
   Card,
   CardContent,
+  InputAdornment,
+  IconButton,
 } from "@mui/material";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { v4 as uuidv4 } from "uuid";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
@@ -71,6 +74,8 @@ const AddOfficer = () => {
   const [overTimeTwoRate, setOverTimeTwoRate] = useState(0);
   const [notes, setNotes] = useState("");
   const [isTemporary, setIsTemporary] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfPassword, setShowConfPassword] = useState(false);
   const [documentDetails, setDocumentDetails] = useState([
     // {
     //   id: uuidv4(),
@@ -139,7 +144,11 @@ const AddOfficer = () => {
       });
   };
   const getOrganizations = () => {
-    DataService.getOfficers({ role: "organization", isPermanent: true, isActive: true })
+    DataService.getOfficers({
+      role: "organization",
+      isPermanent: true,
+      isActive: true,
+    })
       .then((data) => {
         setAllOrganizations(data?.data?.data || []);
       })
@@ -225,12 +234,12 @@ const AddOfficer = () => {
     //   return;
     // }
     const docsValid = documentDetails.every(
-      (d) => d.documentName?.trim() && d.documentNumber?.trim()
+      (d) => d.documentName?.trim() && d.documentNumber?.trim(),
     );
 
     if (!docsValid) {
       toast.error(
-        "Please provide both Document Name and Document Number for every document."
+        "Please provide both Document Name and Document Number for every document.",
       );
       setBtnLoading(false);
       return;
@@ -264,8 +273,8 @@ const AddOfficer = () => {
     formData.append("payRateOvertime2", overTimeTwoRate || "");
     formData.append("clientId", userID);
     formData.append("isPermanent", !isTemporary);
-    if(selectedOrganization){
-    formData.append("organizationId", selectedOrganization?._id);
+    if (selectedOrganization) {
+      formData.append("organizationId", selectedOrganization?._id);
     }
     // Site IDs - convert array to JSON string
     (selectedSites || []).forEach((siteId, index) => {
@@ -285,8 +294,9 @@ const AddOfficer = () => {
         ref.current.continuousStart();
         setTimeout(() => {
           navigate(
-            `/officers/manage-officers?temp=${isTemporary ? "true" : "false"
-            }&active=true`
+            `/officers/manage-officers?temp=${
+              isTemporary ? "true" : "false"
+            }&active=true`,
           );
         }, 1000);
         toast.success("Officer Added Successfully!");
@@ -322,7 +332,7 @@ const AddOfficer = () => {
 
   const handleInputChange = (id, key, value) => {
     setDocumentDetails((prev) =>
-      prev.map((doc) => (doc.id === id ? { ...doc, [key]: value } : doc))
+      prev.map((doc) => (doc.id === id ? { ...doc, [key]: value } : doc)),
     );
   };
 
@@ -336,8 +346,8 @@ const AddOfficer = () => {
         prev.map((doc) =>
           doc.id === id
             ? { ...doc, documentFile: file, documentUrl: event.target.result }
-            : doc
-        )
+            : doc,
+        ),
       );
     };
 
@@ -348,8 +358,9 @@ const AddOfficer = () => {
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
       <div
-        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-          }`}
+        className={`main_layout ${
+          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+        }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -363,15 +374,17 @@ const AddOfficer = () => {
             <div className="tabOfficeSec">
               <ul>
                 <li
-                  className={`${selectedTab === "profile" ? "tabActivated" : ""
-                    }`}
+                  className={`${
+                    selectedTab === "profile" ? "tabActivated" : ""
+                  }`}
                   onClick={() => setSelectedTab("profile")}
                 >
                   Officer
                 </li>
                 <li
-                  className={`${selectedTab === "payroll" ? "tabActivated" : ""
-                    }`}
+                  className={`${
+                    selectedTab === "payroll" ? "tabActivated" : ""
+                  }`}
                   onClick={() => setSelectedTab("payroll")}
                 >
                   Payroll Settings
@@ -520,10 +533,28 @@ const AddOfficer = () => {
                             label="Password*"
                             variant="outlined"
                             fullWidth
-                            type="password"
+                            type={showPassword ? "text" : "password"}
                             size="small"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
+                            InputProps={{
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  <IconButton
+                                    onClick={() =>
+                                      setShowPassword(!showPassword)
+                                    }
+                                    edge="end"
+                                  >
+                                    {showPassword ? (
+                                      <VisibilityOff />
+                                    ) : (
+                                      <Visibility />
+                                    )}
+                                  </IconButton>
+                                </InputAdornment>
+                              ),
+                            }}
                           />
                         </div>
                       </div>
@@ -533,14 +564,31 @@ const AddOfficer = () => {
                             label="Confirm Password*"
                             variant="outlined"
                             fullWidth
-                            type="text"
+                            type={showConfPassword ? "text" : "password"}
                             size="small"
                             value={confPassword}
                             onChange={(e) => setConfPassword(e.target.value)}
+                            InputProps={{
+                              endAdornment: (
+                                <InputAdornment position="end">
+                                  <IconButton
+                                    onClick={() =>
+                                      setShowConfPassword(!showConfPassword)
+                                    }
+                                    edge="end"
+                                  >
+                                    {showConfPassword ? (
+                                      <VisibilityOff />
+                                    ) : (
+                                      <Visibility />
+                                    )}
+                                  </IconButton>
+                                </InputAdornment>
+                              ),
+                            }}
                           />
                         </div>
                       </div>
-
                     </di>
                   </div>
                 </div>
@@ -702,7 +750,7 @@ const AddOfficer = () => {
                                     handleInputChange(
                                       doc.id,
                                       "documentName",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                   sx={{ mb: 2 }}
@@ -718,7 +766,7 @@ const AddOfficer = () => {
                                     handleInputChange(
                                       doc.id,
                                       "documentNumber",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                   sx={{ mb: 2 }}
@@ -735,7 +783,7 @@ const AddOfficer = () => {
                                       handleInputChange(
                                         doc.id,
                                         "startDate",
-                                        date
+                                        date,
                                       )
                                     }
                                     slotProps={{
@@ -755,7 +803,7 @@ const AddOfficer = () => {
                                       handleInputChange(
                                         doc.id,
                                         "expiryDate",
-                                        date
+                                        date,
                                       )
                                     }
                                     slotProps={{
@@ -877,14 +925,14 @@ const AddOfficer = () => {
                                                 padding: "0px 0px 0px 15px",
                                               }}
                                               checked={selectedSites?.includes(
-                                                item?._id
+                                                item?._id,
                                               )}
                                               onChange={() =>
                                                 handleCheckboxChange(item._id)
                                               }
                                             />
                                           }
-                                        // label="Is supervisor*"
+                                          // label="Is supervisor*"
                                         />
                                       </td>
                                       <td>

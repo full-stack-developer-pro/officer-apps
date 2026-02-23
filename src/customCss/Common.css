@@ -156,6 +156,26 @@
 .innerSubmenuSecDeep.open li.bottomActiveDeep a {
   color: #084e8a !important;
 }
+.innerSubmenuSecDeepMost {
+  height: 0px;
+  overflow: hidden;
+  transition: height 3s ease;
+}
+.innerSubmenuSecDeepMost.open {
+  height: fit-content;
+  margin-top: 15px;
+}
+.innerSubmenuSecDeepMost {
+  list-style: none;
+  padding-left: 20px;
+}
+.innerSubmenuSecDeepMost li a {
+  font-size: 14px;
+  color: #605f5d !important;
+}
+.innerSubmenuSecDeepMost.open li.bottomActiveDeepMost a {
+  color: #084e8a !important;
+}
 .main_menu li.active a span.title {
   color: #084e8a;
 }
@@ -426,11 +446,10 @@ span.runningTime {
   font-size: 16px !important;
 }
 
-
 .notiContent {
   flex: 1;
 }
-.notiTimeTxt i{
+.notiTimeTxt i {
   font-size: 13px;
 }
 .notiTitle {

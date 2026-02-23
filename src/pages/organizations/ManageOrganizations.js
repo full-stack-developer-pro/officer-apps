@@ -10,7 +10,7 @@ import NotFound from "../../images/no-data-found.jpeg";
 import Spinner from "../../sections/Spinner";
 import { TextField } from "@mui/material";
 import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import * as XLSX from "xlsx";
 import PostAddIcon from "@mui/icons-material/PostAdd";
 import { generateWorkOrderPDF } from "../../utils/pdfGenerator";
@@ -18,6 +18,10 @@ import { generateWorkOrderPDF } from "../../utils/pdfGenerator";
 const ManageOrganizations = () => {
   const ref = useRef();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const groupParam = searchParams.get("organizationGroup");
+  const activeParam = searchParams.get("isActive");
+  const permanentParam = searchParams.get("isPermanent");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [allOrganizations, setAllOrganizations] = useState([]);
   const [filterOrganizations, setFilterOrganizations] = useState([]);
@@ -45,7 +49,7 @@ const ManageOrganizations = () => {
     document.title = "Manage Organizations || Officer Apps";
     window.scrollTo(0, 0);
     getAllOrganizations();
-  }, []);
+  }, [groupParam, activeParam, permanentParam]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -90,7 +94,12 @@ const ManageOrganizations = () => {
   const getAllOrganizations = () => {
     ref.current.continuousStart();
     setLoading(true);
-    const filters = { role: "organization", isPermanent: true, isActive: true };
+
+    const filters = { role: "organization" };
+
+    if (groupParam) filters.organizationGroup = groupParam;
+    if (activeParam !== null) filters.isActive = activeParam === "true";
+    if (permanentParam !== null) filters.isTemp = permanentParam === "false";
 
     const p1 = DataService.getOfficers(filters);
     const p2 = DataService.getAllWorkOrderStatuses().catch((err) => {
@@ -295,7 +304,13 @@ const ManageOrganizations = () => {
           <div className="officersSec">
             <div className="row align-items-center mb-3">
               <div className="col-sm-6 col-6">
-                <h3 className="colorHeadThree mb-0">Organizations List</h3>
+                <h3 className="colorHeadThree mb-0">
+                  {groupParam ? `${groupParam} ` : ""}
+                  Organizations List
+                  {activeParam !== null
+                    ? ` (${activeParam === "true" ? "Active" : "Inactive"})`
+                    : ""}
+                </h3>
                 <div className="row mt-3">
                   <div className="col-sm-6">
                     <form autoComplete="off">

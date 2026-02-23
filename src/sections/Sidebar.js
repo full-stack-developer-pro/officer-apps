@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Logo from "../images/sbg_logo.webp";
 import DashboardIcon from "../images/dashboard-icon.svg";
 import SetupIcon from "../images/setup.svg";
@@ -7,18 +7,38 @@ import OfficerIcon from "../images/officers.svg";
 import ReportIcon from "../images/reports.svg";
 import TimeIcon from "../images/time.svg";
 import HelpIcon from "../images/help.svg";
+import OrganizationIcon from "../images/officers.svg";
 import { Link } from "react-router-dom";
+import DataService from "../services/data.service";
 
 const Sidebar = ({ isSidebarOpen }) => {
   const [openMenus, setOpenMenus] = useState([]);
   const [openInnerMenus, setOpenInnerMenus] = useState([]);
+  const [organizations, setOrganizations] = useState([]);
+
+  useEffect(() => {
+    fetchOrganizations();
+  }, []);
+
+  const fetchOrganizations = () => {
+    DataService.getOfficers({ role: "organization" })
+      .then((response) => {
+        if (response.data.success) {
+          setOrganizations(response.data.data || []);
+        }
+      })
+      .catch((err) => {
+        console.error("Error fetching organizations for sidebar", err);
+      });
+  };
+
   const url = window.location.href;
 
   const handleToggle = (menuName) => {
     setOpenMenus((prev) =>
       prev.includes(menuName)
         ? prev.filter((m) => m !== menuName)
-        : [...prev, menuName]
+        : [...prev, menuName],
     );
   };
 
@@ -26,7 +46,7 @@ const Sidebar = ({ isSidebarOpen }) => {
     setOpenInnerMenus((prev) =>
       prev.includes(menuName)
         ? prev.filter((m) => m !== menuName)
-        : [...prev, menuName]
+        : [...prev, menuName],
     );
   };
 
@@ -156,9 +176,78 @@ const Sidebar = ({ isSidebarOpen }) => {
     },
     {
       title: "Organizations",
-      icon: ClientIcon,
-      link: "/organizations/manage-organizations",
-      submenu: [],
+      icon: OrganizationIcon,
+      link: "#",
+      submenu: [
+        {
+          title: "Allied",
+          link: "#",
+          submenu: [
+            {
+              title: "Active",
+              link: "#",
+              submenu: [
+                {
+                  title: "Permanent",
+                  link: "/organizations/manage-organizations?organizationGroup=Allied&isActive=true&isPermanent=true",
+                },
+                {
+                  title: "Temporary",
+                  link: "/organizations/manage-organizations?organizationGroup=Allied&isActive=true&isPermanent=false",
+                },
+              ],
+            },
+            {
+              title: "Inactive",
+              link: "#",
+              submenu: [
+                {
+                  title: "Permanent",
+                  link: "/organizations/manage-organizations?organizationGroup=Allied&isActive=false&isPermanent=true",
+                },
+                {
+                  title: "Temporary",
+                  link: "/organizations/manage-organizations?organizationGroup=Allied&isActive=false&isPermanent=false",
+                },
+              ],
+            },
+          ],
+        },
+        {
+          title: "West Coast",
+          link: "#",
+          submenu: [
+            {
+              title: "Active",
+              link: "#",
+              submenu: [
+                {
+                  title: "Permanent",
+                  link: "/organizations/manage-organizations?organizationGroup=West Coast&isActive=true&isPermanent=true",
+                },
+                {
+                  title: "Temporary",
+                  link: "/organizations/manage-organizations?organizationGroup=West Coast&isActive=true&isPermanent=false",
+                },
+              ],
+            },
+            {
+              title: "Inactive",
+              link: "#",
+              submenu: [
+                {
+                  title: "Permanent",
+                  link: "/organizations/manage-organizations?organizationGroup=West Coast&isActive=false&isPermanent=true",
+                },
+                {
+                  title: "Temporary",
+                  link: "/organizations/manage-organizations?organizationGroup=West Coast&isActive=false&isPermanent=false",
+                },
+              ],
+            },
+          ],
+        },
+      ],
     },
     {
       title: "Officers",
@@ -233,9 +322,7 @@ const Sidebar = ({ isSidebarOpen }) => {
         {
           title: "Active Security Officer Tracker",
           link: "#",
-          submenu: [
-            { title: "Live Feed", link: "/live-feed" },
-          ],
+          submenu: [{ title: "Live Feed", link: "/live-feed" }],
         },
         { title: "Tour Stop Report", link: "/tour-stop-scans" },
       ],
@@ -272,8 +359,9 @@ const Sidebar = ({ isSidebarOpen }) => {
   return (
     <div className={`innerLeft ${isSidebarOpen ? "open" : "closed"}`}>
       <div
-        className={`sidebarSec ${isSidebarOpen ? "sidebar-visible" : "sidebar-hidden"
-          }`}
+        className={`sidebarSec ${
+          isSidebarOpen ? "sidebar-visible" : "sidebar-hidden"
+        }`}
       >
         <img src={Logo} alt="logo" className="sidebar_logo" />
         <ul className="main_menu">
@@ -297,11 +385,12 @@ const Sidebar = ({ isSidebarOpen }) => {
                 {item?.submenu?.length > 0 && (
                   <span className="down_arrow">
                     <i
-                      className={`fas ${openMenus.includes(item?.title) ||
+                      className={`fas ${
+                        openMenus.includes(item?.title) ||
                         isActiveLink(item, url)
-                        ? "fa-chevron-up"
-                        : "fa-chevron-down"
-                        }`}
+                          ? "fa-chevron-up"
+                          : "fa-chevron-down"
+                      }`}
                     />
                   </span>
                 )}
@@ -309,10 +398,11 @@ const Sidebar = ({ isSidebarOpen }) => {
 
               {item?.submenu?.length > 0 && (
                 <ul
-                  className={`submenuSec ${openMenus.includes(item?.title) || isActiveLink(item, url)
-                    ? "open"
-                    : ""
-                    }`}
+                  className={`submenuSec ${
+                    openMenus.includes(item?.title) || isActiveLink(item, url)
+                      ? "open"
+                      : ""
+                  }`}
                 >
                   {item?.submenu?.map((sub, subIndex) => (
                     <li
@@ -324,7 +414,7 @@ const Sidebar = ({ isSidebarOpen }) => {
                       }}
                       className={
                         openInnerMenus.includes(sub?.title) ||
-                          isActiveLink(sub, url)
+                        isActiveLink(sub, url)
                           ? "activeInner"
                           : ""
                       }
@@ -334,11 +424,12 @@ const Sidebar = ({ isSidebarOpen }) => {
                         {sub?.submenu?.length > 0 && (
                           <span className="down_arrow">
                             <i
-                              className={`fas ${openInnerMenus.includes(sub?.title) ||
+                              className={`fas ${
+                                openInnerMenus.includes(sub?.title) ||
                                 isActiveLink(sub, url)
-                                ? "fa-chevron-up"
-                                : "fa-chevron-down"
-                                }`}
+                                  ? "fa-chevron-up"
+                                  : "fa-chevron-down"
+                              }`}
                             />
                           </span>
                         )}
@@ -346,11 +437,12 @@ const Sidebar = ({ isSidebarOpen }) => {
 
                       {sub?.submenu?.length > 0 && (
                         <ul
-                          className={`innerSubmenuSec ${openInnerMenus.includes(sub?.title) ||
+                          className={`innerSubmenuSec ${
+                            openInnerMenus.includes(sub?.title) ||
                             isActiveLink(sub, url)
-                            ? "open"
-                            : ""
-                            }`}
+                              ? "open"
+                              : ""
+                          }`}
                         >
                           {sub?.submenu?.map((inner, innerIndex) => (
                             <li
@@ -362,7 +454,7 @@ const Sidebar = ({ isSidebarOpen }) => {
                               }}
                               className={
                                 url?.includes(inner?.link) ||
-                                  isActiveLink(inner, url)
+                                isActiveLink(inner, url)
                                   ? "bottomActive"
                                   : ""
                               }
@@ -372,11 +464,12 @@ const Sidebar = ({ isSidebarOpen }) => {
                                 {inner?.submenu?.length > 0 && (
                                   <span className="down_arrow">
                                     <i
-                                      className={`fas ${openInnerMenus.includes(inner?.title) ||
+                                      className={`fas ${
+                                        openInnerMenus.includes(inner?.title) ||
                                         isActiveLink(inner, url)
-                                        ? "fa-chevron-up"
-                                        : "fa-chevron-down"
-                                        }`}
+                                          ? "fa-chevron-up"
+                                          : "fa-chevron-down"
+                                      }`}
                                     />
                                   </span>
                                 )}
@@ -384,11 +477,12 @@ const Sidebar = ({ isSidebarOpen }) => {
 
                               {inner?.submenu?.length > 0 && (
                                 <ul
-                                  className={`innerSubmenuSecDeep ${openInnerMenus.includes(inner?.title) ||
+                                  className={`innerSubmenuSecDeep ${
+                                    openInnerMenus.includes(inner?.title) ||
                                     isActiveLink(inner, url)
-                                    ? "open"
-                                    : ""
-                                    }`}
+                                      ? "open"
+                                      : ""
+                                  }`}
                                 >
                                   {inner?.submenu?.map((deep, deepIndex) => (
                                     <li
@@ -398,8 +492,57 @@ const Sidebar = ({ isSidebarOpen }) => {
                                           ? "bottomActiveDeep"
                                           : ""
                                       }
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (deep?.submenu?.length > 0)
+                                          handleInnerToggle(deep?.title);
+                                      }}
                                     >
-                                      <Link to={deep?.link}>{deep?.title}</Link>
+                                      <Link to={deep?.link}>
+                                        {deep?.title}
+                                        {deep?.submenu?.length > 0 && (
+                                          <span className="down_arrow">
+                                            <i
+                                              className={`fas ${
+                                                openInnerMenus.includes(
+                                                  deep?.title,
+                                                ) || isActiveLink(deep, url)
+                                                  ? "fa-chevron-up"
+                                                  : "fa-chevron-down"
+                                              }`}
+                                            />
+                                          </span>
+                                        )}
+                                      </Link>
+
+                                      {deep?.submenu?.length > 0 && (
+                                        <ul
+                                          className={`innerSubmenuSecDeepMost ${
+                                            openInnerMenus.includes(
+                                              deep?.title,
+                                            ) || isActiveLink(deep, url)
+                                              ? "open"
+                                              : ""
+                                          }`}
+                                        >
+                                          {deep?.submenu?.map(
+                                            (most, mostIndex) => (
+                                              <li
+                                                key={mostIndex}
+                                                className={
+                                                  url?.includes(most?.link)
+                                                    ? "bottomActiveDeepMost"
+                                                    : ""
+                                                }
+                                              >
+                                                <Link to={most?.link}>
+                                                  {most?.title}
+                                                </Link>
+                                              </li>
+                                            ),
+                                          )}
+                                        </ul>
+                                      )}
                                     </li>
                                   ))}
                                 </ul>

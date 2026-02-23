@@ -1,11 +1,12 @@
 import axios from "axios";
 import AuthService from "../services/auth.service";
 
-// const API_URL = "http://localhost:8000/";
-const API_URL =
-  process.env.NODE_ENV != "production"
-    ? "https://sbgbackend.ingenioushitech.site/"
-    : "https://sbgbackend.ingenioushitech.site/";
+const API_URL = "http://localhost:8000/";
+
+// const API_URL =
+//   process.env.NODE_ENV != "production"
+//     ? "https://sbgbackend.ingenioushitech.site/"
+//     : "https://sbgbackend.ingenioushitech.site/";
 
 axios.interceptors.request.use(function (config) {
   const token = AuthService.getCurrentUserTokken();
@@ -191,29 +192,27 @@ const downloadPdfTourStop = (id) => {
   return axios.post(API_URL + "api/siteTourStop/download-pdf/" + id);
 };
 const getOfficers = (filters = {}) => {
-  let url = `${API_URL}api/officer/getAll`;
+  const params = new URLSearchParams();
 
-  const params = [];
-
-  // Add role parameter if provided, otherwise default to 'officer'
   if (filters.role) {
-    params.push(`role=${filters.role}`);
+    params.append("role", filters.role);
   } else {
-    params.push(`role=officer`);
+    params.append("role", "officer");
   }
 
   if (typeof filters.isTemp === "boolean") {
-    params.push(`isPermanent=${!filters.isTemp}`);
+    params.append("isPermanent", (!filters.isTemp).toString());
   }
+
   if (typeof filters.isActive === "boolean") {
-    params.push(`isActive=${filters.isActive}`);
+    params.append("isActive", filters.isActive.toString());
   }
 
-  if (params.length > 0) {
-    url += `?${params.join("&")}`;
+  if (filters.organizationGroup) {
+    params.append("organizationGroup", filters.organizationGroup);
   }
 
-  return axios.get(url);
+  return axios.get(`${API_URL}api/officer/getAll?${params.toString()}`);
 };
 
 const getCcrs = (adminId) => {

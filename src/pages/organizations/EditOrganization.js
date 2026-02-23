@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import LoadingBar from "react-top-loading-bar";
 import TopBar from "../../sections/TopBar";
 import Sidebar from "../../sections/Sidebar";
-import { TextField } from "@mui/material";
+import { TextField, Autocomplete } from "@mui/material";
 import DataService from "../../services/data.service";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -27,9 +27,12 @@ const EditOrganization = () => {
   const [addState, setAddState] = useState("");
   const [postalCode, setPostalCode] = useState("");
   const [notes, setNotes] = useState("");
+  const [organizationGroup, setOrganizationGroup] = useState("");
   const [workOrder, setWorkOrder] = useState(null);
   const [deleteWoPop, setDeleteWoPop] = useState(false);
   const [woLoading, setWoLoading] = useState(false);
+  const [isTemporary, setIsTemporary] = useState(false);
+  const [isActive, setIsActive] = useState(true);
 
   useEffect(() => {
     document.title = "Edit Organization || Officer Apps";
@@ -70,6 +73,9 @@ const EditOrganization = () => {
         setPostalCode(orgData?.postalCode);
         setNotes(orgData?.notes);
         setUserName(orgData?.userName);
+        setOrganizationGroup(orgData?.organizationGroup || "");
+        setIsTemporary(!orgData?.isPermanent);
+        setIsActive(orgData?.isActive);
         ref.current.complete();
       })
       .catch((error) => {
@@ -130,13 +136,16 @@ const EditOrganization = () => {
     formData.append("notes", notes || "");
     formData.append("userName", userName);
     formData.append("clientId", userID);
-    formData.append("isPermanent", true);
+    formData.append("isPermanent", !isTemporary);
     formData.append("role", "organization");
+    formData.append("organizationGroup", organizationGroup);
 
     DataService.updateOfficerById(params?.id, formData)
       .then(() => {
         setTimeout(() => {
-          navigate("/organizations/manage-organizations");
+          navigate(
+            `/organizations/manage-organizations?organizationGroup=${organizationGroup || ""}&isPermanent=${!isTemporary}&isActive=${isActive}`,
+          );
         }, 1000);
         toast.success("Organization Updated Successfully!");
         setBtnLoading(false);
@@ -191,6 +200,26 @@ const EditOrganization = () => {
                       value={organizationName}
                       onChange={(e) => setOrganizationName(e.target.value)}
                     />
+                  </div>
+                </div>
+                <div className="col-sm-4">
+                  <div className="mb-4">
+                    <TextField
+                      label="Organization Group*"
+                      variant="outlined"
+                      fullWidth
+                      select
+                      SelectProps={{
+                        native: true,
+                      }}
+                      size="small"
+                      value={organizationGroup}
+                      onChange={(e) => setOrganizationGroup(e.target.value)}
+                    >
+                      <option value="">Select Group</option>
+                      <option value="Allied">Allied</option>
+                      <option value="West Coast">West Coast</option>
+                    </TextField>
                   </div>
                 </div>
                 <div className="col-sm-4">
@@ -294,6 +323,26 @@ const EditOrganization = () => {
                       size="small"
                       value={postalCode}
                       onChange={(e) => setPostalCode(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="col-sm-4">
+                  <div className="mb-4">
+                    <Autocomplete
+                      options={["Temporary", "Permanent"]}
+                      value={isTemporary ? "Temporary" : "Permanent"}
+                      onChange={(event, newValue) => {
+                        setIsTemporary(newValue === "Temporary");
+                      }}
+                      size="small"
+                      sx={{ width: "100%", background: "#fff" }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          label="Organization Type"
+                          variant="outlined"
+                        />
+                      )}
                     />
                   </div>
                 </div>
