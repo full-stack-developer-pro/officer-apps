@@ -26,6 +26,7 @@ import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
 import { DateTimePicker } from "@mui/x-date-pickers";
 import Spinner from "../../../sections/Spinner";
+import { DataGrid } from "@mui/x-data-grid";
 
 const ClockInOutTimesList = () => {
   const filterRef = useRef(null);
@@ -82,25 +83,55 @@ const ClockInOutTimesList = () => {
     }
   }, [isFilterVisible]);
   const [preLoader, setPreLoader] = useState(false);
-  const [data, setData] = useState([]);
-  const [count, setCount] = useState("");
-  const [filterData, setFilterData] = useState([]);
-  const timeClockSummaryList = () => {
+  const [records, setRecords] = useState([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [page, setPage] = useState(0);
+  const [isFilterActive, setIsFilterActive] = useState(false);
+
+  const fetchRecords = (pageNum = 0) => {
     setPreLoader(true);
-    DataService.timeClockSummary()
-      .then((data) => {
-        setData(data?.data?.data);
-        setCount(data?.data?.count);
-        setPreLoader(false);
-      })
-      .catch((error) => {
-        console.error("Error fetching Daily Activity eport:", error);
-        setPreLoader(false);
-      });
+    if (isFilterActive) {
+      const filterParams = {
+        clientId: selectedClient,
+        clientSiteId: selectedSite,
+        userId: selectedOfficer,
+        fromDate: selectedEnterFrom,
+        toDate: selectedEnterTo,
+        page: pageNum + 1,
+        limit: 15,
+      };
+      DataService.trackFilter(filterParams)
+        .then((res) => {
+          setRecords(res?.data?.clockInOutData || []);
+          setTotalCount(res?.data?.dataCounts || 0);
+          setPreLoader(false);
+        })
+        .catch((error) => {
+          console.error("Error fetching filtered records:", error);
+          setPreLoader(false);
+        });
+    } else {
+      DataService.timeClockSummary(pageNum + 1, 15)
+        .then((data) => {
+          setRecords(data?.data?.data || []);
+          setTotalCount(data?.data?.count || 0);
+          setPreLoader(false);
+        })
+        .catch((error) => {
+          console.error("Error fetching records:", error);
+          setPreLoader(false);
+        });
+    }
   };
+
   useEffect(() => {
-    timeClockSummaryList();
-  }, []);
+    fetchRecords(page);
+  }, [page, isFilterActive]);
+
+  const timeClockSummaryList = () => {
+    setPage(0);
+    setIsFilterActive(false);
+  };
   const [clients, setClients] = useState([]);
   const [sites, setSites] = useState([]);
   const [selectedClient, setSelectedClient] = useState("");
@@ -149,38 +180,9 @@ const ClockInOutTimesList = () => {
   };
   const getFilter = (e) => {
     e.preventDefault();
-    setLoading(true);
-    setPreLoader(true);
-    const data = {
-      clientId: selectedClient,
-      clientSiteId: selectedSite,
-      userId: selectedOfficer,
-      fromDate: selectedEnterFrom,
-      toDate: selectedEnterTo,
-    };
-    DataService.trackFilter(data)
-      .then((res) => {
-        setLoading(false);
-        setPreLoader(false);
-        if (res?.data?.clockInOutData?.length > 0) {
-          toast.success("Data Filtered Successfully!!");
-        } else {
-          toast.error("No Data Found for Selected Options!!");
-        }
-        setFilterData(res?.data?.clockInOutData);
-        setCount(res?.data?.clockInOutData?.length);
-      })
-      .catch((error) => {
-        setLoading(false);
-        setPreLoader(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage);
-      });
+    setPage(0);
+    setIsFilterActive(true);
+    // The useEffect will trigger fetchRecords
   };
   const [coordinates, setCoordinates] = useState({
     in: { lat: 37.7749, lng: -122.4194 },
@@ -284,7 +286,7 @@ const ClockInOutTimesList = () => {
     };
 
     data = Object.fromEntries(
-      Object.entries(data).filter(([_, v]) => v !== undefined && v !== "")
+      Object.entries(data).filter(([_, v]) => v !== undefined && v !== ""),
     );
 
     DataService.updateClockSummary(selectedReport?._id, data)
@@ -303,7 +305,7 @@ const ClockInOutTimesList = () => {
         toast.error(
           error?.response?.data?.message ||
             error.message ||
-            "Something went wrong"
+            "Something went wrong",
         );
       });
   };
@@ -359,7 +361,7 @@ const ClockInOutTimesList = () => {
     };
 
     data = Object.fromEntries(
-      Object.entries(data).filter(([_, v]) => v !== undefined && v !== "")
+      Object.entries(data).filter(([_, v]) => v !== undefined && v !== ""),
     );
 
     DataService.addClockSummary(data)
@@ -377,7 +379,7 @@ const ClockInOutTimesList = () => {
         toast.error(
           error?.response?.data?.message ||
             error.message ||
-            "Something went wrong"
+            "Something went wrong",
         );
       });
   };
@@ -391,15 +393,9 @@ const ClockInOutTimesList = () => {
   };
 
   const exportToExcel = () => {
-    let dataToExport = [];
+    let dataToExport = records;
 
-    if (filterData && filterData.length > 0) {
-      dataToExport = filterData;
-    } else if (data && data.length > 0) {
-      dataToExport = data;
-    }
-
-    if (dataToExport.length === 0) {
+    if (!dataToExport || dataToExport.length === 0) {
       toast.error("No Data Available to Export");
       return;
     }
@@ -546,7 +542,7 @@ const ClockInOutTimesList = () => {
                       }
                       onChange={(newValue) =>
                         setSelectedEnterFrom(
-                          newValue ? newValue.format("YYYY-MM-DD") : ""
+                          newValue ? newValue.format("YYYY-MM-DD") : "",
                         )
                       }
                       slotProps={{
@@ -566,7 +562,7 @@ const ClockInOutTimesList = () => {
                       value={selectedEnterTo ? dayjs(selectedEnterTo) : null}
                       onChange={(newValue) =>
                         setSelectdEnterTo(
-                          newValue ? newValue.format("YYYY-MM-DD") : ""
+                          newValue ? newValue.format("YYYY-MM-DD") : "",
                         )
                       }
                       slotProps={{
@@ -608,304 +604,220 @@ const ClockInOutTimesList = () => {
                 Entry
               </button>
 
-              <p>Record Count: {count}</p>
+              <p>Record Count: {totalCount}</p>
             </div>
-            <table className="table table-bordered table-margin">
-              <thead>
-                <tr>
-                  <th className="common-col-clock" scope="col">
-                    Officer
-                  </th>
-                  <th className="common-col-clock" scope="col">
-                    Site
-                  </th>
-                  <th className="common-col-clock" scope="col">
-                    Time In
-                  </th>
-                  <th className="common-col-clock" scope="col">
-                    Time Out
-                  </th>
-                  <th className="common-col-clock" scope="col">
-                    Location Rating In
-                  </th>
-                  <th className="common-col-clock" scope="col">
-                    Location Rating Out
-                  </th>
-                  <th className="common-col-clock" scope="col">
-                    Minutes
-                  </th>
-                  <th className="common-col-clock" scope="col">
-                    Total Time
-                  </th>
-                  <th className="last-col-clock" scope="col"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {filterData?.length > 0 &&
-                  filterData?.map((item, i) => (
-                    <tr key={i}>
-                      <td>{item?.officerDetails?.firstName}</td>
-                      <td>{item?.siteDetails?.siteName}</td>
-                      <td>
-                        <div className="inOut">
-                          <div className="inOutL">
-                            {item?.clockInType && (
-                              <img
-                                src={
-                                  item.clockInType === 1
-                                    ? ShiftIcon
-                                    : item.clockInType === 2
+
+            <div style={{ height: 600, width: "100%", background: "#fff" }}>
+              <DataGrid
+                rows={records}
+                columns={[
+                  {
+                    field: "sno",
+                    headerName: "#",
+                    width: 60,
+                    renderCell: (params) => {
+                      return page * 15 + (records.indexOf(params.row) + 1);
+                    },
+                  },
+                  {
+                    field: "officer",
+                    headerName: "Officer",
+                    flex: 1,
+                    renderCell: (params) => {
+                      const officer =
+                        params.row?.officerDetails || params.row?.userId || {};
+                      return `${officer.firstName || ""} ${officer.lastName || ""}`;
+                    },
+                  },
+                  {
+                    field: "site",
+                    headerName: "Site",
+                    flex: 1,
+                    renderCell: (params) => {
+                      const site =
+                        params.row?.siteDetails ||
+                        params.row?.clientSiteId ||
+                        {};
+                      return site.siteName || "-";
+                    },
+                  },
+                  {
+                    field: "timeIn",
+                    headerName: "Time In",
+                    flex: 1.5,
+                    renderCell: (params) => (
+                      <div className="inOut">
+                        <div className="inOutL">
+                          {params.row?.clockInType && (
+                            <img
+                              src={
+                                params.row.clockInType === 1
+                                  ? ShiftIcon
+                                  : params.row.clockInType === 2
                                     ? LunchIcon
-                                    : item.clockInType === 3
-                                    ? BreakIcon
-                                    : undefined
-                                }
-                                alt="Clock In Type Icon"
-                              />
-                            )}
-                          </div>
-                          <div className="inOutR">
-                            {item?.inDateLocal &&
-                              moment
-                                .parseZone(item?.inDateLocal)
-                                .format("MMM D, YYYY, h:mm:ss A")}
-                          </div>
+                                    : params.row.clockInType === 3
+                                      ? BreakIcon
+                                      : undefined
+                              }
+                              alt="In Icon"
+                              style={{ width: "20px" }}
+                            />
+                          )}
                         </div>
-                      </td>
-                      <td>
-                        <div className="inOut">
-                          <div className="inOutL">
-                            {item?.clockOutType && (
-                              <img
-                                src={
-                                  item.clockOutType === 1
-                                    ? ShiftIcon
-                                    : item.clockOutType === 2
+                        <div className="inOutR">
+                          {params.row?.inDateLocal &&
+                            moment
+                              .parseZone(params.row.inDateLocal)
+                              .format("MMM D, YYYY, h:mm:ss A")}
+                        </div>
+                      </div>
+                    ),
+                  },
+                  {
+                    field: "timeOut",
+                    headerName: "Time Out",
+                    flex: 1.5,
+                    renderCell: (params) => (
+                      <div className="inOut">
+                        <div className="inOutL">
+                          {params.row?.clockOutType && (
+                            <img
+                              src={
+                                params.row.clockOutType === 1
+                                  ? ShiftIcon
+                                  : params.row.clockOutType === 2
                                     ? LunchIcon
-                                    : item.clockOutType === 3
-                                    ? BreakIcon
-                                    : undefined
-                                }
-                                alt="Clock Out Type Icon"
-                              />
-                            )}
-                          </div>
-                          <div className="inOutR">
-                            {item?.outDateLocal &&
-                              moment
-                                .parseZone(item?.outDateLocal)
-                                .format("MMM D, YYYY, h:mm:ss A")}
-                          </div>
+                                    : params.row.clockOutType === 3
+                                      ? BreakIcon
+                                      : undefined
+                              }
+                              alt="Out Icon"
+                              style={{ width: "20px" }}
+                            />
+                          )}
                         </div>
-                      </td>
-                      <td>
+                        <div className="inOutR">
+                          {params.row?.outDateLocal &&
+                            moment
+                              .parseZone(params.row.outDateLocal)
+                              .format("MMM D, YYYY, h:mm:ss A")}
+                        </div>
+                      </div>
+                    ),
+                  },
+                  {
+                    field: "ratingIn",
+                    headerName: "Rating In",
+                    width: 120,
+                    renderCell: (params) => (
+                      <span>
                         <span
                           className={`locationIn ${
-                            item?.locationRatingIn === "Very Good"
+                            params.row?.locationRatingIn === "Very Good"
                               ? "vg"
-                              : item?.locationRatingIn === "Good"
-                              ? "g"
-                              : item?.locationRatingIn === "Average"
-                              ? "a"
-                              : ""
+                              : params.row?.locationRatingIn === "Good"
+                                ? "g"
+                                : params.row?.locationRatingIn === "Average"
+                                  ? "a"
+                                  : ""
                           }`}
                         ></span>
-                        {item?.locationRatingIn}
-                      </td>
-                      <td>
+                        {params.row?.locationRatingIn || "-"}
+                      </span>
+                    ),
+                  },
+                  {
+                    field: "ratingOut",
+                    headerName: "Rating Out",
+                    width: 120,
+                    renderCell: (params) => (
+                      <span>
                         <span
                           className={`locationIn ${
-                            item?.locationRatingOut === "Very Good"
+                            params.row?.locationRatingOut === "Very Good"
                               ? "vg"
-                              : item?.locationRatingOut === "Good"
-                              ? "g"
-                              : item?.locationRatingOut === "Average"
-                              ? "a"
-                              : ""
+                              : params.row?.locationRatingOut === "Good"
+                                ? "g"
+                                : params.row?.locationRatingOut === "Average"
+                                  ? "a"
+                                  : ""
                           }`}
                         ></span>
-                        {item?.locationRatingOut}
-                      </td>
-                      <td>{item?.minutesBetween}</td>
-                      <td>{item?.hoursBetween}</td>
-                      <td>
+                        {params.row?.locationRatingOut || "-"}
+                      </span>
+                    ),
+                  },
+                  {
+                    field: "minutes",
+                    headerName: "Minutes",
+                    width: 100,
+                    renderCell: (params) => params.row?.minutesBetween || 0,
+                  },
+                  {
+                    field: "totalTime",
+                    headerName: "Total Time",
+                    width: 120,
+                    renderCell: (params) => params.row?.hoursBetween || "0",
+                  },
+                  {
+                    field: "actions",
+                    headerName: "Actions",
+                    width: 250,
+                    renderCell: (params) => (
+                      <div className="d-flex gap-2">
                         <button
                           className="filter-button table-btn-margin"
-                          onClick={() => {
-                            settingData(item);
-                          }}
+                          onClick={() => settingData(params.row)}
                         >
                           <i className="fas fa-pencil-alt"></i> Edit
                         </button>
                         <button
                           className="filter-button table-btn-margin"
                           onClick={() => {
-                            setDeleteId(item?._id);
+                            setDeleteId(params.row?._id);
                             setDeleteEntryPop(true);
                           }}
                         >
                           <i className="far fa-times-circle"></i> Delete
                         </button>
-
                         <button
                           className="filter-button table-btn-margin"
                           onClick={() => {
                             setDetailsPopup(true);
-                            setSelectedReport(item);
+                            setSelectedReport(params.row);
                             setCoordinates({
                               in: {
-                                lat: item?.latitude,
-                                lng: item?.longitude,
+                                lat: params.row?.latitude,
+                                lng: params.row?.longitude,
                               },
                               out: {
-                                lat: item?.outLatitude,
-                                lng: item?.outLongitude,
+                                lat: params.row?.outLatitude,
+                                lng: params.row?.outLongitude,
                               },
                             });
                           }}
                         >
                           Details
                         </button>
-                      </td>
-                    </tr>
-                  ))}
-                {preLoader ? (
-                  <Loader />
-                ) : (
-                  data &&
-                  data.length > 0 &&
-                  filterData?.length === 0 &&
-                  data?.map((item, i) => (
-                    <tr key={i}>
-                      <td>{item?.userId?.firstName}</td>
-                      <td>{item?.clientSiteId?.siteName}</td>
-                      <td>
-                        <div className="inOut">
-                          <div className="inOutL">
-                            {item?.clockInType && (
-                              <img
-                                src={
-                                  item?.clockInType === 1
-                                    ? ShiftIcon
-                                    : item?.clockInType === 2
-                                    ? LunchIcon
-                                    : item?.clockInType === 3
-                                    ? BreakIcon
-                                    : undefined
-                                }
-                                alt="Clock In Type Icon"
-                              />
-                            )}
-                          </div>
-                          <div className="inOutR">
-                            {item?.inDateLocal &&
-                              moment
-                                .parseZone(item.inDateLocal)
-                                .format("MMM D, YYYY, h:mm:ss A")}
-                          </div>
-                        </div>
-                      </td>
-                      <td>
-                        <div className="inOut">
-                          <div className="inOutL">
-                            {item?.clockOutType && (
-                              <img
-                                src={
-                                  item?.clockOutType === 1
-                                    ? ShiftIcon
-                                    : item?.clockOutType === 2
-                                    ? LunchIcon
-                                    : item?.clockOutType === 3
-                                    ? BreakIcon
-                                    : undefined
-                                }
-                                alt="Clock Out Type Icon"
-                              />
-                            )}
-                          </div>
-                          <div className="inOutR">
-                            {item?.outDateLocal &&
-                              moment
-                                .parseZone(item.outDateLocal)
-                                .format("MMM D, YYYY, h:mm:ss A")}
-                          </div>
-                        </div>
-                      </td>
-                      <td>
-                        <span
-                          className={`locationIn ${
-                            item?.locationRatingIn === "Very Good"
-                              ? "vg"
-                              : item?.locationRatingIn === "Good"
-                              ? "g"
-                              : item?.locationRatingIn === "Average"
-                              ? "a"
-                              : ""
-                          }`}
-                        ></span>
-                        {item?.locationRatingIn}
-                      </td>
-
-                      <td>
-                        <span
-                          className={`locationIn ${
-                            item?.locationRatingOut === "Very Good"
-                              ? "vg"
-                              : item?.locationRatingOut === "Good"
-                              ? "g"
-                              : item?.locationRatingOut === "Average"
-                              ? "a"
-                              : ""
-                          }`}
-                        ></span>
-                        {item?.locationRatingOut}
-                      </td>
-                      <td>{item?.minutesBetween}</td>
-                      <td>{item?.hoursBetween}</td>
-                      <td>
-                        <button
-                          className="filter-button table-btn-margin"
-                          onClick={() => {
-                            settingData(item);
-                          }}
-                        >
-                          <i className="fas fa-pencil-alt"></i> Edit
-                        </button>
-                        <button
-                          className="filter-button table-btn-margin"
-                          onClick={() => {
-                            setDeleteId(item?._id);
-                            setDeleteEntryPop(true);
-                          }}
-                        >
-                          <i className="far fa-times-circle"></i> Delete
-                        </button>
-
-                        <button
-                          className="filter-button table-btn-margin"
-                          onClick={() => {
-                            setDetailsPopup(true);
-                            setSelectedReport(item);
-                            setCoordinates({
-                              in: {
-                                lat: item?.latitude,
-                                lng: item?.longitude,
-                              },
-                              out: {
-                                lat: item?.outLatitude,
-                                lng: item?.outLongitude,
-                              },
-                            });
-                          }}
-                        >
-                          Details
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                      </div>
+                    ),
+                  },
+                ]}
+                getRowId={(row) => row._id}
+                paginationMode="server"
+                rowCount={totalCount}
+                paginationModel={{ page, pageSize: 15 }}
+                onPaginationModelChange={(model) => setPage(model.page)}
+                loading={preLoader}
+                disableRowSelectionOnClick
+                sx={{
+                  "& .MuiDataGrid-columnHeaderTitle": {
+                    fontWeight: "bold",
+                    color: "#000",
+                  },
+                }}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -951,7 +863,7 @@ const ClockInOutTimesList = () => {
                       <p>
                         {selectedReport?.inDateLocal &&
                           moment(selectedReport?.inDateLocal).format(
-                            "MMM D, YYYY, h:mm:ss A"
+                            "MMM D, YYYY, h:mm:ss A",
                           )}
                       </p>
                     </div>
@@ -1052,10 +964,10 @@ const ClockInOutTimesList = () => {
                             selectedReport?.locationRatingIn === "Very Good"
                               ? "vg"
                               : selectedReport?.locationRatingIn === "Good"
-                              ? "g"
-                              : selectedReport?.locationRatingIn === "Average"
-                              ? "a"
-                              : ""
+                                ? "g"
+                                : selectedReport?.locationRatingIn === "Average"
+                                  ? "a"
+                                  : ""
                           }`}
                         ></span>
                         {selectedReport?.locationRatingIn}
@@ -1075,7 +987,7 @@ const ClockInOutTimesList = () => {
                       <p>
                         {selectedReport?.outDateLocal &&
                           moment(selectedReport?.outDateLocal).format(
-                            "MMM D, YYYY, h:mm:ss A"
+                            "MMM D, YYYY, h:mm:ss A",
                           )}
                       </p>
                     </div>
@@ -1176,10 +1088,11 @@ const ClockInOutTimesList = () => {
                             selectedReport?.locationRatingOut === "Very Good"
                               ? "vg"
                               : selectedReport?.locationRatingOut === "Good"
-                              ? "g"
-                              : selectedReport?.locationRatingOut === "Average"
-                              ? "a"
-                              : ""
+                                ? "g"
+                                : selectedReport?.locationRatingOut ===
+                                    "Average"
+                                  ? "a"
+                                  : ""
                           }`}
                         ></span>
                         {selectedReport?.locationRatingOut}

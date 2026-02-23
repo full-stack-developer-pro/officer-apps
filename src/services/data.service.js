@@ -1,12 +1,12 @@
 import axios from "axios";
 import AuthService from "../services/auth.service";
 
-// const API_URL = "http://localhost:8000/";
+const API_URL = "http://localhost:8000/";
 
-const API_URL =
-  process.env.NODE_ENV != "production"
-    ? "https://sbgbackend.ingenioushitech.site/"
-    : "https://sbgbackend.ingenioushitech.site/";
+// const API_URL =
+//   process.env.NODE_ENV != "production"
+//     ? "https://sbgbackend.ingenioushitech.site/"
+//     : "https://sbgbackend.ingenioushitech.site/";
 
 axios.interceptors.request.use(function (config) {
   const token = AuthService.getCurrentUserTokken();
@@ -666,8 +666,10 @@ const updateAdmin = (id, data) => {
 const getAdminData = (id) => {
   return axios.get(API_URL + "api/admin/get/" + id);
 };
-const timeClockSummary = () => {
-  return axios.get(API_URL + "api/clockInOut/getAll");
+const timeClockSummary = (page = 1, limit = 15) => {
+  return axios.get(
+    API_URL + `api/clockInOut/getAll?page=${page}&limit=${limit}`,
+  );
 };
 const trackFilter = (data) => {
   return axios.post(API_URL + "api/clockInOut/filter", data);
