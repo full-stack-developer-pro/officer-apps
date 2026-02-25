@@ -87,6 +87,7 @@ const ClockInOutTimesList = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(0);
   const [isFilterActive, setIsFilterActive] = useState(false);
+  const [filterTrigger, setFilterTrigger] = useState(0);
 
   const fetchRecords = (pageNum = 0) => {
     setPreLoader(true);
@@ -126,11 +127,25 @@ const ClockInOutTimesList = () => {
 
   useEffect(() => {
     fetchRecords(page);
-  }, [page, isFilterActive]);
+  }, [page, isFilterActive, filterTrigger]);
 
   const timeClockSummaryList = () => {
     setPage(0);
     setIsFilterActive(false);
+  };
+
+  const refreshCurrentView = () => {
+    if (isFilterActive) {
+      setFilterTrigger((prev) => prev + 1);
+    } else {
+      setPage((prev) => {
+        if (prev === 0) {
+          fetchRecords(0);
+          return 0;
+        }
+        return 0;
+      });
+    }
   };
   const [clients, setClients] = useState([]);
   const [sites, setSites] = useState([]);
@@ -182,7 +197,18 @@ const ClockInOutTimesList = () => {
     e.preventDefault();
     setPage(0);
     setIsFilterActive(true);
-    // The useEffect will trigger fetchRecords
+    setFilterTrigger((prev) => prev + 1);
+  };
+
+  const resetFilters = () => {
+    setSelectedClient("");
+    setSelectedSite("");
+    setSelectedOfficer("");
+    setSelectedEnterFrom("");
+    setSelectdEnterTo("");
+    setSites([]);
+    setPage(0);
+    setIsFilterActive(false);
   };
   const [coordinates, setCoordinates] = useState({
     in: { lat: 37.7749, lng: -122.4194 },
@@ -206,7 +232,7 @@ const ClockInOutTimesList = () => {
     DataService.deleteClockSummary(deleteId)
       .then(() => {
         toast.success("Entry Deleted Successfully!!");
-        timeClockSummaryList();
+        refreshCurrentView();
 
         setDeleteLoading(false);
         setPreLoader(false);
@@ -297,7 +323,7 @@ const ClockInOutTimesList = () => {
         setEditPopup(false);
         setSelectedReport(null);
         resetFields();
-        timeClockSummaryList();
+        refreshCurrentView();
       })
       .catch((error) => {
         setLoading(false);
@@ -371,7 +397,7 @@ const ClockInOutTimesList = () => {
         setPreLoader(false);
         setAddPopup(false);
         resetFields();
-        timeClockSummaryList();
+        refreshCurrentView();
       })
       .catch((error) => {
         setLoading(false);
@@ -461,7 +487,8 @@ const ClockInOutTimesList = () => {
             >
               <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <div className="row g-3">
-                  <div className="col-md-3">
+                  {/* Row 1: Officer, Site, To */}
+                  <div className="col-md-4">
                     <label className="form-label fw-bold">Officer</label>
                     <Autocomplete
                       options={officerData || []}
@@ -483,10 +510,56 @@ const ClockInOutTimesList = () => {
                           variant="outlined"
                         />
                       )}
-                      sx={{ background: "#fff", mb: 1 }}
+                      sx={{ background: "#fff" }}
                       isOptionEqualToValue={(o, v) => o?._id === v?._id}
                     />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label fw-bold">Site</label>
+                    <Autocomplete
+                      options={sites || []}
+                      getOptionLabel={(opt) => opt?.siteName || ""}
+                      value={
+                        sites?.find((s) => s?._id === selectedSite) || null
+                      }
+                      onChange={(e, newValue) =>
+                        setSelectedSite(newValue?._id || "")
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          placeholder="--All Sites--"
+                          size="small"
+                          variant="outlined"
+                        />
+                      )}
+                      sx={{ background: "#fff" }}
+                      disabled={sites?.length < 1}
+                      isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                    />
+                  </div>
+                  <div className="col-md-4">
+                    <label className="form-label fw-bold">To</label>
+                    <DatePicker
+                      format="MM-DD-YYYY"
+                      value={selectedEnterTo ? dayjs(selectedEnterTo) : null}
+                      onChange={(newValue) =>
+                        setSelectdEnterTo(
+                          newValue ? newValue.format("YYYY-MM-DD") : "",
+                        )
+                      }
+                      slotProps={{
+                        textField: {
+                          size: "small",
+                          fullWidth: true,
+                          sx: { background: "#fff" },
+                        },
+                      }}
+                    />
+                  </div>
 
+                  {/* Row 2: Client, From, Buttons */}
+                  <div className="col-md-4">
                     <label className="form-label fw-bold">Client</label>
                     <Autocomplete
                       options={clients || []}
@@ -510,30 +583,7 @@ const ClockInOutTimesList = () => {
                       isOptionEqualToValue={(o, v) => o?._id === v?._id}
                     />
                   </div>
-                  <div className="col-md-3">
-                    <label className="form-label fw-bold">Site</label>
-                    <Autocomplete
-                      options={sites || []}
-                      getOptionLabel={(opt) => opt?.siteName || ""}
-                      value={
-                        sites?.find((s) => s?._id === selectedSite) || null
-                      }
-                      onChange={(e, newValue) =>
-                        setSelectedSite(newValue?._id || "")
-                      }
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          placeholder="--All Sites--"
-                          size="small"
-                          variant="outlined"
-                        />
-                      )}
-                      sx={{ background: "#fff", mb: 1 }}
-                      disabled={sites?.length < 1}
-                      isOptionEqualToValue={(o, v) => o?._id === v?._id}
-                    />
-
+                  <div className="col-md-4">
                     <label className="form-label fw-bold">From</label>
                     <DatePicker
                       format="MM-DD-YYYY"
@@ -554,32 +604,18 @@ const ClockInOutTimesList = () => {
                       }}
                     />
                   </div>
-
-                  <div className="col-md-3">
-                    <label className="form-label fw-bold">To</label>
-                    <DatePicker
-                      format="MM-DD-YYYY"
-                      value={selectedEnterTo ? dayjs(selectedEnterTo) : null}
-                      onChange={(newValue) =>
-                        setSelectdEnterTo(
-                          newValue ? newValue.format("YYYY-MM-DD") : "",
-                        )
-                      }
-                      slotProps={{
-                        textField: {
-                          size: "small",
-                          fullWidth: true,
-                          sx: { background: "#fff", mb: 1 },
-                        },
-                      }}
-                    />
-
+                  <div className="col-md-4 d-flex align-items-end gap-2">
                     <button
                       className="btn btn-primary w-100"
-                      style={{ marginTop: "33px" }}
                       onClick={getFilter}
                     >
-                      Apply Filter
+                      Apply
+                    </button>
+                    <button
+                      className="btn btn-secondary w-100"
+                      onClick={resetFilters}
+                    >
+                      Reset
                     </button>
                   </div>
                 </div>

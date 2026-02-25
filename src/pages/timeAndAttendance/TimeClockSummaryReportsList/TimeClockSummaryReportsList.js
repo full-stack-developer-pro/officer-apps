@@ -388,7 +388,7 @@ const TimeClockSummaryReportsList = () => {
                           {
                             field: "sno",
                             headerName: "#",
-                            width: 60,
+                            width: 70,
                             renderCell: (params) => {
                               return (
                                 page * 15 + (records.indexOf(params.row) + 1)
@@ -398,7 +398,8 @@ const TimeClockSummaryReportsList = () => {
                           {
                             field: "officer",
                             headerName: "Officer",
-                            width: 150,
+                            flex: 1,
+                            minWidth: 130,
                             valueGetter: (params) =>
                               params.row?.officerDetails?.firstName ||
                               params.row?.userId?.firstName ||
@@ -407,7 +408,8 @@ const TimeClockSummaryReportsList = () => {
                           {
                             field: "userName",
                             headerName: "User Name",
-                            width: 150,
+                            flex: 1,
+                            minWidth: 130,
                             valueGetter: (params) =>
                               params.row?.officerDetails?.userName ||
                               params.row?.userId?.userName ||
@@ -416,7 +418,8 @@ const TimeClockSummaryReportsList = () => {
                           {
                             field: "employeeNumber",
                             headerName: "Employee #",
-                            width: 120,
+                            flex: 1,
+                            minWidth: 120,
                             valueGetter: (params) =>
                               params.row?.officerDetails?.employeeNumber ||
                               params.row?.userId?.employeeNumber ||
@@ -425,14 +428,16 @@ const TimeClockSummaryReportsList = () => {
                           {
                             field: "totalMinutes",
                             headerName: "Total Minutes",
-                            width: 130,
+                            flex: 1,
+                            minWidth: 120,
                             valueGetter: (params) =>
                               params.row?.minutesBetween || "0",
                           },
                           {
                             field: "totalTime",
                             headerName: "Total Time",
-                            width: 130,
+                            flex: 1,
+                            minWidth: 120,
                             valueGetter: (params) =>
                               params.row?.hoursBetween || "0",
                           },

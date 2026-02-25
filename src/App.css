@@ -451,14 +451,13 @@ body {
 .top-bar-sec-pop-up {
   border-bottom: 1px solid lightgrey;
   padding: 5px 10px;
-  background-image: none,
-    -webkit-linear-gradient(top, rgba(0, 0, 0, 0.00784314) 0px, rgba(
-            0,
-            0,
-            0,
-            0.0784314
-          )
-          100%);
+  background-image:
+    none,
+    -webkit-linear-gradient(
+        top,
+        rgba(0, 0, 0, 0.00784314) 0px,
+        rgba(0, 0, 0, 0.0784314) 100%
+      );
 }
 .top-bar-sec-pop-up h4 {
   font-size: 14px;
@@ -732,7 +731,8 @@ td {
 .main_tabs_area {
   padding: 15px 20px;
   margin: 0px 20px;
-  box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px,
+  box-shadow:
+    rgba(60, 64, 67, 0.3) 0px 1px 2px 0px,
     rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
 }
 .tab-buttons button {
@@ -942,11 +942,11 @@ input::-webkit-inner-spin-button {
   margin: 0px;
   margin-left: 20px;
 }
-.colorGuideSec p{
+.colorGuideSec p {
   display: flex;
   align-items: center;
 }
-.colorGuideSec span{
+.colorGuideSec span {
   display: inline-block;
   height: 17px;
   width: 17px;
@@ -954,19 +954,18 @@ input::-webkit-inner-spin-button {
   border: 1px solid #333;
   margin-right: 5px;
 }
-.colorGuideSec p.pastDate span{
- background: #f35b58ff;
+.colorGuideSec p.pastDate span {
+  background: #f35b58ff;
 }
-.colorGuideSec p.upcomingDate span{
-  background: #3174AD;
+.colorGuideSec p.upcomingDate span {
+  background: #3174ad;
 }
-.colorGuideSec p.officerDeleteDate span{
+.colorGuideSec p.officerDeleteDate span {
   background: grey;
 }
-.colorGuideSec p.inactiveOfficer span{
+.colorGuideSec p.inactiveOfficer span {
   background: #168873;
 }
-
 
 .top-bar-schedule-sec {
   display: flex;
@@ -1183,16 +1182,19 @@ img.colorpick-eyedropper-input-trigger {
   margin-right: 5px;
 }
 .time-clock-first-table {
-  width: 60%;
+  width: 98%;
   border: 1px solid #dbdbdb;
+  margin: auto;
 }
 .time-clock-first-table-2 {
-  width: 40%;
+  width: 98%;
   border: 1px solid #dbdbdb;
+  margin: auto;
 }
 .time-clock-first-table-3 {
-  width: 50%;
+  width: 98%;
   border: 1px solid #dbdbdb;
+  margin: auto;
 }
 .time-clock-first-table-4 {
   width: 98%;
@@ -1268,7 +1270,8 @@ img.colorpick-eyedropper-input-trigger {
   border: none;
   border-color: #dbdbde;
   background-color: #f3f3f4;
-  background-image: none,
+  background-image:
+    none,
     linear-gradient(
       to bottom,
       rgba(0, 0, 0, 0.00784314) 0px,
@@ -1312,7 +1315,8 @@ img.colorpick-eyedropper-input-trigger {
   border-bottom: 1px dotted Gray;
 }
 .list-equipment-get:hover {
-  background-image: none,
+  background-image:
+    none,
     linear-gradient(
       to bottom,
       rgba(0, 0, 0, 0.129412) 0px,
@@ -2155,7 +2159,9 @@ label.label-3 {
   gap: 15px;
 }
 .transition-box {
-  transition: opacity 0.2s ease, visibility 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease;
   opacity: 0;
   visibility: hidden;
   position: absolute;
