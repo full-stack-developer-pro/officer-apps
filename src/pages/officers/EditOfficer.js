@@ -72,17 +72,7 @@ const EditOfficer = () => {
   const [overTimeTwoRate, setOverTimeTwoRate] = useState(0);
   const [notes, setNotes] = useState("");
   const [isTemporary, setIsTemporary] = useState(false);
-  const [documentDetails, setDocumentDetails] = useState([
-    // {
-    //   id: uuidv4(),
-    //   documentName: "",
-    //   documentNumber: "",
-    //   documentFile: null,
-    //   documentUrl: "",
-    //   startDate: null,
-    //   expiryDate: null,
-    // },
-  ]);
+  const [documentDetails, setDocumentDetails] = useState([]);
 
   useEffect(() => {
     document.title = "Edit Officer || Officer Apps";
@@ -114,7 +104,11 @@ const EditOfficer = () => {
       const [countriesRes, sitesRes, orgsRes] = await Promise.all([
         DataService.getCountries(),
         DataService.getSites(),
-        DataService.getOfficers({ role: "organization", isPermanent: true, isActive: true })
+        DataService.getOfficers({
+          role: "organization",
+          isPermanent: true,
+          isActive: true,
+        }),
       ]);
 
       const countries = countriesRes?.data || [];
@@ -130,7 +124,6 @@ const EditOfficer = () => {
       } else {
         ref.current.complete();
       }
-
     } catch (error) {
       console.error("Error loading initial data:", error);
       ref.current.complete();
@@ -146,7 +139,7 @@ const EditOfficer = () => {
         setHireDate(officerData?.hireDate ? dayjs(officerData.hireDate) : null);
         setIsSuper(officerData?.isSupervisor);
         setSelectedSites(
-          officerData?.assignSiteIds.map((item) => item?._id) || []
+          officerData?.assignSiteIds.map((item) => item?._id) || [],
         );
         setEmail(officerData?.emailAddress);
         setPhoneNumber(officerData?.phoneNumber);
@@ -157,7 +150,7 @@ const EditOfficer = () => {
         setPostalCode(officerData?.postalCode);
         setNotes(officerData?.notes);
         const foundCountry = allCountryData?.find(
-          (item) => item?.name?.common === officerData?.country
+          (item) => item?.name?.common === officerData?.country,
         );
         setCountry(foundCountry || null);
         setCountryName(officerData?.country);
@@ -176,20 +169,22 @@ const EditOfficer = () => {
         setDocumentDetails(
           officerData?.documentDetails?.length > 0
             ? officerData?.documentDetails?.map((doc) => ({
-              id: uuidv4(),
-              documentName: doc.documentName || "",
-              documentNumber: doc.documentNumber || "",
-              documentFile: null,
-              documentUrl: doc.documentFile?.path || "",
-              startDate: doc.startDate ? dayjs(doc.startDate) : null,
-              expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
-            }))
-            : []
+                id: uuidv4(),
+                documentName: doc.documentName || "",
+                documentNumber: doc.documentNumber || "",
+                documentFile: null,
+                documentUrl: doc.documentFile?.path || "",
+                startDate: doc.startDate ? dayjs(doc.startDate) : null,
+                expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
+              }))
+            : [],
         );
 
         // Prefill organization
         if (officerData?.organizationId) {
-          const foundOrg = allOrgsData.find(org => org._id === officerData.organizationId);
+          const foundOrg = allOrgsData.find(
+            (org) => org._id === officerData.organizationId,
+          );
           setSelectedOrganization(foundOrg || null);
         }
 
@@ -265,12 +260,12 @@ const EditOfficer = () => {
     //   return;
     // }
     const docsValid = documentDetails.every(
-      (d) => d.documentName?.trim() && d.documentNumber?.trim()
+      (d) => d.documentName?.trim() && d.documentNumber?.trim(),
     );
 
     if (!docsValid) {
       toast.error(
-        "Please provide both Document Name and Document Number for every document."
+        "Please provide both Document Name and Document Number for every document.",
       );
       setBtnLoading(false);
       return;
@@ -302,8 +297,8 @@ const EditOfficer = () => {
     formData.append("payRateOvertime2", overTimeTwoRate || "");
     formData.append("clientId", userID);
     formData.append("isPermanent", !isTemporary);
-    if(selectedOrganization){
-    formData.append("organizationId", selectedOrganization?._id);
+    if (selectedOrganization) {
+      formData.append("organizationId", selectedOrganization?._id);
     } else {
       formData.append("organizationId", null);
     }
@@ -315,11 +310,11 @@ const EditOfficer = () => {
       formData.append(`documentNumber[${index}]`, doc?.documentNumber);
       formData.append(
         `startDate[${index}]`,
-        doc?.startDate ? doc?.startDate?.toISOString() : ""
+        doc?.startDate ? doc?.startDate?.toISOString() : "",
       );
       formData.append(
         `expiryDate[${index}]`,
-        doc?.expiryDate ? doc?.expiryDate?.toISOString() : ""
+        doc?.expiryDate ? doc?.expiryDate?.toISOString() : "",
       );
 
       if (doc?.documentFile) {
@@ -336,8 +331,9 @@ const EditOfficer = () => {
       .then(() => {
         setTimeout(() => {
           navigate(
-            `/officers/manage-officers?temp=${isTemporary ? "true" : "false"
-            }&active=true`
+            `/officers/manage-officers?temp=${
+              isTemporary ? "true" : "false"
+            }&active=true`,
           );
         }, 1000);
         toast.success("Officer Updated Successfully!");
@@ -355,7 +351,7 @@ const EditOfficer = () => {
 
   const handleInputChange = (id, key, value) => {
     setDocumentDetails((prev) =>
-      prev.map((doc) => (doc.id === id ? { ...doc, [key]: value } : doc))
+      prev.map((doc) => (doc.id === id ? { ...doc, [key]: value } : doc)),
     );
   };
 
@@ -369,8 +365,8 @@ const EditOfficer = () => {
         prev.map((doc) =>
           doc.id === id
             ? { ...doc, documentFile: file, documentUrl: event.target.result }
-            : doc
-        )
+            : doc,
+        ),
       );
     };
 
@@ -395,8 +391,9 @@ const EditOfficer = () => {
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
       <div
-        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-          }`}
+        className={`main_layout ${
+          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+        }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -410,15 +407,17 @@ const EditOfficer = () => {
             <div className="tabOfficeSec">
               <ul>
                 <li
-                  className={`${selectedTab === "profile" ? "tabActivated" : ""
-                    }`}
+                  className={`${
+                    selectedTab === "profile" ? "tabActivated" : ""
+                  }`}
                   onClick={() => setSelectedTab("profile")}
                 >
                   Officer
                 </li>
                 <li
-                  className={`${selectedTab === "payroll" ? "tabActivated" : ""
-                    }`}
+                  className={`${
+                    selectedTab === "payroll" ? "tabActivated" : ""
+                  }`}
                   onClick={() => setSelectedTab("payroll")}
                 >
                   Payroll Settings
@@ -720,7 +719,7 @@ const EditOfficer = () => {
                                     handleInputChange(
                                       doc.id,
                                       "documentName",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                   sx={{ mb: 2 }}
@@ -736,7 +735,7 @@ const EditOfficer = () => {
                                     handleInputChange(
                                       doc.id,
                                       "documentNumber",
-                                      e.target.value
+                                      e.target.value,
                                     )
                                   }
                                   sx={{ mb: 2 }}
@@ -753,7 +752,7 @@ const EditOfficer = () => {
                                       handleInputChange(
                                         doc.id,
                                         "startDate",
-                                        date
+                                        date,
                                       )
                                     }
                                     slotProps={{
@@ -773,7 +772,7 @@ const EditOfficer = () => {
                                       handleInputChange(
                                         doc.id,
                                         "expiryDate",
-                                        date
+                                        date,
                                       )
                                     }
                                     slotProps={{
@@ -918,14 +917,14 @@ const EditOfficer = () => {
                                                 padding: "0px 0px 0px 15px",
                                               }}
                                               checked={selectedSites?.includes(
-                                                item?._id
+                                                item?._id,
                                               )}
                                               onChange={() =>
                                                 handleCheckboxChange(item._id)
                                               }
                                             />
                                           }
-                                        // label="Is supervisor*"
+                                          // label="Is supervisor*"
                                         />
                                       </td>
                                       <td>
@@ -1202,6 +1201,16 @@ const EditOfficer = () => {
                 >
                   Cancel
                 </Link>
+                <button
+                  type="button"
+                  className="btn btn-warning ms-3"
+                  onClick={() =>
+                    navigate(`/officers/fire-history/${params.id}`)
+                  }
+                >
+                  <i className="fas fa-history me-2" />
+                  Fire History
+                </button>
               </div>
             </div>
           </div>

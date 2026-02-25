@@ -56,6 +56,8 @@ import AddOrganization from "./pages/organizations/AddOrganization";
 import EditOrganization from "./pages/organizations/EditOrganization";
 import WorkOrderForm from "./pages/WorkOrderForm";
 import OrganizationWorkOrders from "./pages/organizations/OrganizationWorkOrders";
+import FiredOfficers from "./pages/officers/FiredOfficers";
+import FireHistory from "./pages/officers/FireHistory";
 
 const App = () => {
   return (
@@ -121,6 +123,12 @@ const App = () => {
             exact
             path="/officers/vacation-request"
             element={<VacationRequestsList />}
+          />
+          <Route exact path="/officers/fired" element={<FiredOfficers />} />
+          <Route
+            exact
+            path="/officers/fire-history/:id"
+            element={<FireHistory />}
           />
           <Route exact path="/equipment-type" element={<EquipmentTypes />} />
           <Route exact path="/incident-type" element={<IncidentTypeList />} />

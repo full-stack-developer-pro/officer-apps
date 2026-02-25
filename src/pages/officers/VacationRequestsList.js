@@ -20,8 +20,8 @@ const VacationRequestsList = () => {
   const [showAssignFlow, setShowAssignFlow] = useState(false);
   const [officers, setOfficers] = useState([]);
   const [sitesData, setSitesData] = useState([]);
-  const [selectedOfficerId, setSelectedOfficerId] = useState(null);
   const [filteredSchedules, setFilteredSchedules] = useState([]);
+  const [dateAssignments, setDateAssignments] = useState([]);
   const [dataLoading, setDataLoading] = useState(false);
   const [assignLoading, setAssignLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -84,7 +84,7 @@ const VacationRequestsList = () => {
     setActionPopup(true);
     setShowAssignFlow(false);
     setFilteredSchedules([]);
-    setSelectedOfficerId(null);
+    setDateAssignments([]);
     await getVacationRequestById(id);
   };
 
@@ -110,12 +110,35 @@ const VacationRequestsList = () => {
     }
   };
 
+  const buildDateAssignments = (scheduleList) => {
+    const assignments = [];
+    for (const fs of scheduleList) {
+      const siteId = fs.site?._1d || fs.site?._id || fs.site;
+      const siteName = fs.site?.siteName || "";
+      for (const d of fs.filteredDates || []) {
+        assignments.push({
+          scheduleId: fs._id,
+          siteId,
+          siteName,
+          postItem: fs.postItem || "",
+          instruction: fs.instruction || "",
+          date: d.date,
+          day: d.day,
+          originalStart: moment.utc(d.startDateTime).format("h:mm A"),
+          originalEnd: moment.utc(d.endDateTime).format("h:mm A"),
+          slots: [{ officerId: null, startTime: "", endTime: "" }],
+        });
+      }
+    }
+    return assignments;
+  };
+
   const openAssignFlow = async () => {
     if (!vacationData) {
       await getVacationRequestById(selectedEdit);
     }
     await getAllOfficers();
-    setSelectedOfficerId(null);
+    setDateAssignments([]);
     setFilteredSchedules([]);
     setShowAssignPrompt(false);
     setActionPopup(true);
@@ -201,69 +224,134 @@ const VacationRequestsList = () => {
       const res = await DataService.filterDates(payload);
       const list = res?.data?.data || [];
       setFilteredSchedules(list);
+      const assignments = buildDateAssignments(list);
+      setDateAssignments(assignments);
       if (!list.length)
         toast.warn("No schedule templates found for these dates.");
     } catch (error) {
       console.error("Error filtering schedules:", error);
       toast.error("Failed to fetch schedules. Try again.");
       setFilteredSchedules([]);
+      setDateAssignments([]);
     } finally {
       setDataLoading(false);
     }
   };
 
-  const mapFilteredToCreatePayload = (filteredItem, targetOfficerId) => {
-    const siteId =
-      filteredItem.site?._1d || filteredItem.site?._id || filteredItem.site;
+  const updateSlot = (dateIdx, slotIdx, field, value) => {
+    setDateAssignments((prev) =>
+      prev.map((dateRow, di) => {
+        if (di !== dateIdx) return dateRow;
+        return {
+          ...dateRow,
+          slots: dateRow.slots.map((slot, si) =>
+            si === slotIdx ? { ...slot, [field]: value } : slot,
+          ),
+        };
+      }),
+    );
+  };
 
-    const siteObj = sitesData?.find((s) => s._id === siteId) || {};
-    const clientId = siteObj.clientId || siteObj?.clientId || null;
+  const addSlot = (dateIdx) => {
+    setDateAssignments((prev) =>
+      prev.map((dateRow, di) => {
+        if (di !== dateIdx) return dateRow;
+        return {
+          ...dateRow,
+          slots: [
+            ...dateRow.slots,
+            { officerId: null, startTime: "", endTime: "" },
+          ],
+        };
+      }),
+    );
+  };
 
-    const times = (filteredItem.filteredDates || []).map((d) => ({
-      day: d?.day ? d.day.charAt(0).toUpperCase() + d.day.slice(1) : "",
-      startTime: moment.utc(d.startDateTime).format("HH:mm"),
-      endTime: moment.utc(d.endDateTime).format("HH:mm"),
-    }));
+  const removeSlot = (dateIdx, slotIdx) => {
+    setDateAssignments((prev) =>
+      prev.map((dateRow, di) => {
+        if (di !== dateIdx) return dateRow;
+        return {
+          ...dateRow,
+          slots: dateRow.slots.filter((_, si) => si !== slotIdx),
+        };
+      }),
+    );
+  };
 
-    return {
-      siteId,
-      officerId: targetOfficerId,
-      clientId,
-      from: vacationData.startDate,
-      to: vacationData.endDate,
-      times,
-      postItem: filteredItem.postItem || "",
-      instruction: filteredItem.instruction || "",
-      absentOfficerId: vacationData?.userId?._id || null,
-      callOff: true,
-    };
+  const getAllFilledSlots = () => {
+    const filled = [];
+    for (const dateRow of dateAssignments) {
+      for (const slot of dateRow.slots) {
+        if (slot.officerId) {
+          filled.push({ ...slot, dateRow });
+        }
+      }
+    }
+    return filled;
   };
 
   const doCreateAndApprove = async () => {
-    if (!selectedOfficerId) {
-      toast.error("Please select an officer.");
+    const allSlots = getAllFilledSlots();
+    if (!allSlots.length) {
+      toast.error("Please assign at least one date to an officer.");
       return;
     }
-    if (!filteredSchedules?.length) {
-      return;
+
+    for (const item of allSlots) {
+      if (!item.startTime || !item.endTime) {
+        toast.error(
+          `Please set start and end time for ${moment
+            .utc(item.dateRow.date)
+            .format("LL")}.`,
+        );
+        return;
+      }
     }
 
     setAssignLoading(true);
     setConfirmModal((c) => ({ ...c, loading: true }));
     try {
-      const createPromises = filteredSchedules.map((fs) => {
-        const payload = mapFilteredToCreatePayload(fs, selectedOfficerId);
+      const createPromises = allSlots.map((item) => {
+        const siteObj =
+          sitesData?.find((s) => s._id === item.dateRow.siteId) || {};
+        const clientId = siteObj.clientId || null;
+        const dayName = item.dateRow.day
+          ? item.dateRow.day.charAt(0).toUpperCase() + item.dateRow.day.slice(1)
+          : moment.utc(item.dateRow.date).format("dddd");
+
+        const payload = {
+          siteId: item.dateRow.siteId,
+          officerId: item.officerId,
+          clientId,
+          from: item.dateRow.date,
+          to: item.dateRow.date,
+          times: [
+            {
+              day: dayName,
+              startTime: item.startTime,
+              endTime: item.endTime,
+            },
+          ],
+          postItem: item.dateRow.postItem,
+          instruction: item.dateRow.instruction,
+          absentOfficerId: vacationData?.userId?._id || null,
+          callOff: true,
+        };
         return DataService.Createschedule(payload);
       });
+
       await Promise.all(createPromises);
       await DataService.updateVacation(selectedEdit, {
         vacationRequestStatus: "Approved",
       });
-      toast.success("Schedule(s) assigned and vacation approved.");
+      toast.success(
+        `${allSlots.length} schedule(s) assigned and vacation approved.`,
+      );
       setShowAssignFlow(false);
       setActionPopup(false);
       setShowAssignPrompt(false);
-      setSelectedOfficerId(null);
+      setDateAssignments([]);
       setFilteredSchedules([]);
       getVacationsList();
     } catch (err) {
@@ -343,7 +431,20 @@ const VacationRequestsList = () => {
   };
 
   const assignAndApprove = async () => {
-    if (!selectedOfficerId) return toast.error("Please select an officer.");
+    const allSlots = getAllFilledSlots();
+    if (!allSlots.length)
+      return toast.error("Please assign at least one date to an officer.");
+
+    for (const item of allSlots) {
+      if (!item.startTime || !item.endTime) {
+        toast.error(
+          `Please set start and end time for ${moment
+            .utc(item.dateRow.date)
+            .format("LL")}.`,
+        );
+        return;
+      }
+    }
 
     if (!filteredSchedules?.length) {
       showConfirm({
@@ -375,8 +476,7 @@ const VacationRequestsList = () => {
     }
     showConfirm({
       title: "Create & Approve",
-      message:
-        "Create schedule(s) for selected officer and then approve vacation?",
+      message: `This will make ${allSlots.length} API call(s) to create schedule(s) and then approve the vacation. Proceed?`,
       confirmText: "Create & Approve",
       cancelText: "Cancel",
       onConfirm: async () => {
@@ -464,6 +564,18 @@ const VacationRequestsList = () => {
                         <td>{item?.reason}</td>
                         <td className="text-center">
                           <span
+                            style={{ cursor: "pointer" }}
+                            onClick={() => {
+                              if (isDisabled) {
+                                toast.warning(
+                                  item?.vacationRequestStatus === "Approved"
+                                    ? "This request is already approved."
+                                    : "Cannot perform actions on this request.",
+                                );
+                                return;
+                              }
+                              handleActionClick(item?._id);
+                            }}
                             className={`vacBadge ${
                               item?.vacationRequestStatus === "Approved"
                                 ? "vac-approved"
@@ -478,26 +590,8 @@ const VacationRequestsList = () => {
                           </span>
                         </td>
                         <td className="text-center">
-                          <button
-                            className={`filter-button vacAcButton table-btn-margin ${
-                              isDisabled ? "disabled-btn" : ""
-                            }`}
-                            onClick={() => {
-                              if (isDisabled) {
-                                toast.warning(
-                                  item?.vacationRequestStatus === "Approved"
-                                    ? "This request is already approved."
-                                    : "Cannot perform actions on this request.",
-                                );
-                                return;
-                              }
-                              handleActionClick(item?._id);
-                            }}
-                          >
-                            Actions
-                          </button>
                           <i
-                            className="fas fa-trash-alt ms-3"
+                            className="fas fa-trash-alt"
                             title="Delete Request"
                             style={{
                               cursor: "pointer",
@@ -522,207 +616,344 @@ const VacationRequestsList = () => {
           </div>
         </div>
       </div>
+
       {actionPopup && vacationData && (
         <div className="popupOuter">
           <div
             className="popupInner"
-            style={{ minWidth: 400, maxWidth: 400, padding: 25 }}
+            style={{
+              minWidth: 540,
+              maxWidth: 680,
+              padding: 0,
+              maxHeight: "90vh",
+              display: "flex",
+              flexDirection: "column",
+            }}
             ref={popupRef}
           >
-            <i
-              className="fas fa-times hideMe"
-              onClick={() => setActionPopup(false)}
-            />
+            <div
+              style={{
+                padding: "20px 25px 0",
+                position: "sticky",
+                top: 0,
+                background: "#fff",
+                zIndex: 2,
+                borderBottom: "1px solid #eee",
+                paddingBottom: 12,
+              }}
+            >
+              <i
+                className="fas fa-times hideMe"
+                onClick={() => setActionPopup(false)}
+              />
+              <h3 style={{ margin: 0 }}>Vacation Request</h3>
+              <p className="mb-0" style={{ color: "#666", fontSize: 14 }}>
+                You can change status of this vacation request here.
+              </p>
+            </div>
 
-            <h3>Vacation Request</h3>
-            <p>You can change status of this vacation request here.</p>
-            <hr />
+            <div
+              style={{
+                padding: "15px 25px 25px",
+                overflowY: "auto",
+                flex: 1,
+              }}
+            >
+              <h4>{vacationData?.userId?.firstName}</h4>
+              <p className="mb-1">
+                {moment(vacationData?.startDate).format("LL")} –{" "}
+                {moment(vacationData?.endDate).format("LL")}
+              </p>
 
-            <h4>{vacationData?.userId?.firstName}</h4>
-            <p className="mb-1">
-              {moment(vacationData?.startDate).format("LL")} –{" "}
-              {moment(vacationData?.endDate).format("LL")}
-            </p>
-
-            {vacationData?.reason && (
-              <div style={{ margin: "5px 0" }}>
-                <p style={{ whiteSpace: "pre-wrap" }}>
-                  <strong>Reason:</strong> {vacationData.reason}
-                </p>
-              </div>
-            )}
-
-            {showAssignFlow ? (
-              <div style={{ marginTop: 10 }}>
-                <h5 className="mb-2">
-                  Assign this schedule to another officer
-                </h5>
-                <Autocomplete
-                  options={(officers || []).filter(
-                    (o) => o._id !== vacationData.userId._id,
-                  )}
-                  getOptionLabel={(option) =>
-                    `${option?.firstName} ${option?.lastName}` || ""
-                  }
-                  value={
-                    officers?.find((o) => o._id === selectedOfficerId) || null
-                  }
-                  sx={{ background: "#fff" }}
-                  onChange={(event, newValue) =>
-                    setSelectedOfficerId(newValue?._id || null)
-                  }
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      placeholder="Select Officer"
-                      size="small"
-                      variant="outlined"
-                    />
-                  )}
-                  isOptionEqualToValue={(option, value) =>
-                    option?._id === value?._id
-                  }
-                  size="small"
-                />
-
-                <div className="mt-2 d-flex gap-2">
-                  <button
-                    className="action-btn btn-approve"
-                    onClick={async () => {
-                      if (!officers?.length) await getAllOfficers();
-                      await fetchFilteredSchedules();
-                    }}
-                    disabled={dataLoading || assignLoading}
-                  >
-                    {dataLoading
-                      ? "Loading templates..."
-                      : "Load Schedule Template"}
-                  </button>
-
-                  <button
-                    className="action-btn btn-cancel"
-                    onClick={() => {
-                      setShowAssignFlow(false);
-                      setSelectedOfficerId(null);
-                      setFilteredSchedules([]);
-                    }}
-                    disabled={assignLoading || dataLoading}
-                  >
-                    Cancel
-                  </button>
+              {vacationData?.reason && (
+                <div style={{ margin: "5px 0" }}>
+                  <p style={{ whiteSpace: "pre-wrap" }}>
+                    <strong>Reason:</strong> {vacationData.reason}
+                  </p>
                 </div>
-                {filteredSchedules?.length > 0 ? (
-                  <div
-                    style={{ marginTop: 12, maxHeight: 220, overflowY: "auto" }}
-                  >
-                    <h6>Schedule Preview</h6>
-                    {filteredSchedules.map((fs) => (
-                      <div
-                        key={fs._id}
-                        style={{
-                          marginBottom: 8,
-                          paddingBottom: 6,
-                          borderBottom: "1px solid #eee",
-                        }}
-                      >
-                        <div>
-                          <strong>Site:</strong>{" "}
-                          {fs.site?.siteName || fs.site?.siteName}
-                        </div>
-                        <div>
-                          <strong>Post:</strong> {fs.postItem}
-                        </div>
-                        <div>
-                          {fs.filteredDates?.map((d) => (
-                            <div key={d._id}>
-                              {moment.utc(d.date).format("LL")} —{" "}
-                              {moment.utc(d.startDateTime).format("h:mm A")} to{" "}
-                              {moment.utc(d.endDateTime).format("h:mm A")}
+              )}
+
+              {showAssignFlow ? (
+                <div style={{ marginTop: 10 }}>
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <h5 className="mb-0">Assign schedule by date</h5>
+                    <button
+                      className="action-btn btn-approve"
+                      onClick={async () => {
+                        if (!officers?.length) await getAllOfficers();
+                        await fetchFilteredSchedules();
+                      }}
+                      disabled={dataLoading || assignLoading}
+                      style={{ fontSize: 12, padding: "4px 10px" }}
+                    >
+                      {dataLoading ? "Loading..." : "Reload Templates"}
+                    </button>
+                  </div>
+
+                  {dateAssignments.length > 0 ? (
+                    <div>
+                      {dateAssignments.map((dateRow, dateIdx) => (
+                        <div
+                          key={dateIdx}
+                          style={{
+                            border: "1px solid #ccc",
+                            borderRadius: 8,
+                            padding: 14,
+                            marginBottom: 12,
+                            background: "#fafafa",
+                          }}
+                        >
+                          <div className="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                              <strong style={{ fontSize: 15 }}>
+                                {moment.utc(dateRow.date).format("LL")}
+                              </strong>
+                              <span
+                                style={{
+                                  color: "#666",
+                                  fontSize: 13,
+                                  marginLeft: 8,
+                                }}
+                              >
+                                {dateRow.day}
+                              </span>
+                              {dateRow.siteName && (
+                                <div style={{ fontSize: 12, color: "#888" }}>
+                                  Site: {dateRow.siteName}
+                                  {dateRow.postItem
+                                    ? ` | Post: ${dateRow.postItem}`
+                                    : ""}
+                                </div>
+                              )}
+                            </div>
+                            <span
+                              style={{
+                                fontSize: 11,
+                                color: "#999",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              Original: {dateRow.originalStart} –{" "}
+                              {dateRow.originalEnd}
+                            </span>
+                          </div>
+
+                          {dateRow.slots.map((slot, slotIdx) => (
+                            <div
+                              key={slotIdx}
+                              style={{
+                                background: "#fff",
+                                border: "1px solid #e0e0e0",
+                                borderRadius: 6,
+                                padding: 10,
+                                marginBottom: 8,
+                              }}
+                            >
+                              <div className="d-flex justify-content-between align-items-center mb-1">
+                                <span style={{ fontSize: 13, fontWeight: 500 }}>
+                                  Officer {slotIdx + 1}
+                                </span>
+                                {dateRow.slots.length > 1 && (
+                                  <i
+                                    className="fas fa-trash-alt"
+                                    title="Remove"
+                                    style={{
+                                      cursor: "pointer",
+                                      color: "#d32f2f",
+                                      fontSize: 13,
+                                    }}
+                                    onClick={() => removeSlot(dateIdx, slotIdx)}
+                                  />
+                                )}
+                              </div>
+                              <Autocomplete
+                                options={(officers || []).filter(
+                                  (o) => o._id !== vacationData.userId._id,
+                                )}
+                                getOptionLabel={(option) =>
+                                  `${option?.firstName || ""} ${option?.lastName || ""}`.trim()
+                                }
+                                value={
+                                  officers?.find(
+                                    (o) => o._id === slot.officerId,
+                                  ) || null
+                                }
+                                sx={{ background: "#fff", mb: 1 }}
+                                onChange={(event, newValue) =>
+                                  updateSlot(
+                                    dateIdx,
+                                    slotIdx,
+                                    "officerId",
+                                    newValue?._id || null,
+                                  )
+                                }
+                                renderInput={(params) => (
+                                  <TextField
+                                    {...params}
+                                    placeholder="Select Officer"
+                                    size="small"
+                                    variant="outlined"
+                                  />
+                                )}
+                                isOptionEqualToValue={(option, value) =>
+                                  option?._id === value?._id
+                                }
+                                size="small"
+                              />
+                              <div className="row">
+                                <div className="col-6">
+                                  <TextField
+                                    label="Start Time"
+                                    type="time"
+                                    size="small"
+                                    fullWidth
+                                    value={slot.startTime}
+                                    onChange={(e) =>
+                                      updateSlot(
+                                        dateIdx,
+                                        slotIdx,
+                                        "startTime",
+                                        e.target.value,
+                                      )
+                                    }
+                                    InputLabelProps={{ shrink: true }}
+                                  />
+                                </div>
+                                <div className="col-6">
+                                  <TextField
+                                    label="End Time"
+                                    type="time"
+                                    size="small"
+                                    fullWidth
+                                    value={slot.endTime}
+                                    onChange={(e) =>
+                                      updateSlot(
+                                        dateIdx,
+                                        slotIdx,
+                                        "endTime",
+                                        e.target.value,
+                                      )
+                                    }
+                                    InputLabelProps={{ shrink: true }}
+                                  />
+                                </div>
+                              </div>
                             </div>
                           ))}
-                        </div>
-                      </div>
-                    ))}
 
-                    <div className="mt-2">
+                          <button
+                            type="button"
+                            onClick={() => addSlot(dateIdx)}
+                            disabled={assignLoading}
+                            style={{
+                              fontSize: 12,
+                              padding: "3px 10px",
+                              background: "none",
+                              border: "1px dashed #999",
+                              borderRadius: 4,
+                              color: "#555",
+                              cursor: "pointer",
+                            }}
+                          >
+                            <i className="fas fa-plus me-1" />
+                            Add Officer for this date
+                          </button>
+                        </div>
+                      ))}
+
+                      <div className="mt-3 d-flex gap-2">
+                        <button
+                          className="action-btn btn-approve"
+                          onClick={assignAndApprove}
+                          disabled={
+                            assignLoading ||
+                            !dateAssignments.some((d) =>
+                              d.slots.some((s) => s.officerId),
+                            )
+                          }
+                        >
+                          {assignLoading
+                            ? "Assigning & Approving..."
+                            : "Create & Approve"}
+                        </button>
+                        <button
+                          className="action-btn btn-cancel"
+                          onClick={() => {
+                            setShowAssignFlow(false);
+                            setDateAssignments([]);
+                            setFilteredSchedules([]);
+                          }}
+                          disabled={assignLoading}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div style={{ marginTop: 12 }}>
+                      <p className="mb-2">
+                        No schedule dates loaded yet or none found.
+                      </p>
+                      <div className="d-flex gap-2">
+                        <button
+                          className="action-btn btn-approve"
+                          onClick={async () => {
+                            await fetchFilteredSchedules();
+                          }}
+                          disabled={dataLoading}
+                        >
+                          {dataLoading ? "Loading..." : "Try Load Templates"}
+                        </button>
+                        <button
+                          className="action-btn btn-cancel"
+                          onClick={() => {
+                            approveDirectly();
+                          }}
+                        >
+                          Approve without assigning
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="button_div">
+                  <div className="d-flex justify-content-between">
+                    <div>
                       <button
-                        className="action-btn btn-approve"
-                        onClick={assignAndApprove}
-                        disabled={assignLoading || !selectedOfficerId}
+                        onClick={() => handleUpdate("Approved")}
+                        className="action-btn btn-approve ms-0"
+                        disabled={loading}
                       >
-                        {assignLoading
-                          ? "Assigning & Approving..."
-                          : "Create & Approve"}
+                        Approve
+                      </button>
+
+                      <button
+                        onClick={() => handleUpdate("Rejected")}
+                        className="action-btn btn-reject"
+                        disabled={loading}
+                      >
+                        Reject
                       </button>
                     </div>
-                  </div>
-                ) : (
-                  <div style={{ marginTop: 12 }}>
-                    <p className="mb-2">
-                      No templates loaded yet or none found.
-                    </p>
-                    <div className="d-flex gap-2">
-                      <button
-                        className="action-btn btn-approve"
-                        onClick={async () => {
-                          await fetchFilteredSchedules();
-                        }}
-                        disabled={dataLoading}
-                      >
-                        {dataLoading ? "Loading..." : "Try Load Templates"}
-                      </button>
+
+                    <div>
                       <button
                         className="action-btn btn-cancel"
-                        onClick={() => {
-                          if (!selectedOfficerId) {
-                            approveDirectly();
-                          } else {
-                            assignAndApprove();
-                          }
-                        }}
+                        onClick={() => setActionPopup(false)}
+                        disabled={loading}
                       >
-                        Approve without templates
+                        Close
                       </button>
                     </div>
                   </div>
-                )}
-              </div>
-            ) : (
-              <div className="button_div">
-                <div className="d-flex justify-content-between">
-                  <div>
-                    <button
-                      onClick={() => handleUpdate("Approved")}
-                      className="action-btn btn-approve ms-0"
-                      disabled={loading}
-                    >
-                      Approve
-                    </button>
-
-                    <button
-                      onClick={() => handleUpdate("Rejected")}
-                      className="action-btn btn-reject"
-                      disabled={loading}
-                    >
-                      Reject
-                    </button>
-                  </div>
-
-                  <div>
-                    <button
-                      className="action-btn btn-cancel"
-                      onClick={() => setActionPopup(false)}
-                      disabled={loading}
-                    >
-                      Close
-                    </button>
-                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       )}
+
       {showAssignPrompt && vacationData && (
         <div className="popupOuter">
           <div
@@ -762,6 +993,7 @@ const VacationRequestsList = () => {
           </div>
         </div>
       )}
+
       {confirmModal.open && (
         <div className="popupOuter">
           <div

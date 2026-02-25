@@ -192,7 +192,7 @@ const ManageOfficers = () => {
         toast.error(resMessage, {
           position: toast.POSITION.TOP_RIGHT,
         });
-      }
+      },
     );
   };
 
@@ -360,7 +360,7 @@ const ManageOfficers = () => {
         const blankBytes = await blankResp.arrayBuffer();
         prefilledBytes = await prefillUserDetails(
           blankBytes,
-          `${firstName} ${lastName}`
+          `${firstName} ${lastName}`,
         );
         templateCacheRef.current.set(_id, prefilledBytes);
       }
@@ -368,10 +368,10 @@ const ManageOfficers = () => {
       const signedPdfBytes = await addSignatureToDocument(
         prefilledBytes,
         signatureBytes,
-        officerSignDate
+        officerSignDate,
       );
       const url = URL.createObjectURL(
-        new Blob([signedPdfBytes], { type: "application/pdf" })
+        new Blob([signedPdfBytes], { type: "application/pdf" }),
       );
       window.open(url, "_blank");
     } catch (err) {
@@ -389,7 +389,7 @@ const ManageOfficers = () => {
     const results = allOfficers?.filter(
       (officer) =>
         officer?.firstName?.toLowerCase().includes(searchTerm) ||
-        officer?.lastName?.toLowerCase().includes(searchTerm)
+        officer?.lastName?.toLowerCase().includes(searchTerm),
     );
     setFilterOfficers(results);
   };
@@ -475,8 +475,9 @@ const ManageOfficers = () => {
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
       <div
-        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-          }`}
+        className={`main_layout ${
+          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+        }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -558,7 +559,7 @@ const ManageOfficers = () => {
                                 title="Edit Officer"
                                 onClick={() =>
                                   navigate(
-                                    `/officers/manage-officers/update-officer/${item?._id}`
+                                    `/officers/manage-officers/update-officer/${item?._id}`,
                                   )
                                 }
                               />{" "}
@@ -596,7 +597,11 @@ const ManageOfficers = () => {
                                   event.stopPropagation();
                                   setSelectedOfficer(item);
                                   setHireDate(
-                                    item?.hireDate ? dayjs(item.hireDate) : null
+                                    item?.hireDate
+                                      ? dayjs(item.hireDate)
+                                      : item?.createdAt
+                                        ? dayjs(item.createdAt)
+                                        : null,
                                   );
                                   setFireOfficerPop(true);
                                 }}
@@ -606,7 +611,7 @@ const ManageOfficers = () => {
                                 onChange={(e) =>
                                   handleStatusToggle(
                                     item?._id,
-                                    e.target.checked
+                                    e.target.checked,
                                   )
                                 }
                                 disabled={updatingOfficerId === item?._id}
@@ -616,9 +621,9 @@ const ManageOfficers = () => {
                                     color: "#2e7d32",
                                   },
                                   "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                                  {
-                                    backgroundColor: "#2e7d32",
-                                  },
+                                    {
+                                      backgroundColor: "#2e7d32",
+                                    },
                                   "& .MuiSwitch-track": {
                                     backgroundColor: "#d32f2f",
                                   },
@@ -649,7 +654,9 @@ const ManageOfficers = () => {
                             <p className="tData">{item?.phoneNumber}</p>
                           </td>
                           <td>
-                            <p className="tData">{item?.organizationId?.firstName || "-"}</p>
+                            <p className="tData">
+                              {item?.organizationId?.firstName || "-"}
+                            </p>
                           </td>
                           <td>
                             {item?.notes ? (
@@ -704,8 +711,9 @@ const ManageOfficers = () => {
                                   return (
                                     <i
                                       key={doc.key}
-                                      className={`fas ${doc.icon} offDocIco ${isAvailable ? "" : "disabled"
-                                        }`}
+                                      className={`fas ${doc.icon} offDocIco ${
+                                        isAvailable ? "" : "disabled"
+                                      }`}
                                       title={
                                         isAvailable
                                           ? `View ${doc.label}`
@@ -721,7 +729,7 @@ const ManageOfficers = () => {
                                           window.open(url, "_blank");
                                         } else {
                                           toast.error(
-                                            `${doc.label} not available for this officer`
+                                            `${doc.label} not available for this officer`,
                                           );
                                         }
                                       }}
@@ -974,8 +982,9 @@ const ManageOfficers = () => {
               InputProps={{
                 endAdornment: (
                   <i
-                    className={`fas ${showNewForgot ? "fa-eye-slash" : "fa-eye"
-                      }`}
+                    className={`fas ${
+                      showNewForgot ? "fa-eye-slash" : "fa-eye"
+                    }`}
                     style={{ cursor: "pointer", fontSize: "16px" }}
                     onClick={() => setShowNewForgot(!showNewForgot)}
                   ></i>
@@ -995,8 +1004,9 @@ const ManageOfficers = () => {
               InputProps={{
                 endAdornment: (
                   <i
-                    className={`fas ${showConfForgot ? "fa-eye-slash" : "fa-eye"
-                      }`}
+                    className={`fas ${
+                      showConfForgot ? "fa-eye-slash" : "fa-eye"
+                    }`}
                     style={{ cursor: "pointer", fontSize: "16px" }}
                     onClick={() => setShowConfForgot(!showConfForgot)}
                   ></i>
@@ -1049,15 +1059,16 @@ const ManageOfficers = () => {
                 variant="outlined"
                 fullWidth
                 size="small"
-                value={`${selectedOfficer?.firstName || ""} ${selectedOfficer?.lastName || ""
-                  }`}
+                value={`${selectedOfficer?.firstName || ""} ${
+                  selectedOfficer?.lastName || ""
+                }`}
                 InputProps={{ readOnly: true }}
               />
             </div>
             <div className="row mb-3">
               <div className="col-md-6">
                 <DatePicker
-                  label="Hire Date"
+                  label="Hire Date/Rehire Date"
                   value={hireDate}
                   slotProps={{
                     textField: {
@@ -1100,7 +1111,7 @@ const ManageOfficers = () => {
                                 setSelectedReasons((prev) => [...prev, reason]);
                               } else {
                                 setSelectedReasons((prev) =>
-                                  prev.filter((r) => r !== reason)
+                                  prev.filter((r) => r !== reason),
                                 );
                               }
                             }}

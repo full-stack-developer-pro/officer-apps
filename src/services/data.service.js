@@ -809,6 +809,21 @@ const getWorkOrderByOrganizationId = (organizationId) => {
 const getAllWorkOrderStatuses = () => {
   return axios.get(API_URL + "api/workorder/all/status");
 };
+const getTimeSheetFiles = (userId) => {
+  return axios.get(`${API_URL}api/time-sheet/files/${userId}`);
+};
+const uploadChatFile = (data) => {
+  return axios.post(API_URL + "api/chat/file-send", data);
+};
+const getFiredOfficers = () => {
+  return axios.get(API_URL + "api/officer/fired");
+};
+const getFiredHistory = (officerId) => {
+  return axios.get(API_URL + "api/officer/fired-history/" + officerId);
+};
+const rehireOfficer = (data) => {
+  return axios.post(API_URL + "api/officer/rehire", data);
+};
 
 const DataService = {
   getProfileById,
@@ -859,9 +874,7 @@ const DataService = {
   Getschedule,
   CreateOfficer,
   officerFilter,
-  getTimeSheetFiles: (userId) => {
-    return axios.get(`${API_URL}api/time-sheet/files/${userId}`);
-  },
+  getTimeSheetFiles,
   incidentFilter,
   maintenanceFilter,
   parkingFilter,
@@ -995,9 +1008,7 @@ const DataService = {
   addClockSummary,
   updateClockSummary,
   payrollFilter,
-  uploadChatFile: (data) => {
-    return axios.post(API_URL + "api/chat/file-send", data);
-  },
+  uploadChatFile,
   singlePayroll,
   siteActivityFilter,
   getCountries,
@@ -1035,6 +1046,9 @@ const DataService = {
   deleteWorkOrder,
   getWorkOrderByOrganizationId,
   getAllWorkOrderStatuses,
+  getFiredOfficers,
+  getFiredHistory,
+  rehireOfficer,
 };
 
 export default DataService;
