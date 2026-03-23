@@ -30,7 +30,7 @@ import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
 import "./AdminChat.css";
 
-const SOCKET_SERVER_URL = "https://sbgbackend.ingenioushitech.site/";
+const SOCKET_SERVER_URL = "https://sbg.ingenioushitech.com/";
 
 const AdminChat = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);

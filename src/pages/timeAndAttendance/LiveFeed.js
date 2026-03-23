@@ -7,7 +7,7 @@ import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
 import NoData from "../../images/no-data-found.jpeg";
 
-const SOCKET_SERVER_URL = "https://sbgbackend.ingenioushitech.site/";
+const SOCKET_SERVER_URL = "https://sbg.ingenioushitech.com/";
 
 const LiveFeed = () => {
   const [activeMarker, setActiveMarker] = useState(null);

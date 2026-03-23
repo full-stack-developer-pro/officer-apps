@@ -5,8 +5,8 @@ import AuthService from "../services/auth.service";
 
 const API_URL =
   process.env.NODE_ENV != "production"
-    ? "https://sbgbackend.ingenioushitech.site/"
-    : "https://sbgbackend.ingenioushitech.site/";
+    ? "https://sbg.ingenioushitech.com/"
+    : "https://sbg.ingenioushitech.com/";
 
 axios.interceptors.request.use(function (config) {
   const token = AuthService.getCurrentUserTokken();
@@ -727,7 +727,7 @@ const updateSheetById = (id, data) => {
 const getScheduleByUserId = (officerId, siteId) => {
   return axios.get(
     API_URL +
-      `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`,
+    `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`,
   );
 };
 const getChekoutAlerts = () => {
