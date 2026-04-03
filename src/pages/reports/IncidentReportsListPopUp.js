@@ -202,23 +202,72 @@ const IncidentReportsListPopUp = ({ setDailyPopUp, selectedEdit }) => {
         html2canvas(element, {
           useCORS: true,
           logging: true,
+          scale: 2,
+          onclone: (clonedDoc) => {
+            const clonedElement = clonedDoc.querySelector(
+              ".inner-sec-daily-report-pop"
+            );
+            if (clonedElement) {
+              clonedElement.style.width = "800px";
+              const h4s = clonedElement.querySelectorAll("h4");
+              h4s.forEach((h) =>
+                h.style.setProperty("font-size", "20px", "important")
+              );
+              const tds = clonedElement.querySelectorAll("td");
+              tds.forEach((td) =>
+                td.style.setProperty("font-size", "16px", "important")
+              );
+              const ps = clonedElement.querySelectorAll("p");
+              ps.forEach((p) =>
+                p.style.setProperty("font-size", "16px", "important")
+              );
+              const bs = clonedElement.querySelectorAll("b");
+              bs.forEach((b) =>
+                b.style.setProperty("font-size", "16px", "important")
+              );
+            }
+          },
         })
           .then((canvas) => {
-            const imgData = canvas.toDataURL("image/jpeg");
+            const imgData = canvas.toDataURL("image/jpeg", 1.0);
+            const doc = new jsPDF("p", "mm", "a4");
             const imgWidth = 190;
             const imgHeight = (canvas.height * imgWidth) / canvas.width;
-            const doc = new jsPDF("p", "mm", "a4");
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const printableHeight = pageHeight - 35; // 20mm top margin + 15mm footer
+            let heightLeft = imgHeight;
+            let position = 20;
+
+            // Page 1 Header
             doc.setFontSize(18);
-            doc.text("Incident Report", 10, 10);
+            doc.text("Incident Report", 10, 15);
             doc.addImage(logo, "JPEG", 160, 5, 25, 15);
-            doc.addImage(imgData, "JPEG", 10, 20, imgWidth, imgHeight);
-            doc.setFontSize(10);
-            doc.text(
-              "Powered by SBG Reports",
-              10,
-              doc.internal.pageSize.height - 10
-            );
-            doc.save("Field_Inspection.pdf");
+
+            // Add the image to the first page
+            doc.addImage(imgData, "JPEG", 10, position, imgWidth, imgHeight);
+            heightLeft -= printableHeight;
+
+            // Subsequent pages
+            while (heightLeft > 0) {
+              doc.addPage();
+              position = 20 - (imgHeight - heightLeft);
+              doc.addImage(imgData, "JPEG", 10, position, imgWidth, imgHeight);
+              heightLeft -= printableHeight;
+            }
+
+            // Footer on all pages
+            const totalPages = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= totalPages; i++) {
+              doc.setPage(i);
+              doc.setFontSize(10);
+              doc.setTextColor(150);
+              // Draw a white rectangle at the bottom to avoid overlap
+              doc.setFillColor(255, 255, 255);
+              doc.rect(0, pageHeight - 15, 210, 15, "F");
+              doc.text("Powered by SBG Reports", 10, pageHeight - 10);
+            }
+
+            doc.save("Incident_Report.pdf");
             setPreLoader(false);
           })
           .catch((error) => {
