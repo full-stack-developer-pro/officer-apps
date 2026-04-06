@@ -824,8 +824,16 @@ const getFiredHistory = (officerId) => {
 const rehireOfficer = (data) => {
   return axios.post(API_URL + "api/officer/rehire", data);
 };
+const getOfficerWithSchedules = () => {
+  return axios.get(API_URL + "api/officer/with-schedules");
+};
+const getHourlyReportsBySiteId = (siteId) => {
+  return axios.get(API_URL + "api/hourly-report/get/" + siteId);
+};
 
 const DataService = {
+  getOfficerWithSchedules,
+  getHourlyReportsBySiteId,
   getProfileById,
   forgetUserName,
   forgetUserPassword,

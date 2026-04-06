@@ -58,6 +58,8 @@ import WorkOrderForm from "./pages/WorkOrderForm";
 import OrganizationWorkOrders from "./pages/organizations/OrganizationWorkOrders";
 import FiredOfficers from "./pages/officers/FiredOfficers";
 import FireHistory from "./pages/officers/FireHistory";
+import OfficerSchedules from "./pages/reports/OfficerSchedules";
+import HourlyReportsList from "./pages/reports/HourlyReportsList";
 
 const App = () => {
   return (
@@ -248,6 +250,12 @@ const App = () => {
             exact
             path="/organizations/work-order-form"
             element={<WorkOrderForm />}
+          />
+          <Route exact path="/hourly-reports" element={<OfficerSchedules />} />
+          <Route
+            exact
+            path="/hourly-reports/:siteId"
+            element={<HourlyReportsList />}
           />
         </Route>
       </Routes>

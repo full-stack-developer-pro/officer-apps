@@ -313,6 +313,7 @@ const Sidebar = ({ isSidebarOpen }) => {
         { title: "Truck Logs", link: "/truck-logs" },
         { title: "Visitor Logs", link: "/visitor-logs" },
         { title: "Check In/Out Logs", link: "/check-in-out-logs" },
+        { title: "Hourly Reports", link: "/hourly-reports" },
       ],
     },
     {
