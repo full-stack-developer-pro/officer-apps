@@ -11,6 +11,7 @@ const SiteTourStopsList = () => {
   const params = useParams();
   const [addClientPop, setAddClientPop] = useState(false);
   const [editClientPop, setEditClientPop] = useState(false);
+  const [siteDetails, setSiteDetails] = useState({});
   const [loading, setLoading] = useState(false); // general loader
   const [btnLoading, setBtnLoading] = useState(false); // button loader
   const [preLoader, setPreLoader] = useState(false); // table data loader
@@ -38,13 +39,27 @@ const SiteTourStopsList = () => {
 
   useEffect(() => {
     fetchTourStops();
-  }, []);
+    getSiteDetails();
+  }, [params?.id]);
 
   const fetchTourStops = () => {
     setPreLoader(true);
     DataService.getTourStops(params?.id)
       .then((res) => {
         setIncidentData(res?.data?.data || []);
+        setPreLoader(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setPreLoader(false);
+      });
+  };
+
+  const getSiteDetails = () => {
+    setPreLoader(true);
+    DataService.getSitesById(params?.id)
+      .then((res) => {
+        setSiteDetails(res?.data?.data || {});
         setPreLoader(false);
       })
       .catch((err) => {
@@ -235,9 +250,8 @@ const SiteTourStopsList = () => {
   return (
     <>
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -247,7 +261,7 @@ const SiteTourStopsList = () => {
 
           <div className="main-sec-allpage">
             <div className="top-bar-sec-flex">
-              <h1>Home Depot - Officer Tour Stops</h1>
+              <h1>{siteDetails?.siteName || "Site"} - Officer Tour Stops</h1>
               <div className="right-sec-topbar-qr">
                 <button
                   className="filter-button"
