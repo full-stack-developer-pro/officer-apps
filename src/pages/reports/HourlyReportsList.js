@@ -140,11 +140,11 @@ const HourlyReportsList = () => {
                           ? item.attachments.map((img, imgIndex) => (
                               <div
                                 key={imgIndex}
-                                onClick={() => setSelectedImage(img)}
+                                onClick={() => setSelectedImage(img.url)}
                                 style={{ cursor: "pointer" }}
                               >
                                 <img
-                                  src={img}
+                                  src={img.url}
                                   alt={`Attachment ${imgIndex + 1}`}
                                   style={{
                                     width: "50px",
