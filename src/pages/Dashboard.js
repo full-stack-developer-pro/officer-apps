@@ -17,7 +17,7 @@ import OpenShifts from "../images/site.svg";
 import { GoogleMap, Marker, InfoWindow } from "@react-google-maps/api";
 import Icon from "../images/green-icon.png";
 import NoData from "../images/no-data-found.jpeg";
-import moment from "moment";
+import moment from "moment-timezone";
 
 const Dashboard = () => {
   const ref = useRef();
@@ -99,8 +99,9 @@ const Dashboard = () => {
     }, 1200);
   };
   const mapStyles = {
-    height: "400px",
+    height: "380px",
     width: "100%",
+    borderRadius: "15px"
   };
 
   const defaultCenter = {
@@ -177,9 +178,8 @@ const Dashboard = () => {
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -208,9 +208,8 @@ const Dashboard = () => {
                     onClick={getStatistics}
                   >
                     <i
-                      className={`fas fa-redo-alt me-2 ${
-                        statsLoading ? "fa-spin" : "cursor-pointer"
-                      }`}
+                      className={`fas fa-redo-alt me-2 ${statsLoading ? "fa-spin" : "cursor-pointer"
+                        }`}
                     />
                     Refresh
                   </button>
@@ -223,9 +222,8 @@ const Dashboard = () => {
             {countSec.map((countInner, index) => (
               <div className="col-lg-3 col-md-4 col-sm-12" key={index}>
                 <div
-                  className={`dashCountSec ${
-                    activeTab === countInner.key ? "activeBox" : ""
-                  }`}
+                  className={`dashCountSec ${activeTab === countInner.key ? "activeBox" : ""
+                    }`}
                   onClick={() => setActiveTab(countInner.key)}
                 >
                   <div className="row align-items-center justify-content-between mb-3">
@@ -249,11 +247,10 @@ const Dashboard = () => {
                     </div>
                     <div className="col-sm-4 text-right">
                       <i
-                        className={`fas fa-redo-alt ${
-                          refreshingIndex === index
-                            ? "fa-spin"
-                            : "cursor-pointer"
-                        }`}
+                        className={`fas fa-redo-alt ${refreshingIndex === index
+                          ? "fa-spin"
+                          : "cursor-pointer"
+                          }`}
                         style={{ cursor: "pointer" }}
                         onClick={() => handleBoxRefresh(index)}
                       />
@@ -265,25 +262,25 @@ const Dashboard = () => {
           </div>
 
           <div className="row mt-5">
-            <div className="col-sm-4">
+            <div className="col-sm-8">
               <h5 className="m-0 colorHeadFive">
                 {activeTab === "onDuty"
                   ? "Officers on Duty"
                   : activeTab === "vacation"
-                  ? "Officers on Vacation"
-                  : activeTab === "lateArrival"
-                  ? "Late Arrival Officers"
-                  : activeTab === "vacationRequest"
-                  ? "Pending Vacation Requests"
-                  : activeTab === "incidentReport"
-                  ? "Incident Reports"
-                  : activeTab === "dailyActivity"
-                  ? "Daily Activity Reports"
-                  : activeTab === "openShifts"
-                  ? "Open Shifts"
-                  : activeTab === "tourMissed"
-                  ? "Tour Missed"
-                  : "Details"}
+                    ? "Officers on Vacation"
+                    : activeTab === "lateArrival"
+                      ? "Late Arrival Officers"
+                      : activeTab === "vacationRequest"
+                        ? "Pending Vacation Requests"
+                        : activeTab === "incidentReport"
+                          ? "Incident Reports"
+                          : activeTab === "dailyActivity"
+                            ? "Daily Activity Reports"
+                            : activeTab === "openShifts"
+                              ? "Open Shifts"
+                              : activeTab === "tourMissed"
+                                ? "Tour Missed"
+                                : "Details"}
               </h5>
 
               <div className="mt-3 officerCardList">
@@ -306,6 +303,28 @@ const Dashboard = () => {
 
                           <p className="m-0 small text-end">
                             📍 {item?.siteAddress || "Address not available"}
+                          </p>
+                          <p className="m-0 small text-end">
+                            🕒 Shift:{" "}
+                            {item?.startDateTime
+                              ? moment.utc(item?.startDateTime).format(
+                                  "MMM D, YYYY, h:mm A"
+                                )
+                              : "N/A"}{" "}
+                            →{" "}
+                            {item?.endDateTime
+                              ? moment.utc(item?.endDateTime).format(
+                                  "MMM D, YYYY, h:mm A"
+                                )
+                              : "N/A"}
+                          </p>
+                          <p className="m-0 small text-end">
+                            ⏰ Checked In:{" "}
+                            {item?.createdAt
+                              ? moment(item?.createdAt)
+                                  .tz("America/Los_Angeles")
+                                  .format("MMM D, YYYY, h:mm A")
+                              : "N/A"}
                           </p>
                           <p className="m-0 small text-end">
                             📞 {item?.phoneNumber || "N/A"}
@@ -560,10 +579,10 @@ const Dashboard = () => {
                   ))}
               </div>
             </div>
-            <div className="col-sm-8">
+            <div className="col-sm-4 pt-4">
               <GoogleMap
                 mapContainerStyle={mapStyles}
-                zoom={7}
+                zoom={8}
                 center={defaultCenter}
                 mapTypeId="hybrid"
               >
