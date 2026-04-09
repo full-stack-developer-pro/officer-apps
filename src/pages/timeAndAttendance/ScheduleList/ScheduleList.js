@@ -30,6 +30,9 @@ moment.updateLocale("en", {
   },
 });
 
+import { LocalizationProvider, TimePicker } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+
 const localizer = momentLocalizer(moment);
 
 const ScheduleList = () => {
@@ -72,6 +75,8 @@ const ScheduleList = () => {
   const [btnLoading, setBtnLoading] = useState(false);
   const [isTemporary, setIsTemporary] = useState(false);
   const [sheetPopup, setSheetPopup] = useState(false);
+  const [startTime, setStartTime] = useState(null);
+  const [endTime, setEndTime] = useState(null);
 
   const handleChange = (event) => {
     setChecked(event.target.checked);
@@ -215,16 +220,20 @@ const ScheduleList = () => {
       setDataLoading(false);
     }
   };
-  const getAllFilterSchedule = async (siteId, officerId) => {
+  const getAllFilterSchedule = async (siteId, officerId, startT, endT) => {
     setDataLoading(true);
 
     const siteParam = siteId === null ? "" : siteId;
     const officerParam = officerId === null ? "" : officerId;
+    const startParam = startT ? dayjs(startT).format("HH:mm") : "";
+    const endParam = endT ? dayjs(endT).format("HH:mm") : "";
 
     try {
       const response = await DataService.Getfilterschedule(
         siteParam,
-        officerParam
+        officerParam,
+        startParam,
+        endParam
       );
 
       if (response?.data?.data) {
@@ -298,11 +307,17 @@ const ScheduleList = () => {
     setEvents(formattedEvents);
   }, [scheduled]);
 
-  useEffect(() => {
-    if (selectedSiteId || selectedOfficerId) {
-      getAllFilterSchedule(selectedSiteId, selectedOfficerId);
-    }
-  }, [selectedSiteId, selectedOfficerId]);
+  const handleApplyFilter = () => {
+    getAllFilterSchedule(selectedSiteId, selectedOfficerId, startTime, endTime);
+  };
+
+  const handleClearFilter = () => {
+    setSelectedSiteId("");
+    setSelectedOfficerId("");
+    setStartTime(null);
+    setEndTime(null);
+    getAllSchedule();
+  };
 
   return (
     <>
@@ -384,7 +399,7 @@ const ScheduleList = () => {
                     </Select>
                   </FormControl>
                 </div>
-                <div className="col-md-3">
+                <div className="col-md-2">
                   <label className="form-label fw-bold">Filter by Site</label>
                   <Autocomplete
                     options={sites || []}
@@ -410,7 +425,7 @@ const ScheduleList = () => {
                     size="small"
                   />
                 </div>
-                <div className="col-md-3">
+                <div className="col-md-2">
                   <label className="form-label fw-bold">
                     Filter by Officer
                   </label>
@@ -440,6 +455,65 @@ const ScheduleList = () => {
                     }
                     size="small"
                   />
+                </div>
+
+                <div className="col-md-4">
+                  <label className="form-label fw-bold">
+                    Filter by time
+                  </label>
+
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <div className="row align-items-center">
+
+                      <div className="col-6">
+                        <TimePicker
+                          label="Start Time"
+                          value={startTime}
+                          onChange={(newValue) => setStartTime(newValue)}
+                          format="HH:mm"
+                          slotProps={{
+                            textField: {
+                              size: "small",
+                              fullWidth: true,
+                            },
+                          }}
+                        />
+                      </div>
+
+                      <div className="col-6">
+                        <TimePicker
+                          label="End Time"
+                          value={endTime}
+                          onChange={(newValue) => setEndTime(newValue)}
+                          format="HH:mm"
+                          slotProps={{
+                            textField: {
+                              size: "small",
+                              fullWidth: true,
+                            },
+                          }}
+                        />
+                      </div>
+
+                    </div>
+                  </LocalizationProvider>
+                </div>
+
+                <div className="col-md-2 d-flex align-items-end gap-2">
+                  <button
+                    className="filter-btn py-2"
+                    onClick={handleApplyFilter}
+                    style={{ background: "#EF671A", color: "#fff", border: "none" }}
+                  >
+                    Apply
+                  </button>
+                  <button
+                    className="filter-btn py-2"
+                    onClick={handleClearFilter}
+                    style={{ background: "#6c757d", color: "#fff", border: "none" }}
+                  >
+                    Clear
+                  </button>
                 </div>
               </div>
             </div>

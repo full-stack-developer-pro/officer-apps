@@ -170,7 +170,7 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
           error.toString();
         toast.error(resMessage);
         setLoading(false);
-      }
+      },
     );
   };
 
@@ -218,7 +218,7 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
             doc.text(
               "Powered by SBG Reports",
               10,
-              doc.internal.pageSize.height - 10
+              doc.internal.pageSize.height - 10,
             );
             doc.save("Daily_Activity.pdf");
             setPreLoader(false);
@@ -244,7 +244,10 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
         >
           <div className="top-bar-sec-pop-up top-bar-flex border-botton-daily-report">
             <h4> Report Details</h4>
-            <i className="fas fa-times" onClick={() => setDailyPopUp(false)}></i>
+            <i
+              className="fas fa-times"
+              onClick={() => setDailyPopUp(false)}
+            ></i>
           </div>
           <div className="main-sec-daily-report-pop">
             <div className="top-bar-flex border-botton-daily-report p-1">
@@ -288,7 +291,9 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
                           <b>Date Entered:</b>
                         </td>
                         <td className="remove-border">
-                          {moment(data?.createdAt).format("MMM D, YYYY, h:mm:ss A")}
+                          {moment(data?.createdAt).format(
+                            "MMM D, YYYY, h:mm:ss A",
+                          )}
                         </td>
                       </tr>
                       <tr className="table-row-pop">
@@ -387,9 +392,7 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
                         <tr key={item._id} className="padding-client-table">
                           <td>{index + 1}</td>
                           <td>{item.observationTypeId?.typeName || "N/A"}</td>
-                          <td>
-                            {item.comment || "N/A"}
-                          </td>
+                          <td>{item.comment || "N/A"}</td>
                         </tr>
                       ))
                     ) : (
@@ -446,50 +449,112 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
                   </table>
                 </div>
               </div>
+
               <div className="main-panel-sec">
                 <div className="panel-heding border-bottom">
                   <h4>PHOTOS</h4>
                 </div>
-                <div className="image-sec-daily-activity">
+
+                {/* <div
+                  style={{
+                    padding: "10px",
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: "10px",
+                  }}
+                >
                   {data?.attachments && data.attachments.length > 0
                     ? data.attachments.map((image, index) => (
+                      <div key={index} className="image-container">
                         <div
-                          key={index}
-                          className="image-container d-flex mb-2"
+                          style={{
+                            maxHeight: "100px",
+                            maxWidth: "100px",
+                            objectFit: "contain",
+                            overflow: "hidden",
+                          }}
                         >
-                          <div className="col-4">
-                            <img
-                              src={`https://officer-reports-backend.onrender.com${image.url}`}
-                              alt={`Profile image ${index + 1}`}
-                            />
+                          <img
+                            // src={`https://officer-reports-backend.onrender.com${image.url}`}
+                            src={image?.path}
+                            alt={`Profile image ${index + 1}`}
+                          />
+                        </div>
+
+                        <p className="m-0">
+                          <b>Uploaded By:</b> {image?.userId?.firstName}
+                        </p>
+                        <p className="m-0">
+                          <b>Date: </b>
+                          {moment(image?.uploadedDate).format(
+                            "MMM D, YYYY, h:mm:ss A",
+                          )}
+                        </p>
+                        <p className="m-0">
+                          <b>Description:</b>{" "}
+                          {image.description || "No description available"}
+                        </p>
+
+                        <div>
+                          <button
+                            className="remove-btn-image"
+                            onClick={() => confirmDelete(image._id)}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                    : ""}
+                </div> */}
+
+                <div className="d-flex gap-3 p-3">
+                  {
+                    data?.attachments?.length > 0 ? (
+                      data?.attachments?.map((image, index) => (
+                        <div key={index} className="card position-relative" style={{ width: "15rem" }}>
+                          <button
+                            onClick={() => confirmDelete(image._id)}
+                            className="position-absolute btn btn-danger rounded-circle d-flex align-items-center justify-content-center p-0"
+                            style={{ top: "-10px", right: "-10px", width: "25px", height: "25px", fontSize: "20px", zIndex: "99" }}
+                          >
+                            &times;
+                          </button>
+
+                          <div className="relative" style={{ overflow: "hidden" }}>
+                            <img style={{ objectFit: "contain" }} src={image?.path} className="card-img-top ratio ratio-9x16" alt={`Profile image ${index + 1}`} />
+                          </div>
+
+                          <div className="card-body">
+                            <p>{image?.userId?.firstName}</p>
+
+                            <p>{image?.description}</p>
+
                             <p className="m-0">
                               <b>Uploaded By:</b> {image?.userId?.firstName}
                             </p>
+
                             <p className="m-0">
                               <b>Date: </b>
                               {moment(image?.uploadedDate).format(
-                                "MMM D, YYYY, h:mm:ss A"
+                                "MMM D, YYYY, h:mm:ss A",
                               )}
                             </p>
+
                             <p className="m-0">
                               <b>Description:</b>{" "}
                               {image.description || "No description available"}
                             </p>
                           </div>
-                          <div className="col-1"></div>
-                          <div className="colo-2">
-                            <button
-                              className="remove-btn-image"
-                              onClick={() => confirmDelete(image._id)}
-                            >
-                              Remove
-                            </button>
-                          </div>
                         </div>
                       ))
-                    : ""}
+                    ) :
+                      <p>No data found...</p>
+                  }
                 </div>
               </div>
+
               <div className="main-panel-sec">
                 <div className="panel-heding border-bottom">
                   <h4>COMMENTS</h4>
@@ -617,8 +682,8 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
                               <td>
                                 {item?.createdAt
                                   ? moment(item.createdAt).format(
-                                      "MMM D, YYYY, h:mm:ss A"
-                                    )
+                                    "MMM D, YYYY, h:mm:ss A",
+                                  )
                                   : "N/A"}
                               </td>
                               <td>{item?.adminId?.firstName}</td>
@@ -626,12 +691,12 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
                               <td>
                                 {item?.comment
                                   ? item.comment
-                                      .split(" ")
-                                      .slice(0, 10)
-                                      .join(" ") +
-                                    (item.comment.split(" ").length > 10
-                                      ? "..."
-                                      : "")
+                                    .split(" ")
+                                    .slice(0, 10)
+                                    .join(" ") +
+                                  (item.comment.split(" ").length > 10
+                                    ? "..."
+                                    : "")
                                   : "N/A"}
                               </td>
                             </tr>
