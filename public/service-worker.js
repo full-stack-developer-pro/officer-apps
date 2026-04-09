@@ -7,8 +7,6 @@
 
 const CACHE_NAME = 'officer-apps-cache-v1';
 const urlsToCache = [
-  '/',
-  '/index.html',
   '/manifest.json',
   '/favicon.ico',
   '/logo192.png',
@@ -30,6 +28,16 @@ self.addEventListener('install', event => {
 
 // Cache and return requests
 self.addEventListener('fetch', event => {
+  // Use Network-First for navigation requests (HTML/index) to avoid stale CSS issues
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).catch(() => {
+        return caches.match('/index.html');
+      })
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request)
       .then(function(response) {
