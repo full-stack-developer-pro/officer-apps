@@ -149,7 +149,7 @@ const HourlyReportsList = () => {
                                   style={{
                                     width: "50px",
                                     height: "50px",
-                                    objectFit: "cover",
+                                    objectFit: "contain",
                                     borderRadius: "4px",
                                   }}
                                 />
@@ -190,15 +190,21 @@ const HourlyReportsList = () => {
           }}
           onClick={() => setSelectedImage(null)}
         >
-          <div style={{ maxWidth: "80%", maxHeight: "80%" }}>
+          <div
+            style={{
+              position: "relative",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
             <img
               src={selectedImage}
               alt="Fullscreen"
               style={{
-                width: "80vw",
-                height: "80vh",
-                objectFit: "cover",
-                objectPosition: "center",
+                maxWidth: "90vw",
+                maxHeight: "90vh",
+                objectFit: "contain",
                 boxShadow: "0 0 20px rgba(0,0,0,0.5)",
                 borderRadius: "4px",
               }}
@@ -206,14 +212,21 @@ const HourlyReportsList = () => {
             <button
               onClick={() => setSelectedImage(null)}
               style={{
-                position: "absolute",
-                top: "-40px",
-                right: "-40px",
-                background: "none",
+                position: "fixed",
+                top: "20px",
+                right: "20px",
+                background: "rgba(255, 255, 255, 0.2)",
                 border: "none",
                 color: "white",
                 fontSize: "30px",
                 cursor: "pointer",
+                width: "45px",
+                height: "45px",
+                borderRadius: "50%",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                transition: "background 0.3s",
               }}
             >
               <i className="fas fa-times"></i>
