@@ -107,7 +107,11 @@ const OfficerSchedules = () => {
                       <td>{site?.siteName || "N/A"}</td>
                       <td>
                         <Link
-                          to={`/hourly-reports/${site?._id}`}
+                          to={`/hourly-reports/${site?._id}/${officer?._id}`}
+                          state={{
+                            siteName: site?.siteName,
+                            officerName: `${officer?.firstName} ${officer?.lastName}`,
+                          }}
                           className="filter-button"
                           style={{ textDecoration: "none" }}
                         >

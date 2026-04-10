@@ -24,7 +24,7 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
   useEffect(() => {
     const timer = setInterval(() => {
       setTime(moment());
-    }, 1000);
+    }, 10000);
     return () => clearInterval(timer);
   }, []);
 
@@ -94,8 +94,8 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
   };
 
   const logMeOut = () => {
-    logout(); 
-    navigate("/"); 
+    logout();
+    navigate("/");
   };
 
   const handleView = (n) => {
@@ -115,7 +115,7 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
       case "officer_document_cycle":
         if (n.officerId?._id) {
           navigate(
-            `/officers/manage-officers/update-officer/${n.officerId._id}`
+            `/officers/manage-officers/update-officer/${n.officerId._id}`,
           );
           setNotiOpen(false);
         }
@@ -248,9 +248,15 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                       </div>
                       <div className="col-sm-9 col-9">
                         <h5 className="colorHeadFive mb-1">
-                          <strong>{user?.userName || "securitybasegroup"}</strong>
+                          <strong>
+                            {user?.userName || "securitybasegroup"}
+                          </strong>
                         </h5>
-                        <p className="mb-1">{role && role === "superadmin" ? "SuperAdmin" : "Admin"}</p>
+                        <p className="mb-1">
+                          {role && role === "superadmin"
+                            ? "SuperAdmin"
+                            : "Admin"}
+                        </p>
                       </div>
                     </div>
                     <div className="row">

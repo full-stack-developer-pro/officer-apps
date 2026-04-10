@@ -544,7 +544,7 @@ const DailyActivityReportPopUp = ({ setDailyPopUp, selectedEdit }) => {
 
                             <p className="m-0">
                               <b>Description:</b>{" "}
-                              {image.description || "No description available"}
+                              {image.description || "N/A"}
                             </p>
                           </div>
                         </div>

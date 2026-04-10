@@ -254,7 +254,7 @@ const App = () => {
           <Route exact path="/hourly-reports" element={<OfficerSchedules />} />
           <Route
             exact
-            path="/hourly-reports/:siteId"
+            path="/hourly-reports/:siteId/:officerId"
             element={<HourlyReportsList />}
           />
         </Route>

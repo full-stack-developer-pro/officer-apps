@@ -24,14 +24,13 @@ import EditSchedule from "./EditSchedule";
 import dayjs from "dayjs";
 import { Modal } from "react-bootstrap";
 import ScheduleSheet from "./ScheduleSheet";
+import { LocalizationProvider, TimePicker } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 moment.updateLocale("en", {
   week: {
     dow: 1,
   },
 });
-
-import { LocalizationProvider, TimePicker } from "@mui/x-date-pickers";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 
 const localizer = momentLocalizer(moment);
 
@@ -39,16 +38,16 @@ const ScheduleList = () => {
   const filterRef = useRef(null);
   const popupRef = useRef(null);
   const [currentWeekStart, setCurrentWeekStart] = useState(
-    moment().startOf("week")
+    moment().startOf("week"),
   );
   const [currentWeekEnd, setCurrentWeekEnd] = useState(moment().endOf("week"));
   const getWeekSlots = (
     slots,
     weekStart = currentWeekStart,
-    weekEnd = currentWeekEnd
+    weekEnd = currentWeekEnd,
   ) =>
     (slots || []).filter((d) =>
-      moment(d.date).isBetween(weekStart, weekEnd, "day", "[]")
+      moment(d.date).isBetween(weekStart, weekEnd, "day", "[]"),
     );
 
   const [view, setView] = useState(Views.DAY);
@@ -77,6 +76,7 @@ const ScheduleList = () => {
   const [sheetPopup, setSheetPopup] = useState(false);
   const [startTime, setStartTime] = useState(null);
   const [endTime, setEndTime] = useState(null);
+  const [excelSheetPopup, setExcelSheetPopup] = useState(false);
 
   const handleChange = (event) => {
     setChecked(event.target.checked);
@@ -150,7 +150,7 @@ const ScheduleList = () => {
     if (!schedule) return;
     const slot =
       schedule.dates.find((d) =>
-        dayjs(d.startDateTime).isSame(dayjs(event.start), "day")
+        dayjs(d.startDateTime).isSame(dayjs(event.start), "day"),
       ) || schedule.dates[0];
     setSelectedEvent({ ...event, schedule, slot });
   };
@@ -233,7 +233,7 @@ const ScheduleList = () => {
         siteParam,
         officerParam,
         startParam,
-        endParam
+        endParam,
       );
 
       if (response?.data?.data) {
@@ -301,7 +301,7 @@ const ScheduleList = () => {
           resourceId: item._id,
           isOfficerDeleted: item?.isOfficerDeleted ? true : false,
         };
-      })
+      }),
     );
 
     setEvents(formattedEvents);
@@ -323,37 +323,57 @@ const ScheduleList = () => {
     <>
       {dataLoading && <Loader />}
       <div
-        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-          }`}
+        className={`main_layout ${
+          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+        }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
           <TopBar title="Schedule" toggleSidebar={toggleSidebar} />
+
           <div className="main-sec-allpage" style={{ paddingLeft: 0 }}>
             <div className="top-bar-sec-flex">
               <div className="schedule-sec-top-bar flex-column align-items-start">
                 <h1 className="mb-2">Schedule</h1>
+
                 <div className="colorGuideSec d-flex gap-3 mb-2">
                   <p className="mb-0 ms-0 upcomingDate">
                     <span></span>Today & Upcoming Dates
                   </p>
+
                   <p className="mb-0 ms-0 pastDate">
                     <span></span>Past Dates
                   </p>
                 </div>
               </div>
+
               <div className="top-bar-schedule-sec">
+                <button
+                  className="filter-button py-2"
+                  onClick={() => setExcelSheetPopup((s) => !s)}
+                  style={{ background: "#EF671A", color: "#fff" }}
+                >
+                  <i
+                    className={` filter-icon fas fa-caret-${
+                      excelSheetPopup ? "up" : "down"
+                    }`}
+                  ></i>
+                  {excelSheetPopup ? "Hide Excel" : "Show Excel"}
+                </button>
+
                 <button
                   className="filter-button py-2"
                   onClick={() => setSheetPopup((s) => !s)}
                   style={{ background: "#EF671A", color: "#fff" }}
                 >
                   <i
-                    className={` filter-icon fas fa-caret-${sheetPopup ? "up" : "down"
-                      }`}
+                    className={` filter-icon fas fa-caret-${
+                      sheetPopup ? "up" : "down"
+                    }`}
                   ></i>
                   {sheetPopup ? "Hide Table" : "Show Table"}
                 </button>
+
                 <button
                   className="filter-button py-2"
                   onClick={() => setAddClientPop(true)}
@@ -361,19 +381,23 @@ const ScheduleList = () => {
                 >
                   New Open Shift
                 </button>
+
                 <button className="filter-btn py-2" onClick={toggleFilter}>
                   <i
-                    className={` filter-icon fas fa-caret-${isFilterVisible ? "up" : "down"
-                      }`}
+                    className={` filter-icon fas fa-caret-${
+                      isFilterVisible ? "up" : "down"
+                    }`}
                   ></i>
                   {isFilterVisible ? " Hide Filter" : " Show Filter"}
                 </button>
               </div>
             </div>
+
             <div
               ref={filterRef}
-              className={`${isFilterVisible ? "activated" : ""
-                } filter-main-sec`}
+              className={`${
+                isFilterVisible ? "activated" : ""
+              } filter-main-sec`}
             >
               <div className="row g-3">
                 <div className="col-md-2">
@@ -458,13 +482,10 @@ const ScheduleList = () => {
                 </div>
 
                 <div className="col-md-4">
-                  <label className="form-label fw-bold">
-                    Filter by time
-                  </label>
+                  <label className="form-label fw-bold">Filter by time</label>
 
                   <LocalizationProvider dateAdapter={AdapterDayjs}>
                     <div className="row align-items-center">
-
                       <div className="col-6">
                         <TimePicker
                           label="Start Time"
@@ -494,7 +515,6 @@ const ScheduleList = () => {
                           }}
                         />
                       </div>
-
                     </div>
                   </LocalizationProvider>
                 </div>
@@ -503,14 +523,39 @@ const ScheduleList = () => {
                   <button
                     className="filter-btn py-2"
                     onClick={handleApplyFilter}
-                    style={{ background: "#EF671A", color: "#fff", border: "none" }}
+                    style={{
+                      background: "#EF671A",
+                      color: "#fff",
+                      border: "none",
+                      height: "40px",
+                      borderRadius: "4px",
+                      padding: "0 20px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "14px",
+                      fontWeight: "bold",
+                    }}
                   >
                     Apply
                   </button>
+
                   <button
                     className="filter-btn py-2"
                     onClick={handleClearFilter}
-                    style={{ background: "#6c757d", color: "#fff", border: "none" }}
+                    style={{
+                      background: "#6c757d",
+                      color: "#fff",
+                      border: "none",
+                      height: "40px",
+                      borderRadius: "4px",
+                      padding: "0 20px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "14px",
+                      fontWeight: "bold",
+                    }}
                   >
                     Clear
                   </button>
@@ -518,6 +563,7 @@ const ScheduleList = () => {
               </div>
             </div>
           </div>
+
           <div className="middle-sec-home calenderSecMain">
             <Calendar
               localizer={localizer}
@@ -547,14 +593,9 @@ const ScheduleList = () => {
                 const isOfficerDeleted = event?.isOfficerDeleted;
                 return {
                   style: {
-                    backgroundColor
-                      : isPast
-                        ? "#f35b58ff"
-                        : undefined,
+                    backgroundColor: isPast ? "#f35b58ff" : undefined,
                     color: isOfficerDeleted || isPast ? "#fff" : undefined,
-                    borderColor: isPast
-                      ? "#e90402"
-                      : undefined,
+                    borderColor: isPast ? "#e90402" : undefined,
                   },
                 };
               }}
@@ -573,6 +614,87 @@ const ScheduleList = () => {
                     }}
                   />
                   <ScheduleSheet scheduled={scheduled} />
+                </div>
+              </div>
+            )}
+
+            {excelSheetPopup && (
+              <div className="popupOuter">
+                <div
+                  className="popupInner"
+                  style={{
+                    minWidth: "90%",
+                    maxWidth: "90%",
+                    maxHeight: "90vh",
+                    display: "flex",
+                    flexDirection: "column",
+                  }}
+                >
+                  <i
+                    className="fas fa-times hideMe"
+                    onClick={() => {
+                      setExcelSheetPopup(false);
+                    }}
+                  />
+                  <div className="popupHeader mb-4">
+                    <h3>Filtered Schedule Details</h3>
+                  </div>
+                  <div
+                    className="tableScroller"
+                    style={{ overflowY: "auto", flex: 1 }}
+                  >
+                    <table className="table table-striped table-bordered">
+                      <thead style={{ background: "#EF671A", color: "#fff" }}>
+                        <tr>
+                          <th>Officer Name</th>
+                          <th>Phone Number</th>
+                          <th>Timings</th>
+                          <th>Email</th>
+                          <th>Username</th>
+                          <th>Site</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {scheduled && scheduled.length > 0 ? (
+                          scheduled.map((item, index) => (
+                            <tr key={index}>
+                              <td>
+                                {item?.officerId?.firstName}{" "}
+                                {item?.officerId?.lastName}
+                              </td>
+                              <td>{item?.officerId?.phoneNumber || "-"}</td>
+                              <td>
+                                {item?.dates?.map((date, dIndex) => (
+                                  <div
+                                    key={dIndex}
+                                    style={{ fontSize: "12px" }}
+                                  >
+                                    {date?.day}:{" "}
+                                    {moment
+                                      .utc(date?.startDateTime)
+                                      .format("h:mm A")}{" "}
+                                    -{" "}
+                                    {moment
+                                      .utc(date?.endDateTime)
+                                      .format("h:mm A")}
+                                  </div>
+                                ))}
+                              </td>
+                              <td>{item?.officerId?.emailAddress || "-"}</td>
+                              <td>{item?.officerId?.userName || "-"}</td>
+                              <td>{item?.siteId?.siteName || "-"}</td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td colSpan="6" className="text-center">
+                              No data found
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             )}
@@ -661,9 +783,9 @@ const ScheduleList = () => {
                             transform: "translateX(20px)",
                           },
                           "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                          {
-                            backgroundColor: "#1976d2",
-                          },
+                            {
+                              backgroundColor: "#1976d2",
+                            },
                           "& .MuiSwitch-thumb": {
                             boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
                           },
@@ -727,7 +849,7 @@ const ScheduleList = () => {
                           "Sunday",
                         ].map((day) => {
                           const weekSlots = getWeekSlots(
-                            selectedEvent?.schedule?.dates
+                            selectedEvent?.schedule?.dates,
                           ).filter((d) => d?.day === day);
 
                           if (weekSlots?.length) {
@@ -809,7 +931,7 @@ const ScheduleList = () => {
                           "Sunday",
                         ].map((day) => {
                           const daySlots = getWeekSlots(
-                            selectedEvent?.schedule?.dates
+                            selectedEvent?.schedule?.dates,
                           ).filter(
                             (d) =>
                               d?.day === day &&
@@ -818,7 +940,7 @@ const ScheduleList = () => {
                                 .isSame(selectedEvent?.start, "day") ||
                                 moment
                                   .utc(d?.endDateTime)
-                                  .isSame(selectedEvent?.start, "day"))
+                                  .isSame(selectedEvent?.start, "day")),
                           );
 
                           if (daySlots?.length) {
@@ -853,7 +975,7 @@ const ScheduleList = () => {
                                   .isSame(selectedEvent?.start, "day") ||
                                 moment
                                   .utc(d?.endDateTime)
-                                  .isSame(selectedEvent?.start, "day")
+                                  .isSame(selectedEvent?.start, "day"),
                             )
                             .reduce((acc, d) => {
                               let start = moment.utc(d?.startDateTime);
@@ -890,8 +1012,8 @@ const ScheduleList = () => {
                             currentWeekStart,
                             currentWeekEnd,
                             "day",
-                            "[]"
-                          )
+                            "[]",
+                          ),
                         );
 
                         if (!thisWeekDates?.length) return null;
@@ -924,7 +1046,7 @@ const ScheduleList = () => {
                               "Sunday",
                             ].map((day) => {
                               const daySlots = thisWeekDates?.filter(
-                                (d) => d?.day === day
+                                (d) => d?.day === day,
                               );
                               if (daySlots?.length) {
                                 return (
@@ -970,8 +1092,8 @@ const ScheduleList = () => {
                                     currentWeekStart,
                                     currentWeekEnd,
                                     "day",
-                                    "[]"
-                                  )
+                                    "[]",
+                                  ),
                               );
                               return thisWeekDates.reduce((acc, d) => {
                                 let start = moment.utc(d?.startDateTime);
@@ -1025,7 +1147,7 @@ const ScheduleList = () => {
                       try {
                         const response = await DataService.Getfilterschedule(
                           selectedEvent.schedule?.siteId?._id,
-                          ""
+                          "",
                         );
                         if (response?.data?.data) {
                           setSiteSchedules(response.data.data);
@@ -1036,7 +1158,7 @@ const ScheduleList = () => {
                       } catch (error) {
                         console.error("Error fetching site schedules:", error);
                         toast.error(
-                          "Failed to load site schedules. Please try again."
+                          "Failed to load site schedules. Please try again.",
                         );
                       } finally {
                         setSiteScheduleLoading(false);

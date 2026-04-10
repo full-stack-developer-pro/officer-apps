@@ -728,7 +728,7 @@ const updateSheetById = (id, data) => {
 const getScheduleByUserId = (officerId, siteId) => {
   return axios.get(
     API_URL +
-    `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`,
+      `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`,
   );
 };
 const getChekoutAlerts = () => {
@@ -828,8 +828,8 @@ const rehireOfficer = (data) => {
 const getOfficerWithSchedules = () => {
   return axios.get(API_URL + "api/officer/with-schedules");
 };
-const getHourlyReportsBySiteId = (siteId) => {
-  return axios.get(API_URL + "api/hourly-report/get/" + siteId);
+const getHourlyReportsBySiteId = (siteId, officerId) => {
+  return axios.get(API_URL + `api/hourly-report/get/${siteId}/${officerId}`);
 };
 
 const DataService = {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import DataService from "../../services/data.service";
 import moment from "moment";
 import Loader from "../../common/Loader";
@@ -7,8 +7,10 @@ import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
 
 const HourlyReportsList = () => {
-  const { siteId } = useParams();
+  const { siteId, officerId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { siteName, officerName } = location.state || {};
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -32,11 +34,11 @@ const HourlyReportsList = () => {
   useEffect(() => {
     document.title = "Hourly Reports Detail";
     fetchHourlyReports();
-  }, [siteId]);
+  }, [siteId, officerId]);
 
   const fetchHourlyReports = () => {
     setLoading(true);
-    DataService.getHourlyReportsBySiteId(siteId)
+    DataService.getHourlyReportsBySiteId(siteId, officerId)
       .then((res) => {
         setData(res?.data?.data || []);
         setLoading(false);
@@ -73,8 +75,8 @@ const HourlyReportsList = () => {
               }}
             >
               <h1>
-                Hourly Reports for Site:{" "}
-                {data[0]?.clientSiteId?.siteName || siteId}
+                Hourly Reports for {siteName || "Site"} (Officer:{" "}
+                {officerName || "N/A"})
               </h1>
 
               <button
