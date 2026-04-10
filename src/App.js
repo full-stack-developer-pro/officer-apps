@@ -1,4 +1,5 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { onMessageListener } from "./firebase";
 import "./App.css";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -24,6 +25,19 @@ function App() {
       duration: 1000,
       once: true,
     });
+  }, []);
+
+  // Handle foreground notifications and play sound
+  useEffect(() => {
+    onMessageListener()
+      .then((payload) => {
+        console.log("Foreground notification received:", payload);
+        const audio = new Audio("/notification.mp3");
+        audio.play().catch(err => console.error("Error playing sound:", err));
+        
+        // You could also show a custom toast here if you want
+      })
+      .catch((err) => console.log("Failed to receive message: ", err));
   }, []);
 
   if (loadError) return <div>Error loading Google Maps API</div>;

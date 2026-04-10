@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import AuthService from "../services/auth.service";
+import { requestForToken } from "../firebase";
+import DataService from "../services/data.service";
 
 const AuthContext = createContext(null);
 
@@ -21,6 +23,25 @@ export const AuthProvider = ({ children }) => {
 
     setLoading(false);
   }, []);
+
+  // Handle FCM Token registration
+  useEffect(() => {
+    const registerFCM = async () => {
+      if (user && token) {
+        try {
+          const fcmToken = await requestForToken();
+          if (fcmToken) {
+            await DataService.updateFCMToken({ token: fcmToken });
+            console.log("FCM Token registered successfully");
+          }
+        } catch (error) {
+          console.error("Error registering FCM token:", error);
+        }
+      }
+    };
+
+    registerFCM();
+  }, [user, token]);
 
   // LOGIN
   const login = async (username, password) => {

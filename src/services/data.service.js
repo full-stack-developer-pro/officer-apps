@@ -832,6 +832,10 @@ const getHourlyReportsBySiteId = (siteId, officerId) => {
   return axios.get(API_URL + `api/hourly-report/get/${siteId}/${officerId}`);
 };
 
+const updateFCMToken = (data) => {
+  return axios.post(API_URL + "api/officer/fcm-token", data);
+};
+
 const DataService = {
   getOfficerWithSchedules,
   getHourlyReportsBySiteId,
@@ -1058,6 +1062,7 @@ const DataService = {
   getFiredOfficers,
   getFiredHistory,
   rehireOfficer,
+  updateFCMToken,
 };
 
 export default DataService;
