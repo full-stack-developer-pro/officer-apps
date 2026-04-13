@@ -27,17 +27,21 @@ function App() {
     });
   }, []);
 
-  // Handle foreground notifications and play sound
+  // Handle foreground notifications and play sound (PWA only)
   useEffect(() => {
-    onMessageListener()
-      .then((payload) => {
-        console.log("Foreground notification received:", payload);
-        const audio = new Audio("/notification.mp3");
-        audio.play().catch(err => console.error("Error playing sound:", err));
-        
-        // You could also show a custom toast here if you want
-      })
-      .catch((err) => console.log("Failed to receive message: ", err));
+    const isPWA = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    if (isPWA) {
+      onMessageListener()
+        .then((payload) => {
+          console.log("Foreground notification received:", payload);
+          const audio = new Audio("/officer-apps-notifications.mp3");
+          audio.play().catch(err => console.error("Error playing sound:", err));
+
+          // You could also show a custom toast here if you want
+        })
+        .catch((err) => console.log("Failed to receive message: ", err));
+    }
   }, []);
 
   if (loadError) return <div>Error loading Google Maps API</div>;
