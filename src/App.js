@@ -45,7 +45,7 @@ function App() {
   }, []);
 
   if (loadError) return <div>Error loading Google Maps API</div>;
-  if (!isLoaded) return <div>Please Wait...</div>;
+  if (!isLoaded) return <div>Please Wait....</div>;
 
   return (
     <div className="App">
