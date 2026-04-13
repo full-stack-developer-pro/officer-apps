@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import * as XLSX from "xlsx";
 import { Calendar, momentLocalizer, Views } from "react-big-calendar";
 import {
   Switch,
@@ -33,6 +34,62 @@ moment.updateLocale("en", {
 });
 
 const localizer = momentLocalizer(moment);
+
+const groupTimings = (dates) => {
+  if (!dates || dates.length === 0) return [];
+
+  const dayOrder = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ];
+
+  const groups = {};
+  dates.forEach((d) => {
+    const startTime = moment.utc(d.startDateTime).format("h:mm A");
+    const endTime = moment.utc(d.endDateTime).format("h:mm A");
+    const timeKey = `${startTime} - ${endTime}`;
+
+    if (!groups[timeKey]) {
+      groups[timeKey] = [];
+    }
+    if (!groups[timeKey].includes(d.day)) {
+      groups[timeKey].push(d.day);
+    }
+  });
+
+  return Object.entries(groups).map(([timeKey, days]) => {
+    days.sort((a, b) => dayOrder.indexOf(a) - dayOrder.indexOf(b));
+
+    const formattedRanges = [];
+    let i = 0;
+    while (i < days.length) {
+      let j = i;
+      while (
+        j + 1 < days.length &&
+        dayOrder.indexOf(days[j + 1]) === dayOrder.indexOf(days[j]) + 1
+      ) {
+        j++;
+      }
+
+      if (i === j) {
+        formattedRanges.push(days[i]);
+      } else {
+        formattedRanges.push(`${days[i]}-${days[j]}`);
+      }
+      i = j + 1;
+    }
+
+    return {
+      days: formattedRanges.join(", "),
+      time: timeKey,
+    };
+  });
+};
 
 const ScheduleList = () => {
   const filterRef = useRef(null);
@@ -77,6 +134,42 @@ const ScheduleList = () => {
   const [startTime, setStartTime] = useState(null);
   const [endTime, setEndTime] = useState(null);
   const [excelSheetPopup, setExcelSheetPopup] = useState(false);
+  const [excelSearchQuery, setExcelSearchQuery] = useState("");
+
+  const exportToExcel = () => {
+    const filteredData = (scheduled || []).filter((item) => {
+      const name =
+        `${item?.officerId?.firstName || ""} ${item?.officerId?.lastName || ""}`.toLowerCase();
+      return name.includes(excelSearchQuery.toLowerCase());
+    });
+
+    if (filteredData.length === 0) {
+      toast.warn("No data available to export.");
+      return;
+    }
+
+    const tableData = filteredData.map((item) => {
+      const groupings = groupTimings(item.dates || []);
+      const timingsStr = groupings
+        .map((g) => `${g.days}: ${g.time}`)
+        .join("\n");
+      return {
+        "Officer Name": `${item?.officerId?.firstName || ""} ${
+          item?.officerId?.lastName || ""
+        }`,
+        "Phone Number": item?.officerId?.phoneNumber || "-",
+        Timings: timingsStr,
+        Email: item?.officerId?.emailAddress || "-",
+        Username: item?.officerId?.userName || "-",
+        Site: item?.siteId?.siteName || "-",
+      };
+    });
+
+    const ws = XLSX.utils.json_to_sheet(tableData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Schedules");
+    XLSX.writeFile(wb, "Filtered_Schedule_Details.xlsx");
+  };
 
   const handleChange = (event) => {
     setChecked(event.target.checked);
@@ -361,7 +454,7 @@ const ScheduleList = () => {
                   {excelSheetPopup ? "Hide Excel" : "Show Excel"}
                 </button>
 
-                <button
+                {/* <button
                   className="filter-button py-2"
                   onClick={() => setSheetPopup((s) => !s)}
                   style={{ background: "#EF671A", color: "#fff" }}
@@ -372,7 +465,7 @@ const ScheduleList = () => {
                     }`}
                   ></i>
                   {sheetPopup ? "Hide Table" : "Show Table"}
-                </button>
+                </button> */}
 
                 <button
                   className="filter-button py-2"
@@ -601,22 +694,22 @@ const ScheduleList = () => {
               }}
             />
 
-            {sheetPopup && (
-              <div className="popupOuter">
-                <div
-                  className="popupInner"
-                  style={{ minWidth: "80%", maxWidth: "80%" }}
-                >
-                  <i
-                    className="fas fa-times hideMe"
-                    onClick={() => {
-                      setSheetPopup(false);
-                    }}
-                  />
-                  <ScheduleSheet scheduled={scheduled} />
-                </div>
-              </div>
-            )}
+            {/* {sheetPopup && (
+               <div className="popupOuter">
+                 <div
+                   className="popupInner"
+                   style={{ minWidth: "80%", maxWidth: "80%" }}
+                 >
+                   <i
+                     className="fas fa-times hideMe"
+                     onClick={() => {
+                       setSheetPopup(false);
+                     }}
+                   />
+                   <ScheduleSheet scheduled={scheduled} />
+                 </div>
+               </div>
+             )} */}
 
             {excelSheetPopup && (
               <div className="popupOuter">
@@ -636,14 +729,34 @@ const ScheduleList = () => {
                       setExcelSheetPopup(false);
                     }}
                   />
-                  <div className="popupHeader mb-4">
+                  <div className="popupHeader mb-4 d-flex justify-content-between align-items-center">
                     <h3>Filtered Schedule Details</h3>
+
+                    <div className="d-flex gap-3 align-items-center">
+                      <TextField
+                        size="small"
+                        placeholder="Search Officer by Name..."
+                        value={excelSearchQuery}
+                        onChange={(e) => setExcelSearchQuery(e.target.value)}
+                        sx={{ background: "#fff", width: "300px" }}
+                      />
+                      <button
+                        className="btn btn-primary"
+                        onClick={exportToExcel}
+                        style={{
+                          background: "#EF671A",
+                          borderColor: "#EF671A",
+                        }}
+                      >
+                        Download Sheet <i className="far fa-file-excel ms-2" />
+                      </button>
+                    </div>
                   </div>
                   <div
                     className="tableScroller"
                     style={{ overflowY: "auto", flex: 1 }}
                   >
-                    <table className="table table-striped table-bordered">
+                    <table className="table table-bordered">
                       <thead style={{ background: "#EF671A", color: "#fff" }}>
                         <tr>
                           <th>Officer Name</th>
@@ -655,43 +768,87 @@ const ScheduleList = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {scheduled && scheduled.length > 0 ? (
-                          scheduled.map((item, index) => (
-                            <tr key={index}>
-                              <td>
-                                {item?.officerId?.firstName}{" "}
-                                {item?.officerId?.lastName}
+                        {(() => {
+                          const filtered = (scheduled || []).filter((item) => {
+                            const name = `${item?.officerId?.firstName || ""} ${
+                              item?.officerId?.lastName || ""
+                            }`.toLowerCase();
+                            return name.includes(
+                              excelSearchQuery.toLowerCase(),
+                            );
+                          });
+
+                          const stringToPastelColor = (str) => {
+                            let hash = 0;
+                            for (let i = 0; i < str.length; i++) {
+                              hash = str.charCodeAt(i) + ((hash << 5) - hash);
+                            }
+                            const hue = Math.abs(hash % 360);
+                            return `hsl(${hue}, 70%, 93%)`;
+                          };
+
+                          const siteColorMap = {};
+
+                          const getSiteColor = (siteId) => {
+                            if (!siteId) return "transparent";
+                            if (!siteColorMap[siteId]) {
+                              siteColorMap[siteId] =
+                                stringToPastelColor(siteId);
+                            }
+                            return siteColorMap[siteId];
+                          };
+
+                          return filtered.length > 0 ? (
+                            filtered.map((item, index) => {
+                              const bgColor = getSiteColor(item?.siteId?._id);
+                              return (
+                                <tr
+                                  key={index}
+                                  style={{
+                                    "--bs-table-bg-type": "solid",
+                                    "--bs-table-bg": bgColor,
+                                    backgroundColor: bgColor,
+                                  }}
+                                >
+                                  <td style={{ backgroundColor: bgColor }}>
+                                    {item?.officerId?.firstName}{" "}
+                                    {item?.officerId?.lastName}
+                                  </td>
+                                  <td style={{ backgroundColor: bgColor }}>
+                                    {item?.officerId?.phoneNumber || "-"}
+                                  </td>
+                                  <td style={{ backgroundColor: bgColor }}>
+                                    {groupTimings(item?.dates || []).map(
+                                      (group, gIndex) => (
+                                        <div
+                                          key={gIndex}
+                                          style={{ fontSize: "12px" }}
+                                        >
+                                          {group.days}: {group.time}
+                                        </div>
+                                      ),
+                                    )}
+                                  </td>
+                                  <td style={{ backgroundColor: bgColor }}>
+                                    {item?.officerId?.emailAddress || "-"}
+                                  </td>
+                                  <td style={{ backgroundColor: bgColor }}>
+                                    {item?.officerId?.userName || "-"}
+                                  </td>
+                                  <td style={{ backgroundColor: bgColor }}>
+                                    {item?.siteId?.siteName || "-"}
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          ) : (
+                            <tr>
+                              <td colSpan="6" className="text-center">
+                                No data found
                               </td>
-                              <td>{item?.officerId?.phoneNumber || "-"}</td>
-                              <td>
-                                {item?.dates?.map((date, dIndex) => (
-                                  <div
-                                    key={dIndex}
-                                    style={{ fontSize: "12px" }}
-                                  >
-                                    {date?.day}:{" "}
-                                    {moment
-                                      .utc(date?.startDateTime)
-                                      .format("h:mm A")}{" "}
-                                    -{" "}
-                                    {moment
-                                      .utc(date?.endDateTime)
-                                      .format("h:mm A")}
-                                  </div>
-                                ))}
-                              </td>
-                              <td>{item?.officerId?.emailAddress || "-"}</td>
-                              <td>{item?.officerId?.userName || "-"}</td>
-                              <td>{item?.siteId?.siteName || "-"}</td>
                             </tr>
-                          ))
-                        ) : (
-                          <tr>
-                            <td colSpan="6" className="text-center">
-                              No data found
-                            </td>
-                          </tr>
-                        )}
+                          );
+                        })()}
                       </tbody>
                     </table>
                   </div>
