@@ -347,24 +347,91 @@ const ScheduleList = () => {
 
     try {
       const clone = popupRef.current.cloneNode(true);
+
+      // Apply inline styles to the clone to ensure it renders fully without scrollbars
+      clone.style.position = "absolute";
+      clone.style.left = "-9999px";
+      clone.style.width = popupRef.current.offsetWidth + "px";
+      clone.style.height = "auto";
+      clone.style.maxHeight = "none";
+      clone.style.overflow = "visible";
+
+      // Also target the scroller inside the clone
+      const scroller = clone.querySelector(".popupScroller");
+      if (scroller) {
+        scroller.style.maxHeight = "none";
+        scroller.style.overflow = "visible";
+        scroller.style.height = "auto";
+      }
+
       clone
         .querySelectorAll(".popupFooter, .MuiSwitch-root, .btn, .hideMe")
         .forEach((el) => el.remove());
-      clone.style.position = "absolute";
-      clone.style.left = "-9999px";
+
       document.body.appendChild(clone);
+
       const canvas = await html2canvas(clone, {
         scale: 2,
         useCORS: true,
-        scrollY: -window.scrollY,
-        windowWidth: document.documentElement.scrollWidth,
-        windowHeight: document.documentElement.scrollHeight,
+        logging: false,
+        backgroundColor: "#ffffff",
       });
+
       const imgData = canvas.toDataURL("image/png");
       const pdf = new jsPDF("p", "pt", "a4");
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-      pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+
+      const margin = 40; // Increased margin for better spacing
+      const pdfWidth = pdf.internal.pageSize.getWidth() - 2 * margin;
+      const pdfHeight = pdf.internal.pageSize.getHeight() - 2 * margin;
+      const imgWidth = canvas.width;
+      const imgHeight = canvas.height;
+
+      const ratio = pdfWidth / imgWidth;
+      const finalImgHeight = imgHeight * ratio;
+
+      let heightLeft = finalImgHeight;
+      let position = margin; // Starting Y position on page 1
+
+      // Helper function to draw clear margins
+      const drawMargins = () => {
+        pdf.setFillColor(255, 255, 255);
+        // Top margin
+        pdf.rect(0, 0, pdf.internal.pageSize.getWidth(), margin, "F");
+        // Bottom margin
+        pdf.rect(
+          0,
+          pdf.internal.pageSize.getHeight() - margin,
+          pdf.internal.pageSize.getWidth(),
+          margin,
+          "F",
+        );
+        // Left margin
+        pdf.rect(0, 0, margin, pdf.internal.pageSize.getHeight(), "F");
+        // Right margin
+        pdf.rect(
+          pdf.internal.pageSize.getWidth() - margin,
+          0,
+          margin,
+          pdf.internal.pageSize.getHeight(),
+          "F",
+        );
+      };
+
+      // Add the first page content
+      pdf.addImage(imgData, "PNG", margin, position, pdfWidth, finalImgHeight);
+      drawMargins();
+
+      heightLeft -= pdfHeight;
+
+      // Add extra pages if needed
+      while (heightLeft > 0) {
+        pdf.addPage();
+        position -= pdfHeight; // Move the image up for the next page
+        pdf.addImage(imgData, "PNG", margin, position, pdfWidth, finalImgHeight);
+        drawMargins();
+        heightLeft -= pdfHeight;
+      }
+
       pdf.save("schedule.pdf");
       document.body.removeChild(clone);
     } catch (error) {
