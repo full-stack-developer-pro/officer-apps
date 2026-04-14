@@ -26,6 +26,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import Spinner from "../../sections/Spinner";
 import dayjs from "dayjs";
 import { useAuth } from "../../authPages/AuthContext";
+import { Modal } from "react-bootstrap";
 
 const EditOfficer = () => {
   const navigate = useNavigate();
@@ -73,6 +74,10 @@ const EditOfficer = () => {
   const [notes, setNotes] = useState("");
   const [isTemporary, setIsTemporary] = useState(false);
   const [documentDetails, setDocumentDetails] = useState([]);
+  const [appearances, setAppearances] = useState([]);
+  const [appearancesLoading, setAppearancesLoading] = useState(false);
+  const [showPhotoModal, setShowPhotoModal] = useState(false);
+  const [selectedAppearancePhotos, setSelectedAppearancePhotos] = useState([]);
 
   useEffect(() => {
     document.title = "Edit Officer || Officer Apps";
@@ -92,6 +97,30 @@ const EditOfficer = () => {
 
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  useEffect(() => {
+    if (selectedTab === "appearances" && params?.id) {
+      fetchAppearances();
+    }
+  }, [selectedTab, params?.id]);
+
+  const fetchAppearances = async () => {
+    setAppearancesLoading(true);
+    try {
+      const res = await DataService.getOfficerPhotos(params.id);
+      if (res.data.success) {
+        let data = res.data.data;
+        if (data && !Array.isArray(data)) {
+          data = [data];
+        }
+        setAppearances(data || []);
+      }
+    } catch (error) {
+      console.error("Error fetching appearances:", error);
+    } finally {
+      setAppearancesLoading(false);
+    }
+  };
 
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
@@ -421,6 +450,14 @@ const EditOfficer = () => {
                   onClick={() => setSelectedTab("payroll")}
                 >
                   Payroll Settings
+                </li>
+                <li
+                  className={`${
+                    selectedTab === "appearances" ? "tabActivated" : ""
+                  }`}
+                  onClick={() => setSelectedTab("appearances")}
+                >
+                  Appearances
                 </li>
               </ul>
             </div>
@@ -1186,33 +1223,153 @@ const EditOfficer = () => {
                 </div>
               </div>
             )}
-            <div className="row">
-              <div className="col-sm-12 d-flex align-items-center">
-                <button
-                  className="btn btn-primary"
-                  disabled={btnLoading}
-                  onClick={handleSubmit}
-                >
-                  {btnLoading ? <Spinner /> : "Update"}
-                </button>
-                <Link
-                  to="/officers/manage-officers"
-                  className="btn btn-danger ms-3"
-                >
-                  Cancel
-                </Link>
-                <button
-                  type="button"
-                  className="btn btn-warning ms-3"
-                  onClick={() =>
-                    navigate(`/officers/fire-history/${params.id}`)
-                  }
-                >
-                  <i className="fas fa-history me-2" />
-                  Fire History
-                </button>
+            {selectedTab === "appearances" && (
+              <div className="tabProfileSec">
+                <div className="row">
+                  <div className="col-sm-12">
+                    <div className="card">
+                      <div className="card-body">
+                        <h5 className="card-title mb-4">Officer Appearances</h5>
+                        <div className="table-responsive">
+                          <table className="table table-hover">
+                            <thead className="thead-light">
+                              <tr>
+                                <th>#</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Photos</th>
+                                <th>Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {appearancesLoading ? (
+                                <tr>
+                                  <td colSpan="5" className="text-center">
+                                    <Spinner />
+                                  </td>
+                                </tr>
+                              ) : !Array.isArray(appearances) ||
+                                appearances.length === 0 ? (
+                                <tr>
+                                  <td colSpan="5" className="text-center">
+                                    No appearances found.
+                                  </td>
+                                </tr>
+                              ) : (
+                                appearances.map((item, index) => (
+                                  <tr key={item._id}>
+                                    <td>{index + 1}</td>
+                                    <td>
+                                      {dayjs(item.createdAt).format(
+                                        "DD-MM-YYYY",
+                                      )}
+                                    </td>
+                                    <td>
+                                      {dayjs(item.createdAt).format("hh:mm A")}
+                                    </td>
+                                    <td>{item.photos?.length || 0} Photos</td>
+                                    <td>
+                                      <button
+                                        className="btn btn-sm btn-outline-primary"
+                                        onClick={() => {
+                                          setSelectedAppearancePhotos(
+                                            item.photos || [],
+                                          );
+                                          setShowPhotoModal(true);
+                                        }}
+                                      >
+                                        View Photos
+                                      </button>
+                                    </td>
+                                  </tr>
+                                ))
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
+            <Modal
+              show={showPhotoModal}
+              onHide={() => setShowPhotoModal(false)}
+              centered
+              size="lg"
+            >
+              <Modal.Header closeButton>
+                <Modal.Title>Appearance Photos</Modal.Title>
+              </Modal.Header>
+              <Modal.Body>
+                <div className="row g-3">
+                  {selectedAppearancePhotos.length === 0 ? (
+                    <div className="col-12 text-center">
+                      No photos available
+                    </div>
+                  ) : (
+                    selectedAppearancePhotos.map((photo, index) => (
+                      <div className="col-md-4" key={index}>
+                        <div className="appearance-photo-item">
+                          <img
+                            src={
+                              photo.path.startsWith("http")
+                                ? photo.path
+                                : `${process.env.REACT_APP_API_URL || "https://sbg.ingenioushitech.com/"}${photo.path}`
+                            }
+                            alt={`Appearance ${index + 1}`}
+                            className="img-fluid rounded shadow-sm"
+                            style={{
+                              width: "100%",
+                              height: "200px",
+                              objectFit: "cover",
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </Modal.Body>
+              <Modal.Footer>
+                <Button
+                  variant="secondary"
+                  onClick={() => setShowPhotoModal(false)}
+                >
+                  Close
+                </Button>
+              </Modal.Footer>
+            </Modal>
+            {selectedTab === "profile" && (
+              <div className="btnOfficeSec mt-4">
+                <div className="col-sm-12 d-flex align-items-center">
+                  <button
+                    className="btn btn-primary"
+                    disabled={btnLoading}
+                    onClick={handleSubmit}
+                  >
+                    {btnLoading ? <Spinner /> : "Update"}
+                  </button>
+                  <Link
+                    to="/officers/manage-officers"
+                    className="btn btn-danger ms-3"
+                  >
+                    Cancel
+                  </Link>
+                  <button
+                    type="button"
+                    className="btn btn-warning ms-3"
+                    onClick={() =>
+                      navigate(`/officers/fire-history/${params.id}`)
+                    }
+                  >
+                    <i className="fas fa-history me-2" />
+                    Fire History
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

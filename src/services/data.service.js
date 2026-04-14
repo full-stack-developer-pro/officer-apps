@@ -836,6 +836,10 @@ const updateFCMToken = (data) => {
   return axios.post(API_URL + "api/officer/fcm-token", data);
 };
 
+const getOfficerPhotos = (userId) => {
+  return axios.get(API_URL + "api/officer/photos/" + userId);
+};
+
 const DataService = {
   getOfficerWithSchedules,
   getHourlyReportsBySiteId,
@@ -1063,6 +1067,7 @@ const DataService = {
   getFiredHistory,
   rehireOfficer,
   updateFCMToken,
+  getOfficerPhotos,
 };
 
 export default DataService;
