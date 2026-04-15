@@ -27,6 +27,8 @@ import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Spinner from "../../sections/Spinner";
 import { useAuth } from "../../authPages/AuthContext";
+import MenuItem from "@mui/material/MenuItem";
+import Select from "@mui/material/Select";
 
 const AddOfficer = () => {
   const navigate = useNavigate();
@@ -87,6 +89,7 @@ const AddOfficer = () => {
     //   expiryDate: null,
     // },
   ]);
+  const [isArmed, setIsArmed] = useState(false);
 
   useEffect(() => {
     document.title = "Add Officer || Officer Apps";
@@ -257,6 +260,7 @@ const AddOfficer = () => {
     formData.append("state", addState || "");
     formData.append("postalCode", postalCode || "");
     formData.append("notes", notes || "");
+    formData.append("isArmed", isArmed);
     formData.append("country", countryName || "");
     formData.append("userName", userName);
     formData.append("password", password);
@@ -592,7 +596,29 @@ const AddOfficer = () => {
                     </di>
                   </div>
                 </div>
+
                 <div className="row">
+                  <div className="col-sm-4">
+                    <div className="mb-4">
+                      <Autocomplete
+                        options={["Armed", "Unarmed"]}
+                        value={isArmed ? "Armed" : "Unarmed"}
+                        onChange={(event, newValue) => {
+                          setIsArmed(newValue === "Armed" ? true : false);
+                        }}
+                        size="small"
+                        sx={{ width: "100%", background: "#fff" }}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            label="Armed"
+                            variant="outlined"
+                          />
+                        )}
+                      />
+                    </div>
+                  </div>
+
                   <div className="col-sm-4">
                     <div className="mb-4">
                       <TextField
@@ -606,6 +632,7 @@ const AddOfficer = () => {
                       />
                     </div>
                   </div>
+
                   <div className="col-sm-4">
                     <div className="mb-4">
                       <TextField
@@ -619,6 +646,7 @@ const AddOfficer = () => {
                       />
                     </div>
                   </div>
+
                   <div className="col-sm-4">
                     <div className="mb-4">
                       <TextField
@@ -632,6 +660,7 @@ const AddOfficer = () => {
                       />
                     </div>
                   </div>
+
                   <div className="col-sm-4">
                     <div className="mb-4">
                       <TextField
@@ -680,6 +709,7 @@ const AddOfficer = () => {
                       />
                     </div>
                   </div>
+
                   <div className="col-sm-4">
                     <div className="mb-4">
                       <Autocomplete

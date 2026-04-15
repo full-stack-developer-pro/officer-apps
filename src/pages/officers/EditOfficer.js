@@ -78,6 +78,7 @@ const EditOfficer = () => {
   const [appearancesLoading, setAppearancesLoading] = useState(false);
   const [showPhotoModal, setShowPhotoModal] = useState(false);
   const [selectedAppearancePhotos, setSelectedAppearancePhotos] = useState([]);
+  const [isArmed, setIsArmed] = useState(false);
 
   useEffect(() => {
     document.title = "Edit Officer || Officer Apps";
@@ -181,6 +182,7 @@ const EditOfficer = () => {
         const foundCountry = allCountryData?.find(
           (item) => item?.name?.common === officerData?.country,
         );
+        setIsArmed(officerData?.isArmed);
         setCountry(foundCountry || null);
         setCountryName(officerData?.country);
         setUserName(officerData?.userName);
@@ -312,6 +314,7 @@ const EditOfficer = () => {
     formData.append("state", addState || "");
     formData.append("postalCode", postalCode || "");
     formData.append("notes", notes || "");
+    formData.append("isArmed", isArmed);
     formData.append("country", countryName || "");
     formData.append("userName", userName);
     formData.append("payrollEmployeeNumber", empNumber || "");
@@ -705,6 +708,7 @@ const EditOfficer = () => {
                           />
                         </div>
                       </div>
+
                       <div className="col-sm-4">
                         <div className="mb-4">
                           <TextField
@@ -717,6 +721,28 @@ const EditOfficer = () => {
                             size="small"
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="col-sm-4">
+                        <div className="mb-4">
+                          <Autocomplete
+                            options={["Armed", "Unarmed"]}
+                            value={isArmed ? "Armed" : "Unarmed"}
+                            onChange={(event, newValue) => {
+                              setIsArmed(newValue === "Armed" ? true : false);
+                              console.log(isArmed);
+                            }}
+                            size="small"
+                            sx={{ width: "100%", background: "#fff" }}
+                            renderInput={(params) => (
+                              <TextField
+                                {...params}
+                                label="Armed"
+                                variant="outlined"
+                              />
+                            )}
                           />
                         </div>
                       </div>
