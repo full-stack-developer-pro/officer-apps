@@ -18,6 +18,20 @@ import { GoogleMap, Marker, InfoWindow } from "@react-google-maps/api";
 import Icon from "../images/green-icon.png";
 import NoData from "../images/no-data-found.jpeg";
 import moment from "moment-timezone";
+import Button from "@mui/material/Button";
+import { Modal } from "react-bootstrap";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
+import dayjs from "dayjs";
+import {
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  TextField,
+} from "@mui/material";
+import Spinner from "../sections/Spinner";
 
 const Dashboard = () => {
   const ref = useRef();
@@ -174,9 +188,82 @@ const Dashboard = () => {
     </div>
   );
 
+  const [editPopup, setEditPopup] = useState(false);
+  const [inTime, setInTime] = useState("");
+  const [outTime, setOutTime] = useState("");
+  const [inType, setInType] = useState("");
+  const [outType, setOutType] = useState("");
+  const [comments, setComments] = useState("");
+  const [selectedReport, setSelectedReport] = useState(null);
+  const [preLoader, setPreLoader] = useState(false);
+  const formatWithTZ = (dateString) => {
+    if (!dateString) return undefined;
+    const m = moment(dateString);
+    return m.isValid() ? m.format("YYYY-MM-DDTHH:mm:ssZ") : undefined;
+  };
+
+  const handleUpdate = () => {
+    if (!inTime) {
+      toast.error("Please select Clock In time");
+      return;
+    }
+
+    setPreLoader(true);
+
+    const dateIn = new Date(inTime);
+    const dateOut = new Date(outTime);
+
+    const isValidDate = (d) => d instanceof Date && !isNaN(d);
+
+    const dayNames = [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+    ];
+
+    let data = {
+      inDateLocal: isValidDate(dateIn) ? formatWithTZ(inTime) : undefined,
+      outDateLocal: isValidDate(dateOut) ? formatWithTZ(outTime) : undefined,
+      day: isValidDate(dateIn) ? dayNames[dateIn.getDay()] : undefined,
+      comment: comments || undefined,
+      clockInType: inType ? Number(inType) : undefined,
+      clockOutType: outType ? Number(outType) : undefined,
+    };
+
+    data = Object.fromEntries(
+      Object.entries(data).filter(([_, v]) => v !== undefined && v !== ""),
+    );
+
+    DataService.updateClockSummary(selectedReport?.clockInOutId, data)
+      .then((res) => {
+        toast.success("Time clock updated successfully");
+        setEditPopup(false);
+        setPreLoader(false);
+        getStatistics();
+      })
+      .catch((error) => {
+        toast.error("Failed to update time clock");
+        setPreLoader(false);
+      });
+  };
+
+  const resetFields = () => {
+    setInTime("");
+    setOutTime("");
+    setInType("");
+    setOutType("");
+    setComments("");
+    setSelectedReport(null);
+  };
+
   return (
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
+
       <div
         className={`main_layout ${
           isSidebarOpen ? "sidebar-open" : "sidebar-closed"
@@ -308,6 +395,7 @@ const Dashboard = () => {
                           <p className="m-0 small text-end">
                             📍 {item?.siteAddress || "Address not available"}
                           </p>
+
                           <p className="m-0 small text-end">
                             {item?.status === "active" ? (
                               <>
@@ -326,10 +414,40 @@ const Dashboard = () => {
                               </>
                             ) : (
                               <span className="text-danger fs-6">
-                                ❗ The officer haven't checked out yet
+                                ❗ The officer haven't checked out yet{" "}
+                                <Button
+                                  variant="outlined"
+                                  color="error"
+                                  size="small"
+                                  sx={{ marginLeft: "10px", fontSize: "12px" }}
+                                  startIcon={
+                                    <i
+                                      style={{ fontSize: "12px" }}
+                                      className="fas fa-solid fa-plus"
+                                    ></i>
+                                  }
+                                  onClick={() => {
+                                    setSelectedReport(item);
+                                    setInTime(
+                                      item?.clockInTime
+                                        ? moment(item.clockInTime).format(
+                                            "YYYY-MM-DDTHH:mm",
+                                          )
+                                        : "",
+                                    );
+                                    setOutTime("");
+                                    setInType(item?.clockInType || "");
+                                    setOutType("");
+                                    setComments(item?.comments || "");
+                                    setEditPopup(true);
+                                  }}
+                                >
+                                  Check Out
+                                </Button>
                               </span>
                             )}
                           </p>
+
                           <p className="m-0 small text-end">
                             ⏰ Checked In:{" "}
                             {item?.createdAt
@@ -338,9 +456,11 @@ const Dashboard = () => {
                                   .format("MMM D, YYYY, h:mm A")
                               : "N/A"}
                           </p>
+
                           <p className="m-0 small text-end">
                             📞 {item?.phoneNumber || "N/A"}
                           </p>
+
                           <p className="m-0 small text-end">
                             ✉️ {item?.emailAddress || "N/A"}
                           </p>
@@ -630,6 +750,117 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      <Modal
+        show={editPopup}
+        onHide={() => {
+          setSelectedReport(null);
+          setEditPopup(false);
+          resetFields();
+        }}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>Edit Time Clock Entry</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body>
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <div className="row g-3">
+              <div className="col-sm-6">
+                <DateTimePicker
+                  label="Clock In Date"
+                  value={inTime ? dayjs(inTime) : null}
+                  onChange={(newVal) =>
+                    setInTime(dayjs(newVal).format("YYYY-MM-DDTHH:mm"))
+                  }
+                  views={["year", "month", "day", "hours", "minutes"]}
+                  timeSteps={{ minutes: 1 }}
+                  slotProps={{ textField: { fullWidth: true, size: "small" } }}
+                />
+              </div>
+
+              <div className="col-sm-6">
+                <FormControl fullWidth size="small">
+                  <InputLabel>Clock In Type</InputLabel>
+                  <Select
+                    value={inType}
+                    label="Clock In Type"
+                    onChange={(e) => setInType(e.target.value)}
+                  >
+                    <MenuItem value={1}>Shift</MenuItem>
+                    <MenuItem value={2}>Lunch</MenuItem>
+                    <MenuItem value={3}>Break</MenuItem>
+                  </Select>
+                </FormControl>
+              </div>
+
+              <div className="col-sm-6">
+                <DateTimePicker
+                  label="Clock Out Date"
+                  value={outTime ? dayjs(outTime) : null}
+                  onChange={(newVal) =>
+                    setOutTime(dayjs(newVal).format("YYYY-MM-DDTHH:mm"))
+                  }
+                  views={["year", "month", "day", "hours", "minutes"]}
+                  timeSteps={{ minutes: 1 }}
+                  slotProps={{ textField: { fullWidth: true, size: "small" } }}
+                />
+              </div>
+
+              <div className="col-sm-6">
+                <FormControl fullWidth size="small">
+                  <InputLabel>Clock Out Type</InputLabel>
+                  <Select
+                    value={outType}
+                    label="Clock Out Type"
+                    onChange={(e) => setOutType(e.target.value)}
+                  >
+                    <MenuItem value={1}>Shift</MenuItem>
+                    <MenuItem value={2}>Lunch</MenuItem>
+                    <MenuItem value={3}>Break</MenuItem>
+                  </Select>
+                </FormControl>
+              </div>
+
+              <div className="col-12">
+                <TextField
+                  label="Comments"
+                  value={comments}
+                  onChange={(e) => setComments(e.target.value)}
+                  fullWidth
+                  multiline
+                  minRows={3}
+                  size="small"
+                />
+              </div>
+            </div>
+          </LocalizationProvider>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={preLoader}
+            onClick={handleUpdate}
+          >
+            {preLoader ? <Spinner /> : "Update"}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => {
+              setSelectedReport(null);
+              setEditPopup(false);
+              resetFields();
+            }}
+          >
+            Cancel
+          </button>
+        </Modal.Footer>
+      </Modal>
     </>
   );
 };
