@@ -1,4 +1,3 @@
-// ScheduleSheet.jsx
 import React, { useMemo, useState, useRef } from "react";
 import { AgGridReact } from "ag-grid-react";
 import { ModuleRegistry, AllCommunityModule } from "ag-grid-community";
@@ -24,8 +23,8 @@ const flattenSchedules = (schedules = []) => {
       const dateDisplay = d?.date
         ? moment(d.date).format("MMM D, YYYY")
         : start
-        ? start.format("MMM D, YYYY")
-        : "";
+          ? start.format("MMM D, YYYY")
+          : "";
       const startDisplay = start ? start.format("h:mm A") : "";
       const endDisplay = end ? end.format("h:mm A") : "";
       const timeDisplay =
@@ -34,7 +33,9 @@ const flattenSchedules = (schedules = []) => {
           : startDisplay || endDisplay || "";
       rows.push({
         scheduleId: sched._id || "",
-        officerName:(officer?.firstName || "Undefined") + (officer?.lastName ? " " + officer?.lastName : ""),
+        officerName:
+          (officer?.firstName || "Undefined") +
+          (officer?.lastName ? " " + officer?.lastName : ""),
         siteName: site?.siteName || "Undefined",
         date: dateDisplay,
         time: timeDisplay,
@@ -116,7 +117,7 @@ const ScheduleSheet = ({ scheduled = [] }) => {
           paginationPageSize={50}
           onGridReady={onGridReady}
           quickFilterText={quickFilter}
-          suppressMenu={true} 
+          suppressMenu={true}
         />
       </div>
 

@@ -348,7 +348,6 @@ const ScheduleList = () => {
     try {
       const clone = popupRef.current.cloneNode(true);
 
-      // Apply inline styles to the clone to ensure it renders fully without scrollbars
       clone.style.position = "absolute";
       clone.style.left = "-9999px";
       clone.style.width = popupRef.current.offsetWidth + "px";
@@ -356,7 +355,6 @@ const ScheduleList = () => {
       clone.style.maxHeight = "none";
       clone.style.overflow = "visible";
 
-      // Also target the scroller inside the clone
       const scroller = clone.querySelector(".popupScroller");
       if (scroller) {
         scroller.style.maxHeight = "none";
@@ -370,6 +368,24 @@ const ScheduleList = () => {
 
       document.body.appendChild(clone);
 
+      const tables = clone.querySelectorAll("table");
+
+      tables.forEach((table) => {
+        table.style.borderCollapse = "collapse";
+        table.style.width = "100%";
+
+        const cells = table.querySelectorAll("th, td");
+        cells.forEach((cell) => {
+          cell.style.border = "0.5px solid #000";
+        });
+
+        const headers = table.querySelectorAll("th");
+        headers.forEach((th) => {
+          th.style.backgroundColor = "#f2f2f2";
+          th.style.fontWeight = "bold";
+        });
+      });
+
       const canvas = await html2canvas(clone, {
         scale: 2,
         useCORS: true,
@@ -380,7 +396,7 @@ const ScheduleList = () => {
       const imgData = canvas.toDataURL("image/png");
       const pdf = new jsPDF("p", "pt", "a4");
 
-      const margin = 40; // Increased margin for better spacing
+      const margin = 40;
       const pdfWidth = pdf.internal.pageSize.getWidth() - 2 * margin;
       const pdfHeight = pdf.internal.pageSize.getHeight() - 2 * margin;
       const imgWidth = canvas.width;
@@ -390,14 +406,11 @@ const ScheduleList = () => {
       const finalImgHeight = imgHeight * ratio;
 
       let heightLeft = finalImgHeight;
-      let position = margin; // Starting Y position on page 1
+      let position = margin;
 
-      // Helper function to draw clear margins
       const drawMargins = () => {
         pdf.setFillColor(255, 255, 255);
-        // Top margin
         pdf.rect(0, 0, pdf.internal.pageSize.getWidth(), margin, "F");
-        // Bottom margin
         pdf.rect(
           0,
           pdf.internal.pageSize.getHeight() - margin,
@@ -405,9 +418,7 @@ const ScheduleList = () => {
           margin,
           "F",
         );
-        // Left margin
         pdf.rect(0, 0, margin, pdf.internal.pageSize.getHeight(), "F");
-        // Right margin
         pdf.rect(
           pdf.internal.pageSize.getWidth() - margin,
           0,
@@ -417,17 +428,22 @@ const ScheduleList = () => {
         );
       };
 
-      // Add the first page content
       pdf.addImage(imgData, "PNG", margin, position, pdfWidth, finalImgHeight);
       drawMargins();
 
       heightLeft -= pdfHeight;
 
-      // Add extra pages if needed
       while (heightLeft > 0) {
         pdf.addPage();
-        position -= pdfHeight; // Move the image up for the next page
-        pdf.addImage(imgData, "PNG", margin, position, pdfWidth, finalImgHeight);
+        position -= pdfHeight;
+        pdf.addImage(
+          imgData,
+          "PNG",
+          margin,
+          position,
+          pdfWidth,
+          finalImgHeight,
+        );
         drawMargins();
         heightLeft -= pdfHeight;
       }
