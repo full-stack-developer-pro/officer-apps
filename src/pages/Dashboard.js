@@ -101,7 +101,7 @@ const Dashboard = () => {
   const mapStyles = {
     height: "380px",
     width: "100%",
-    borderRadius: "15px"
+    borderRadius: "15px",
   };
 
   const defaultCenter = {
@@ -178,8 +178,9 @@ const Dashboard = () => {
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
       <div
-        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-          }`}
+        className={`main_layout ${
+          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+        }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -208,8 +209,9 @@ const Dashboard = () => {
                     onClick={getStatistics}
                   >
                     <i
-                      className={`fas fa-redo-alt me-2 ${statsLoading ? "fa-spin" : "cursor-pointer"
-                        }`}
+                      className={`fas fa-redo-alt me-2 ${
+                        statsLoading ? "fa-spin" : "cursor-pointer"
+                      }`}
                     />
                     Refresh
                   </button>
@@ -222,8 +224,9 @@ const Dashboard = () => {
             {countSec.map((countInner, index) => (
               <div className="col-lg-3 col-md-4 col-sm-12" key={index}>
                 <div
-                  className={`dashCountSec ${activeTab === countInner.key ? "activeBox" : ""
-                    }`}
+                  className={`dashCountSec ${
+                    activeTab === countInner.key ? "activeBox" : ""
+                  }`}
                   onClick={() => setActiveTab(countInner.key)}
                 >
                   <div className="row align-items-center justify-content-between mb-3">
@@ -247,10 +250,11 @@ const Dashboard = () => {
                     </div>
                     <div className="col-sm-4 text-right">
                       <i
-                        className={`fas fa-redo-alt ${refreshingIndex === index
-                          ? "fa-spin"
-                          : "cursor-pointer"
-                          }`}
+                        className={`fas fa-redo-alt ${
+                          refreshingIndex === index
+                            ? "fa-spin"
+                            : "cursor-pointer"
+                        }`}
                         style={{ cursor: "pointer" }}
                         onClick={() => handleBoxRefresh(index)}
                       />
@@ -305,18 +309,26 @@ const Dashboard = () => {
                             📍 {item?.siteAddress || "Address not available"}
                           </p>
                           <p className="m-0 small text-end">
-                            🕒 Shift:{" "}
-                            {item?.startDateTime
-                              ? moment.utc(item?.startDateTime).format(
-                                  "MMM D, YYYY, h:mm A"
-                                )
-                              : "N/A"}{" "}
-                            →{" "}
-                            {item?.endDateTime
-                              ? moment.utc(item?.endDateTime).format(
-                                  "MMM D, YYYY, h:mm A"
-                                )
-                              : "N/A"}
+                            {item?.status === "active" ? (
+                              <>
+                                🕒 Shift:{" "}
+                                {item?.startDateTime
+                                  ? moment
+                                      .utc(item?.startDateTime)
+                                      .format("MMM D, YYYY, h:mm A")
+                                  : "N/A"}{" "}
+                                →{" "}
+                                {item?.endDateTime
+                                  ? moment
+                                      .utc(item?.endDateTime)
+                                      .format("MMM D, YYYY, h:mm A")
+                                  : "N/A"}
+                              </>
+                            ) : (
+                              <span className="text-danger fs-6">
+                                ❗ The officer haven't checked out yet
+                              </span>
+                            )}
                           </p>
                           <p className="m-0 small text-end">
                             ⏰ Checked In:{" "}
@@ -355,11 +367,11 @@ const Dashboard = () => {
                           <p className="small mb-1">
                             📅{" "}
                             {moment(item?.startDate).format(
-                              "MMM D, YYYY, h:mm A"
+                              "MMM D, YYYY, h:mm A",
                             )}{" "}
                             →{" "}
                             {moment(item?.endDate).format(
-                              "MMM D, YYYY, h:mm A"
+                              "MMM D, YYYY, h:mm A",
                             )}
                           </p>
 
@@ -392,13 +404,13 @@ const Dashboard = () => {
                           <p className="small mb-1">
                             ⏱️ Scheduled:{" "}
                             {moment(item?.scheduleStart).format(
-                              "MMM D, YYYY, h:mm A"
+                              "MMM D, YYYY, h:mm A",
                             )}
                           </p>
                           <p className="small mb-1">
                             ⏰ Arrived:{" "}
                             {moment(item?.inLocalDate).format(
-                              "MMM D, YYYY, h:mm A"
+                              "MMM D, YYYY, h:mm A",
                             )}
                           </p>
                           <p className="small mb-1 text-danger">
@@ -472,7 +484,7 @@ const Dashboard = () => {
                           <p className="m-0 small text-end">
                             🕒{" "}
                             {moment(item?.createdAt).format(
-                              "MMM D, YYYY, h:mm A"
+                              "MMM D, YYYY, h:mm A",
                             )}
                           </p>
                         </div>
@@ -506,7 +518,7 @@ const Dashboard = () => {
                           <p className="m-0 small text-end">
                             🕒{" "}
                             {moment(item?.createdAt).format(
-                              "MMM D, YYYY, h:mm A"
+                              "MMM D, YYYY, h:mm A",
                             )}
                           </p>
                         </div>
@@ -533,11 +545,11 @@ const Dashboard = () => {
                           <p className="m-0 small text-end">
                             🕒{" "}
                             {moment(item?.startDateTime).format(
-                              "MMM D, YYYY, h:mm A"
+                              "MMM D, YYYY, h:mm A",
                             )}{" "}
                             →{" "}
                             {moment(item?.endDateTime).format(
-                              "MMM D, YYYY, h:mm A"
+                              "MMM D, YYYY, h:mm A",
                             )}
                           </p>
                         </div>
@@ -569,7 +581,7 @@ const Dashboard = () => {
                           <p className="m-0 small text-end">
                             🕒{" "}
                             {moment(item?.createdAt).format(
-                              "MMM D, YYYY, h:mm A"
+                              "MMM D, YYYY, h:mm A",
                             )}
                           </p>
                         </div>
