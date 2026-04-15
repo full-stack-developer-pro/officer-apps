@@ -14,6 +14,7 @@ import dayjs from "dayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { Spinner } from "react-bootstrap";
+import Chip from "@mui/material/Chip";
 
 const daysList = [
   "monday",
@@ -156,7 +157,7 @@ const AddSchedule = ({
           (day) =>
             `${newTimeSchedule.days[day].start?.format?.("HH:mm") || ""}-${
               newTimeSchedule.days[day].end?.format?.("HH:mm") || ""
-            }`
+            }`,
         );
         const unique = [...new Set(allTimes.filter(Boolean))];
         if (unique.length === 1 && unique[0] !== "-") {
@@ -177,7 +178,6 @@ const AddSchedule = ({
       }
     }
   }, [editMode, scheduleData]);
-  
 
   useEffect(() => {
     if (editMode && sites.length > 0 && scheduleData?.siteId?._id) {
@@ -313,6 +313,7 @@ const AddSchedule = ({
             <div className="popupHeader">
               <h3>{editMode ? "Edit Schedule" : "Open Shift"}</h3>
             </div>
+
             <div className="popupBody py-4">
               <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <div className="container">
@@ -323,7 +324,7 @@ const AddSchedule = ({
                         getOptionLabel={(option) => option?.companyName || ""}
                         value={
                           allClients?.find(
-                            (option) => option?._id === selectedClient
+                            (option) => option?._id === selectedClient,
                           ) || null
                         }
                         size="small"
@@ -349,7 +350,7 @@ const AddSchedule = ({
                         getOptionLabel={(option) => option?.siteName || ""}
                         value={
                           sites?.find(
-                            (option) => option?._id === selectedOption
+                            (option) => option?._id === selectedOption,
                           ) || null
                         }
                         size="small"
@@ -367,12 +368,16 @@ const AddSchedule = ({
                       />
                     </div>
                     <div className="col-sm-4">
-                      <Autocomplete
+                      {/* <Autocomplete
                         options={officers || []}
-                        getOptionLabel={(option) => option.firstName || ""}
+                        getOptionLabel={(option) =>
+                          `${option.firstName} ${
+                            option?.isArmed ? "(Armed)" : ""
+                          }` || ""
+                        }
                         value={
                           officers?.find(
-                            (option) => option._id === selectedOfficers
+                            (option) => option._id === selectedOfficers,
                           ) || null
                         }
                         size="small"
@@ -387,6 +392,84 @@ const AddSchedule = ({
                             variant="outlined"
                           />
                         )}
+                      /> */}
+                      <Autocomplete
+                        options={officers || []}
+                        getOptionLabel={(option) => option.firstName || ""}
+                        value={
+                          officers?.find(
+                            (option) => option._id === selectedOfficers,
+                          ) || null
+                        }
+                        size="small"
+                        sx={{ width: "100%", background: "#fff" }}
+                        onChange={(event, newValue) => {
+                          setSelectedOfficers(newValue?._id || "");
+                        }}
+                        renderOption={(props, option) => (
+                          <div
+                            {...props}
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "8px",
+                            }}
+                          >
+                            <span style={{ fontSize: "16px", color: "black" }}>
+                              {option.firstName}
+                            </span>
+
+                            {option?.isArmed && (
+                              <Chip
+                                label="Armed"
+                                size="small"
+                                sx={{
+                                  backgroundColor: "#28a745",
+                                  color: "#fff",
+                                  "& .MuiChip-label": {
+                                    color: "#fff",
+                                    fontWeight: 500,
+                                  },
+                                }}
+                              />
+                            )}
+                          </div>
+                        )}
+                        renderInput={(params) => {
+                          const selected = officers?.find(
+                            (o) => o._id === selectedOfficers,
+                          );
+
+                          return (
+                            <TextField
+                              {...params}
+                              label="Select Officer*"
+                              variant="outlined"
+                              InputProps={{
+                                ...params.InputProps,
+                                endAdornment: (
+                                  <>
+                                    {selected?.isArmed && (
+                                      <Chip
+                                        label="Armed"
+                                        size="small"
+                                        sx={{
+                                          backgroundColor: "#28a745",
+                                          color: "#fff",
+                                          "& .MuiChip-label": {
+                                            color: "#fff",
+                                            fontWeight: 500,
+                                          },
+                                        }}
+                                      />
+                                    )}
+                                    {params.InputProps.endAdornment}
+                                  </>
+                                ),
+                              }}
+                            />
+                          );
+                        }}
                       />
                     </div>
                   </div>

@@ -135,6 +135,7 @@ const ScheduleList = () => {
   const [endTime, setEndTime] = useState(null);
   const [excelSheetPopup, setExcelSheetPopup] = useState(false);
   const [excelSearchQuery, setExcelSearchQuery] = useState("");
+  const [datesAndDays, setDatesAndDays] = useState([]);
 
   const exportToExcel = () => {
     const filteredData = (scheduled || []).filter((item) => {
@@ -941,6 +942,7 @@ const ScheduleList = () => {
           </div>
         </div>
       </div>
+
       {selectedEvent && (
         <div className="popupOuter">
           <div
@@ -956,11 +958,14 @@ const ScheduleList = () => {
                 setShowSiteSchedule(false);
               }}
             />
+
             <div className="popupScroller" style={{ paddingRight: "25px" }}>
               <div className="popupHeader">
                 <h3>SECURITY BASE GROUP, INC. WORK SCHEDULE</h3>
               </div>
+
               <h5 className="ms-lg-2 mt-4 mb-2 ms-0">Client Details:</h5>
+
               <div className="popClientFlex">
                 <div className="popClientInner">
                   <h4>
@@ -970,6 +975,7 @@ const ScheduleList = () => {
                     </span>
                   </h4>
                 </div>
+
                 <div className="popClientInner">
                   <h4>
                     <strong>Address: </strong>
@@ -1048,12 +1054,13 @@ const ScheduleList = () => {
                     </Box>
                   </div>
                 )}
+
                 {!showSiteSchedule && checked && (
                   <table className="table table-bordered mb-0">
                     <thead>
                       <tr>
                         <th>Officer</th>
-                        <th>Monday</th>
+                        <th>Monday </th>
                         <th>Tuesday</th>
                         <th>Wednesday</th>
                         <th>Thursday</th>
@@ -1130,6 +1137,7 @@ const ScheduleList = () => {
                     </tbody>
                   </table>
                 )}
+
                 {!showSiteSchedule && !checked && (
                   <table className="table table-bordered mb-0">
                     <thead>
@@ -1230,18 +1238,21 @@ const ScheduleList = () => {
                     </tbody>
                   </table>
                 )}
+
                 {showSiteSchedule && (
                   <table className="table table-bordered mb-0 mt-3">
                     <thead>
                       <tr>
                         <th>Officer</th>
-                        <th>Monday</th>
-                        <th>Tuesday</th>
-                        <th>Wednesday</th>
-                        <th>Thursday</th>
-                        <th>Friday</th>
-                        <th>Saturday</th>
-                        <th>Sunday</th>
+
+                        {datesAndDays.map((d) => (
+                          <th style={{ textAlign: "center" }} key={d.date}>
+                            <small>{moment(d.date).format("DD MMM")}</small>
+                            <br />
+                            {d.day}
+                          </th>
+                        ))}
+
                         <th>Total Hours</th>
                       </tr>
                     </thead>
@@ -1351,6 +1362,7 @@ const ScheduleList = () => {
                   </table>
                 )}
               </div>
+
               <div className="d-flex gap-2 mt-4 justify-content-between mb-2">
                 <button
                   className="btn btn-danger"
@@ -1376,6 +1388,7 @@ const ScheduleList = () => {
                   </button>
                 </div>
               </div>
+
               <div className="popupFooter d-flex justify-content-between align-items-center scheduleMob">
                 <button
                   className="btn btn-danger"
@@ -1391,6 +1404,51 @@ const ScheduleList = () => {
                         );
                         if (response?.data?.data) {
                           setSiteSchedules(response.data.data);
+
+                          const allDates = response.data.data.flatMap((sched) =>
+                            (sched?.dates || []).filter((d) =>
+                              moment(d.date).isBetween(
+                                currentWeekStart,
+                                currentWeekEnd,
+                                "day",
+                                "[]",
+                              ),
+                            ),
+                          );
+
+                          const dayOrder = [
+                            "Monday",
+                            "Tuesday",
+                            "Wednesday",
+                            "Thursday",
+                            "Friday",
+                            "Saturday",
+                            "Sunday",
+                          ];
+
+                          const uniqueMap = new Map();
+
+                          allDates.forEach((d) => {
+                            const localDate = moment.utc(d.date).local();
+
+                            const key = localDate.format("YYYY-MM-DD");
+
+                            if (!uniqueMap.has(key)) {
+                              uniqueMap.set(key, {
+                                date: key,
+                                day: localDate.format("dddd"),
+                              });
+                            }
+                          });
+
+                          const sortedDates = Array.from(
+                            uniqueMap.values(),
+                          ).sort(
+                            (a, b) =>
+                              dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day),
+                          );
+
+                          setDatesAndDays(sortedDates);
                           setShowSiteSchedule(true);
                         } else {
                           toast.warn("No site schedules found.");
@@ -1478,6 +1536,7 @@ const ScheduleList = () => {
           }}
         />
       )}
+
       <Modal
         show={deleteSchedulePop}
         onHide={() => setDeleteSchedulePop(false)}
