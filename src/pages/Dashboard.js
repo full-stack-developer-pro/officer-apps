@@ -397,7 +397,7 @@ const Dashboard = () => {
                           </p>
 
                           <p className="m-0 small text-end">
-                            {item?.status === "active" ? (
+                            {item?.shiftTimeOver === false ? (
                               <>
                                 🕒 Shift:{" "}
                                 {item?.startDateTime
