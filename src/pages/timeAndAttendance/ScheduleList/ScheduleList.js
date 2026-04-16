@@ -1245,6 +1245,8 @@ const ScheduleList = () => {
                       <tr>
                         <th>Officer</th>
 
+                        <th>Shift</th>
+
                         {datesAndDays.map((d) => (
                           <th style={{ textAlign: "center" }} key={d.date}>
                             <small>{moment(d.date).format("DD MMM")}</small>
@@ -1256,6 +1258,7 @@ const ScheduleList = () => {
                         <th>Total Hours</th>
                       </tr>
                     </thead>
+
                     <tbody>
                       {siteSchedules?.map((sched) => {
                         const thisWeekDates = (sched?.dates || []).filter((d) =>
@@ -1287,21 +1290,30 @@ const ScheduleList = () => {
                               <div>{sched?.officerId?.phoneNumber}</div>
                             </td>
 
-                            {[
-                              "Monday",
-                              "Tuesday",
-                              "Wednesday",
-                              "Thursday",
-                              "Friday",
-                              "Saturday",
-                              "Sunday",
-                            ].map((day) => {
-                              const daySlots = thisWeekDates?.filter(
-                                (d) => d?.day === day,
+                            <td key="Shift">
+                              {(() => {
+                                const firstSlot = thisWeekDates?.[0];
+                                if (!firstSlot) return "-";
+                                const startHour = moment
+                                  .utc(firstSlot.startDateTime)
+                                  .hour();
+                                if (startHour < 10)
+                                  return <strong>Morning Shift</strong>;
+                                if (startHour < 18)
+                                  return <strong>Swing Shift</strong>;
+                                return <strong>Night Shift</strong>;
+                              })()}
+                            </td>
+
+                            {datesAndDays.map((d) => {
+                              const daySlots = thisWeekDates?.filter((slot) =>
+                                moment
+                                  .utc(slot.date)
+                                  .isSame(moment.utc(d.date), "day"),
                               );
                               if (daySlots?.length) {
                                 return (
-                                  <td key={day}>
+                                  <td key={d.date}>
                                     {daySlots?.map((slot) => (
                                       <div key={slot?._id}>
                                         <p>
@@ -1319,7 +1331,7 @@ const ScheduleList = () => {
                                   </td>
                                 );
                               }
-                              return <td key={day}>-</td>;
+                              return <td key={d.date}>-</td>;
                             })}
 
                             <td>{totalHours?.toFixed(1)}</td>
@@ -1329,7 +1341,7 @@ const ScheduleList = () => {
 
                       <tr>
                         <td
-                          colSpan={8}
+                          colSpan={9}
                           style={{ textAlign: "right", fontWeight: "bold" }}
                         >
                           Total Hours
