@@ -413,13 +413,21 @@ const Dashboard = () => {
                                   : "N/A"}
                               </>
                             ) : (
-                              <span className="text-danger fs-6">
-                                ❗ The officer haven't checked out yet{" "}
+                              <span
+                                className="text-danger"
+                                style={{ fontSize: "15px" }}
+                              >
+                                ❗ The officer haven't checked out yet
+                                {item.endDateTime
+                                  ? ` (${moment
+                                      .utc(item.endDateTime)
+                                      .format("MMM D, YYYY, h:mm A")})`
+                                  : ""}
                                 <Button
                                   variant="outlined"
                                   color="error"
                                   size="small"
-                                  sx={{ marginLeft: "10px", fontSize: "12px" }}
+                                  sx={{ marginLeft: "5px", fontSize: "12px" }}
                                   startIcon={
                                     <i
                                       style={{ fontSize: "12px" }}

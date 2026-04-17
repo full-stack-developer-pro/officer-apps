@@ -1284,7 +1284,13 @@ const ScheduleList = () => {
                           <tr key={sched?._id}>
                             <td>
                               <div className="mb-1">
-                                <strong>{sched?.officerId?.firstName}</strong>
+                                <strong>
+                                  {sched?.officerId?.firstName}{" "}
+                                  {sched?.officerId?.lastName}
+                                  {sched?.officerId?.isArmed
+                                    ? " (Armed)"
+                                    : " (Unarmed)"}
+                                </strong>
                               </div>
                               <div>{sched?.officerId?.emailAddress}</div>
                               <div>{sched?.officerId?.phoneNumber}</div>
