@@ -840,7 +840,19 @@ const getOfficerPhotos = (userId) => {
   return axios.get(API_URL + "api/officer/photos/" + userId);
 };
 
+const createWorkOrderV2 = (data) =>
+  axios.post(API_URL + "api/admin/workorder-content", data);
+
+const getWorkOrdersV2ByOrgId = (orgId) =>
+  axios.get(API_URL + "api/admin/workorder-content/" + orgId);
+
+const updateWorkOrderV2 = (orgId, data) =>
+  axios.put(API_URL + "api/admin/workorder-content/" + orgId, data);
+
 const DataService = {
+  createWorkOrderV2,
+  getWorkOrdersV2ByOrgId,
+  updateWorkOrderV2,
   getOfficerWithSchedules,
   getHourlyReportsBySiteId,
   getProfileById,

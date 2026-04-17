@@ -55,6 +55,7 @@ import ManageOrganizations from "./pages/organizations/ManageOrganizations";
 import AddOrganization from "./pages/organizations/AddOrganization";
 import EditOrganization from "./pages/organizations/EditOrganization";
 import WorkOrderForm from "./pages/WorkOrderForm";
+import WorkOrderV2Form from "./pages/organizations/WorkOrderV2Form";
 import OrganizationWorkOrders from "./pages/organizations/OrganizationWorkOrders";
 import FiredOfficers from "./pages/officers/FiredOfficers";
 import FireHistory from "./pages/officers/FireHistory";
@@ -250,6 +251,16 @@ const App = () => {
             exact
             path="/organizations/work-order-form"
             element={<WorkOrderForm />}
+          />
+          <Route
+            exact
+            path="/work-order-v2/create"
+            element={<WorkOrderV2Form />}
+          />
+          <Route
+            exact
+            path="/work-order-v2/edit/:organizationId"
+            element={<WorkOrderV2Form />}
           />
           <Route exact path="/hourly-reports" element={<OfficerSchedules />} />
           <Route

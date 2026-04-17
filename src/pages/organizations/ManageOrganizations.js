@@ -12,8 +12,10 @@ import { TextField } from "@mui/material";
 import { Link } from "react-router-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import * as XLSX from "xlsx";
+import html2pdf from "html2pdf.js";
 import PostAddIcon from "@mui/icons-material/PostAdd";
 import { generateWorkOrderPDF } from "../../utils/pdfGenerator";
+import moment from "moment";
 
 const ManageOrganizations = () => {
   const ref = useRef();
@@ -44,6 +46,9 @@ const ManageOrganizations = () => {
   const [showNewForgot, setShowNewForgot] = useState(false);
   const [showConfForgot, setShowConfForgot] = useState(false);
   const [workOrderStatuses, setWorkOrderStatuses] = useState({});
+  const [v2WorkOrdersModal, setV2WorkOrdersModal] = useState(false);
+  const [currentOrgV2WorkOrders, setCurrentOrgV2WorkOrders] = useState([]);
+  const [pdfLoadingId, setPdfLoadingId] = useState(null);
 
   useEffect(() => {
     document.title = "Manage Organizations || Officer Apps";
@@ -286,6 +291,62 @@ const ManageOrganizations = () => {
     }
   };
 
+  const handleOpenV2WorkOrders = async (org) => {
+    setSelectedOrganization(org);
+    setLoading(true);
+    try {
+      const res = await DataService.getWorkOrdersV2ByOrgId(org._id);
+      const data = res.data?.data || res.data;
+      setCurrentOrgV2WorkOrders(
+        data ? (Array.isArray(data) ? data : [data]) : [],
+      );
+      setV2WorkOrdersModal(true);
+    } catch (err) {
+      toast.error("Failed to load V2 work orders");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDownloadV2Pdf = (id, htmlContent, title) => {
+    if (!htmlContent) return;
+    setPdfLoadingId(id);
+    const element = document.createElement("div");
+    element.innerHTML = htmlContent;
+    element.style.width = "7.5in";
+    element.style.padding = "0";
+    element.style.fontFamily = "Helvetica, Arial, sans-serif";
+
+    const style = document.createElement("style");
+    style.innerHTML = `
+        * { box-sizing: border-box; }
+        p, h1, h2, h3, h4, h5, h6, li, tr, blockquote {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        p { margin-bottom: 0; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; }
+        th, td { border: 1px solid #dee2e6; padding: 0.75rem; vertical-align: top; }
+        ul, ol { padding-left: 2rem; margin-bottom: 1rem; }
+        .text-primary { color: #007bff; }
+    `;
+    element.appendChild(style);
+
+    const opt = {
+      margin: 0.5,
+      filename: `${title || "WorkOrder"}.pdf`,
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
+      pagebreak: { mode: ["avoid-all", "css", "legacy"] },
+    };
+    html2pdf()
+      .set(opt)
+      .from(element)
+      .save()
+      .then(() => setPdfLoadingId(null));
+  };
+
   return (
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
@@ -337,6 +398,10 @@ const ManageOrganizations = () => {
                 >
                   <i className="fas fa-building me-2" />
                   Add Organization
+                </Link>
+                <Link to="/work-order-v2/create" className="btn btn-primary">
+                  <i className="fas fa-plus me-2" />
+                  Work Order V2
                 </Link>
                 <button
                   className="btn btn-primary"
@@ -449,6 +514,20 @@ const ManageOrganizations = () => {
                                   title="View Work Orders"
                                 ></i>
                               </div>
+                              <div
+                                style={{
+                                  height: "25px",
+                                  width: "25px",
+                                  cursor: "pointer",
+                                }}
+                                className={`border rounded-circle d-flex align-items-center justify-content-center bg-light-primary border-primary`}
+                                onClick={() => handleOpenV2WorkOrders(item)}
+                              >
+                                <i
+                                  className="fas fa-file-alt text-primary"
+                                  title="View V2 Work Orders"
+                                ></i>
+                              </div>
                             </div>
                           </td>
                         </tr>
@@ -468,7 +547,6 @@ const ManageOrganizations = () => {
         </div>
       </div>
 
-      {/* Delete Modal */}
       <Modal
         show={deleteOrgPop}
         onHide={() => {
@@ -509,7 +587,6 @@ const ManageOrganizations = () => {
         </Modal.Footer>
       </Modal>
 
-      {/* Change Password Modal */}
       <Modal
         show={passOrgPop}
         onHide={() => {
@@ -608,7 +685,6 @@ const ManageOrganizations = () => {
         </Modal.Footer>
       </Modal>
 
-      {/* Forgot Password Modal */}
       <Modal
         show={forgotPasswordPopup}
         onHide={() => {
@@ -650,7 +726,6 @@ const ManageOrganizations = () => {
         </Modal.Footer>
       </Modal>
 
-      {/* OTP Verification Modal */}
       <Modal
         show={otpPopup}
         onHide={() => {
@@ -744,6 +819,103 @@ const ManageOrganizations = () => {
             }}
           >
             Cancel
+          </button>
+        </Modal.Footer>
+      </Modal>
+
+      <Modal
+        show={v2WorkOrdersModal}
+        onHide={() => setV2WorkOrdersModal(false)}
+        size="lg"
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>
+            V2 Work Orders for {selectedOrganization?.firstName}
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {currentOrgV2WorkOrders.length === 0 ? (
+            <div className="text-center py-4">
+              <p className="text-muted mb-3">
+                No V2 Work Order found for this organization.
+              </p>
+              <button
+                className="btn btn-primary"
+                onClick={() => {
+                  setV2WorkOrdersModal(false);
+                  navigate(
+                    `/work-order-v2/create?orgId=${selectedOrganization._id}`,
+                  );
+                }}
+              >
+                <i className="fas fa-plus me-1"></i> Create Work Order V2
+              </button>
+            </div>
+          ) : (
+            <div className="table-responsive">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Created Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {currentOrgV2WorkOrders.map((wo) => (
+                    <tr key={wo._id || selectedOrganization._id}>
+                      <td>{wo.title}</td>
+                      <td>{moment(wo.createdAt).format("DD-MM-YYYY")}</td>
+                      <td>
+                        <button
+                          className="btn btn-sm btn-info text-white me-2"
+                          onClick={() =>
+                            handleDownloadV2Pdf(
+                              wo._id,
+                              wo.content || wo.htmlContent,
+                              wo.title,
+                            )
+                          }
+                          disabled={pdfLoadingId === wo._id}
+                        >
+                          {pdfLoadingId === wo._id ? (
+                            <Spinner />
+                          ) : (
+                            <>
+                              <button className="btn btn-sm btn-info">
+                                <i className="fas fa-file-pdf me-1"></i>
+                                Download
+                              </button>
+                            </>
+                          )}
+                        </button>
+
+                        <button
+                          className="btn btn-sm btn-primary"
+                          onClick={() => {
+                            setV2WorkOrdersModal(false);
+                            navigate(
+                              `/work-order-v2/edit/${selectedOrganization._id}`,
+                            );
+                          }}
+                        >
+                          <i className="fas fa-edit"></i> Edit
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Modal.Body>
+        <Modal.Footer>
+          <button
+            className="btn btn-secondary"
+            onClick={() => setV2WorkOrdersModal(false)}
+          >
+            Close
           </button>
         </Modal.Footer>
       </Modal>
