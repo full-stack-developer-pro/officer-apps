@@ -36,6 +36,15 @@ const VacationRequestsList = () => {
     onCancel: null,
   });
 
+  const [showAddPopup, setShowAddPopup] = useState(false);
+  const [addForm, setAddForm] = useState({
+    userId: "",
+    startDate: null,
+    endDate: null,
+    reason: "",
+  });
+  const [btnLoading, setBtnLoading] = useState(false);
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) setIsSidebarOpen(false);
@@ -508,6 +517,39 @@ const VacationRequestsList = () => {
     });
   };
 
+  const handleAddVacationSubmit = (e) => {
+    e.preventDefault();
+    if (!addForm.userId || !addForm.startDate || !addForm.endDate || !addForm.reason) {
+      toast.error("Please fill all required fields.");
+      return;
+    }
+    setBtnLoading(true);
+
+    const selectedOfficer = officers.find((o) => o._id === addForm.userId);
+
+    const payload = {
+      Phone: selectedOfficer?.phoneNumber || "",
+      emailAddress: selectedOfficer?.emailAddress || "",
+      startDate: moment(addForm.startDate).format("YYYY-MM-DD"),
+      endDate: moment(addForm.endDate).format("YYYY-MM-DD"),
+      reason: addForm.reason,
+      userId: addForm.userId,
+    };
+
+    DataService.addVacation(payload)
+      .then(() => {
+        toast.success("Vacation request created successfully!");
+        setShowAddPopup(false);
+        setAddForm({ userId: "", startDate: null, endDate: null, reason: "" });
+        getVacationsList();
+      })
+      .catch((err) => {
+        console.error("Add vacation failed", err);
+        toast.error(err?.response?.data?.message || "Failed to create vacation request.");
+      })
+      .finally(() => setBtnLoading(false));
+  };
+
   return (
     <>
       <div
@@ -530,6 +572,22 @@ const VacationRequestsList = () => {
               <button className="filter-button" onClick={DownloadReports}>
                 <img src={icon} alt="icon" className="me-1" />
                 Export
+              </button>
+
+              <button
+                className="filter-button"
+                onClick={() => {
+                  if (!officers.length) getAllOfficers();
+                  setAddForm({
+                    userId: "",
+                    startDate: null,
+                    endDate: null,
+                    reason: "",
+                  });
+                  setShowAddPopup(true);
+                }}
+              >
+                <i className="fas fa-plus me-1"></i> Add Vacation
               </button>
 
               <button className="filter-button">
@@ -988,6 +1046,94 @@ const VacationRequestsList = () => {
                 }}
               >
                 No, approve without assigning
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+      {showAddPopup && (
+        <div className="popupOuter">
+          <div className="popupInner" style={{ minWidth: 500, maxWidth: 600, padding: 25 }}>
+            <i className="fas fa-times hideMe" onClick={() => setShowAddPopup(false)} />
+            <h3>Add Vacation Request</h3>
+            <p className="mb-4" style={{ color: "#666" }}>
+              Create a new vacation request for an officer.
+            </p>
+
+            <div className="mb-3">
+              <label className="form-label" style={{ fontWeight: 500 }}>
+                Select Officer <span style={{ color: "red" }}>*</span>
+              </label>
+              <Autocomplete
+                options={officers}
+                getOptionLabel={(option) =>
+                  `${option?.firstName || ""} ${option?.lastName || ""}`.trim()
+                }
+                value={officers.find((o) => o._id === addForm.userId) || null}
+                onChange={(e, newValue) =>
+                  setAddForm({ ...addForm, userId: newValue?._id || "" })
+                }
+                renderInput={(params) => (
+                  <TextField {...params} placeholder="Search Officer" size="small" />
+                )}
+                isOptionEqualToValue={(option, value) => option?._id === value?._id}
+              />
+            </div>
+
+            <div className="row mb-3">
+              <div className="col-md-6">
+                <label className="form-label" style={{ fontWeight: 500 }}>
+                  Start Date <span style={{ color: "red" }}>*</span>
+                </label>
+                <input
+                  type="date"
+                  className="form-control"
+                  value={addForm.startDate || ""}
+                  onChange={(e) => setAddForm({ ...addForm, startDate: e.target.value })}
+                />
+              </div>
+              <div className="col-md-6">
+                <label className="form-label" style={{ fontWeight: 500 }}>
+                  End Date <span style={{ color: "red" }}>*</span>
+                </label>
+                <input
+                  type="date"
+                  className="form-control"
+                  value={addForm.endDate || ""}
+                  onChange={(e) => setAddForm({ ...addForm, endDate: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="mb-3">
+              <label className="form-label" style={{ fontWeight: 500 }}>
+                Reason <span style={{ color: "red" }}>*</span>
+              </label>
+              <textarea
+                className="form-control"
+                rows="3"
+                placeholder="Enter reason for vacation"
+                value={addForm.reason}
+                onChange={(e) => setAddForm({ ...addForm, reason: e.target.value })}
+              ></textarea>
+            </div>
+
+            <div className="d-flex justify-content-end gap-2 mt-4">
+              <button
+                className="action-btn btn-cancel"
+                onClick={() => setShowAddPopup(false)}
+                disabled={btnLoading}
+              >
+                Cancel
+              </button>
+              <button
+                className="action-btn btn-approve"
+                onClick={handleAddVacationSubmit}
+                disabled={btnLoading}
+              >
+                {btnLoading ? "Submitting..." : "Submit Request"}
               </button>
             </div>
           </div>

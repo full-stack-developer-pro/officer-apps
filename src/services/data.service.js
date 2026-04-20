@@ -648,6 +648,14 @@ const updateVacation = (id, data) => {
 const deleteVacation = (id) => {
   return axios.delete(API_URL + "api/vacation/delete/" + id);
 };
+const addVacation = (data) => {
+  return axios.post(API_URL + "api/vacation/add", data);
+};
+const downloadVacationFile = () => {
+  return axios.get(API_URL + "api/vacation/download", {
+    responseType: "blob",
+  });
+};
 const trainingSubmit = (data) => {
   return axios.post(API_URL + "api/training-session/create", data);
 };
@@ -1025,6 +1033,8 @@ const DataService = {
   getVacationRequestById,
   updateVacation,
   deleteVacation,
+  addVacation,
+  downloadVacationFile,
   trainingSubmit,
   filterIncident,
   getCheckInOutLog,
