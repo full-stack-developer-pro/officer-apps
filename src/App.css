@@ -2052,8 +2052,8 @@ label.label-3 {
   background: #fff;
   border-radius: 10px;
   padding: 30px;
-  min-width: 950px;
-  max-width: 950px;
+  min-width: 1000px;
+  max-width: 1000px;
   position: relative;
 }
 .popupScroller {
@@ -2142,6 +2142,7 @@ label.label-3 {
 .popTable .table tbody tr td {
   font-size: 13px;
   text-align: center;
+  padding: 5px;
 }
 .popTable .table tbody tr td p {
   font-size: 13px;
