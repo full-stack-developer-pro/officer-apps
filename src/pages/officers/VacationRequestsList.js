@@ -367,8 +367,8 @@ const VacationRequestsList = () => {
       console.error("Assign + approve failed", err);
       toast.error(
         err?.response?.data?.message ||
-          err?.message ||
-          "Failed while assigning schedules or approving.",
+        err?.message ||
+        "Failed while assigning schedules or approving.",
       );
     } finally {
       setAssignLoading(false);
@@ -497,9 +497,8 @@ const VacationRequestsList = () => {
   const handleDeleteClick = (item) => {
     showConfirm({
       title: "Delete Vacation Request",
-      message: `Are you sure you want to delete the vacation request for ${
-        item?.userId?.firstName || "this officer"
-      }?`,
+      message: `Are you sure you want to delete the vacation request for ${item?.userId?.firstName || "this officer"
+        }?`,
       confirmText: "Delete",
       cancelText: "Cancel",
       onConfirm: async () => {
@@ -553,9 +552,8 @@ const VacationRequestsList = () => {
   return (
     <>
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -569,10 +567,10 @@ const VacationRequestsList = () => {
 
           <div className="middle-sec-home">
             <div className="inner-sec-middle-home">
-              <button className="filter-button" onClick={DownloadReports}>
+              {/* <button className="filter-button" onClick={DownloadReports}>
                 <img src={icon} alt="icon" className="me-1" />
                 Export
-              </button>
+              </button> */}
 
               <button
                 className="filter-button"
@@ -634,15 +632,14 @@ const VacationRequestsList = () => {
                               }
                               handleActionClick(item?._id);
                             }}
-                            className={`vacBadge ${
-                              item?.vacationRequestStatus === "Approved"
-                                ? "vac-approved"
-                                : item?.vacationRequestStatus === "Rejected"
-                                  ? "vac-rejected"
-                                  : item?.vacationRequestStatus === "Pending"
-                                    ? "vac-pending"
-                                    : "vac-default"
-                            }`}
+                            className={`vacBadge ${item?.vacationRequestStatus === "Approved"
+                              ? "vac-approved"
+                              : item?.vacationRequestStatus === "Rejected"
+                                ? "vac-rejected"
+                                : item?.vacationRequestStatus === "Pending"
+                                  ? "vac-pending"
+                                  : "vac-default"
+                              }`}
                           >
                             {item?.vacationRequestStatus}
                           </span>
