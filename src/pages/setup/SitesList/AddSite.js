@@ -157,7 +157,7 @@ const AddSite = ({ setAddSitePopUp }) => {
         setCenter({ lat: location.lat(), lng: location.lng() });
         setGeofence({
           center: { lat: location.lat(), lng: location.lng() },
-          radius: 100,
+          radius: 500,
           // radius: 402.336,
         });
       } else {
@@ -909,7 +909,7 @@ const AddSite = ({ setAddSitePopUp }) => {
                 <button
                   className="filter-button padding-btn-pop"
                   onClick={() => setAddSitePopUp(false)}
-                  // onClick={() => setAddSitePopUp(false)}
+                // onClick={() => setAddSitePopUp(false)}
                 >
                   <i className="far fa-times-circle"></i> Cancel
                 </button>
