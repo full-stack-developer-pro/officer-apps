@@ -25,8 +25,6 @@ import EditSchedule from "./EditSchedule";
 import dayjs from "dayjs";
 import { Modal } from "react-bootstrap";
 import ScheduleSheet from "./ScheduleSheet";
-import { LocalizationProvider, TimePicker } from "@mui/x-date-pickers";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 moment.updateLocale("en", {
   week: {
     dow: 1,
@@ -131,8 +129,7 @@ const ScheduleList = () => {
   const [btnLoading, setBtnLoading] = useState(false);
   const [isTemporary, setIsTemporary] = useState(false);
   const [sheetPopup, setSheetPopup] = useState(false);
-  const [startTime, setStartTime] = useState(null);
-  const [endTime, setEndTime] = useState(null);
+  const [shiftType, setShiftType] = useState("");
   const [excelSheetPopup, setExcelSheetPopup] = useState(false);
   const [excelSearchQuery, setExcelSearchQuery] = useState("");
   const [datesAndDays, setDatesAndDays] = useState([]);
@@ -155,9 +152,8 @@ const ScheduleList = () => {
         .map((g) => `${g.days}: ${g.time}`)
         .join("\n");
       return {
-        "Officer Name": `${item?.officerId?.firstName || ""} ${
-          item?.officerId?.lastName || ""
-        }`,
+        "Officer Name": `${item?.officerId?.firstName || ""} ${item?.officerId?.lastName || ""
+          }`,
         "Phone Number": item?.officerId?.phoneNumber || "-",
         Timings: timingsStr,
         Email: item?.officerId?.emailAddress || "-",
@@ -314,20 +310,17 @@ const ScheduleList = () => {
       setDataLoading(false);
     }
   };
-  const getAllFilterSchedule = async (siteId, officerId, startT, endT) => {
+  const getAllFilterSchedule = async (siteId, officerId, shiftType) => {
     setDataLoading(true);
 
     const siteParam = siteId === null ? "" : siteId;
     const officerParam = officerId === null ? "" : officerId;
-    const startParam = startT ? dayjs(startT).format("HH:mm") : "";
-    const endParam = endT ? dayjs(endT).format("HH:mm") : "";
 
     try {
       const response = await DataService.Getfilterschedule(
         siteParam,
         officerParam,
-        startParam,
-        endParam,
+        shiftType,
       );
 
       if (response?.data?.data) {
@@ -485,14 +478,13 @@ const ScheduleList = () => {
   }, [scheduled]);
 
   const handleApplyFilter = () => {
-    getAllFilterSchedule(selectedSiteId, selectedOfficerId, startTime, endTime);
+    getAllFilterSchedule(selectedSiteId, selectedOfficerId, shiftType);
   };
 
   const handleClearFilter = () => {
     setSelectedSiteId("");
     setSelectedOfficerId("");
-    setStartTime(null);
-    setEndTime(null);
+    setShiftType("");
     getAllSchedule();
   };
 
@@ -500,9 +492,8 @@ const ScheduleList = () => {
     <>
       {dataLoading && <Loader />}
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -531,9 +522,8 @@ const ScheduleList = () => {
                   style={{ background: "#EF671A", color: "#fff" }}
                 >
                   <i
-                    className={` filter-icon fas fa-caret-${
-                      excelSheetPopup ? "up" : "down"
-                    }`}
+                    className={` filter-icon fas fa-caret-${excelSheetPopup ? "up" : "down"
+                      }`}
                   ></i>
                   {excelSheetPopup ? "Hide Excel" : "Show Excel"}
                 </button>
@@ -561,9 +551,8 @@ const ScheduleList = () => {
 
                 <button className="filter-btn py-2" onClick={toggleFilter}>
                   <i
-                    className={` filter-icon fas fa-caret-${
-                      isFilterVisible ? "up" : "down"
-                    }`}
+                    className={` filter-icon fas fa-caret-${isFilterVisible ? "up" : "down"
+                      }`}
                   ></i>
                   {isFilterVisible ? " Hide Filter" : " Show Filter"}
                 </button>
@@ -572,9 +561,8 @@ const ScheduleList = () => {
 
             <div
               ref={filterRef}
-              className={`${
-                isFilterVisible ? "activated" : ""
-              } filter-main-sec`}
+              className={`${isFilterVisible ? "activated" : ""
+                } filter-main-sec`}
             >
               <div className="row g-3">
                 <div className="col-md-2">
@@ -658,42 +646,40 @@ const ScheduleList = () => {
                   />
                 </div>
 
-                <div className="col-md-4">
-                  <label className="form-label fw-bold">Filter by time</label>
-
-                  <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    <div className="row align-items-center">
-                      <div className="col-6">
-                        <TimePicker
-                          label="Start Time"
-                          value={startTime}
-                          onChange={(newValue) => setStartTime(newValue)}
-                          format="HH:mm"
-                          slotProps={{
-                            textField: {
-                              size: "small",
-                              fullWidth: true,
-                            },
-                          }}
-                        />
-                      </div>
-
-                      <div className="col-6">
-                        <TimePicker
-                          label="End Time"
-                          value={endTime}
-                          onChange={(newValue) => setEndTime(newValue)}
-                          format="HH:mm"
-                          slotProps={{
-                            textField: {
-                              size: "small",
-                              fullWidth: true,
-                            },
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </LocalizationProvider>
+                <div className="col-md-2">
+                  <label className="form-label fw-bold">Filter by Shift Type</label>
+                  <Autocomplete
+                    options={[
+                      { label: "Day", value: "day" },
+                      { label: "Graveyard", value: "graveyard" },
+                      { label: "Swing", value: "swing" },
+                    ]}
+                    getOptionLabel={(option) => option.label || ""}
+                    value={
+                      [
+                        { label: "Day", value: "day" },
+                        { label: "Graveyard", value: "graveyard" },
+                        { label: "Swing", value: "swing" },
+                      ].find((o) => o.value === shiftType) || null
+                    }
+                    onChange={(event, newValue) =>
+                      setShiftType(newValue?.value || "")
+                    }
+                    sx={{ background: "#fff" }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        placeholder="Select Shift Type"
+                        size="small"
+                        variant="outlined"
+                      />
+                    )
+                    }
+                    isOptionEqualToValue={(option, value) =>
+                      option.value === value.value
+                    }
+                    size="small"
+                  />
                 </div>
 
                 <div className="col-md-2 d-flex align-items-end gap-2">
@@ -854,9 +840,8 @@ const ScheduleList = () => {
                       <tbody>
                         {(() => {
                           const filtered = (scheduled || []).filter((item) => {
-                            const name = `${item?.officerId?.firstName || ""} ${
-                              item?.officerId?.lastName || ""
-                            }`.toLowerCase();
+                            const name = `${item?.officerId?.firstName || ""} ${item?.officerId?.lastName || ""
+                              }`.toLowerCase();
                             return name.includes(
                               excelSearchQuery.toLowerCase(),
                             );
@@ -1029,9 +1014,9 @@ const ScheduleList = () => {
                             transform: "translateX(20px)",
                           },
                           "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                            {
-                              backgroundColor: "#1976d2",
-                            },
+                          {
+                            backgroundColor: "#1976d2",
+                          },
                           "& .MuiSwitch-thumb": {
                             boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
                           },
@@ -1304,10 +1289,10 @@ const ScheduleList = () => {
                                   .utc(firstSlot.startDateTime)
                                   .hour();
                                 if (startHour < 10)
-                                  return <strong>Morning Shift</strong>;
+                                  return <strong>Day</strong>;
                                 if (startHour < 18)
-                                  return <strong>Swing Shift</strong>;
-                                return <strong>Night Shift</strong>;
+                                  return <strong>Swing</strong>;
+                                return <strong>Graveyard</strong>;
                               })()}
                             </td>
 

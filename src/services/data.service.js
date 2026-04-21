@@ -718,10 +718,9 @@ const deleteTool = (id) => {
 const updateTool = (id, data) => {
   return axios.put(API_URL + "api/tool/update/" + id, data);
 };
-const Getfilterschedule = (sId, oId, startTime, endTime) => {
+const Getfilterschedule = (sId, oId, shiftType) => {
   let url = `${API_URL}api/schedule/filter?siteId=${sId || ""}&officerId=${oId || ""}`;
-  if (startTime) url += `&startTime=${startTime}`;
-  if (endTime) url += `&endTime=${endTime}`;
+  if (shiftType) url += `&shiftType=${shiftType}`;
   return axios.get(url);
 };
 const getAllTimeSheets = () => {

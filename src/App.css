@@ -2146,6 +2146,7 @@ label.label-3 {
 .popTable .table tbody tr td p {
   font-size: 13px;
   margin: 0;
+  white-space: nowrap;
 }
 .popupBody td h6 {
   font-size: 15px;
