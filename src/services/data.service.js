@@ -856,6 +856,21 @@ const getWorkOrdersV2ByOrgId = (orgId) =>
 const updateWorkOrderV2 = (orgId, data) =>
   axios.put(API_URL + "api/admin/workorder-content/" + orgId, data);
 
+const addDisciplinaryAction = (data) =>
+  axios.post(API_URL + "api/disciplinary-action/create", data);
+
+const getDisciplinaryActions = () =>
+  axios.get(API_URL + "api/disciplinary-action/getAll");
+
+const getDisciplinaryActionById = (id) =>
+  axios.get(API_URL + "api/disciplinary-action/get/" + id);
+
+const deleteDisciplinaryAction = (id) =>
+  axios.delete(API_URL + "api/disciplinary-action/delete/" + id);
+
+const updateDisciplinaryAction = (id, data) =>
+  axios.put(API_URL + "api/disciplinary-action/update/" + id, data);
+
 const DataService = {
   createWorkOrderV2,
   getWorkOrdersV2ByOrgId,
@@ -1089,6 +1104,12 @@ const DataService = {
   rehireOfficer,
   updateFCMToken,
   getOfficerPhotos,
+  addDisciplinaryAction,
+  getDisciplinaryActions,
+  getDisciplinaryActionById,
+  deleteDisciplinaryAction,
+  updateDisciplinaryAction,
+  // signDisciplinaryAction,
 };
 
 export default DataService;
