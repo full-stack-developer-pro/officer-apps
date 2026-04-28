@@ -286,13 +286,17 @@ const Sidebar = ({ isSidebarOpen }) => {
                 },
               ],
             },
+            { title: "Fired Officers", link: "/officers/fired" },
           ],
+        },
+        {
+          title: "Employee Disciplinary Action",
+          link: "/officers/disciplinary-action",
         },
         { title: "Chat", link: "/chat" },
         { title: "Vacation Request", link: "/officers/vacation-request" },
         { title: "Time Sheets", link: "/officers/time-sheets" },
         { title: "TimeSheets PDF", link: "/officers/time-sheet-pdf" },
-        { title: "Fired Officers", link: "/officers/fired" },
       ],
     },
     {
