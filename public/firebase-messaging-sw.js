@@ -30,15 +30,21 @@ messaging.onBackgroundMessage((payload) => {
     "[firebase-messaging-sw.js] Received background message ",
     payload,
   );
-  // Customize notification here
-  const notificationTitle = payload.notification.title;
+
+  // If the payload already has a 'notification' property, 
+  // the browser will show it automatically. 
+  // We only show a manual one if it's a data-only message 
+  // OR if we want to force our custom SBG icon on a data message.
+  if (payload.notification) {
+    console.log("Notification already present in payload, skipping manual showNotification to avoid duplicates.");
+    return;
+  }
+
+  const notificationTitle = payload.data?.title || "New Notification";
   const notificationOptions = {
-    body: payload.notification.body,
+    body: payload.data?.body || payload.data?.message || "",
     icon: "/logo192.png",
     data: payload.data,
-    // Add custom sound logic if possible,
-    // but Note: most browsers ignore the 'sound' property in the options object.
-    // However, some platforms might use it.
     sound: "/notification.mp3",
   };
 
