@@ -3,7 +3,7 @@ import { toast } from "react-toastify";
 import AuthService from "../services/auth.service";
 import { requestForToken } from "../firebase";
 import DataService from "../services/data.service";
-
+ 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
