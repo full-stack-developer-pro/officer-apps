@@ -28,42 +28,35 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const isPWA = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const unsubscribe = onMessageListener((payload) => {
+      console.log("Foreground notification received:", payload);
 
-    if (isPWA) {
-      const unsubscribe = onMessageListener((payload) => {
-        console.log("Foreground notification received:", payload);
+      const audio = new Audio("/officer-apps-notifications.mp3");
+      audio.play().catch((err) => console.error("Error playing sound:", err));
 
-        const audio = new Audio("/officer-apps-notifications.mp3");
-        audio.play().catch(err => console.error("Error playing sound:", err));
+      const title =
+        payload?.data?.title ||
+        payload?.notification?.title ||
+        "New Notification";
+      const body = payload?.data?.body || payload?.notification?.body || "";
+      const link = payload?.data?.link;
 
-        const title = payload?.data?.title || payload?.notification?.title || "New Notification";
-        const body = payload?.data?.body || payload?.notification?.body || "";
-        const link = payload?.data?.link;
-        
-        toast.info(
-          <div>
-            <strong>{title}</strong>
-            <p className="mb-0">{body}</p>
-          </div>,
-          {
-            onClick: () => {
-              if (link) {
-                window.location.href = link;
-              }
-            },
-            autoClose: 5000,
-            style: { cursor: link ? 'pointer' : 'default' }
-          }
-        );
-      });
-      
-      return () => {
-        if (typeof unsubscribe === 'function') {
-          unsubscribe();
-        }
-      };
-    }
+      if (Notification.permission === "granted") {
+        navigator.serviceWorker.ready.then((registration) => {
+          registration.showNotification(title, {
+            body: body,
+            icon: "/logo192.png",
+            data: { link: link },
+          });
+        });
+      }
+    });
+
+    return () => {
+      if (typeof unsubscribe === "function") {
+        unsubscribe();
+      }
+    };
   }, []);
 
   if (loadError) return <div>Error loading Google Maps API</div>;
@@ -73,7 +66,7 @@ function App() {
     <div className="App">
       <AuthProvider>
         <Routes />
-        <ToastContainer />
+        <ToastContainer position="bottom-right" />
       </AuthProvider>
     </div>
   );
