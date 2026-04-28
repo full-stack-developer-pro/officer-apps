@@ -35,10 +35,16 @@ function App() {
       onMessageListener()
         .then((payload) => {
           console.log("Foreground notification received:", payload);
+
+          // Play notification sound
           const audio = new Audio("/officer-apps-notifications.mp3");
           audio.play().catch(err => console.error("Error playing sound:", err));
 
-          // You could also show a custom toast here if you want
+          // If backend sends a 'link' in data payload, navigate to it
+          const link = payload?.data?.link;
+          if (link) {
+            window.location.href = link;
+          }
         })
         .catch((err) => console.log("Failed to receive message: ", err));
     }

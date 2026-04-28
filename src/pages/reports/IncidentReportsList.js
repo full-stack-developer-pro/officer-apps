@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import DataService from "../../services/data.service";
 import moment from "moment";
 import { toast } from "react-toastify";
@@ -127,6 +127,16 @@ const IncidentReportsList = () => {
   useEffect(() => {
     getIncedentReport();
   }, []);
+
+  // Auto-open popup when ?id= is present in URL (e.g. from notification link)
+  const location = useLocation();
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const idFromUrl = params.get('id');
+    if (idFromUrl) {
+      handleDetails(idFromUrl);
+    }
+  }, [location.search]);
   useEffect(() => {
     if (isFilterVisible) {
       const scrollHeight = filterRef.current.scrollHeight;
