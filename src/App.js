@@ -41,6 +41,25 @@ function App() {
       const body = payload?.data?.body || payload?.notification?.body || "";
       const link = payload?.data?.link;
 
+      // Always show toast as it's more reliable
+      toast.info(
+        <div>
+          <strong>{title}</strong>
+          <p className="mb-0">{body}</p>
+        </div>,
+        {
+          onClick: () => {
+            if (link) {
+              window.location.href = link;
+            }
+          },
+          autoClose: 5000,
+          style: { cursor: link ? "pointer" : "default" },
+        },
+      );
+
+      // Also try showing native OS notification if permitted
+      console.log("Notification permission status:", Notification.permission);
       if (Notification.permission === "granted") {
         navigator.serviceWorker.ready.then((registration) => {
           registration.showNotification(title, {
@@ -49,6 +68,8 @@ function App() {
             data: { link: link },
           });
         });
+      } else if (Notification.permission === "default") {
+        console.log("Notification permission is default. Requesting permission...");
       }
     });
 

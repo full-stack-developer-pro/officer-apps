@@ -3,7 +3,7 @@ import { toast } from "react-toastify";
 import AuthService from "../services/auth.service";
 import { requestForToken } from "../firebase";
 import DataService from "../services/data.service";
- 
+
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
@@ -11,7 +11,6 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Load auth state on refresh
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     const storedToken = localStorage.getItem("token");
@@ -24,26 +23,39 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
   }, []);
 
-  // Handle FCM Token registration
-  useEffect(() => {
-    const registerFCM = async () => {
-      if (user && token) {
-        try {
-          const fcmToken = await requestForToken();
-          if (fcmToken) {
-            await DataService.updateFCMToken({ token: fcmToken });
-            console.log("FCM Token registered successfully");
-          }
-        } catch (error) {
-          console.error("Error registering FCM token:", error);
+  const registerFCM = async (isManual = false) => {
+    if (user && token) {
+      try {
+        const fcmToken = await requestForToken();
+        if (fcmToken) {
+          await DataService.updateFCMToken({ token: fcmToken });
+          console.log("FCM Token registered successfully");
+          if (isManual) toast.success("Notifications enabled!");
+        } else if (isManual) {
+          toast.warn("Notification permission was not granted.");
+        }
+      } catch (error) {
+        console.error("Error registering FCM token:", error);
+        if (error.code === "messaging/permission-blocked") {
+          toast.error(
+            <div
+              onClick={() => registerFCM(true)}
+              style={{ cursor: "pointer" }}
+            >
+              <strong>Notifications Blocked!</strong>
+              <p className="mb-0">Click here to try enabling them again.</p>
+            </div>,
+            { autoClose: false },
+          );
         }
       }
-    };
+    }
+  };
 
+  useEffect(() => {
     registerFCM();
   }, [user, token]);
 
-  // LOGIN
   const login = async (username, password) => {
     try {
       const res = await AuthService.login(username, password);
@@ -54,7 +66,6 @@ export const AuthProvider = ({ children }) => {
         throw new Error("Invalid login response");
       }
 
-      // Persist
       localStorage.setItem("user", JSON.stringify(userData));
       localStorage.setItem("userId", JSON.stringify(userData._id));
       localStorage.setItem("token", JSON.stringify(accessToken));
