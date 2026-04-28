@@ -60,6 +60,7 @@ const VacationRequestsList = () => {
     getSites();
   }, []);
 
+
   const toggleSidebar = () => setIsSidebarOpen((s) => !s);
 
   // Auto-open popup when ?id= is present in URL (e.g. from notification link)
