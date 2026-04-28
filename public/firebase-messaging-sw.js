@@ -44,3 +44,32 @@ messaging.onBackgroundMessage((payload) => {
 
   self.registration.showNotification(notificationTitle, notificationOptions);
 });
+
+self.addEventListener('notificationclick', function(event) {
+  console.log('[firebase-messaging-sw.js] Notification click received.', event);
+  
+  event.notification.close();
+
+  // Retrieve the link from the data payload, fallback to root if not found
+  const urlToOpen = event.notification.data?.link || '/';
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      // If a window is already open, focus it and navigate to the new URL
+      if (windowClients.length > 0) {
+        const client = windowClients[0];
+        if ('focus' in client) {
+          client.focus();
+        }
+        if ('navigate' in client) {
+          return client.navigate(urlToOpen);
+        }
+      }
+
+      // If no window is open, open a new window/PWA with the target URL
+      if (clients.openWindow) {
+        return clients.openWindow(urlToOpen);
+      }
+    })
+  );
+});

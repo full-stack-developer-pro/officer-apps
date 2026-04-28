@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import moment from "moment";
 import { Autocomplete, TextField } from "@mui/material";
@@ -59,7 +60,18 @@ const VacationRequestsList = () => {
     getSites();
   }, []);
 
+
   const toggleSidebar = () => setIsSidebarOpen((s) => !s);
+
+  // Auto-open popup when ?id= is present in URL (e.g. from notification link)
+  const location = useLocation();
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const idFromUrl = params.get('id');
+    if (idFromUrl) {
+      handleActionClick(idFromUrl);
+    }
+  }, [location.search]);
 
   const getVacationsList = () => {
     setPreLoader(true);
