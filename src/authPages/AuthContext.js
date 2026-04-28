@@ -36,16 +36,25 @@ export const AuthProvider = ({ children }) => {
         }
       } catch (error) {
         console.error("Error registering FCM token:", error);
-        if (error.code === "messaging/permission-blocked") {
+
+        if (
+          error.code?.includes("permission") ||
+          error.message?.includes("permission") ||
+          error.code?.includes("blocked")
+        ) {
+          console.log("Showing permission-blocked toast");
           toast.error(
             <div
               onClick={() => registerFCM(true)}
               style={{ cursor: "pointer" }}
             >
-              <strong>Notifications Blocked!</strong>
-              <p className="mb-0">Click here to try enabling them again.</p>
+              <strong>Notifications Disabled</strong>
+              <p className="mb-0">Click here to enable real-time alerts.</p>
             </div>,
-            { autoClose: false },
+            {
+              autoClose: false,
+              toastId: "fcm-permission-error",
+            },
           );
         }
       }
