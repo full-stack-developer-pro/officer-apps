@@ -31,7 +31,7 @@ export const requestForToken = async () => {
     }
   } catch (err) {
     console.log("An error occurred while retrieving token. ", err);
-    return null;
+    throw err;
   }
 };
 
