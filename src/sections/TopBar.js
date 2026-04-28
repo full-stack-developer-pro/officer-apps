@@ -43,7 +43,7 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
           if (unread.length > last) {
             const newItems = unread.slice(last);
             const audio = new Audio("/notification.mp3");
-            audio.play().catch(() => {});
+            audio.play().catch(() => { });
             if (
               "Notification" in window &&
               Notification.permission === "granted"
@@ -85,7 +85,7 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
   const markAsRead = (id) => {
     DataService.updateNotification(id)
       .then(() => {
-        toast.success("Marked as read");
+        // toast.success("Marked as read");
         setNotifications((prev) => prev.filter((n) => n._id !== id));
       })
       .catch(() => {
@@ -104,6 +104,9 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
       case "officer_left_site":
       case "clock_in":
       case "clock_out":
+      case "break_alert":
+      case "clockout_missed":
+      case "hourly_report":
         if (n.officerId?._id && n.siteId?._id) {
           navigate(`/notification-details/${n.officerId._id}/${n.siteId._id}`, {
             state: { message: n.message, type: n.type, title: n.title },
@@ -141,11 +144,34 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
     }
   };
 
+  const canView = (n) => {
+    switch (n.type) {
+      case "late_officer":
+      case "officer_left_site":
+      case "clock_in":
+      case "clock_out":
+      case "break_alert":
+      case "clockout_missed":
+      case "hourly_report":
+        return !!(n.officerId?._id && n.siteId?._id);
+      case "document_expiry":
+      case "officer_document_cycle":
+        return !!n.officerId?._id;
+      case "site_visit":
+      case "vacation_request":
+      case "incident_report":
+      case "tool_expiry":
+        return true;
+      default:
+        return false;
+    }
+  };
+
   return (
     <>
       <div className="topBarSec">
         <div className="row align-items-center">
-          <div className="col-sm-5 d-flex align-items-center">
+          <div className="col-sm-5 col-12 d-flex align-items-center">
             <i className="fas fa-bars me-2" onClick={toggleSidebar} />
             <div className="breadcrumbSec">
               <span>
@@ -157,14 +183,14 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
             </div>
           </div>
 
-          <div className="col-sm-4 text-center">
+          <div className="col-sm-4 col-12 text-center">
             <span className="runningTime">
               <i className="far fa-clock" />{" "}
               {time.format("MMM D, YYYY, h:mm:ss A")}
             </span>
           </div>
 
-          <div className="col-sm-3">
+          <div className="col-sm-3 col-12">
             <div className="userSec">
               {/* BELL ICON */}
               <div
@@ -199,17 +225,19 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                                 </span>
 
                                 <div>
-                                  <span
-                                    className="markAsReadBtn me-2"
-                                    onClick={() => handleView(n)}
-                                    style={{
-                                      cursor: "pointer",
-                                      color: "#E90602",
-                                      textDecoration: "underline",
-                                    }}
-                                  >
-                                    View
-                                  </span>
+                                  {canView(n) && (
+                                    <span
+                                      className="markAsReadBtn me-2"
+                                      onClick={() => { handleView(n); markAsRead(n._id); }}
+                                      style={{
+                                        cursor: "pointer",
+                                        color: "#E90602",
+                                        textDecoration: "underline",
+                                      }}
+                                    >
+                                      View
+                                    </span>
+                                  )}
                                   <span
                                     className="markAsReadBtn"
                                     onClick={() => markAsRead(n._id)}
