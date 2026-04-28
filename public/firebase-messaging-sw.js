@@ -30,15 +30,12 @@ messaging.onBackgroundMessage((payload) => {
     "[firebase-messaging-sw.js] Received background message ",
     payload,
   );
-  // Customize notification here
-  const notificationTitle = payload.notification.title;
+
+  const notificationTitle = payload.data?.title || "New Notification";
   const notificationOptions = {
-    body: payload.notification.body,
+    body: payload.data?.body || payload.data?.message || "",
     icon: "/logo192.png",
     data: payload.data,
-    // Add custom sound logic if possible,
-    // but Note: most browsers ignore the 'sound' property in the options object.
-    // However, some platforms might use it.
     sound: "/notification.mp3",
   };
 

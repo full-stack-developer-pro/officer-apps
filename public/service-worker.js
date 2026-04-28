@@ -5,22 +5,6 @@
 // for the list of available Workbox modules, or add any other
 // code you'd like.
 
-importScripts('https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/9.22.1/firebase-messaging-compat.js');
-
-const firebaseConfig = {
-  apiKey: "AIzaSyAgUjE2hYVFW101xXxJHz8PYU4oGpIV1-A",
-  authDomain: "security-base-group-4dbe8.firebaseapp.com",
-  projectId: "security-base-group-4dbe8",
-  storageBucket: "security-base-group-4dbe8.firebasestorage.app",
-  messagingSenderId: "1092774881645",
-  appId: "1:1092774881645:web:8a0532e59e7ebd77f79264",
-  measurementId: "G-30QRFKP7SD"
-};
-
-firebase.initializeApp(firebaseConfig);
-const messaging = firebase.messaging();
-
 const CACHE_NAME = 'officer-apps-cache-v1';
 const urlsToCache = [
   '/manifest.json',
@@ -67,34 +51,7 @@ self.addEventListener('fetch', event => {
   );
 });
 
-// Firebase background message handler
-messaging.onBackgroundMessage((payload) => {
-  console.log('[service-worker.js] Received background message ', payload);
-  const notificationTitle = payload.notification.title || 'New Notification';
-  const notificationOptions = {
-    body: payload.notification.body || 'You have a new update.',
-    icon: '/logo192.png',
-    badge: '/favicon.ico',
-    vibrate: [100, 50, 100],
-    data: payload.data,
-    tag: payload.data?.type || 'fcm-push', // Use a tag to group notifications
-    renotify: true,
-    // Custom sound logic
-    // Most browsers ignore the sound property in the options object, 
-    // but some might use it. We'll handle sound manually if the tab is open.
-  };
 
-  // We show the notification manually if we want to customize it further
-  return self.registration.showNotification(notificationTitle, notificationOptions);
-});
-
-// Notification click listener
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  event.waitUntil(
-    clients.openWindow('/')
-  );
-});
 
 // Update a service worker
 self.addEventListener('activate', event => {
