@@ -41,20 +41,20 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
           }
           const last = Number(lastCount);
           if (unread.length > last) {
-            const newItems = unread.slice(last);
-            const audio = new Audio("/notification.mp3");
-            audio.play().catch(() => { });
-            if (
-              "Notification" in window &&
-              Notification.permission === "granted"
-            ) {
-              newItems.forEach((item) => {
-                new Notification(item.title || "New Notification", {
-                  body: item.message || "",
-                  icon: "/security-guard.png",
-                });
-              });
-            }
+            // const newItems = unread.slice(last);
+            // const audio = new Audio("/notification.mp3");
+            // audio.play().catch(() => { });
+            // if (
+            //   "Notification" in window &&
+            //   Notification.permission === "granted"
+            // ) {
+            //   newItems.forEach((item) => {
+            //     new Notification(item.title || "New Notification", {
+            //       body: item.message || "",
+            //       icon: "/security-guard.png",
+            //     });
+            //   });
+            // }
           }
           localStorage.setItem("lastUnreadCount", unread.length);
           return unread;
