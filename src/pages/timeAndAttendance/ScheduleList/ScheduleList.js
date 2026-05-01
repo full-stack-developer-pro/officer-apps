@@ -102,7 +102,7 @@ const ScheduleList = () => {
     weekEnd = currentWeekEnd,
   ) =>
     (slots || []).filter((d) =>
-      moment(d.date).isBetween(weekStart, weekEnd, "day", "[]"),
+      moment.utc(d.date).isBetween(weekStart, weekEnd, "day", "[]"),
     );
 
   const [view, setView] = useState(Views.DAY);
@@ -932,7 +932,7 @@ const ScheduleList = () => {
         <div className="popupOuter">
           <div
             className="popupInner"
-            style={{ paddingRight: "5px" }}
+            style={{ paddingRight: "5px", width: "95%", maxWidth: "1300px" }}
             ref={popupRef}
           >
             <i
@@ -985,7 +985,7 @@ const ScheduleList = () => {
                 </div>
               </div>
 
-              <div className="popTable">
+              <div className="popTable" style={{ overflowX: "auto" }}>
                 {!showSiteSchedule && (
                   <div className="hideMe">
                     <Box
@@ -1247,7 +1247,7 @@ const ScheduleList = () => {
                     <tbody>
                       {siteSchedules?.map((sched) => {
                         const thisWeekDates = (sched?.dates || []).filter((d) =>
-                          moment(d.date).isBetween(
+                          moment.utc(d.date).isBetween(
                             currentWeekStart,
                             currentWeekEnd,
                             "day",
@@ -1332,7 +1332,7 @@ const ScheduleList = () => {
 
                       <tr>
                         <td
-                          colSpan={9}
+                          colSpan={datesAndDays.length + 2}
                           style={{ textAlign: "right", fontWeight: "bold" }}
                         >
                           Total Hours
@@ -1342,7 +1342,7 @@ const ScheduleList = () => {
                             ?.map((sched) => {
                               const thisWeekDates = (sched?.dates || []).filter(
                                 (d) =>
-                                  moment(d.date).isBetween(
+                                  moment.utc(d.date).isBetween(
                                     currentWeekStart,
                                     currentWeekEnd,
                                     "day",
@@ -1410,7 +1410,7 @@ const ScheduleList = () => {
 
                           const allDates = response.data.data.flatMap((sched) =>
                             (sched?.dates || []).filter((d) =>
-                              moment(d.date).isBetween(
+                              moment.utc(d.date).isBetween(
                                 currentWeekStart,
                                 currentWeekEnd,
                                 "day",
@@ -1432,7 +1432,7 @@ const ScheduleList = () => {
                           const uniqueMap = new Map();
 
                           allDates.forEach((d) => {
-                            const localDate = moment.utc(d.date).local();
+                            const localDate = moment.utc(d.date);
 
                             const key = localDate.format("YYYY-MM-DD");
 
