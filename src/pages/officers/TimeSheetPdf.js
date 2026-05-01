@@ -1,46 +1,72 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, forwardRef, useImperativeHandle } from "react";
 import html2pdf from "html2pdf.js";
 import "../../customCss/TimeSheet.css";
 import dayjs from "dayjs";
 import Loader from "../../common/Loader";
 import Logo from "../../images/logo.png";
 
-const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
+const TimeSheetPDF = forwardRef(({ officerData, timesheetData, startDate, endDate }, ref) => {
   console.log(startDate, endDate);
   const printRef = useRef();
   const [loading, setLoading] = useState(false);
 
-  const handlePrint = async () => {
-    try {
-      setLoading(true);
-      const element = printRef.current;
-      document.body.classList.add("print-mode");
-      document.body.style.zoom = "100%";
-      window.scrollTo(0, 0);
+  useImperativeHandle(ref, () => ({
+    downloadPdf: async () => {
+      try {
+        setLoading(true);
+        const element = printRef.current;
+        document.body.classList.add("print-mode");
+        document.body.style.zoom = "100%";
+        window.scrollTo(0, 0);
 
-      const opt = {
-        margin: [10, 10, 10, 10],
-        filename: `SBG-Officer-Timesheet-${
-          officerData?.firstName || "Unknown"
-        }.pdf`,
-        image: { type: "jpeg", quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          scrollY: 0,
-          windowWidth: element.scrollWidth,
-        },
-        jsPDF: { unit: "pt", format: "a4", orientation: "portrait" },
-        pagebreak: { mode: ["avoid-all", "css", "legacy"] },
-      };
+        const opt = {
+          margin: [10, 10, 10, 10],
+          filename: `SBG-Officer-Timesheet-${officerData?.firstName || "Unknown"
+            }.pdf`,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            scrollY: 0,
+            windowWidth: element.scrollWidth,
+          },
+          jsPDF: { unit: "pt", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["avoid-all", "css", "legacy"] },
+        };
 
-      await html2pdf().set(opt).from(element).save();
-    } catch (err) {
-      console.error("Error generating PDF:", err);
-    } finally {
-      document.body.classList.remove("print-mode");
-      setLoading(false);
+        await html2pdf().set(opt).from(element).save();
+      } catch (err) {
+        console.error("Error generating PDF:", err);
+      } finally {
+        document.body.classList.remove("print-mode");
+        setLoading(false);
+      }
+    },
+  }));
+
+  const calculateTotalDuration = () => {
+    let totalMinutes = 0;
+    timesheetData?.forEach((row) => {
+      if (row.startDateTime && row.endDateTime) {
+        const start = dayjs(row.startDateTime);
+        const end = dayjs(row.endDateTime);
+        const diff = end.diff(start, "minute");
+        if (diff > 0) {
+          totalMinutes += diff;
+        }
+      }
+    });
+
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+
+    let decimalStr = "";
+    if (minutes > 0) {
+      const decimalValue = (minutes / 60).toFixed(2);
+      decimalStr = ` (${decimalValue}hr)`;
     }
+
+    return `${hours} hr ${minutes} min${decimalStr}`;
   };
 
   const formatDate = (date) => (date ? dayjs(date).format("MM-DD-YYYY") : "");
@@ -185,30 +211,23 @@ const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
             </tbody>
           </table>
         </div>
-        <div class="row">
-          <div class="col-sm-8 d-flex align-items-center">
-            {/* <input type="checkbox" id="mail" class="me-2" />
-            <label for="mail" class="p_label">
-              PLEASE CHECK BOX IF YOUR MAILING ADDRESS HAS CHANGED
-            </label> */}
+        <div className="row">
+          <div className="col-sm-6 d-flex align-items-center">
+            {/* Left side space */}
           </div>
-          <div class="col-sm-4 d-flex justify-content-end pt-lg-0 pt-2">
-            <p class="l_input d-flex m-0">
+          <div className="col-sm-6 d-flex justify-content-end pt-lg-0 pt-2">
+            <p className="l_input d-flex m-0 me-3" style={{ whiteSpace: "nowrap" }}>
               Total Hours Worked:
               <input
                 className="b_input mb-0"
-                type="number"
-                style={{ width: "50%" }}
-                value={timesheetData?.reduce(
-                  (total, row) => total + Number(row?.totalHours || 0),
-                  0
-                )}
+                style={{ marginLeft: "5px", flex: 1 }}
+                value={calculateTotalDuration()}
                 readOnly
               />
             </p>
           </div>
         </div>
-        <p class="longText">
+        <p className="longText">
           To all employees: You must
           <strong>
             {" "}
@@ -232,7 +251,7 @@ const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
           be mailed on Monday. Please allow three business days for delivery by
           U.S. Mail.
           <br />
-          <span class="spacer"></span>I hereby certify that the time and hours
+          <span className="spacer"></span>I hereby certify that the time and hours
           recorded on this time record accurately and fully identify all the
           time that I have worked during the designated pay period. I further
           acknowledge that I have taken all meal and rest periods to which I am
@@ -285,6 +304,6 @@ const TimeSheetPDF = ({ officerData, timesheetData, startDate, endDate }) => {
       </div> */}
     </div>
   );
-};
+});
 
 export default TimeSheetPDF;

@@ -28,6 +28,7 @@ const TimeSheets = () => {
   const [fetchLoading, setFetchLoading] = useState(false);
   const [viewTimeSheetPdfPopup, setViewTimeSheetPdfPopup] = useState(false);
   const [timesheetData, setTimesheetData] = useState([]);
+  const pdfRef = useRef();
 
   const filteredOfficers = allOfficers?.filter((officer) => {
     const fullName = `${officer?.firstName} ${officer?.lastName}`.toLowerCase();
@@ -111,6 +112,12 @@ const TimeSheets = () => {
       .finally(() => {
         setFetchLoading(false);
       });
+  };
+
+  const handleDownloadPdf = () => {
+    if (pdfRef.current) {
+      pdfRef.current.downloadPdf();
+    }
   };
 
   return (
@@ -288,12 +295,40 @@ const TimeSheets = () => {
         size="xl"
         centered
       >
-        <TimeSheetPDF
-          officerData={selectedOfficer}
-          timesheetData={timesheetData}
-          startDate={startDate}
-          endDate={endDate}
-        />
+        <Modal.Header closeButton>
+          <Modal.Title>
+            {selectedOfficer?.firstName} {selectedOfficer?.lastName}'s TimeSheet
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <TimeSheetPDF
+            ref={pdfRef}
+            officerData={selectedOfficer}
+            timesheetData={timesheetData}
+            startDate={startDate}
+            endDate={endDate}
+          />
+        </Modal.Body>
+        <Modal.Footer>
+          <button
+            className="btn btn-primary"
+            onClick={handleDownloadPdf}
+          >
+            Download PDF
+          </button>
+          <button
+            className="btn btn-danger"
+            onClick={() => {
+              setViewTimeSheetPdfPopup(false);
+              setStartDate(null);
+              setEndDate(null);
+              setSelectedOfficer({});
+              setTimesheetData([]);
+            }}
+          >
+            Close
+          </button>
+        </Modal.Footer>
       </Modal>
     </>
   );

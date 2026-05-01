@@ -50,7 +50,7 @@ input {
 
 /* Timesheet Table */
 .timesheet-container .table thead th {
-  font-size: 13px !important;
+  font-size: 10px !important;
   padding: 7px 4px !important;
   text-align: center;
   background: #f7f7f7 !important;
@@ -132,8 +132,12 @@ input {
   background-color: #fff;
   font-size: 12px;
 }
+.timeTable td {
+  padding: 7px 5px !important;
+}
 .timeTable th {
   background-color: #fafafa;
+  font-size: 10px;
 }
 .t_input {
   outline: none;
@@ -186,7 +190,8 @@ input {
 .signature-pad {
   border: 1px solid #000;
   background: #fff;
-  cursor: url("https://cdn-icons-png.flaticon.com/16/1828/1828911.png") 0 16,
+  cursor:
+    url("https://cdn-icons-png.flaticon.com/16/1828/1828911.png") 0 16,
     auto;
 }
 .clear-signature {
@@ -260,21 +265,21 @@ input {
     padding: 40px 20px;
     overflow: scroll;
   }
-  .pageHeadFlexR{
+  .pageHeadFlexR {
     width: 100%;
     padding-left: 0px;
   }
-  .pageHeadFlexL{
+  .pageHeadFlexL {
     width: 50%;
     margin-bottom: 10px;
   }
-  .pageHeadFlexR h2{
+  .pageHeadFlexR h2 {
     font-size: 20px;
   }
-  .pageHeadFlexR h4{
+  .pageHeadFlexR h4 {
     font-size: 14px;
   }
-  .b_input.mb-0{
+  .b_input.mb-0 {
     width: 40% !important;
     margin-bottom: 5px !important;
   }
@@ -286,11 +291,10 @@ input {
   overflow: visible !important;
 }
 
-
 .print-mode .pageHeadFlexL {
-  display: none !important
+  display: none !important;
 }
-.print-mode br{
+.print-mode br {
   display: none !important;
 }
 
