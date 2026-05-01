@@ -98,6 +98,7 @@ const ClockInOutTimesList = () => {
         userId: selectedOfficer,
         fromDate: selectedEnterFrom,
         toDate: selectedEnterTo,
+        type: selectedClockType,
         page: pageNum + 1,
         limit: 15,
       };
@@ -155,6 +156,7 @@ const ClockInOutTimesList = () => {
   const [selectedOfficer, setSelectedOfficer] = useState("");
   const [selectedEnterFrom, setSelectedEnterFrom] = useState("");
   const [selectedEnterTo, setSelectdEnterTo] = useState("");
+  const [selectedClockType, setSelectedClockType] = useState("");
   const [loading, setLoading] = useState(false);
   const [detailsPopup, setDetailsPopup] = useState(false);
   const [editPopup, setEditPopup] = useState(false);
@@ -206,6 +208,7 @@ const ClockInOutTimesList = () => {
     setSelectedOfficer("");
     setSelectedEnterFrom("");
     setSelectdEnterTo("");
+    setSelectedClockType("");
     setSites([]);
     setPage(0);
     setIsFilterActive(false);
@@ -604,7 +607,28 @@ const ClockInOutTimesList = () => {
                       }}
                     />
                   </div>
-                  <div className="col-md-4 d-flex align-items-end gap-2">
+                  <div className="col-md-4">
+                    <label className="form-label fw-bold">Clock Type</label>
+                    <FormControl size="small" fullWidth sx={{ background: "#fff" }}>
+                      <Select
+                        displayEmpty
+                        value={selectedClockType}
+                        onChange={(e) => setSelectedClockType(e.target.value)}
+                        variant="outlined"
+                      >
+                        <MenuItem value="">--All Types--</MenuItem>
+                        <MenuItem value="start-shift">Start Shift</MenuItem>
+                        <MenuItem value="end-lunch">End Lunch</MenuItem>
+                        <MenuItem value="end-break">End Break</MenuItem>
+                        <MenuItem value="end-shift">End Shift</MenuItem>
+                        <MenuItem value="start-lunch">Start Lunch</MenuItem>
+                        <MenuItem value="start-break">Start Break</MenuItem>
+                      </Select>
+                    </FormControl>
+                  </div>
+
+                  {/* Row 3: Buttons */}
+                  <div className="col-md-4 offset-md-8 d-flex align-items-end gap-2">
                     <button
                       className="btn btn-primary w-100"
                       onClick={getFilter}
