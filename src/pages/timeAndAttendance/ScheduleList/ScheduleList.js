@@ -1243,7 +1243,6 @@ const ScheduleList = () => {
                         <th>Total Hours</th>
                       </tr>
                     </thead>
-
                     <tbody>
                       {siteSchedules?.map((sched) => {
                         const thisWeekDates = (sched?.dates || []).filter((d) => {
