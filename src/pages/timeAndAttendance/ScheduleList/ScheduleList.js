@@ -1246,14 +1246,12 @@ const ScheduleList = () => {
 
                     <tbody>
                       {siteSchedules?.map((sched) => {
-                        const thisWeekDates = (sched?.dates || []).filter((d) =>
-                          moment.utc(d.date).isBetween(
-                            currentWeekStart,
-                            currentWeekEnd,
-                            "day",
-                            "[]",
-                          ),
-                        );
+                        const thisWeekDates = (sched?.dates || []).filter((d) => {
+                          const dateStr = moment.utc(d.date).format("YYYY-MM-DD");
+                          const weekStartStr = moment(currentWeekStart).format("YYYY-MM-DD");
+                          const weekEndStr = moment(currentWeekEnd).format("YYYY-MM-DD");
+                          return dateStr >= weekStartStr && dateStr <= weekEndStr;
+                        });
 
                         if (!thisWeekDates?.length) return null;
 
@@ -1340,15 +1338,12 @@ const ScheduleList = () => {
                         <td style={{ fontWeight: "bold" }}>
                           {siteSchedules
                             ?.map((sched) => {
-                              const thisWeekDates = (sched?.dates || []).filter(
-                                (d) =>
-                                  moment.utc(d.date).isBetween(
-                                    currentWeekStart,
-                                    currentWeekEnd,
-                                    "day",
-                                    "[]",
-                                  ),
-                              );
+                              const thisWeekDates = (sched?.dates || []).filter((d) => {
+                                const dateStr = moment.utc(d.date).format("YYYY-MM-DD");
+                                const weekStartStr = moment(currentWeekStart).format("YYYY-MM-DD");
+                                const weekEndStr = moment(currentWeekEnd).format("YYYY-MM-DD");
+                                return dateStr >= weekStartStr && dateStr <= weekEndStr;
+                              });
                               return thisWeekDates.reduce((acc, d) => {
                                 let start = moment.utc(d?.startDateTime);
                                 let end = moment.utc(d?.endDateTime);
@@ -1408,15 +1403,14 @@ const ScheduleList = () => {
                         if (response?.data?.data) {
                           setSiteSchedules(response.data.data);
 
+                          const weekStartStr = moment(currentWeekStart).format("YYYY-MM-DD");
+                          const weekEndStr = moment(currentWeekEnd).format("YYYY-MM-DD");
+
                           const allDates = response.data.data.flatMap((sched) =>
-                            (sched?.dates || []).filter((d) =>
-                              moment.utc(d.date).isBetween(
-                                currentWeekStart,
-                                currentWeekEnd,
-                                "day",
-                                "[]",
-                              ),
-                            ),
+                            (sched?.dates || []).filter((d) => {
+                              const dateStr = moment.utc(d.date).format("YYYY-MM-DD");
+                              return dateStr >= weekStartStr && dateStr <= weekEndStr;
+                            }),
                           );
 
                           const dayOrder = [
@@ -1447,8 +1441,7 @@ const ScheduleList = () => {
                           const sortedDates = Array.from(
                             uniqueMap.values(),
                           ).sort(
-                            (a, b) =>
-                              dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day),
+                            (a, b) => new Date(a.date) - new Date(b.date),
                           );
 
                           setDatesAndDays(sortedDates);
