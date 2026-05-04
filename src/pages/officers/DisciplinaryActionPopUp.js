@@ -151,6 +151,8 @@ const DisciplinaryActionPopUp = ({
         ? `${newValue.firstName} ${newValue.lastName}`
         : "",
       position: newValue ? newValue.position || newValue.role || "" : "",
+      hireDate: newValue?.hireDate ? newValue.hireDate.split("T")[0] : "",
+      // supervisorName: newValue?.organizationId?.firstName || "",
     }));
   };
 
