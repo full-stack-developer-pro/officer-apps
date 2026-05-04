@@ -62,6 +62,8 @@ import FireHistory from "./pages/officers/FireHistory";
 import OfficerSchedules from "./pages/reports/OfficerSchedules";
 import HourlyReportsList from "./pages/reports/HourlyReportsList";
 import DisciplinaryActionList from "./pages/officers/DisciplinaryActionList";
+import AvailabilitySchedules from "./pages/timeAndAttendance/AvailabilitySchedules/AvailabilitySchedules";
+
 
 const App = () => {
   return (
@@ -241,6 +243,11 @@ const App = () => {
           />
           <Route exact path="/schedule" element={<ScheduleList />} />
           <Route exact path="/call-off-schedules" element={<CallOffDuties />} />
+          <Route
+            exact
+            path="/availability-schedules"
+            element={<AvailabilitySchedules />}
+          />
           <Route
             exact
             path="/call-center-reps"

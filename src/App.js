@@ -87,7 +87,7 @@ function App() {
     <div className="App">
       <AuthProvider>
         <Routes />
-        <ToastContainer position="bottom-right" />
+        <ToastContainer position="top-right" />
       </AuthProvider>
     </div>
   );

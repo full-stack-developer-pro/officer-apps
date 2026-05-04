@@ -1,0 +1,624 @@
+import React, { useState, useEffect, useRef } from "react";
+import Sidebar from "../../../sections/Sidebar";
+import TopBar from "../../../sections/TopBar";
+import LoadingBar from "react-top-loading-bar";
+import {
+  TextField,
+  Checkbox,
+  FormControlLabel,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Radio,
+  RadioGroup,
+  FormLabel,
+  Autocomplete,
+} from "@mui/material";
+import { toast } from "react-toastify";
+import DataService from "../../../services/data.service";
+import "../../../customCss/Clients.css";
+import NotFound from "../../../images/no-data-found.jpeg";
+import Spinner from "../../../sections/Spinner";
+import { Modal } from "react-bootstrap";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { TimePicker } from "@mui/x-date-pickers/TimePicker";
+import dayjs from "dayjs";
+
+const AvailabilitySchedules = () => {
+  const ref = useRef();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [records, setRecords] = useState([]);
+  const [selectedSchedule, setSelectedSchedule] = useState(null);
+  const [searchText, setSearchText] = useState("");
+  const [filterDay, setFilterDay] = useState("");
+  const [filterStartTime, setFilterStartTime] = useState(null);
+  const [filterEndTime, setFilterEndTime] = useState(null);
+
+
+  const [addPopup, setAddPopup] = useState(false);
+  const [editPopup, setEditPopup] = useState(false);
+  const [deletePopup, setDeletePopup] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
+
+  // Form State
+  const [mode, setMode] = useState("link"); // 'link' or 'new'
+  const [officerData, setOfficerData] = useState([]);
+  const [selectedOfficerId, setSelectedOfficerId] = useState("");
+  const [newOfficer, setNewOfficer] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    city: "",
+  });
+  const [selectedDays, setSelectedDays] = useState([]);
+  const [dayTimes, setDayTimes] = useState({});
+
+  const daysOfWeek = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
+
+  useEffect(() => {
+    document.title = "Availability Schedules || Officer Apps";
+    window.scrollTo(0, 0);
+    getOfficers();
+    fetchRecords();
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768) setIsSidebarOpen(false);
+    };
+    window.addEventListener("resize", handleResize);
+    handleResize();
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
+
+  const getOfficers = () => {
+    DataService.getOfficers()
+      .then((data) => setOfficerData(data?.data?.data || []))
+      .catch((error) => console.error("Failed to fetch officers", error));
+  };
+
+  const fetchRecords = () => {
+    setLoading(true);
+    // Mocking API call
+    setTimeout(() => {
+      const dummy = [
+        {
+          _id: "1",
+          officerName: "John Doe",
+          officerId: "", // Will be matched by name in dummy for now if needed, but better to use IDs
+          type: "Linked",
+          days: ["Monday", "Wednesday", "Friday"],
+          schedules: {
+            Monday: { start: "09:00", end: "17:00" },
+            Wednesday: { start: "10:00", end: "18:00" },
+            Friday: { start: "08:00", end: "16:00" },
+          },
+          email: "john@example.com",
+          phone: "123-456-7890",
+          city: "San Diego",
+        },
+      ];
+      setRecords(dummy);
+      if (dummy.length > 0) setSelectedSchedule(dummy[0]);
+      setLoading(false);
+    }, 800);
+  };
+
+  const handleDayToggle = (day) => {
+    setSelectedDays((prev) => {
+      if (prev.includes(day)) {
+        const newDays = prev.filter((d) => d !== day);
+        const newDayTimes = { ...dayTimes };
+        delete newDayTimes[day];
+        setDayTimes(newDayTimes);
+        return newDays;
+      } else {
+        return [...prev, day];
+      }
+    });
+  };
+
+  const handleTimeChange = (day, type, value) => {
+    setDayTimes((prev) => ({
+      ...prev,
+      [day]: {
+        ...prev[day],
+        [type]: value,
+      },
+    }));
+  };
+
+  const resetFields = () => {
+    setMode("link");
+    setSelectedOfficerId("");
+    setNewOfficer({ name: "", email: "", phone: "", city: "" });
+    setSelectedDays([]);
+    setDayTimes({});
+  };
+
+  const formatToAMPM = (timeStr) => {
+    if (!timeStr) return "N/A";
+    return dayjs(`2024-01-01T${timeStr}`).format("h:mm A");
+  };
+
+
+  const handleSubmit = () => {
+    if (mode === "link" && !selectedOfficerId) return toast.error("Please select an officer");
+    if (mode === "new" && !newOfficer.name) return toast.error("Please enter officer name");
+    if (selectedDays.length === 0) return toast.error("Please select at least one day");
+
+    for (const day of selectedDays) {
+      if (!dayTimes[day]?.start || !dayTimes[day]?.end) {
+        return toast.error(`Please set start and end time for ${day}`);
+      }
+    }
+
+    setLoading(true);
+    setTimeout(() => {
+      const officer = mode === "link"
+        ? officerData.find(o => o._id === selectedOfficerId)
+        : null;
+
+      const newEntry = {
+        _id: selectedSchedule && editPopup ? selectedSchedule._id : Math.random().toString(36).substr(2, 9),
+        officerName: mode === "link" ? `${officer.firstName} ${officer.lastName}` : newOfficer.name,
+        type: mode === "link" ? "Linked" : "New",
+        days: selectedDays,
+        schedules: Object.fromEntries(
+          Object.entries(dayTimes).map(([day, times]) => [
+            day,
+            {
+              start: dayjs(times.start).format("HH:mm"),
+              end: dayjs(times.end).format("HH:mm")
+            }
+          ])
+        ),
+        email: mode === "link" ? officer.emailAddress : newOfficer.email,
+        phone: mode === "link" ? officer.phoneNumber : newOfficer.phone,
+        city: mode === "link" ? "N/A" : newOfficer.city,
+        officerId: mode === "link" ? selectedOfficerId : null,
+      };
+
+      if (editPopup) {
+        setRecords(records.map(r => r._id === newEntry._id ? newEntry : r));
+        setSelectedSchedule(newEntry);
+        toast.success("Schedule Updated Successfully!");
+      } else {
+        setRecords([newEntry, ...records]);
+        setSelectedSchedule(newEntry);
+        toast.success("Schedule Added Successfully!");
+      }
+
+      setAddPopup(false);
+      setEditPopup(false);
+      resetFields();
+      setLoading(false);
+    }, 800);
+  };
+
+  const handleEditTrigger = (item) => {
+    setMode(item.type === "Linked" ? "link" : "new");
+    if (item.type === "Linked") {
+      // Use officerId if available, otherwise fallback to name search for dummy data
+      if (item.officerId) {
+        setSelectedOfficerId(item.officerId);
+      } else {
+        const off = officerData.find(
+          (o) => `${o.firstName} ${o.lastName}` === item.officerName,
+        );
+        setSelectedOfficerId(off?._id || "");
+      }
+    } else {
+      setNewOfficer({
+        name: item.officerName,
+        email: item.email,
+        phone: item.phone,
+        city: item.city,
+      });
+    }
+    setSelectedDays(item.days);
+    const times = {};
+    item.days.forEach(day => {
+      times[day] = {
+        start: dayjs(`2024-01-01T${item.schedules[day].start}`),
+        end: dayjs(`2024-01-01T${item.schedules[day].end}`),
+      };
+    });
+    setDayTimes(times);
+    setEditPopup(true);
+  };
+
+  const handleDelete = () => {
+    setRecords(records.filter(r => r._id !== deleteId));
+    if (selectedSchedule?._id === deleteId) {
+      setSelectedSchedule(records.find(r => r._id !== deleteId) || null);
+    }
+    toast.success("Schedule Deleted Successfully!");
+    setDeletePopup(false);
+    setDeleteId(null);
+  };
+
+  const filteredRecords = records.filter((r) => {
+    const matchesSearch =
+      r.officerName.toLowerCase().includes(searchText.toLowerCase()) ||
+      r.email.toLowerCase().includes(searchText.toLowerCase());
+
+    const matchesAvailability = () => {
+      // If no filters set, show all
+      if (!filterDay && !filterStartTime && !filterEndTime) return true;
+
+      const daysToCheck = filterDay ? [filterDay] : r.days;
+
+      // For day match without time
+      if (filterDay && !filterStartTime && !filterEndTime) {
+        return r.days.includes(filterDay);
+      }
+
+      // Check if any of the relevant days match the time window
+      return daysToCheck.some((day) => {
+        const avail = r.schedules[day];
+        if (!avail) return false;
+
+        const availStart = dayjs(`2024-01-01T${avail.start}`);
+        const availEnd = dayjs(`2024-01-01T${avail.end}`);
+
+        let startMatch = true;
+        if (filterStartTime) {
+          const fStart = dayjs(filterStartTime)
+            .set("year", 2024)
+            .set("month", 0)
+            .set("date", 1);
+          // Officer is available if their shift starts before or at the requested start
+          startMatch = fStart.isAfter(availStart) || fStart.isSame(availStart);
+        }
+
+        let endMatch = true;
+        if (filterEndTime) {
+          const fEnd = dayjs(filterEndTime)
+            .set("year", 2024)
+            .set("month", 0)
+            .set("date", 1);
+          // Officer is available if their shift ends after or at the requested end
+          endMatch = fEnd.isBefore(availEnd) || fEnd.isSame(availEnd);
+        }
+
+        return startMatch && endMatch;
+      });
+    };
+
+    return matchesSearch && matchesAvailability();
+  });
+
+
+  return (
+    <>
+      <LoadingBar color="#084e8a" ref={ref} height={5} />
+      <div className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"}`}>
+        <Sidebar isSidebarOpen={isSidebarOpen} />
+        <div className="innerRight">
+          <TopBar title="Availability Schedules" toggleSidebar={toggleSidebar} />
+
+          <div className="clientOuterSec my-4">
+            <h3 className="colorHeadThree mb-0">Availability Schedules</h3>
+
+            <div className="row mt-3">
+              <div className="col-sm-4">
+                <TextField
+                  label="Search by officer name"
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  sx={{ background: "#fff" }}
+                  type="search"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                />
+              </div>
+              <div className="col-sm-8 text-end">
+                <button
+                  className="btn btn-primary"
+                  onClick={() => {
+                    resetFields();
+                    setAddPopup(true);
+                  }}
+                >
+                  <i className="fas fa-plus me-2" /> Add Schedule
+                </button>
+              </div>
+            </div>
+
+            <div
+              className="row mt-3 p-3 mx-0 rounded shadow-sm"
+              style={{ background: "#f8f9fa", border: "1px solid #dee2e6" }}
+            >
+              <div className="col-12 mb-2">
+                <span className="fw-bold small text-uppercase text-muted">
+                  Availability Check
+                </span>
+              </div>
+              <div className="col-sm-3">
+                <FormControl fullWidth size="small">
+                  <InputLabel>Day</InputLabel>
+                  <Select
+                    value={filterDay}
+                    label="Day"
+                    onChange={(e) => setFilterDay(e.target.value)}
+                    sx={{ background: "#fff" }}
+                  >
+                    <MenuItem value="">All Days</MenuItem>
+                    {daysOfWeek.map((day) => (
+                      <MenuItem key={day} value={day}>
+                        {day}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </div>
+              <div className="col-sm-3">
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <TimePicker
+                    label="Start Time"
+                    value={filterStartTime}
+                    onChange={(v) => setFilterStartTime(v)}
+                    slotProps={{
+                      textField: {
+                        size: "small",
+                        fullWidth: true,
+                        sx: { background: "#fff" },
+                      },
+                    }}
+                  />
+                </LocalizationProvider>
+              </div>
+              <div className="col-sm-3">
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <TimePicker
+                    label="End Time"
+                    value={filterEndTime}
+                    onChange={(v) => setFilterEndTime(v)}
+                    slotProps={{
+                      textField: {
+                        size: "small",
+                        fullWidth: true,
+                        sx: { background: "#fff" },
+                      },
+                    }}
+                  />
+                </LocalizationProvider>
+              </div>
+              <div className="col-sm-3 d-flex gap-2">
+                <button
+                  className="btn btn-outline-secondary btn-sm flex-grow-1"
+                  onClick={() => {
+                    setFilterDay("");
+                    setFilterStartTime(null);
+                    setFilterEndTime(null);
+                  }}
+                >
+                  Clear Filters
+                </button>
+              </div>
+            </div>
+
+
+            <div className="row my-3 mt-3 align-items-stretch">
+              <div className="col-sm-8">
+                <div className="allClientsSec">
+                  {loading ? (
+                    <div className="text-center p-5"><Spinner /></div>
+                  ) : filteredRecords.length > 0 ? (
+                    filteredRecords.slice().reverse().map((item, i) => (
+                      <div
+                        className={`clientInner ${selectedSchedule?._id === item?._id ? "activated" : ""}`}
+                        key={i}
+                        onClick={() => setSelectedSchedule(item)}
+                      >
+                        <div className="row align-items-center">
+                          <div className="col-sm-2">
+                            <label className="tLabel">Actions</label>
+                            <div className="tIco d-flex align-items-center gap-3">
+                              <i className="fas fa-trash-alt text-danger cursor-pointer"
+                                onClick={(e) => { e.stopPropagation(); setDeleteId(item._id); setDeletePopup(true); }} />
+                              <i className="fas fa-pencil-alt text-primary cursor-pointer"
+                                onClick={(e) => { e.stopPropagation(); handleEditTrigger(item); }} />
+                            </div>
+                          </div>
+                          <div className="col-sm-3">
+                            <label className="tLabel">Officer Name</label>
+                            <p className="tData">{item.officerName}</p>
+                          </div>
+                          <div className="col-sm-2">
+                            <label className="tLabel">Type</label>
+                            <p className="tData">{item.type}</p>
+                          </div>
+                          <div className="col-sm-3">
+                            <label className="tLabel">Email</label>
+                            <p className="tData" style={{ fontSize: "12px" }}>{item.email || "N/A"}</p>
+                          </div>
+                          <div className="col-sm-2">
+                            <label className="tLabel">Days</label>
+                            <p className="tData">{item.days.length} Days</p>
+                          </div>
+                        </div>
+                        {selectedSchedule?._id === item?._id && <i className="fas fa-caret-right" />}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-center mt-4">
+                      <img src={NotFound} alt="noData" className="noData mb-2" />
+                      <p>No Schedules Found.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="col-sm-4">
+                <div className="singleSite h-100">
+                  <h3 className="colorHeadThree">Schedule Details</h3>
+                  {selectedSchedule ? (
+                    <div className="mt-4">
+                      <div className="mb-4">
+                        <h5 className="fw-bold mb-1">{selectedSchedule.officerName}</h5>
+                        <p className="text-muted small mb-0">{selectedSchedule.email}</p>
+                        <p className="text-muted small">{selectedSchedule.phone}</p>
+                      </div>
+
+                      <div className="tableScroller">
+                        <table className="table table-striped table-bordered">
+                          <thead>
+                            <tr>
+                              <th>Day</th>
+                              <th>Available Time</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {selectedSchedule.days.map(day => (
+                              <tr key={day}>
+                                <td className="fw-bold">{day}</td>
+                                <td>
+                                  {formatToAMPM(selectedSchedule.schedules[day].start)} -{" "}
+                                  {formatToAMPM(selectedSchedule.schedules[day].end)}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center mt-5">
+                      <p className="text-muted">Select a schedule to view details</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Add / Edit Modal */}
+      <Modal show={addPopup || editPopup} onHide={() => { setAddPopup(false); setEditPopup(false); resetFields(); }} centered size="lg">
+        <Modal.Header closeButton>
+          <Modal.Title>{editPopup ? "Edit" : "Add"} Availability Schedule</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <div className="row g-3">
+            <div className="col-12">
+              <FormControl component="fieldset">
+                <FormLabel component="legend" className="fw-bold mb-2">Selection Type</FormLabel>
+                <RadioGroup row value={mode} onChange={(e) => setMode(e.target.value)}>
+                  <FormControlLabel value="link" control={<Radio />} label="Link Existing Officer" />
+                  <FormControlLabel value="new" control={<Radio />} label="Add New Officer" />
+                </RadioGroup>
+              </FormControl>
+            </div>
+
+            {mode === "link" ? (
+              <div className="col-12">
+                <Autocomplete
+                  options={officerData}
+                  getOptionLabel={(opt) => `${opt?.firstName || ""} ${opt?.lastName || ""}`}
+                  value={officerData.find(o => o._id === selectedOfficerId) || null}
+                  onChange={(e, newVal) => setSelectedOfficerId(newVal?._id || "")}
+                  renderInput={(params) => <TextField {...params} label="Select Officer*" size="small" />}
+                />
+              </div>
+            ) : (
+              <>
+                <div className="col-md-6"><TextField fullWidth size="small" label="Officer Name*" value={newOfficer.name} onChange={(e) => setNewOfficer({ ...newOfficer, name: e.target.value })} /></div>
+                <div className="col-md-6"><TextField fullWidth size="small" label="Email" value={newOfficer.email} onChange={(e) => setNewOfficer({ ...newOfficer, email: e.target.value })} /></div>
+                <div className="col-md-6"><TextField fullWidth size="small" label="Phone" value={newOfficer.phone} onChange={(e) => setNewOfficer({ ...newOfficer, phone: e.target.value })} /></div>
+                <div className="col-md-6"><TextField fullWidth size="small" label="City" value={newOfficer.city} onChange={(e) => setNewOfficer({ ...newOfficer, city: e.target.value })} /></div>
+              </>
+            )}
+
+            <div className="col-12 mt-3">
+              <FormLabel className="fw-bold mb-2">Select Days & Times</FormLabel>
+              <div
+                className="d-flex justify-content-between mb-3"
+                style={{ flexWrap: "nowrap", overflowX: "auto" }}
+              >
+                {daysOfWeek.map((day) => (
+                  <FormControlLabel
+                    key={day}
+                    control={
+                      <Checkbox
+                        size="small"
+                        checked={selectedDays.includes(day)}
+                        onChange={() => handleDayToggle(day)}
+                      />
+                    }
+                    label={
+                      <span style={{ fontSize: "12px", whiteSpace: "nowrap" }}>
+                        {day}
+                      </span>
+                    }
+                    sx={{ margin: 0 }}
+                  />
+                ))}
+              </div>
+
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <div
+                  className="dayTimeScroller bg-light rounded p-3 border"
+                  style={{
+                    maxHeight: "300px",
+                    overflowY: "auto",
+                    overflowX: "hidden",
+                  }}
+                >
+                  {selectedDays.map((day) => (
+                    <div
+                      key={day}
+                      className="row align-items-center g-2 mb-2 p-2 mx-0 "
+                    >
+                      <div className="col-md-3 fw-bold">{day}</div>
+                      <div className="col-md-4">
+                        <TimePicker label="Start" value={dayTimes[day]?.start || null} onChange={(v) => handleTimeChange(day, "start", v)} slotProps={{ textField: { size: "small", fullWidth: true } }} />
+                      </div>
+                      <div className="col-md-4">
+                        <TimePicker label="End" value={dayTimes[day]?.end || null} onChange={(v) => handleTimeChange(day, "end", v)} slotProps={{ textField: { size: "small", fullWidth: true } }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </LocalizationProvider>
+            </div>
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <button className="btn btn-primary" onClick={handleSubmit} disabled={loading}>
+            {loading ? <Spinner /> : (editPopup ? "Update" : "Submit")}
+          </button>
+          <button className="btn btn-danger" onClick={() => { setAddPopup(false); setEditPopup(false); resetFields(); }}>Cancel</button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Delete Modal */}
+      <Modal show={deletePopup} onHide={() => setDeletePopup(false)} centered>
+        <Modal.Header closeButton><Modal.Title>Delete Record</Modal.Title></Modal.Header>
+        <Modal.Body>Are you sure you want to delete this schedule?</Modal.Body>
+        <Modal.Footer>
+          <button className="btn btn-primary" onClick={handleDelete}>Delete</button>
+          <button className="btn btn-danger" onClick={() => setDeletePopup(false)}>Cancel</button>
+        </Modal.Footer>
+      </Modal>
+    </>
+  );
+};
+
+export default AvailabilitySchedules;

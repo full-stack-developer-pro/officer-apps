@@ -347,6 +347,7 @@ const Sidebar = ({ isSidebarOpen }) => {
           link: "/time-clock-summary-reports",
         },
         { title: "Payroll", link: "/payroll" },
+        { title: "Availability Schedules", link: "/availability-schedules" },
       ],
     },
     {
