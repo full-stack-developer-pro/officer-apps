@@ -5,7 +5,7 @@ import ShiftIcon from "../../../images/IconShift.png";
 import LunchIcon from "../../../images/IconLunch.png";
 import BreakIcon from "../../../images/IconBreak.png";
 import icon from "../../../images/excel.png";
-import moment from "moment";
+import moment from "moment-timezone";
 import { toast } from "react-toastify";
 import { GoogleMap, Marker } from "@react-google-maps/api";
 import Sidebar from "../../../sections/Sidebar";
@@ -164,7 +164,7 @@ const ClockInOutTimesList = () => {
   const [selectedReport, setSelectedReport] = useState(null);
   const formatWithTZ = (dateString) => {
     if (!dateString) return undefined;
-    const m = moment(dateString);
+    const m = moment.tz(dateString, "America/Los_Angeles");
     return m.isValid() ? m.format("YYYY-MM-DDTHH:mm:ssZ") : undefined;
   };
 
@@ -263,10 +263,10 @@ const ClockInOutTimesList = () => {
   const [addSiteId, setAddSiteId] = useState("");
   const [addClientId, setAddClientId] = useState("");
   const settingData = (item) => {
-    const momentIn = moment(item?.inDateLocal);
-    const momentOut = moment(item?.outDateLocal);
-    setInTime(momentIn?.format("YYYY-MM-DDTHH:mm"));
-    setOutTime(momentOut?.format("YYYY-MM-DDTHH:mm"));
+    const momentIn = moment.tz(item?.inDateLocal, "America/Los_Angeles");
+    const momentOut = moment.tz(item?.outDateLocal, "America/Los_Angeles");
+    setInTime(momentIn?.isValid() ? momentIn.format("YYYY-MM-DDTHH:mm") : "");
+    setOutTime(momentOut?.isValid() ? momentOut.format("YYYY-MM-DDTHH:mm") : "");
     setInType(item?.clockInType);
     setOutType(item?.clockOutType);
     setComments(item?.comment);
@@ -290,10 +290,10 @@ const ClockInOutTimesList = () => {
     setLoading(true);
     setPreLoader(true);
 
-    const dateIn = new Date(inTime);
-    const dateOut = new Date(outTime);
-
-    const isValidDate = (d) => d instanceof Date && !isNaN(d);
+    const momentIn = inTime ? moment.tz(inTime, "America/Los_Angeles") : null;
+    const momentOut = outTime
+      ? moment.tz(outTime, "America/Los_Angeles")
+      : null;
 
     const dayNames = [
       "Sunday",
@@ -306,9 +306,16 @@ const ClockInOutTimesList = () => {
     ];
 
     let data = {
-      inDateLocal: isValidDate(dateIn) ? formatWithTZ(inTime) : undefined,
-      outDateLocal: isValidDate(dateOut) ? formatWithTZ(outTime) : undefined,
-      day: isValidDate(dateIn) ? dayNames[dateIn.getDay()] : undefined,
+      inDateLocal:
+        momentIn && momentIn.isValid()
+          ? momentIn.format("YYYY-MM-DDTHH:mm:ssZ")
+          : undefined,
+      outDateLocal:
+        momentOut && momentOut.isValid()
+          ? momentOut.format("YYYY-MM-DDTHH:mm:ssZ")
+          : undefined,
+      day:
+        momentIn && momentIn.isValid() ? dayNames[momentIn.day()] : undefined,
       comment: comments || undefined,
       clockInType: inType ? Number(inType) : undefined,
       clockOutType: outType ? Number(outType) : undefined,
@@ -363,10 +370,10 @@ const ClockInOutTimesList = () => {
     setLoading(true);
     setPreLoader(true);
 
-    const dateIn = new Date(inTime);
-    const dateOut = new Date(outTime);
-
-    const isValidDate = (d) => d instanceof Date && !isNaN(d);
+    const momentIn = inTime ? moment.tz(inTime, "America/Los_Angeles") : null;
+    const momentOut = outTime
+      ? moment.tz(outTime, "America/Los_Angeles")
+      : null;
 
     const dayNames = [
       "Sunday",
@@ -381,9 +388,16 @@ const ClockInOutTimesList = () => {
     let data = {
       userId: addOfficerId,
       clientSiteId: addSiteId,
-      inDateLocal: isValidDate(dateIn) ? formatWithTZ(inTime) : undefined,
-      outDateLocal: isValidDate(dateOut) ? formatWithTZ(outTime) : undefined,
-      day: isValidDate(dateIn) ? dayNames[dateIn.getDay()] : undefined,
+      inDateLocal:
+        momentIn && momentIn.isValid()
+          ? momentIn.format("YYYY-MM-DDTHH:mm:ssZ")
+          : undefined,
+      outDateLocal:
+        momentOut && momentOut.isValid()
+          ? momentOut.format("YYYY-MM-DDTHH:mm:ssZ")
+          : undefined,
+      day:
+        momentIn && momentIn.isValid() ? dayNames[momentIn.day()] : undefined,
       comment: comments || undefined,
       clockInType: inType ? Number(inType) : undefined,
       clockOutType: outType ? Number(outType) : undefined,

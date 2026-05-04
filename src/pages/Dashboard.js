@@ -198,7 +198,7 @@ const Dashboard = () => {
   const [preLoader, setPreLoader] = useState(false);
   const formatWithTZ = (dateString) => {
     if (!dateString) return undefined;
-    const m = moment(dateString);
+    const m = moment.tz(dateString, "America/Los_Angeles");
     return m.isValid() ? m.format("YYYY-MM-DDTHH:mm:ssZ") : undefined;
   };
 
@@ -210,10 +210,10 @@ const Dashboard = () => {
 
     setPreLoader(true);
 
-    const dateIn = new Date(inTime);
-    const dateOut = new Date(outTime);
-
-    const isValidDate = (d) => d instanceof Date && !isNaN(d);
+    const momentIn = inTime ? moment.tz(inTime, "America/Los_Angeles") : null;
+    const momentOut = outTime
+      ? moment.tz(outTime, "America/Los_Angeles")
+      : null;
 
     const dayNames = [
       "Sunday",
@@ -226,9 +226,16 @@ const Dashboard = () => {
     ];
 
     let data = {
-      inDateLocal: isValidDate(dateIn) ? formatWithTZ(inTime) : undefined,
-      outDateLocal: isValidDate(dateOut) ? formatWithTZ(outTime) : undefined,
-      day: isValidDate(dateIn) ? dayNames[dateIn.getDay()] : undefined,
+      inDateLocal:
+        momentIn && momentIn.isValid()
+          ? momentIn.format("YYYY-MM-DDTHH:mm:ssZ")
+          : undefined,
+      outDateLocal:
+        momentOut && momentOut.isValid()
+          ? momentOut.format("YYYY-MM-DDTHH:mm:ssZ")
+          : undefined,
+      day:
+        momentIn && momentIn.isValid() ? dayNames[momentIn.day()] : undefined,
       comment: comments || undefined,
       clockInType: inType ? Number(inType) : undefined,
       clockOutType: outType ? Number(outType) : undefined,
@@ -438,9 +445,12 @@ const Dashboard = () => {
                                     setSelectedReport(item);
                                     setInTime(
                                       item?.clockInTime
-                                        ? moment(item.clockInTime).format(
-                                            "YYYY-MM-DDTHH:mm",
-                                          )
+                                        ? moment
+                                            .tz(
+                                              item.clockInTime,
+                                              "America/Los_Angeles",
+                                            )
+                                            .format("YYYY-MM-DDTHH:mm")
                                         : "",
                                     );
                                     setOutTime("");
