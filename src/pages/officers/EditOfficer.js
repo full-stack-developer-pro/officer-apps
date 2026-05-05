@@ -27,6 +27,9 @@ import Spinner from "../../sections/Spinner";
 import dayjs from "dayjs";
 import { useAuth } from "../../authPages/AuthContext";
 import { Modal } from "react-bootstrap";
+import moment from "moment";
+import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import { DISCIPLINARY_PDF_COORDS as COORDS } from "../../constants/pdfCoordinates/disciplinary";
 
 const EditOfficer = () => {
   const navigate = useNavigate();
@@ -79,6 +82,8 @@ const EditOfficer = () => {
   const [showPhotoModal, setShowPhotoModal] = useState(false);
   const [selectedAppearancePhotos, setSelectedAppearancePhotos] = useState([]);
   const [isArmed, setIsArmed] = useState(false);
+  const [disciplinaryActions, setDisciplinaryActions] = useState([]);
+  const [disciplinaryLoading, setDisciplinaryLoading] = useState(false);
 
   useEffect(() => {
     document.title = "Edit Officer || Officer Apps";
@@ -120,6 +125,245 @@ const EditOfficer = () => {
       console.error("Error fetching appearances:", error);
     } finally {
       setAppearancesLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (selectedTab === "disciplinary_actions" && params?.id) {
+      fetchDisciplinaryActions();
+    }
+  }, [selectedTab, params?.id]);
+
+  const fetchDisciplinaryActions = async () => {
+    setDisciplinaryLoading(true);
+    try {
+      const res = await DataService.getDisciplinaryActionsByOfficerId(params.id);
+      setDisciplinaryActions(res?.data?.data || []);
+    } catch (error) {
+      console.error("Error fetching disciplinary actions:", error);
+    } finally {
+      setDisciplinaryLoading(false);
+    }
+  };
+  const handleViewPdf = async (action) => {
+    try {
+      const existingPdfBytes = await fetch(
+        "/Disciplinary-action-report.pdf",
+      ).then((res) => res.arrayBuffer());
+      const pdfDoc = await PDFDocument.load(existingPdfBytes);
+      const pages = pdfDoc.getPages();
+      const firstPage = pages[0];
+      const { height } = firstPage.getSize();
+      const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+      const drawText = (text, x, y, size = 10) => {
+        if (!text) return;
+        firstPage.drawText(String(text), {
+          x,
+          y: height - y,
+          size,
+          font,
+          color: rgb(0, 0, 0),
+        });
+      };
+
+      const drawCheck = (condition, x, y) => {
+        if (condition) {
+          const startX = x - 2;
+          const startY = height - y + 2;
+          firstPage.drawLine({
+            start: { x: startX, y: startY + 4 },
+            end: { x: startX + 4, y: startY },
+            thickness: 1.5,
+            color: rgb(0, 0, 0),
+          });
+          firstPage.drawLine({
+            start: { x: startX + 4, y: startY },
+            end: { x: startX + 10, y: startY + 10 },
+            thickness: 1.5,
+            color: rgb(0, 0, 0),
+          });
+        }
+      };
+
+      drawText(
+        action.employeeName,
+        COORDS.employeeName.x,
+        COORDS.employeeName.y,
+      );
+      drawText(action.position, COORDS.positionPost.x, COORDS.positionPost.y);
+      drawText(
+        action.hireDate ? moment(action.hireDate).format("DD-MM-YYYY") : "",
+        COORDS.hireDate.x,
+        COORDS.hireDate.y,
+      );
+      drawText(
+        action.incidentDate
+          ? moment(action.incidentDate).format("DD-MM-YYYY")
+          : "",
+        COORDS.dateOfIncident.x,
+        COORDS.dateOfIncident.y,
+      );
+      drawText(
+        action.reportDate ? moment(action.reportDate).format("DD-MM-YYYY") : "",
+        COORDS.dateOfReport.x,
+        COORDS.dateOfReport.y,
+      );
+      drawText(
+        action.supervisorName,
+        COORDS.supervisorName.x,
+        COORDS.supervisorName.y,
+      );
+
+      action.violations?.forEach((v) => {
+        const coord = COORDS.violations[v];
+        if (coord) drawCheck(true, coord.x, coord.y);
+      });
+
+      if (action.otherViolation) {
+        drawCheck(true, COORDS.violations.Other.x, COORDS.violations.Other.y);
+        drawText(
+          action.otherViolation,
+          COORDS.violations.Other.textX,
+          COORDS.violations.Other.textY,
+        );
+      }
+
+      const offenseLevels = Array.isArray(action.offenseLevel)
+        ? action.offenseLevel
+        : [action.offenseLevel];
+      offenseLevels.forEach((level) => {
+        const coord = COORDS.offenseLevels[level];
+        if (coord) drawCheck(true, coord.x, coord.y);
+      });
+
+      action.disciplinaryAction?.actions?.forEach((a) => {
+        const coord = COORDS.actions[a];
+        if (coord) {
+          drawCheck(true, coord.x, coord.y);
+          if (a === "Suspension" && action.disciplinaryAction?.suspensionDays) {
+            drawText(
+              action.disciplinaryAction.suspensionDays,
+              coord.daysX,
+              coord.daysY,
+            );
+          }
+        }
+      });
+
+      if (action.description) {
+        const wrapText = (text, maxWidth, font, fontSize) => {
+          const sanitizedText = text.replace(/\r?\n|\r/g, " ");
+          const words = sanitizedText.split(" ");
+          let line = "";
+          const result = [];
+          for (let n = 0; n < words.length; n++) {
+            let testLine = line + words[n] + " ";
+            let testWidth = font.widthOfTextAtSize(testLine, fontSize);
+            if (testWidth > maxWidth && n > 0) {
+              if (font.widthOfTextAtSize(words[n], fontSize) > maxWidth) {
+                let currentWord = words[n];
+                while (currentWord.length > 0) {
+                  let i = 0;
+                  while (
+                    i < currentWord.length &&
+                    font.widthOfTextAtSize(
+                      line + currentWord.substring(0, i + 1),
+                      fontSize,
+                    ) <= maxWidth
+                  ) {
+                    i++;
+                  }
+                  if (i === 0 && line === "") {
+                    result.push(currentWord.substring(0, 1));
+                    currentWord = currentWord.substring(1);
+                  } else if (i === 0) {
+                    result.push(line.trim());
+                    line = "";
+                  } else {
+                    result.push((line + currentWord.substring(0, i)).trim());
+                    currentWord = currentWord.substring(i);
+                    line = "";
+                  }
+                }
+              } else {
+                result.push(line.trim());
+                line = words[n] + " ";
+              }
+            } else {
+              line = testLine;
+            }
+          }
+          if (line.trim()) result.push(line.trim());
+          return result;
+        };
+
+        const wrappedLines = wrapText(
+          action.description,
+          COORDS.description.maxWidth || 450,
+          font,
+          10,
+        );
+        wrappedLines.forEach((line, i) => {
+          if (i < 5) {
+            drawText(
+              line,
+              COORDS.description.x,
+              COORDS.description.y + i * COORDS.description.lineHeight,
+            );
+          }
+        });
+      }
+
+      if (action.employeeSignature?.name) {
+        try {
+          const sigImg = await pdfDoc.embedPng(action.employeeSignature.name);
+          firstPage.drawImage(sigImg, {
+            x: COORDS.employeeSignature.x,
+            y: height - COORDS.employeeSignature.y,
+            width: COORDS.employeeSignature.width,
+            height: COORDS.employeeSignature.height,
+          });
+          drawText(
+            action.employeeSignature.date
+              ? moment(action.employeeSignature.date).format("DD-MM-YYYY")
+              : "",
+            COORDS.employeeSignDate.x,
+            COORDS.employeeSignDate.y,
+          );
+        } catch (e) {
+          console.error("Err sig", e);
+        }
+      }
+
+      if (action.supervisorSignature?.name) {
+        try {
+          const sigImg = await pdfDoc.embedPng(action.supervisorSignature.name);
+          firstPage.drawImage(sigImg, {
+            x: COORDS.supervisorSignature.x,
+            y: height - COORDS.supervisorSignature.y,
+            width: COORDS.supervisorSignature.width,
+            height: COORDS.supervisorSignature.height,
+          });
+          drawText(
+            action.supervisorSignature.date
+              ? moment(action.supervisorSignature.date).format("DD-MM-YYYY")
+              : "",
+            COORDS.supervisorSignDate.x,
+            COORDS.supervisorSignDate.y,
+          );
+        } catch (e) {
+          console.error("Err sig", e);
+        }
+      }
+
+      const pdfBytes = await pdfDoc.save();
+      const blob = new Blob([pdfBytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank");
+    } catch (err) {
+      console.error("Error generating PDF", err);
+      toast.error("Error generating PDF");
     }
   };
 
@@ -461,6 +705,14 @@ const EditOfficer = () => {
                   onClick={() => setSelectedTab("appearances")}
                 >
                   Appearances
+                </li>
+                <li
+                  className={`${
+                    selectedTab === "disciplinary_actions" ? "tabActivated" : ""
+                  }`}
+                  onClick={() => setSelectedTab("disciplinary_actions")}
+                >
+                  Disciplinary Actions
                 </li>
               </ul>
             </div>
@@ -1309,6 +1561,91 @@ const EditOfficer = () => {
                                     </td>
                                   </tr>
                                 ))
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+            {selectedTab === "disciplinary_actions" && (
+              <div className="tabProfileSec">
+                <div className="row">
+                  <div className="col-sm-12">
+                    <div className="card">
+                      <div className="card-body">
+                        <h5 className="card-title mb-4">Disciplinary Action Reports</h5>
+                        <div className="tableScroller">
+                          <table className="table table-striped table-bordered">
+                            <thead style={{ whiteSpace: "nowrap" }}>
+                              <tr>
+                                <th scope="col">Employee Name</th>
+                                <th scope="col">Position</th>
+                                <th scope="col">Date of Incident</th>
+                                <th scope="col">Offense Level</th>
+                                <th scope="col">Status</th>
+                                <th scope="col" className="text-center">
+                                  Actions
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody style={{ whiteSpace: "nowrap" }}>
+                              {disciplinaryLoading ? (
+                                <tr>
+                                  <td colSpan={6} className="text-center">
+                                    <Spinner />
+                                  </td>
+                                </tr>
+                              ) : disciplinaryActions.length > 0 ? (
+                                disciplinaryActions.map((item, i) => (
+                                  <tr key={i}>
+                                    <td>
+                                      <p className="tData">{item.employeeName}</p>
+                                    </td>
+                                    <td>
+                                      <p className="tData">{item.position}</p>
+                                    </td>
+                                    <td>
+                                      <p className="tData">
+                                        {item.incidentDate
+                                          ? moment(item.incidentDate).format("MMM D, YYYY")
+                                          : "-"}
+                                      </p>
+                                    </td>
+                                    <td>
+                                      <p className="tData">
+                                        {Array.isArray(item.offenseLevel)
+                                          ? item.offenseLevel.join(", ")
+                                          : item.offenseLevel}
+                                      </p>
+                                    </td>
+                                    <td>
+                                      <span
+                                        className={`badge ${item.employeeSignature?.name ? "bg-success" : "bg-warning text-dark"}`}
+                                      >
+                                        {item.employeeSignature?.name ? "Signed" : "Pending"}
+                                      </span>
+                                    </td>
+                                    <td className="text-center d-flex gap-2 align-items-center justify-content-center">
+                                      <button
+                                        className="btn btn-info btn-sm"
+                                        onClick={() => handleViewPdf(item)}
+                                        title="View PDF"
+                                      >
+                                        <i className="far fa-file-pdf"></i>
+                                      </button>
+                                    </td>
+                                  </tr>
+                                ))
+                              ) : (
+                                <tr>
+                                  <td colSpan={6} className="text-center">
+                                    No records found
+                                  </td>
+                                </tr>
                               )}
                             </tbody>
                           </table>

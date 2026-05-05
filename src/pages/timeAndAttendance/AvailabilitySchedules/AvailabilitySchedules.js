@@ -92,29 +92,18 @@ const AvailabilitySchedules = () => {
 
   const fetchRecords = () => {
     setLoading(true);
-    // Mocking API call
-    setTimeout(() => {
-      const dummy = [
-        {
-          _id: "1",
-          officerName: "John Doe",
-          officerId: "", // Will be matched by name in dummy for now if needed, but better to use IDs
-          type: "Linked",
-          days: ["Monday", "Wednesday", "Friday"],
-          schedules: {
-            Monday: { start: "09:00", end: "17:00" },
-            Wednesday: { start: "10:00", end: "18:00" },
-            Friday: { start: "08:00", end: "16:00" },
-          },
-          email: "john@example.com",
-          phone: "123-456-7890",
-          city: "San Diego",
-        },
-      ];
-      setRecords(dummy);
-      if (dummy.length > 0) setSelectedSchedule(dummy[0]);
-      setLoading(false);
-    }, 800);
+    DataService.getAvailabilitySchedules()
+      .then((res) => {
+        const data = res?.data?.schedules || [];
+        setRecords(data);
+        if (data.length > 0) setSelectedSchedule(data[0]);
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error("Failed to fetch schedules", error);
+        toast.error("Failed to fetch schedules");
+        setLoading(false);
+      });
   };
 
   const handleDayToggle = (day) => {
@@ -167,54 +156,67 @@ const AvailabilitySchedules = () => {
     }
 
     setLoading(true);
-    setTimeout(() => {
-      const officer = mode === "link"
-        ? officerData.find(o => o._id === selectedOfficerId)
-        : null;
+    const officer = mode === "link"
+      ? officerData.find(o => o._id === selectedOfficerId)
+      : null;
 
-      const newEntry = {
-        _id: selectedSchedule && editPopup ? selectedSchedule._id : Math.random().toString(36).substr(2, 9),
-        officerName: mode === "link" ? `${officer.firstName} ${officer.lastName}` : newOfficer.name,
-        type: mode === "link" ? "Linked" : "New",
-        days: selectedDays,
-        schedules: Object.fromEntries(
-          Object.entries(dayTimes).map(([day, times]) => [
-            day,
-            {
-              start: dayjs(times.start).format("HH:mm"),
-              end: dayjs(times.end).format("HH:mm")
-            }
-          ])
-        ),
-        email: mode === "link" ? officer.emailAddress : newOfficer.email,
-        phone: mode === "link" ? officer.phoneNumber : newOfficer.phone,
-        city: mode === "link" ? "N/A" : newOfficer.city,
-        officerId: mode === "link" ? selectedOfficerId : null,
-      };
+    const payload = {
+      officerName: mode === "link" ? `${officer.firstName} ${officer.lastName}` : newOfficer.name,
+      type: mode === "link" ? "Linked" : "New",
+      days: selectedDays,
+      schedules: Object.fromEntries(
+        Object.entries(dayTimes).map(([day, times]) => [
+          day,
+          {
+            start: dayjs(times.start).format("HH:mm"),
+            end: dayjs(times.end).format("HH:mm")
+          }
+        ])
+      ),
+      email: mode === "link" ? officer.emailAddress : newOfficer.email,
+      phone: mode === "link" ? officer.phoneNumber : newOfficer.phone,
+      city: mode === "link" ? "N/A" : newOfficer.city,
+      officeId: mode === "link" ? selectedOfficerId : null,
+    };
 
-      if (editPopup) {
-        setRecords(records.map(r => r._id === newEntry._id ? newEntry : r));
-        setSelectedSchedule(newEntry);
-        toast.success("Schedule Updated Successfully!");
-      } else {
-        setRecords([newEntry, ...records]);
-        setSelectedSchedule(newEntry);
-        toast.success("Schedule Added Successfully!");
-      }
-
-      setAddPopup(false);
-      setEditPopup(false);
-      resetFields();
-      setLoading(false);
-    }, 800);
+    if (editPopup && selectedSchedule) {
+      DataService.updateAvailabilitySchedule(selectedSchedule._id, payload)
+        .then(() => {
+          toast.success("Schedule Updated Successfully!");
+          fetchRecords();
+          setAddPopup(false);
+          setEditPopup(false);
+          resetFields();
+        })
+        .catch((error) => {
+          console.error("Failed to update schedule", error);
+          toast.error("Failed to update schedule");
+          setLoading(false);
+        });
+    } else {
+      DataService.addAvailabilitySchedule(payload)
+        .then(() => {
+          toast.success("Schedule Added Successfully!");
+          fetchRecords();
+          setAddPopup(false);
+          setEditPopup(false);
+          resetFields();
+        })
+        .catch((error) => {
+          console.error("Failed to add schedule", error);
+          toast.error("Failed to add schedule");
+          setLoading(false);
+        });
+    }
   };
 
   const handleEditTrigger = (item) => {
-    setMode(item.type === "Linked" ? "link" : "new");
-    if (item.type === "Linked") {
-      // Use officerId if available, otherwise fallback to name search for dummy data
-      if (item.officerId) {
-        setSelectedOfficerId(item.officerId);
+    const isLinked = item.type === "Linked" || item.type === "officer";
+    setMode(isLinked ? "link" : "new");
+    if (isLinked) {
+      const idToUse = item.officeId || item.officerId;
+      if (idToUse) {
+        setSelectedOfficerId(idToUse);
       } else {
         const off = officerData.find(
           (o) => `${o.firstName} ${o.lastName}` === item.officerName,
@@ -223,32 +225,44 @@ const AvailabilitySchedules = () => {
       }
     } else {
       setNewOfficer({
-        name: item.officerName,
-        email: item.email,
-        phone: item.phone,
-        city: item.city,
+        name: item.officerName || "",
+        email: item.email || "",
+        phone: item.phone || "",
+        city: item.city || "",
       });
     }
-    setSelectedDays(item.days);
+    setSelectedDays(item.days || []);
     const times = {};
-    item.days.forEach(day => {
-      times[day] = {
-        start: dayjs(`2024-01-01T${item.schedules[day].start}`),
-        end: dayjs(`2024-01-01T${item.schedules[day].end}`),
-      };
+    (item.days || []).forEach(day => {
+      if (item.schedules && item.schedules[day]) {
+        times[day] = {
+          start: dayjs(`2024-01-01T${item.schedules[day].start}`),
+          end: dayjs(`2024-01-01T${item.schedules[day].end}`),
+        };
+      }
     });
     setDayTimes(times);
     setEditPopup(true);
   };
 
   const handleDelete = () => {
-    setRecords(records.filter(r => r._id !== deleteId));
-    if (selectedSchedule?._id === deleteId) {
-      setSelectedSchedule(records.find(r => r._id !== deleteId) || null);
-    }
-    toast.success("Schedule Deleted Successfully!");
-    setDeletePopup(false);
-    setDeleteId(null);
+    if (!deleteId) return;
+    setLoading(true);
+    DataService.deleteAvailabilitySchedule(deleteId)
+      .then(() => {
+        toast.success("Schedule Deleted Successfully!");
+        setDeletePopup(false);
+        if (selectedSchedule?._id === deleteId) {
+          setSelectedSchedule(null);
+        }
+        setDeleteId(null);
+        fetchRecords();
+      })
+      .catch((error) => {
+        console.error("Failed to delete schedule", error);
+        toast.error("Failed to delete schedule");
+        setLoading(false);
+      });
   };
 
   const filteredRecords = records.filter((r) => {
@@ -442,7 +456,9 @@ const AvailabilitySchedules = () => {
                           </div>
                           <div className="col-sm-2">
                             <label className="tLabel">Type</label>
-                            <p className="tData">{item.type}</p>
+                            <p className="tData" style={{ textTransform: "capitalize" }}>
+                              {item.type === "officer" ? "Linked" : item.type === "new" ? "New" : item.type}
+                            </p>
                           </div>
                           <div className="col-sm-3">
                             <label className="tLabel">Email</label>
@@ -541,7 +557,7 @@ const AvailabilitySchedules = () => {
               <>
                 <div className="col-md-6"><TextField fullWidth size="small" label="Officer Name*" value={newOfficer.name} onChange={(e) => setNewOfficer({ ...newOfficer, name: e.target.value })} /></div>
                 <div className="col-md-6"><TextField fullWidth size="small" label="Email" value={newOfficer.email} onChange={(e) => setNewOfficer({ ...newOfficer, email: e.target.value })} /></div>
-                <div className="col-md-6"><TextField fullWidth size="small" label="Phone" value={newOfficer.phone} onChange={(e) => setNewOfficer({ ...newOfficer, phone: e.target.value })} /></div>
+                <div className="col-md-6"><TextField fullWidth size="small" label="Phone" type="tel" value={newOfficer.phone} onChange={(e) => setNewOfficer({ ...newOfficer, phone: e.target.value.replace(/[^0-9]/g, "") })} /></div>
                 <div className="col-md-6"><TextField fullWidth size="small" label="City" value={newOfficer.city} onChange={(e) => setNewOfficer({ ...newOfficer, city: e.target.value })} /></div>
               </>
             )}

@@ -871,6 +871,27 @@ const deleteDisciplinaryAction = (id) =>
 const updateDisciplinaryAction = (id, data) =>
   axios.put(API_URL + "api/disciplinary-action/update/" + id, data);
 
+const getDisciplinaryActionsByOfficerId = (officerId) =>
+  axios.get(API_URL + "api/disciplinary-action/getByOfficer/" + officerId);
+
+const addAvailabilitySchedule = (data) =>
+  axios.post(API_URL + "api/availability-schedule/add", data);
+
+const getAvailabilitySchedules = () =>
+  axios.get(API_URL + "api/availability-schedule/getAll");
+
+const getAvailabilityScheduleById = (id) =>
+  axios.get(API_URL + "api/availability-schedule/get/" + id);
+
+const getAvailabilityScheduleByOfficerId = (officerId) =>
+  axios.get(API_URL + "api/availability-schedule/getByOfficeId/" + officerId);
+
+const updateAvailabilitySchedule = (id, data) =>
+  axios.put(API_URL + "api/availability-schedule/update/" + id, data);
+
+const deleteAvailabilitySchedule = (id) =>
+  axios.delete(API_URL + "api/availability-schedule/delete/" + id);
+
 const DataService = {
   createWorkOrderV2,
   getWorkOrdersV2ByOrgId,
@@ -1110,6 +1131,13 @@ const DataService = {
   deleteDisciplinaryAction,
   updateDisciplinaryAction,
   // signDisciplinaryAction,
+  getDisciplinaryActionsByOfficerId,
+  addAvailabilitySchedule,
+  getAvailabilitySchedules,
+  getAvailabilityScheduleById,
+  getAvailabilityScheduleByOfficerId,
+  updateAvailabilitySchedule,
+  deleteAvailabilitySchedule,
 };
 
 export default DataService;
