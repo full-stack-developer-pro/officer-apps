@@ -3,6 +3,10 @@ import DataService from "../../services/data.service";
 import { toast } from "react-toastify";
 import { Modal } from "react-bootstrap";
 import SignatureCanvas from "react-signature-canvas";
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import dayjs from "dayjs";
 import {
   Box,
   Button,
@@ -275,40 +279,64 @@ const DisciplinaryActionPopUp = ({
               />
             </Grid>
             <Grid item xs={12} md={4}>
-              <TextField
-                label="Hire Date"
-                name="hireDate"
-                type="date"
-                value={formData.hireDate}
-                onChange={handleChange}
-                fullWidth
-                size="small"
-                InputLabelProps={{ shrink: true }}
-              />
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  label="Hire Date"
+                  format="MM-DD-YYYY"
+                  value={formData.hireDate ? dayjs(formData.hireDate) : null}
+                  onChange={(newValue) =>
+                    handleChange({
+                      target: {
+                        name: "hireDate",
+                        value: newValue ? newValue.format("YYYY-MM-DD") : "",
+                      },
+                    })
+                  }
+                  slotProps={{
+                    textField: { size: "small", fullWidth: true, InputLabelProps: { shrink: true } },
+                  }}
+                />
+              </LocalizationProvider>
             </Grid>
             <Grid item xs={12} md={4}>
-              <TextField
-                label="Date of Incident"
-                name="incidentDate"
-                type="date"
-                value={formData.incidentDate}
-                onChange={handleChange}
-                fullWidth
-                size="small"
-                InputLabelProps={{ shrink: true }}
-              />
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  label="Date of Incident"
+                  format="MM-DD-YYYY"
+                  value={formData.incidentDate ? dayjs(formData.incidentDate) : null}
+                  onChange={(newValue) =>
+                    handleChange({
+                      target: {
+                        name: "incidentDate",
+                        value: newValue ? newValue.format("YYYY-MM-DD") : "",
+                      },
+                    })
+                  }
+                  slotProps={{
+                    textField: { size: "small", fullWidth: true, InputLabelProps: { shrink: true } },
+                  }}
+                />
+              </LocalizationProvider>
             </Grid>
             <Grid item xs={12} md={4}>
-              <TextField
-                label="Date of Report"
-                name="reportDate"
-                type="date"
-                value={formData.reportDate}
-                onChange={handleChange}
-                fullWidth
-                size="small"
-                InputLabelProps={{ shrink: true }}
-              />
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DatePicker
+                  label="Date of Report"
+                  format="MM-DD-YYYY"
+                  value={formData.reportDate ? dayjs(formData.reportDate) : null}
+                  onChange={(newValue) =>
+                    handleChange({
+                      target: {
+                        name: "reportDate",
+                        value: newValue ? newValue.format("YYYY-MM-DD") : "",
+                      },
+                    })
+                  }
+                  slotProps={{
+                    textField: { size: "small", fullWidth: true, InputLabelProps: { shrink: true } },
+                  }}
+                />
+              </LocalizationProvider>
             </Grid>
             <Grid item xs={12} md={4}>
               <TextField

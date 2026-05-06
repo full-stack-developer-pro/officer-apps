@@ -193,19 +193,19 @@ const EditOfficer = () => {
       );
       drawText(action.position, COORDS.positionPost.x, COORDS.positionPost.y);
       drawText(
-        action.hireDate ? moment(action.hireDate).format("DD-MM-YYYY") : "",
+        action.hireDate ? moment(action.hireDate).format("MM-DD-YYYY") : "",
         COORDS.hireDate.x,
         COORDS.hireDate.y,
       );
       drawText(
         action.incidentDate
-          ? moment(action.incidentDate).format("DD-MM-YYYY")
+          ? moment(action.incidentDate).format("MM-DD-YYYY")
           : "",
         COORDS.dateOfIncident.x,
         COORDS.dateOfIncident.y,
       );
       drawText(
-        action.reportDate ? moment(action.reportDate).format("DD-MM-YYYY") : "",
+        action.reportDate ? moment(action.reportDate).format("MM-DD-YYYY") : "",
         COORDS.dateOfReport.x,
         COORDS.dateOfReport.y,
       );
@@ -326,7 +326,7 @@ const EditOfficer = () => {
           });
           drawText(
             action.employeeSignature.date
-              ? moment(action.employeeSignature.date).format("DD-MM-YYYY")
+              ? moment(action.employeeSignature.date).format("MM-DD-YYYY")
               : "",
             COORDS.employeeSignDate.x,
             COORDS.employeeSignDate.y,
@@ -347,7 +347,7 @@ const EditOfficer = () => {
           });
           drawText(
             action.supervisorSignature.date
-              ? moment(action.supervisorSignature.date).format("DD-MM-YYYY")
+              ? moment(action.supervisorSignature.date).format("MM-DD-YYYY")
               : "",
             COORDS.supervisorSignDate.x,
             COORDS.supervisorSignDate.y,
