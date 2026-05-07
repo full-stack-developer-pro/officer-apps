@@ -41,7 +41,6 @@ function App() {
       const body = payload?.data?.body || payload?.notification?.body || "";
       const link = payload?.data?.link;
 
-      // Always show toast as it's more reliable
       toast.info(
         <div>
           <strong>{title}</strong>
@@ -58,7 +57,6 @@ function App() {
         },
       );
 
-      // Also try showing native OS notification if permitted
       console.log("Notification permission status:", Notification.permission);
       if (Notification.permission === "granted") {
         navigator.serviceWorker.ready.then((registration) => {
