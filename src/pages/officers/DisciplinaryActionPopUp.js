@@ -41,9 +41,18 @@ const DisciplinaryActionPopUp = ({
       suspensionDays: "",
     },
     description: "",
+    siteId: "",
   });
 
   const [officers, setOfficers] = useState([]);
+  const [sites, setSites] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    DataService.getSites({ isActive: true }).then((res) => {
+      setSites(res?.data?.data || []);
+    });
+  }, []);
 
   useEffect(() => {
     DataService.getOfficers().then((res) => {
@@ -97,6 +106,7 @@ const DisciplinaryActionPopUp = ({
             actions: selectedAction.actionTaken || [],
             suspensionDays: selectedAction.suspensionDays || "",
           },
+          siteId: selectedAction.siteId?._id || selectedAction.siteId || "",
         });
       }
     });
@@ -157,6 +167,7 @@ const DisciplinaryActionPopUp = ({
       position: newValue ? newValue.position || newValue.role || "" : "",
       hireDate: newValue?.hireDate ? newValue.hireDate.split("T")[0] : "",
       // supervisorName: newValue?.organizationId?.firstName || "",
+      siteId: newValue?.assignSiteIds?.[0]?._id || newValue?.assignSiteIds?.[0] || prev.siteId,
     }));
   };
 
@@ -166,6 +177,10 @@ const DisciplinaryActionPopUp = ({
 
     if (!data.officerId) {
       delete data.officerId;
+    }
+
+    if (!data.siteId) {
+      delete data.siteId;
     }
 
     if (sigRef.current && !sigRef.current.isEmpty()) {
@@ -179,6 +194,7 @@ const DisciplinaryActionPopUp = ({
       ? DataService.updateDisciplinaryAction(selectedAction._id, data)
       : DataService.addDisciplinaryAction(data);
 
+    setLoading(true);
     apiCall
       .then(() => {
         toast.success(
@@ -189,7 +205,13 @@ const DisciplinaryActionPopUp = ({
         fetchActions();
         setShowPopUp(false);
       })
-      .catch((err) => toast.error("Error saving report"));
+      .catch((err) => {
+        console.error("Error saving report", err);
+        toast.error("Error saving report");
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   const violations = [
@@ -346,6 +368,28 @@ const DisciplinaryActionPopUp = ({
                 onChange={handleChange}
                 fullWidth
                 size="small"
+              />
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <Autocomplete
+                options={sites}
+                getOptionLabel={(s) => s.siteName || ""}
+                value={sites.find((s) => s._id === formData.siteId) || null}
+                onChange={(event, newValue) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    siteId: newValue ? newValue._id : "",
+                  }));
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Select Site"
+                    required
+                    fullWidth
+                    size="small"
+                  />
+                )}
               />
             </Grid>
 
@@ -576,11 +620,12 @@ const DisciplinaryActionPopUp = ({
           className="btn btn-primary px-5"
           form="disciplinaryForm"
           type="submit"
+          disabled={loading}
         >
-          Save Report
+          {loading ? "Saving..." : "Save Report"}
         </button>
 
-        <button className="btn btn-danger" onClick={() => setShowPopUp(false)}>
+        <button className="btn btn-danger" onClick={() => setShowPopUp(false)} disabled={loading}>
           Cancel
         </button>
       </Modal.Footer>

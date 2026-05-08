@@ -9,25 +9,25 @@ import TopBar from "../../sections/TopBar";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { DISCIPLINARY_PDF_COORDS as COORDS } from "../../constants/pdfCoordinates/disciplinary";
 import {
-  Box,
-  Button,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Typography,
-  Chip,
-  IconButton,
-  Stack,
+  // Box,
+  // Button,
+  // Paper,
+  // Table,
+  // TableBody,
+  // TableCell,
+  // TableContainer,
+  // TableHead,
+  // TableRow,
+  // Typography,
+  // Chip,
+  // IconButton,
+  // Stack,
   TextField,
 } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
+// import AddIcon from "@mui/icons-material/Add";
+// import VisibilityIcon from "@mui/icons-material/Visibility";
+// import EditIcon from "@mui/icons-material/Edit";
+// import DeleteIcon from "@mui/icons-material/Delete";
 
 const DisciplinaryActionList = () => {
   const [data, setData] = useState([]);
@@ -64,10 +64,11 @@ const DisciplinaryActionList = () => {
     DataService.getDisciplinaryActions()
       .then((res) => {
         setData(res?.data?.data || []);
-        setLoading(false);
       })
       .catch((err) => {
         console.error("Error fetching disciplinary actions", err);
+      })
+      .finally(() => {
         setLoading(false);
       });
   };
