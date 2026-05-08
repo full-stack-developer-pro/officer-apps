@@ -559,18 +559,18 @@ const Dashboard = () => {
 
                           <p className="small mb-1">
                             ⏱️ Scheduled:{" "}
-                            {moment(item?.scheduleStart).format(
+                            {moment.utc(item?.scheduleStartUTC).format(
                               "MMM D, YYYY, h:mm A",
                             )}
                           </p>
                           <p className="small mb-1">
                             ⏰ Arrived:{" "}
-                            {moment(item?.inLocalDate).format(
+                            {moment.utc(item?.clockInLosAngeles).format(
                               "MMM D, YYYY, h:mm A",
                             )}
                           </p>
                           <p className="small mb-1 text-danger">
-                            ⚠️ Late by: {item?.lateDifference}min
+                            ⚠️ Late by: {item?.lateMinutes}min
                           </p>
 
                           <p className="m-0 small text-end">
