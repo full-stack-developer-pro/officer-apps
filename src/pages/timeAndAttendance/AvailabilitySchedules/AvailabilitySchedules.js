@@ -33,6 +33,7 @@ const AvailabilitySchedules = () => {
   const [records, setRecords] = useState([]);
   const [selectedSchedule, setSelectedSchedule] = useState(null);
   const [searchText, setSearchText] = useState("");
+  const [searchCity, setSearchCity] = useState("");
   const [filterDay, setFilterDay] = useState("");
   const [filterStartTime, setFilterStartTime] = useState(null);
   const [filterEndTime, setFilterEndTime] = useState(null);
@@ -267,8 +268,11 @@ const AvailabilitySchedules = () => {
 
   const filteredRecords = records.filter((r) => {
     const matchesSearch =
-      r.officerName.toLowerCase().includes(searchText.toLowerCase()) ||
-      r.email.toLowerCase().includes(searchText.toLowerCase());
+      (r.officerName || "").toLowerCase().includes(searchText.toLowerCase()) ||
+      (r.email || "").toLowerCase().includes(searchText.toLowerCase());
+
+    const matchesCity =
+      (r.city || "").toLowerCase().includes(searchCity.toLowerCase());
 
     const matchesAvailability = () => {
       // If no filters set, show all
@@ -313,7 +317,7 @@ const AvailabilitySchedules = () => {
       });
     };
 
-    return matchesSearch && matchesAvailability();
+    return matchesSearch && matchesCity && matchesAvailability();
   });
 
 
@@ -331,7 +335,7 @@ const AvailabilitySchedules = () => {
             <div className="row mt-3">
               <div className="col-sm-4">
                 <TextField
-                  label="Search by officer name"
+                  label="Search by officer name or email"
                   variant="outlined"
                   fullWidth
                   size="small"
@@ -341,7 +345,19 @@ const AvailabilitySchedules = () => {
                   onChange={(e) => setSearchText(e.target.value)}
                 />
               </div>
-              <div className="col-sm-8 text-end">
+              <div className="col-sm-4">
+                <TextField
+                  label="Search by city"
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  sx={{ background: "#fff" }}
+                  type="search"
+                  value={searchCity}
+                  onChange={(e) => setSearchCity(e.target.value)}
+                />
+              </div>
+              <div className="col-sm-4 text-end">
                 <button
                   className="btn btn-primary"
                   onClick={() => {
@@ -450,9 +466,9 @@ const AvailabilitySchedules = () => {
                                 onClick={(e) => { e.stopPropagation(); handleEditTrigger(item); }} />
                             </div>
                           </div>
-                          <div className="col-sm-3">
+                          <div className="col-sm-2">
                             <label className="tLabel">Officer Name</label>
-                            <p className="tData">{item.officerName}</p>
+                            <p className="tData text-truncate" title={item.officerName}>{item.officerName}</p>
                           </div>
                           <div className="col-sm-2">
                             <label className="tLabel">Type</label>
@@ -460,13 +476,17 @@ const AvailabilitySchedules = () => {
                               {item.type === "officer" ? "Linked" : item.type === "new" ? "New" : item.type}
                             </p>
                           </div>
-                          <div className="col-sm-3">
+                          <div className="col-sm-2">
                             <label className="tLabel">Email</label>
-                            <p className="tData" style={{ fontSize: "12px" }}>{item.email || "N/A"}</p>
+                            <p className="tData text-truncate" title={item.email} style={{ fontSize: "12px" }}>{item.email || "N/A"}</p>
+                          </div>
+                          <div className="col-sm-2">
+                            <label className="tLabel">City</label>
+                            <p className="tData text-truncate" title={item.city}>{item.city || "N/A"}</p>
                           </div>
                           <div className="col-sm-2">
                             <label className="tLabel">Days</label>
-                            <p className="tData">{item.days.length} Days</p>
+                            <p className="tData">{item.days?.length || 0} Days</p>
                           </div>
                         </div>
                         {selectedSchedule?._id === item?._id && <i className="fas fa-caret-right" />}
