@@ -133,6 +133,7 @@ const ScheduleList = () => {
   const [excelSheetPopup, setExcelSheetPopup] = useState(false);
   const [excelSearchQuery, setExcelSearchQuery] = useState("");
   const [datesAndDays, setDatesAndDays] = useState([]);
+  const [viewMode, setViewMode] = useState(null); // 'site' or 'filtered'
 
   const exportToExcel = () => {
     const filteredData = (scheduled || []).filter((item) => {
@@ -152,8 +153,9 @@ const ScheduleList = () => {
         .map((g) => `${g.days}: ${g.time}`)
         .join("\n");
       return {
-        "Officer Name": `${item?.officerId?.firstName || ""} ${item?.officerId?.lastName || ""
-          }`,
+        "Officer Name": `${item?.officerId?.firstName || ""} ${
+          item?.officerId?.lastName || ""
+        }`,
         "Phone Number": item?.officerId?.phoneNumber || "-",
         Timings: timingsStr,
         Email: item?.officerId?.emailAddress || "-",
@@ -492,8 +494,9 @@ const ScheduleList = () => {
     <>
       {dataLoading && <Loader />}
       <div
-        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-          }`}
+        className={`main_layout ${
+          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+        }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -522,8 +525,9 @@ const ScheduleList = () => {
                   style={{ background: "#EF671A", color: "#fff" }}
                 >
                   <i
-                    className={` filter-icon fas fa-caret-${excelSheetPopup ? "up" : "down"
-                      }`}
+                    className={` filter-icon fas fa-caret-${
+                      excelSheetPopup ? "up" : "down"
+                    }`}
                   ></i>
                   {excelSheetPopup ? "Hide Excel" : "Show Excel"}
                 </button>
@@ -551,8 +555,9 @@ const ScheduleList = () => {
 
                 <button className="filter-btn py-2" onClick={toggleFilter}>
                   <i
-                    className={` filter-icon fas fa-caret-${isFilterVisible ? "up" : "down"
-                      }`}
+                    className={` filter-icon fas fa-caret-${
+                      isFilterVisible ? "up" : "down"
+                    }`}
                   ></i>
                   {isFilterVisible ? " Hide Filter" : " Show Filter"}
                 </button>
@@ -561,8 +566,9 @@ const ScheduleList = () => {
 
             <div
               ref={filterRef}
-              className={`${isFilterVisible ? "activated" : ""
-                } filter-main-sec`}
+              className={`${
+                isFilterVisible ? "activated" : ""
+              } filter-main-sec`}
             >
               <div className="row g-3">
                 <div className="col-md-2">
@@ -647,7 +653,9 @@ const ScheduleList = () => {
                 </div>
 
                 <div className="col-md-2">
-                  <label className="form-label fw-bold">Filter by Shift Type</label>
+                  <label className="form-label fw-bold">
+                    Filter by Shift Type
+                  </label>
                   <Autocomplete
                     options={[
                       { label: "Day", value: "day" },
@@ -673,8 +681,7 @@ const ScheduleList = () => {
                         size="small"
                         variant="outlined"
                       />
-                    )
-                    }
+                    )}
                     isOptionEqualToValue={(option, value) =>
                       option.value === value.value
                     }
@@ -840,8 +847,9 @@ const ScheduleList = () => {
                       <tbody>
                         {(() => {
                           const filtered = (scheduled || []).filter((item) => {
-                            const name = `${item?.officerId?.firstName || ""} ${item?.officerId?.lastName || ""
-                              }`.toLowerCase();
+                            const name = `${item?.officerId?.firstName || ""} ${
+                              item?.officerId?.lastName || ""
+                            }`.toLowerCase();
                             return name.includes(
                               excelSearchQuery.toLowerCase(),
                             );
@@ -1014,9 +1022,9 @@ const ScheduleList = () => {
                             transform: "translateX(20px)",
                           },
                           "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                          {
-                            backgroundColor: "#1976d2",
-                          },
+                            {
+                              backgroundColor: "#1976d2",
+                            },
                           "& .MuiSwitch-thumb": {
                             boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
                           },
@@ -1245,12 +1253,20 @@ const ScheduleList = () => {
                     </thead>
                     <tbody>
                       {siteSchedules?.map((sched) => {
-                        const thisWeekDates = (sched?.dates || []).filter((d) => {
-                          const dateStr = moment.utc(d.date).format("YYYY-MM-DD");
-                          const weekStartStr = moment(currentWeekStart).format("YYYY-MM-DD");
-                          const weekEndStr = moment(currentWeekEnd).format("YYYY-MM-DD");
-                          return dateStr >= weekStartStr && dateStr <= weekEndStr;
-                        });
+                        const thisWeekDates = (sched?.dates || []).filter(
+                          (d) => {
+                            const dateStr = moment
+                              .utc(d.date)
+                              .format("YYYY-MM-DD");
+                            const weekStartStr =
+                              moment(currentWeekStart).format("YYYY-MM-DD");
+                            const weekEndStr =
+                              moment(currentWeekEnd).format("YYYY-MM-DD");
+                            return (
+                              dateStr >= weekStartStr && dateStr <= weekEndStr
+                            );
+                          },
+                        );
 
                         if (!thisWeekDates?.length) return null;
 
@@ -1285,8 +1301,7 @@ const ScheduleList = () => {
                                 const startHour = moment
                                   .utc(firstSlot.startDateTime)
                                   .hour();
-                                if (startHour < 10)
-                                  return <strong>Day</strong>;
+                                if (startHour < 10) return <strong>Day</strong>;
                                 if (startHour < 18)
                                   return <strong>Swing</strong>;
                                 return <strong>Graveyard</strong>;
@@ -1337,12 +1352,23 @@ const ScheduleList = () => {
                         <td style={{ fontWeight: "bold" }}>
                           {siteSchedules
                             ?.map((sched) => {
-                              const thisWeekDates = (sched?.dates || []).filter((d) => {
-                                const dateStr = moment.utc(d.date).format("YYYY-MM-DD");
-                                const weekStartStr = moment(currentWeekStart).format("YYYY-MM-DD");
-                                const weekEndStr = moment(currentWeekEnd).format("YYYY-MM-DD");
-                                return dateStr >= weekStartStr && dateStr <= weekEndStr;
-                              });
+                              const thisWeekDates = (sched?.dates || []).filter(
+                                (d) => {
+                                  const dateStr = moment
+                                    .utc(d.date)
+                                    .format("YYYY-MM-DD");
+                                  const weekStartStr = moment(currentWeekStart).format(
+                                    "YYYY-MM-DD",
+                                  );
+                                  const weekEndStr = moment(currentWeekEnd).format(
+                                    "YYYY-MM-DD",
+                                  );
+                                  return (
+                                    dateStr >= weekStartStr &&
+                                    dateStr <= weekEndStr
+                                  );
+                                },
+                              );
                               return thisWeekDates.reduce((acc, d) => {
                                 let start = moment.utc(d?.startDateTime);
                                 let end = moment.utc(d?.endDateTime);
@@ -1392,7 +1418,11 @@ const ScheduleList = () => {
                   style={{ background: "#084E8A", borderColor: "#084E8A" }}
                   disabled={siteScheduleLoading}
                   onClick={async () => {
-                    if (!showSiteSchedule) {
+                    if (showSiteSchedule && viewMode === "site") {
+                      setShowSiteSchedule(false);
+                      setSiteSchedules([]);
+                      setViewMode(null);
+                    } else {
                       setSiteScheduleLoading(true);
                       try {
                         const response = await DataService.Getfilterschedule(
@@ -1402,25 +1432,23 @@ const ScheduleList = () => {
                         if (response?.data?.data) {
                           setSiteSchedules(response.data.data);
 
-                          const weekStartStr = moment(currentWeekStart).format("YYYY-MM-DD");
-                          const weekEndStr = moment(currentWeekEnd).format("YYYY-MM-DD");
+                          const weekStartStr = moment(currentWeekStart).format(
+                            "YYYY-MM-DD",
+                          );
+                          const weekEndStr = moment(currentWeekEnd).format(
+                            "YYYY-MM-DD",
+                          );
 
                           const allDates = response.data.data.flatMap((sched) =>
                             (sched?.dates || []).filter((d) => {
-                              const dateStr = moment.utc(d.date).format("YYYY-MM-DD");
-                              return dateStr >= weekStartStr && dateStr <= weekEndStr;
+                              const dateStr = moment
+                                .utc(d.date)
+                                .format("YYYY-MM-DD");
+                              return (
+                                dateStr >= weekStartStr && dateStr <= weekEndStr
+                              );
                             }),
                           );
-
-                          const dayOrder = [
-                            "Monday",
-                            "Tuesday",
-                            "Wednesday",
-                            "Thursday",
-                            "Friday",
-                            "Saturday",
-                            "Sunday",
-                          ];
 
                           const uniqueMap = new Map();
 
@@ -1439,12 +1467,11 @@ const ScheduleList = () => {
 
                           const sortedDates = Array.from(
                             uniqueMap.values(),
-                          ).sort(
-                            (a, b) => new Date(a.date) - new Date(b.date),
-                          );
+                          ).sort((a, b) => new Date(a.date) - new Date(b.date));
 
                           setDatesAndDays(sortedDates);
                           setShowSiteSchedule(true);
+                          setViewMode("site");
                         } else {
                           toast.warn("No site schedules found.");
                         }
@@ -1456,18 +1483,105 @@ const ScheduleList = () => {
                       } finally {
                         setSiteScheduleLoading(false);
                       }
-                    } else {
-                      setShowSiteSchedule(false);
-                      setSiteSchedules([]);
                     }
                   }}
                 >
-                  {siteScheduleLoading
+                  {siteScheduleLoading && viewMode === "site"
                     ? "Please wait..."
-                    : showSiteSchedule
+                    : showSiteSchedule && viewMode === "site"
                       ? "Hide Site's Schedules"
                       : "View Site's Schedules"}
                 </button>
+
+                {(selectedSiteId || selectedOfficerId || shiftType) && (
+                  <button
+                    className="btn btn-primary"
+                    style={{ background: "#EF671A", borderColor: "#EF671A" }}
+                    disabled={siteScheduleLoading}
+                    onClick={async () => {
+                      if (showSiteSchedule && viewMode === "filtered") {
+                        setShowSiteSchedule(false);
+                        setSiteSchedules([]);
+                        setViewMode(null);
+                      } else {
+                        setSiteScheduleLoading(true);
+                        try {
+                          const response = await DataService.Getfilterschedule(
+                            selectedSiteId || "",
+                            selectedOfficerId || "",
+                            shiftType || "",
+                          );
+                          if (response?.data?.data) {
+                            setSiteSchedules(response.data.data);
+
+                            const weekStartStr =
+                              moment(currentWeekStart).format("YYYY-MM-DD");
+                            const weekEndStr =
+                              moment(currentWeekEnd).format("YYYY-MM-DD");
+
+                            const allDates = response.data.data.flatMap(
+                              (sched) =>
+                                (sched?.dates || []).filter((d) => {
+                                  const dateStr = moment
+                                    .utc(d.date)
+                                    .format("YYYY-MM-DD");
+                                  return (
+                                    dateStr >= weekStartStr &&
+                                    dateStr <= weekEndStr
+                                  );
+                                }),
+                            );
+
+                            const uniqueMap = new Map();
+
+                            allDates.forEach((d) => {
+                              const localDate = moment.utc(d.date);
+                              const key = localDate.format("YYYY-MM-DD");
+
+                              if (!uniqueMap.has(key)) {
+                                uniqueMap.set(key, {
+                                  date: key,
+                                  day: localDate.format("dddd"),
+                                });
+                              }
+                            });
+
+                            const sortedDates = Array.from(
+                              uniqueMap.values(),
+                            ).sort(
+                              (a, b) => new Date(a.date) - new Date(b.date),
+                            );
+
+                            setDatesAndDays(sortedDates);
+                            setShowSiteSchedule(true);
+                            setViewMode("filtered");
+                          } else {
+                            toast.warn(
+                              "No schedules found with current filters.",
+                            );
+                          }
+                        } catch (error) {
+                          console.error(
+                            "Error fetching filtered schedules:",
+                            error,
+                          );
+                          toast.error(
+                            "Failed to load filtered schedules. Please try again.",
+                          );
+                        } finally {
+                          setSiteScheduleLoading(false);
+                        }
+                      }
+                    }}
+                  >
+                    {siteScheduleLoading && viewMode === "filtered"
+                      ? "Please wait..."
+                      : showSiteSchedule && viewMode === "filtered"
+                        ? "Hide Current Filtered"
+                        : "View Current Filtered"}
+                  </button>
+                )}
+
                 <button
                   className="btn btn-danger hideInMob"
                   style={{ background: "#0e750eff", borderColor: "#0e750eff" }}

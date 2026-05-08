@@ -892,6 +892,21 @@ const updateAvailabilitySchedule = (id, data) =>
 const deleteAvailabilitySchedule = (id) =>
   axios.delete(API_URL + "api/availability-schedule/delete/" + id);
 
+const addSeparationReport = (data) =>
+  axios.post(API_URL + "api/employee-separation/create", data);
+
+const getSeparationReports = () =>
+  axios.get(API_URL + "api/employee-separation/get-all");
+
+const getSeparationReportById = (id) =>
+  axios.get(API_URL + "api/employee-separation/get/" + id);
+
+const getSeparationReportsByOfficerId = (userId) =>
+  axios.get(API_URL + "api/employee-separation/get-by-user/" + userId);
+
+const updateSeparationReport = (id, data) =>
+  axios.put(API_URL + "api/employee-separation/update/" + id, data);
+
 const DataService = {
   createWorkOrderV2,
   getWorkOrdersV2ByOrgId,
@@ -1138,6 +1153,11 @@ const DataService = {
   getAvailabilityScheduleByOfficerId,
   updateAvailabilitySchedule,
   deleteAvailabilitySchedule,
+  addSeparationReport,
+  getSeparationReports,
+  getSeparationReportById,
+  getSeparationReportsByOfficerId,
+  updateSeparationReport,
 };
 
 export default DataService;

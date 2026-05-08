@@ -167,12 +167,42 @@ const DisciplinaryActionPopUp = ({
       position: newValue ? newValue.position || newValue.role || "" : "",
       hireDate: newValue?.hireDate ? newValue.hireDate.split("T")[0] : "",
       // supervisorName: newValue?.organizationId?.firstName || "",
-      siteId: newValue?.assignSiteIds?.[0]?._id || newValue?.assignSiteIds?.[0] || prev.siteId,
+      siteId:
+        newValue?.assignSiteIds?.[0]?._id ||
+        newValue?.assignSiteIds?.[0] ||
+        prev.siteId,
     }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    const offenseOrder = [
+      "First Offense",
+      "Second Offense",
+      "Third Offense",
+      "Final Warning",
+    ];
+
+    const currentLevels = formData.offenseLevel || [];
+    let maxLevelIndex = -1;
+    offenseOrder.forEach((level, index) => {
+      if (currentLevels.includes(level)) {
+        maxLevelIndex = index;
+      }
+    });
+
+    if (maxLevelIndex > 0) {
+      for (let i = 0; i < maxLevelIndex; i++) {
+        if (!currentLevels.includes(offenseOrder[i])) {
+          toast.error(
+            `Please select all lower offense levels (e.g., ${offenseOrder[i]}) before selecting ${offenseOrder[maxLevelIndex]}`,
+          );
+          return;
+        }
+      }
+    }
+
     const data = { ...formData };
 
     if (!data.officerId) {
@@ -188,6 +218,27 @@ const DisciplinaryActionPopUp = ({
         name: sigRef.current.getCanvas().toDataURL("image/png"),
         date: new Date().toISOString(),
       };
+    }
+
+    if (selectedAction) {
+      const originalLevel = Array.isArray(selectedAction.offenseLevel)
+        ? selectedAction.offenseLevel
+        : selectedAction.offenseLevel
+          ? [selectedAction.offenseLevel]
+          : [];
+      const currentLevel = Array.isArray(formData.offenseLevel)
+        ? formData.offenseLevel
+        : formData.offenseLevel
+          ? [formData.offenseLevel]
+          : [];
+
+      const isChanged =
+        originalLevel.length !== currentLevel.length ||
+        !originalLevel.every((val) => currentLevel.includes(val));
+
+      if (isChanged) {
+        data.employeeSignature = null;
+      }
     }
 
     const apiCall = selectedAction
@@ -315,7 +366,11 @@ const DisciplinaryActionPopUp = ({
                     })
                   }
                   slotProps={{
-                    textField: { size: "small", fullWidth: true, InputLabelProps: { shrink: true } },
+                    textField: {
+                      size: "small",
+                      fullWidth: true,
+                      InputLabelProps: { shrink: true },
+                    },
                   }}
                 />
               </LocalizationProvider>
@@ -325,7 +380,9 @@ const DisciplinaryActionPopUp = ({
                 <DatePicker
                   label="Date of Incident"
                   format="MM-DD-YYYY"
-                  value={formData.incidentDate ? dayjs(formData.incidentDate) : null}
+                  value={
+                    formData.incidentDate ? dayjs(formData.incidentDate) : null
+                  }
                   onChange={(newValue) =>
                     handleChange({
                       target: {
@@ -335,7 +392,11 @@ const DisciplinaryActionPopUp = ({
                     })
                   }
                   slotProps={{
-                    textField: { size: "small", fullWidth: true, InputLabelProps: { shrink: true } },
+                    textField: {
+                      size: "small",
+                      fullWidth: true,
+                      InputLabelProps: { shrink: true },
+                    },
                   }}
                 />
               </LocalizationProvider>
@@ -345,7 +406,9 @@ const DisciplinaryActionPopUp = ({
                 <DatePicker
                   label="Date of Report"
                   format="MM-DD-YYYY"
-                  value={formData.reportDate ? dayjs(formData.reportDate) : null}
+                  value={
+                    formData.reportDate ? dayjs(formData.reportDate) : null
+                  }
                   onChange={(newValue) =>
                     handleChange({
                       target: {
@@ -355,7 +418,11 @@ const DisciplinaryActionPopUp = ({
                     })
                   }
                   slotProps={{
-                    textField: { size: "small", fullWidth: true, InputLabelProps: { shrink: true } },
+                    textField: {
+                      size: "small",
+                      fullWidth: true,
+                      InputLabelProps: { shrink: true },
+                    },
                   }}
                 />
               </LocalizationProvider>
@@ -625,7 +692,11 @@ const DisciplinaryActionPopUp = ({
           {loading ? "Saving..." : "Save Report"}
         </button>
 
-        <button className="btn btn-danger" onClick={() => setShowPopUp(false)} disabled={loading}>
+        <button
+          className="btn btn-danger"
+          onClick={() => setShowPopUp(false)}
+          disabled={loading}
+        >
           Cancel
         </button>
       </Modal.Footer>

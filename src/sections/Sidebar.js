@@ -293,6 +293,10 @@ const Sidebar = ({ isSidebarOpen }) => {
           title: "Employee Disciplinary Action",
           link: "/officers/disciplinary-action",
         },
+        {
+          title: "Seperation Report",
+          link: "/officers/seperation-reports",
+        },
         { title: "Chat", link: "/chat" },
         { title: "Vacation Request", link: "/officers/vacation-request" },
         { title: "Time Sheets", link: "/officers/time-sheets" },

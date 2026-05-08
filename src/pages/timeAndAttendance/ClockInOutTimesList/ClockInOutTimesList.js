@@ -266,9 +266,13 @@ const ClockInOutTimesList = () => {
     const momentIn = moment.tz(item?.inDateLocal, "America/Los_Angeles");
     const momentOut = moment.tz(item?.outDateLocal, "America/Los_Angeles");
     setInTime(momentIn?.isValid() ? momentIn.format("YYYY-MM-DDTHH:mm") : "");
-    setOutTime(momentOut?.isValid() ? momentOut.format("YYYY-MM-DDTHH:mm") : "");
+    setOutTime(
+      momentOut?.isValid()
+        ? momentOut.format("YYYY-MM-DDTHH:mm")
+        : moment().tz("America/Los_Angeles").format("YYYY-MM-DDTHH:mm"),
+    );
     setInType(item?.clockInType);
-    setOutType(item?.clockOutType);
+    setOutType(item?.clockOutType || item?.clockInType || 1);
     setComments(item?.comment);
     setSelectedReport(item);
     setEditPopup(true);
@@ -623,7 +627,11 @@ const ClockInOutTimesList = () => {
                   </div>
                   <div className="col-md-4">
                     <label className="form-label fw-bold">Clock Type</label>
-                    <FormControl size="small" fullWidth sx={{ background: "#fff" }}>
+                    <FormControl
+                      size="small"
+                      fullWidth
+                      sx={{ background: "#fff" }}
+                    >
                       <Select
                         displayEmpty
                         value={selectedClockType}

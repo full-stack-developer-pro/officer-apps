@@ -62,8 +62,8 @@ import FireHistory from "./pages/officers/FireHistory";
 import OfficerSchedules from "./pages/reports/OfficerSchedules";
 import HourlyReportsList from "./pages/reports/HourlyReportsList";
 import DisciplinaryActionList from "./pages/officers/DisciplinaryActionList";
+import SeperationReportList from "./pages/officers/SeperationReportList";
 import AvailabilitySchedules from "./pages/timeAndAttendance/AvailabilitySchedules/AvailabilitySchedules";
-
 
 const App = () => {
   return (
@@ -134,6 +134,11 @@ const App = () => {
             exact
             path="/officers/disciplinary-action"
             element={<DisciplinaryActionList />}
+          />
+          <Route
+            exact
+            path="/officers/seperation-reports"
+            element={<SeperationReportList />}
           />
           <Route exact path="/officers/fired" element={<FiredOfficers />} />
           <Route

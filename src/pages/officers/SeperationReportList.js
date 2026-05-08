@@ -1,0 +1,386 @@
+import React, { useEffect, useState } from "react";
+import DataService from "../../services/data.service";
+import moment from "moment";
+import { toast } from "react-toastify";
+import SeperationReportPopUp from "./SeperationReportPopUp";
+import Loader from "../../common/Loader";
+import Sidebar from "../../sections/Sidebar";
+import TopBar from "../../sections/TopBar";
+import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import { SEPERATION_PDF_COORDS as COORDS } from "../../constants/pdfCoordinates/seperation";
+import { TextField } from "@mui/material";
+
+const SeperationReportList = () => {
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [showPopUp, setShowPopUp] = useState(false);
+  const [selectedAction, setSelectedAction] = useState(null);
+
+  const filteredData = data?.filter((item) => {
+    const name = item.employeeName?.toLowerCase() || "";
+    return name.includes(searchTerm.toLowerCase());
+  });
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768) {
+        setIsSidebarOpen(false);
+      }
+    };
+    window.addEventListener("resize", handleResize);
+    handleResize();
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
+
+  useEffect(() => {
+    fetchReports();
+  }, []);
+
+  const fetchReports = () => {
+    setLoading(true);
+    DataService.getSeparationReports()
+      .then((res) => {
+        setData(res?.data?.data || []);
+      })
+      .catch((err) => {
+        console.error("Error fetching separation reports", err);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+
+  const handleEdit = (report) => {
+    setSelectedAction(report);
+    setShowPopUp(true);
+  };
+
+  const handleAdd = () => {
+    setSelectedAction(null);
+    setShowPopUp(true);
+  };
+
+  const handleViewPdf = async (report) => {
+    try {
+      const existingPdfBytes = await fetch("/seperation report.pdf").then(
+        (res) => res.arrayBuffer(),
+      );
+      const pdfDoc = await PDFDocument.load(existingPdfBytes);
+      const pages = pdfDoc.getPages();
+      const firstPage = pages[0];
+      const { height } = firstPage.getSize();
+      const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+
+      const drawText = (text, x, y, size = 10) => {
+        if (!text) return;
+        firstPage.drawText(String(text), {
+          x,
+          y: height - y,
+          size,
+          font,
+          color: rgb(0, 0, 0),
+        });
+      };
+
+      const drawCheck = (condition, x, y) => {
+        if (condition) {
+          const startX = x - 2;
+          const startY = height - y + 2;
+          firstPage.drawLine({
+            start: { x: startX, y: startY + 4 },
+            end: { x: startX + 4, y: startY },
+            thickness: 1.5,
+            color: rgb(0, 0, 0),
+          });
+          firstPage.drawLine({
+            start: { x: startX + 4, y: startY },
+            end: { x: startX + 10, y: startY + 10 },
+            thickness: 1.5,
+            color: rgb(0, 0, 0),
+          });
+        }
+      };
+
+      drawText(
+        report.employeeName,
+        COORDS.employeeName.x,
+        COORDS.employeeName.y,
+      );
+      drawText(
+        report.hireDate ? moment(report.hireDate).format("MM-DD-YYYY") : "",
+        COORDS.hireDate.x,
+        COORDS.hireDate.y,
+      );
+      drawText(
+        report.lastDayWorked
+          ? moment(report.lastDayWorked).format("MM-DD-YYYY")
+          : "",
+        COORDS.lastDayWorked.x,
+        COORDS.lastDayWorked.y,
+      );
+
+      const types = Array.isArray(report.typeOfSeparation)
+        ? report.typeOfSeparation
+        : report.typeOfSeparation
+          ? [report.typeOfSeparation]
+          : [];
+      types.forEach((t) => {
+        const typeCoord = COORDS.typeOfSeparation[t];
+        if (typeCoord) {
+          drawCheck(true, typeCoord.x, typeCoord.y);
+          if (t === "Other" && report.otherReason) {
+            drawText(report.otherReason, typeCoord.textX, typeCoord.textY);
+          }
+        }
+      });
+
+      if (report.detailsComments) {
+        const words = report.detailsComments.split(" ");
+        let currentLine = "";
+        let lineCount = 0;
+        words.forEach((word) => {
+          const testLine = currentLine + word + " ";
+          if (testLine.length > 80) {
+            drawText(
+              currentLine,
+              COORDS.detailsComments.x,
+              COORDS.detailsComments.y +
+                lineCount * COORDS.detailsComments.lineHeight,
+            );
+            currentLine = word + " ";
+            lineCount++;
+          } else {
+            currentLine = testLine;
+          }
+        });
+        drawText(
+          currentLine,
+          COORDS.detailsComments.x,
+          COORDS.detailsComments.y +
+            lineCount * COORDS.detailsComments.lineHeight,
+        );
+      }
+
+      const property = report.companyPropertyReturned || {};
+      if (property.uniform)
+        drawCheck(
+          true,
+          COORDS.propertyReturned.uniform.x,
+          COORDS.propertyReturned.uniform.y,
+        );
+      if (property.badgeId)
+        drawCheck(
+          true,
+          COORDS.propertyReturned.badgeId.x,
+          COORDS.propertyReturned.badgeId.y,
+        );
+      if (property.radioEquipment)
+        drawCheck(
+          true,
+          COORDS.propertyReturned.radioEquipment.x,
+          COORDS.propertyReturned.radioEquipment.y,
+        );
+      if (property.keysAccessCards)
+        drawCheck(
+          true,
+          COORDS.propertyReturned.keysAccessCards.x,
+          COORDS.propertyReturned.keysAccessCards.y,
+        );
+      if (property.other) {
+        drawCheck(
+          true,
+          COORDS.propertyReturned.other.x,
+          COORDS.propertyReturned.other.y,
+        );
+        drawText(
+          property.other,
+          COORDS.propertyReturned.other.textX,
+          COORDS.propertyReturned.other.textY,
+        );
+      }
+
+      if (report.employeeSignature) {
+        try {
+          const sigImg = await pdfDoc.embedPng(report.employeeSignature);
+          firstPage.drawImage(sigImg, {
+            x: COORDS.employeeSignature.x,
+            y: height - COORDS.employeeSignature.y,
+            width: COORDS.employeeSignature.width,
+            height: COORDS.employeeSignature.height,
+          });
+          drawText(
+            report.employeeSignatureDate
+              ? moment(report.employeeSignatureDate).format("MM-DD-YYYY")
+              : "",
+            COORDS.employeeSignatureDate.x,
+            COORDS.employeeSignatureDate.y,
+          );
+        } catch (e) {
+          console.error("Error drawing employee signature", e);
+        }
+      }
+
+      if (report.supervisorHrSignature) {
+        try {
+          const sigImg = await pdfDoc.embedPng(report.supervisorHrSignature);
+          firstPage.drawImage(sigImg, {
+            x: COORDS.supervisorSignature.x,
+            y: height - COORDS.supervisorSignature.y,
+            width: COORDS.supervisorSignature.width,
+            height: COORDS.supervisorSignature.height,
+          });
+          drawText(
+            report.supervisorHrSignatureDate
+              ? moment(report.supervisorHrSignatureDate).format("MM-DD-YYYY")
+              : "",
+            COORDS.supervisorSignatureDate.x,
+            COORDS.supervisorSignatureDate.y,
+          );
+        } catch (e) {
+          console.error("Error drawing supervisor signature", e);
+        }
+      }
+
+      const pdfBytes = await pdfDoc.save();
+      const blob = new Blob([pdfBytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank");
+    } catch (err) {
+      console.error("Error generating PDF", err);
+      toast.error("Error generating PDF");
+    }
+  };
+
+  return (
+    <div
+      className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"}`}
+    >
+      <Sidebar isSidebarOpen={isSidebarOpen} />
+      <div className="innerRight">
+        <TopBar title="Seperation Report" toggleSidebar={toggleSidebar} />
+        <div className="officersSec">
+          <div className="row align-items-center mb-3">
+            <div className="col-sm-6 col-6">
+              <h3 className="colorHeadThree mb-0">
+                Employee Seperation Reports
+              </h3>
+            </div>
+            <div className="col-sm-6 col-6 text-right d-flex justify-content-end align-items-center gap-3">
+              <TextField
+                label="Search Officer"
+                variant="outlined"
+                size="small"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                sx={{ width: 250, backgroundColor: "white" }}
+              />
+              <button className="btn btn-primary" onClick={handleAdd}>
+                <i className="fas fa-plus me-2"></i> Add Report
+              </button>
+            </div>
+          </div>
+
+          <div className="tableScroller">
+            <table
+              className="table table-striped table-bordered"
+              style={{ verticalAlign: "middle" }}
+            >
+              <thead>
+                <tr>
+                  <th style={{ whiteSpace: "nowrap" }}>Employee Name</th>
+                  <th style={{ whiteSpace: "nowrap" }}>Hire Date</th>
+                  <th style={{ whiteSpace: "nowrap" }}>Last Day Worked</th>
+                  <th style={{ whiteSpace: "nowrap" }}>Type</th>
+                  <th style={{ whiteSpace: "nowrap" }}>Status</th>
+                  <th style={{ whiteSpace: "nowrap", textAlign: "center" }}>
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr>
+                    <td colSpan={6} className="text-center">
+                      <Loader />
+                    </td>
+                  </tr>
+                ) : filteredData.length > 0 ? (
+                  filteredData.map((item, i) => (
+                    <tr key={i} style={{ verticalAlign: "middle" }}>
+                      <td>{item.employeeName}</td>
+                      <td style={{ whiteSpace: "nowrap" }}>
+                        {item.hireDate
+                          ? moment(item.hireDate).format("MMM D, YYYY")
+                          : "-"}
+                      </td>
+                      <td style={{ whiteSpace: "nowrap" }}>
+                        {item.lastDayWorked
+                          ? moment(item.lastDayWorked).format("MMM D, YYYY")
+                          : "-"}
+                      </td>
+                      <td
+                        style={{
+                          maxWidth: "300px",
+                          whiteSpace: "normal",
+                          wordWrap: "break-word",
+                        }}
+                      >
+                        {Array.isArray(item.typeOfSeparation)
+                          ? item.typeOfSeparation.join(", ")
+                          : item.typeOfSeparation}
+                      </td>
+                      <td>
+                        <span
+                          className={`badge ${item.employeeSignature ? "bg-success" : "bg-warning text-dark"}`}
+                        >
+                          {item.employeeSignature ? "Signed" : "Pending"}
+                        </span>
+                      </td>
+                      <td className="text-center">
+                        <div className="d-flex gap-2 justify-content-center">
+                          <button
+                            className="btn btn-info btn-sm"
+                            onClick={() => handleViewPdf(item)}
+                            title="View PDF"
+                          >
+                            <i className="far fa-file-pdf"></i>
+                          </button>
+                          <button
+                            className="btn btn-warning btn-sm"
+                            onClick={() => handleEdit(item)}
+                            title="Edit"
+                          >
+                            <i className="fas fa-edit"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={6} className="text-center">
+                      No records found
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      {showPopUp && (
+        <SeperationReportPopUp
+          setShowPopUp={setShowPopUp}
+          selectedAction={selectedAction}
+          fetchReports={fetchReports}
+        />
+      )}
+    </div>
+  );
+};
+
+export default SeperationReportList;

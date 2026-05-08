@@ -292,8 +292,9 @@ const Dashboard = () => {
       <LoadingBar color="#084e8a" ref={ref} height={5} />
 
       <div
-        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-          }`}
+        className={`main_layout ${
+          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+        }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -322,8 +323,9 @@ const Dashboard = () => {
                     onClick={getStatistics}
                   >
                     <i
-                      className={`fas fa-redo-alt me-2 ${statsLoading ? "fa-spin" : "cursor-pointer"
-                        }`}
+                      className={`fas fa-redo-alt me-2 ${
+                        statsLoading ? "fa-spin" : "cursor-pointer"
+                      }`}
                     />
                     Refresh
                   </button>
@@ -336,8 +338,9 @@ const Dashboard = () => {
             {countSec.map((countInner, index) => (
               <div className="col" key={index}>
                 <div
-                  className={`dashCountSec h-100 d-flex flex-column justify-content-between ${activeTab === countInner.key ? "activeBox" : ""
-                    }`}
+                  className={`dashCountSec h-100 d-flex flex-column justify-content-between ${
+                    activeTab === countInner.key ? "activeBox" : ""
+                  }`}
                   onClick={() => setActiveTab(countInner.key)}
                 >
                   <div className="row align-items-center justify-content-between mb-3">
@@ -361,10 +364,11 @@ const Dashboard = () => {
                     </div>
                     <div className="col-sm-4 text-right">
                       <i
-                        className={`fas fa-redo-alt ${refreshingIndex === index
-                          ? "fa-spin"
-                          : "cursor-pointer"
-                          }`}
+                        className={`fas fa-redo-alt ${
+                          refreshingIndex === index
+                            ? "fa-spin"
+                            : "cursor-pointer"
+                        }`}
                         style={{ cursor: "pointer" }}
                         onClick={() => handleBoxRefresh(index)}
                       />
@@ -427,14 +431,14 @@ const Dashboard = () => {
                                 🕒 Shift:{" "}
                                 {item?.startDateTime
                                   ? moment
-                                    .utc(item?.startDateTime)
-                                    .format("MMM D, YYYY, h:mm A")
+                                      .utc(item?.startDateTime)
+                                      .format("MMM D, YYYY, h:mm A")
                                   : "N/A"}{" "}
                                 →{" "}
                                 {item?.endDateTime
                                   ? moment
-                                    .utc(item?.endDateTime)
-                                    .format("MMM D, YYYY, h:mm A")
+                                      .utc(item?.endDateTime)
+                                      .format("MMM D, YYYY, h:mm A")
                                   : "N/A"}
                               </>
                             ) : (
@@ -445,8 +449,8 @@ const Dashboard = () => {
                                 ❗ The officer haven't checked out yet
                                 {item.endDateTime
                                   ? ` (${moment
-                                    .utc(item.endDateTime)
-                                    .format("MMM D, YYYY, h:mm A")})`
+                                      .utc(item.endDateTime)
+                                      .format("MMM D, YYYY, h:mm A")})`
                                   : ""}
                                 <Button
                                   variant="outlined"
@@ -464,16 +468,20 @@ const Dashboard = () => {
                                     setInTime(
                                       item?.clockInTime
                                         ? moment
-                                          .tz(
-                                            item.clockInTime,
-                                            "America/Los_Angeles",
-                                          )
-                                          .format("YYYY-MM-DDTHH:mm")
+                                            .tz(
+                                              item.clockInTime,
+                                              "America/Los_Angeles",
+                                            )
+                                            .format("YYYY-MM-DDTHH:mm")
                                         : "",
                                     );
-                                    setOutTime("");
+                                    setOutTime(
+                                      moment()
+                                        .tz("America/Los_Angeles")
+                                        .format("YYYY-MM-DDTHH:mm"),
+                                    );
                                     setInType(item?.clockInType || "");
-                                    setOutType("");
+                                    setOutType(item?.clockInType || 1);
                                     setComments(item?.comments || "");
                                     setEditPopup(true);
                                   }}
@@ -488,8 +496,8 @@ const Dashboard = () => {
                             ⏰ Checked In:{" "}
                             {item?.createdAt
                               ? moment(item?.createdAt)
-                                .tz("America/Los_Angeles")
-                                .format("MMM D, YYYY, h:mm A")
+                                  .tz("America/Los_Angeles")
+                                  .format("MMM D, YYYY, h:mm A")
                               : "N/A"}
                           </p>
 
@@ -559,15 +567,15 @@ const Dashboard = () => {
 
                           <p className="small mb-1">
                             ⏱️ Scheduled:{" "}
-                            {moment.utc(item?.scheduleStartUTC).format(
-                              "MMM D, YYYY, h:mm A",
-                            )}
+                            {moment
+                              .utc(item?.scheduleStartUTC)
+                              .format("MMM D, YYYY, h:mm A")}
                           </p>
                           <p className="small mb-1">
                             ⏰ Arrived:{" "}
-                            {moment.utc(item?.createdAtLosAngeles).format(
-                              "MMM D, YYYY, h:mm A",
-                            )}
+                            {moment
+                              .utc(item?.createdAtLosAngeles)
+                              .format("MMM D, YYYY, h:mm A")}
                           </p>
                           <p className="small mb-1 text-danger">
                             ⚠️ Late by: {item?.lateMinutes}min
@@ -657,15 +665,33 @@ const Dashboard = () => {
                       .map((officerData, idx) => (
                         <Accordion key={idx} className="mb-3">
                           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                            <Typography sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, width: '100%' }}>
+                            <Typography
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                flexWrap: "wrap",
+                                gap: 1,
+                                width: "100%",
+                              }}
+                            >
                               <AccountCircleIcon color="primary" />
-                              <strong>{officerData?.firstName} {officerData?.lastName}</strong>
+                              <strong>
+                                {officerData?.firstName} {officerData?.lastName}
+                              </strong>
                               <BusinessIcon color="action" sx={{ ml: 1 }} />
                               {officerData?.siteName}
                               {officerData?.reports?.length > 0 && (
                                 <span className="small text-muted ms-auto d-flex align-items-center mt-1 mt-sm-0">
-                                  <AccessTimeIcon fontSize="small" sx={{ mr: 0.5 }} />
-                                  Last submitted: {moment(officerData.reports[officerData.reports.length - 1].createdAt).format("MMM D, h:mm A")}
+                                  <AccessTimeIcon
+                                    fontSize="small"
+                                    sx={{ mr: 0.5 }}
+                                  />
+                                  Last submitted:{" "}
+                                  {moment(
+                                    officerData.reports[
+                                      officerData.reports.length - 1
+                                    ].createdAt,
+                                  ).format("MMM D, h:mm A")}
                                 </span>
                               )}
                             </Typography>
@@ -676,34 +702,63 @@ const Dashboard = () => {
                                 <div
                                   key={rIdx}
                                   className="p-3 mb-2 border rounded d-flex flex-column"
-                                  style={{ cursor: "pointer", backgroundColor: "#fff", transition: "0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}
-                                  onMouseOver={(e) => e.currentTarget.style.backgroundColor = "#f8f9fa"}
-                                  onMouseOut={(e) => e.currentTarget.style.backgroundColor = "#fff"}
+                                  style={{
+                                    cursor: "pointer",
+                                    backgroundColor: "#fff",
+                                    transition: "0.2s",
+                                    boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+                                  }}
+                                  onMouseOver={(e) =>
+                                    (e.currentTarget.style.backgroundColor =
+                                      "#f8f9fa")
+                                  }
+                                  onMouseOut={(e) =>
+                                    (e.currentTarget.style.backgroundColor =
+                                      "#fff")
+                                  }
                                   onClick={() => {
                                     setPreviewReport({
                                       ...report,
                                       officerName: `${officerData?.firstName} ${officerData?.lastName}`,
-                                      siteName: officerData?.siteName
+                                      siteName: officerData?.siteName,
                                     });
                                     setPreviewPopup(true);
                                   }}
                                 >
                                   <div className="d-flex justify-content-between align-items-center mb-2">
-                                    <span className="small fw-bold d-flex align-items-center" style={{ color: '#084E8A' }}>
-                                      <AccessTimeIcon fontSize="small" sx={{ mr: 0.5 }} />
-                                      {moment(report?.createdAt).format("MMM D, YYYY, h:mm A")}
+                                    <span
+                                      className="small fw-bold d-flex align-items-center"
+                                      style={{ color: "#084E8A" }}
+                                    >
+                                      <AccessTimeIcon
+                                        fontSize="small"
+                                        sx={{ mr: 0.5 }}
+                                      />
+                                      {moment(report?.createdAt).format(
+                                        "MMM D, YYYY, h:mm A",
+                                      )}
                                     </span>
                                     {report?.attachments?.length > 0 && (
-                                      <Chip size="small" label={`${report.attachments.length} Attachment(s)`} color="default" variant="outlined" />
+                                      <Chip
+                                        size="small"
+                                        label={`${report.attachments.length} Attachment(s)`}
+                                        color="default"
+                                        variant="outlined"
+                                      />
                                     )}
                                   </div>
                                   <p className="small mb-0 text-muted">
-                                    <strong>Notes:</strong> {report?.specialInstructions || report?.additionalNotes || "No notes"}
+                                    <strong>Notes:</strong>{" "}
+                                    {report?.specialInstructions ||
+                                      report?.additionalNotes ||
+                                      "No notes"}
                                   </p>
                                 </div>
                               ))
                             ) : (
-                              <p className="small text-muted mb-0">No reports found.</p>
+                              <p className="small text-muted mb-0">
+                                No reports found.
+                              </p>
                             )}
                           </AccordionDetails>
                         </Accordion>
@@ -720,15 +775,31 @@ const Dashboard = () => {
                       .map((officerData, idx) => (
                         <Accordion key={idx} className="mb-3">
                           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                            <Typography sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1, width: '100%' }}>
+                            <Typography
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                flexWrap: "wrap",
+                                gap: 1,
+                                width: "100%",
+                              }}
+                            >
                               <AccountCircleIcon color="primary" />
-                              <strong>{officerData?.firstName} {officerData?.lastName}</strong>
+                              <strong>
+                                {officerData?.firstName} {officerData?.lastName}
+                              </strong>
                               <BusinessIcon color="action" sx={{ ml: 1 }} />
                               {officerData?.siteName}
                               {officerData?.reports?.length > 0 && (
                                 <span className="small text-muted ms-auto d-flex align-items-center mt-1 mt-sm-0">
-                                  <AccessTimeIcon fontSize="small" sx={{ mr: 0.5 }} />
-                                  Last submitted: {moment(officerData.reports[0].createdAt).format("MMM D, h:mm A")}
+                                  <AccessTimeIcon
+                                    fontSize="small"
+                                    sx={{ mr: 0.5 }}
+                                  />
+                                  Last submitted:{" "}
+                                  {moment(
+                                    officerData.reports[0].createdAt,
+                                  ).format("MMM D, h:mm A")}
                                 </span>
                               )}
                             </Typography>
@@ -739,34 +810,61 @@ const Dashboard = () => {
                                 <div
                                   key={rIdx}
                                   className="p-3 mb-2 border rounded d-flex flex-column"
-                                  style={{ cursor: "pointer", backgroundColor: "#fff", transition: "0.2s", boxShadow: "0 1px 2px rgba(0,0,0,0.05)" }}
-                                  onMouseOver={(e) => e.currentTarget.style.backgroundColor = "#f8f9fa"}
-                                  onMouseOut={(e) => e.currentTarget.style.backgroundColor = "#fff"}
+                                  style={{
+                                    cursor: "pointer",
+                                    backgroundColor: "#fff",
+                                    transition: "0.2s",
+                                    boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+                                  }}
+                                  onMouseOver={(e) =>
+                                    (e.currentTarget.style.backgroundColor =
+                                      "#f8f9fa")
+                                  }
+                                  onMouseOut={(e) =>
+                                    (e.currentTarget.style.backgroundColor =
+                                      "#fff")
+                                  }
                                   onClick={() => {
                                     setPreviewReport({
                                       ...report,
                                       officerName: `${officerData?.firstName} ${officerData?.lastName}`,
-                                      siteName: officerData?.siteName
+                                      siteName: officerData?.siteName,
                                     });
                                     setPreviewPopup(true);
                                   }}
                                 >
                                   <div className="d-flex justify-content-between align-items-center mb-2">
-                                    <span className="small fw-bold d-flex align-items-center" style={{ color: '#084E8A' }}>
-                                      <AccessTimeIcon fontSize="small" sx={{ mr: 0.5 }} />
-                                      {moment(report?.createdAt).format("MMM D, YYYY, h:mm A")}
+                                    <span
+                                      className="small fw-bold d-flex align-items-center"
+                                      style={{ color: "#084E8A" }}
+                                    >
+                                      <AccessTimeIcon
+                                        fontSize="small"
+                                        sx={{ mr: 0.5 }}
+                                      />
+                                      {moment(report?.createdAt).format(
+                                        "MMM D, YYYY, h:mm A",
+                                      )}
                                     </span>
                                     {report?.attachments?.length > 0 && (
-                                      <Chip size="small" label={`${report.attachments.length} Attachment(s)`} color="default" variant="outlined" />
+                                      <Chip
+                                        size="small"
+                                        label={`${report.attachments.length} Attachment(s)`}
+                                        color="default"
+                                        variant="outlined"
+                                      />
                                     )}
                                   </div>
                                   <p className="small mb-0 text-muted">
-                                    <strong>Notes:</strong> {report?.notes || "No notes"}
+                                    <strong>Notes:</strong>{" "}
+                                    {report?.notes || "No notes"}
                                   </p>
                                 </div>
                               ))
                             ) : (
-                              <p className="small text-muted mb-0">No reports found.</p>
+                              <p className="small text-muted mb-0">
+                                No reports found.
+                              </p>
                             )}
                           </AccordionDetails>
                         </Accordion>
@@ -1007,11 +1105,17 @@ const Dashboard = () => {
           {previewReport && (
             <div>
               <div className="d-flex align-items-center mb-3 pb-3 border-bottom">
-                <Avatar sx={{ bgcolor: '#084e8a', mr: 2, width: 48, height: 48 }}>
+                <Avatar
+                  sx={{ bgcolor: "#084e8a", mr: 2, width: 48, height: 48 }}
+                >
                   <AccountCircleIcon fontSize="large" />
                 </Avatar>
                 <div>
-                  <h5 className="mb-0 text-dark"><strong>{previewReport?.officerName || "Unknown Officer"}</strong></h5>
+                  <h5 className="mb-0 text-dark">
+                    <strong>
+                      {previewReport?.officerName || "Unknown Officer"}
+                    </strong>
+                  </h5>
                   <p className="mb-0 text-muted d-flex align-items-center small">
                     <BusinessIcon fontSize="small" sx={{ mr: 0.5 }} />
                     {previewReport?.siteName || "Unknown Site"}
@@ -1021,23 +1125,41 @@ const Dashboard = () => {
               <div className="mb-3">
                 <p className="d-flex align-items-center mb-2">
                   <AccessTimeIcon color="action" sx={{ mr: 1 }} />
-                  <strong>Submitted At:</strong> <span className="ms-2">{moment(previewReport?.createdAt).format("MMM D, YYYY, h:mm A")}</span>
+                  <strong>Submitted At:</strong>{" "}
+                  <span className="ms-2">
+                    {moment(previewReport?.createdAt).format(
+                      "MMM D, YYYY, h:mm A",
+                    )}
+                  </span>
                 </p>
 
-                {(previewReport?.additionalNotes || previewReport?.specialInstructions || previewReport?.notes) && (
+                {(previewReport?.additionalNotes ||
+                  previewReport?.specialInstructions ||
+                  previewReport?.notes) && (
                   <div className="p-3 bg-light rounded mb-3 border">
-                    <p className="d-flex align-items-center mb-2 fw-bold" style={{ color: '#084E8A' }}>
+                    <p
+                      className="d-flex align-items-center mb-2 fw-bold"
+                      style={{ color: "#084E8A" }}
+                    >
                       <EventNoteIcon sx={{ mr: 1 }} />
                       Report Details
                     </p>
                     {previewReport?.additionalNotes && (
-                      <p className="mb-1"><strong>Additional Notes:</strong> {previewReport?.additionalNotes}</p>
+                      <p className="mb-1">
+                        <strong>Additional Notes:</strong>{" "}
+                        {previewReport?.additionalNotes}
+                      </p>
                     )}
                     {previewReport?.specialInstructions && (
-                      <p className="mb-1"><strong>Special Instructions:</strong> {previewReport?.specialInstructions}</p>
+                      <p className="mb-1">
+                        <strong>Special Instructions:</strong>{" "}
+                        {previewReport?.specialInstructions}
+                      </p>
                     )}
                     {previewReport?.notes && (
-                      <p className="mb-1"><strong>Notes:</strong> {previewReport?.notes}</p>
+                      <p className="mb-1">
+                        <strong>Notes:</strong> {previewReport?.notes}
+                      </p>
                     )}
                   </div>
                 )}
@@ -1047,22 +1169,32 @@ const Dashboard = () => {
                 <div className="mt-4">
                   <h6 className="d-flex align-items-center mb-3">
                     <EventNoteIcon color="action" sx={{ mr: 1 }} />
-                    <strong>Attachments ({previewReport.attachments.length})</strong>
+                    <strong>
+                      Attachments ({previewReport.attachments.length})
+                    </strong>
                   </h6>
                   <div className="d-flex flex-wrap gap-2">
                     {previewReport.attachments.map((att, index) => (
                       <a
                         key={index}
-                        href={activeTab === "dailyActivity" ? att.path : att.url}
+                        href={
+                          activeTab === "dailyActivity" ? att.path : att.url
+                        }
                         target="_blank"
                         rel="noreferrer"
                         className="border rounded overflow-hidden shadow-sm"
-                        style={{ display: 'block', transition: '0.2s' }}
-                        onMouseOver={(e) => e.currentTarget.style.opacity = '0.8'}
-                        onMouseOut={(e) => e.currentTarget.style.opacity = '1'}
+                        style={{ display: "block", transition: "0.2s" }}
+                        onMouseOver={(e) =>
+                          (e.currentTarget.style.opacity = "0.8")
+                        }
+                        onMouseOut={(e) =>
+                          (e.currentTarget.style.opacity = "1")
+                        }
                       >
                         <img
-                          src={activeTab === "dailyActivity" ? att.path : att.url}
+                          src={
+                            activeTab === "dailyActivity" ? att.path : att.url
+                          }
                           alt="attachment"
                           style={{
                             width: "140px",
