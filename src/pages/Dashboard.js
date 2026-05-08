@@ -565,7 +565,7 @@ const Dashboard = () => {
                           </p>
                           <p className="small mb-1">
                             ⏰ Arrived:{" "}
-                            {moment.utc(item?.clockInLosAngeles).format(
+                            {moment.utc(item?.createdAtLosAngeles).format(
                               "MMM D, YYYY, h:mm A",
                             )}
                           </p>
@@ -574,10 +574,10 @@ const Dashboard = () => {
                           </p>
 
                           <p className="m-0 small text-end">
-                            📞 {item?.phoneNumber}
+                            📞 {item?.phoneNumber || "N/A"}
                           </p>
                           <p className="m-0 small text-end">
-                            ✉️ {item?.emailAddress}
+                            ✉️ {item?.emailAddress || "N/A"}
                           </p>
                         </div>
                       ))
