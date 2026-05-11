@@ -111,13 +111,13 @@ const SeperationReportList = () => {
         COORDS.employeeName.y,
       );
       drawText(
-        report.hireDate ? moment(report.hireDate).format("MM-DD-YYYY") : "",
+        report.hireDate ? moment.utc(report.hireDate).format("MM-DD-YYYY") : "",
         COORDS.hireDate.x,
         COORDS.hireDate.y,
       );
       drawText(
         report.lastDayWorked
-          ? moment(report.lastDayWorked).format("MM-DD-YYYY")
+          ? moment.utc(report.lastDayWorked).format("MM-DD-YYYY")
           : "",
         COORDS.lastDayWorked.x,
         COORDS.lastDayWorked.y,
@@ -214,7 +214,7 @@ const SeperationReportList = () => {
           });
           drawText(
             report.employeeSignatureDate
-              ? moment(report.employeeSignatureDate).format("MM-DD-YYYY")
+              ? moment.utc(report.employeeSignatureDate).format("MM-DD-YYYY")
               : "",
             COORDS.employeeSignatureDate.x,
             COORDS.employeeSignatureDate.y,
@@ -235,7 +235,7 @@ const SeperationReportList = () => {
           });
           drawText(
             report.supervisorHrSignatureDate
-              ? moment(report.supervisorHrSignatureDate).format("MM-DD-YYYY")
+              ? moment.utc(report.supervisorHrSignatureDate).format("MM-DD-YYYY")
               : "",
             COORDS.supervisorSignatureDate.x,
             COORDS.supervisorSignatureDate.y,
@@ -314,12 +314,12 @@ const SeperationReportList = () => {
                       <td>{item.employeeName}</td>
                       <td style={{ whiteSpace: "nowrap" }}>
                         {item.hireDate
-                          ? moment(item.hireDate).format("MMM D, YYYY")
+                          ? moment.utc(item.hireDate).format("MMM D, YYYY")
                           : "-"}
                       </td>
                       <td style={{ whiteSpace: "nowrap" }}>
                         {item.lastDayWorked
-                          ? moment(item.lastDayWorked).format("MMM D, YYYY")
+                          ? moment.utc(item.lastDayWorked).format("MMM D, YYYY")
                           : "-"}
                       </td>
                       <td

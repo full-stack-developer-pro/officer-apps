@@ -143,19 +143,19 @@ const DisciplinaryActionList = () => {
       );
       drawText(action.position, COORDS.positionPost.x, COORDS.positionPost.y);
       drawText(
-        action.hireDate ? moment(action.hireDate).format("MM-DD-YYYY") : "",
+        action.hireDate ? moment.utc(action.hireDate).format("MM-DD-YYYY") : "",
         COORDS.hireDate.x,
         COORDS.hireDate.y,
       );
       drawText(
         action.incidentDate
-          ? moment(action.incidentDate).format("MM-DD-YYYY")
+          ? moment.utc(action.incidentDate).format("MM-DD-YYYY")
           : "",
         COORDS.dateOfIncident.x,
         COORDS.dateOfIncident.y,
       );
       drawText(
-        action.reportDate ? moment(action.reportDate).format("MM-DD-YYYY") : "",
+        action.reportDate ? moment.utc(action.reportDate).format("MM-DD-YYYY") : "",
         COORDS.dateOfReport.x,
         COORDS.dateOfReport.y,
       );
@@ -276,7 +276,7 @@ const DisciplinaryActionList = () => {
           });
           drawText(
             action.employeeSignature.date
-              ? moment(action.employeeSignature.date).format("MM-DD-YYYY")
+              ? moment.utc(action.employeeSignature.date).format("MM-DD-YYYY")
               : "",
             COORDS.employeeSignDate.x,
             COORDS.employeeSignDate.y,
@@ -297,7 +297,7 @@ const DisciplinaryActionList = () => {
           });
           drawText(
             action.supervisorSignature.date
-              ? moment(action.supervisorSignature.date).format("MM-DD-YYYY")
+              ? moment.utc(action.supervisorSignature.date).format("MM-DD-YYYY")
               : "",
             COORDS.supervisorSignDate.x,
             COORDS.supervisorSignDate.y,
@@ -379,7 +379,7 @@ const DisciplinaryActionList = () => {
                       <td>
                         <p className="tData">
                           {item.incidentDate
-                            ? moment(item.incidentDate).format("MMM D, YYYY")
+                            ? moment.utc(item.incidentDate).format("MMM D, YYYY")
                             : "-"}
                         </p>
                       </td>
