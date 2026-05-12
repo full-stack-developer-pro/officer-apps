@@ -64,6 +64,7 @@ import HourlyReportsList from "./pages/reports/HourlyReportsList";
 import DisciplinaryActionList from "./pages/officers/DisciplinaryActionList";
 import SeperationReportList from "./pages/officers/SeperationReportList";
 import AvailabilitySchedules from "./pages/timeAndAttendance/AvailabilitySchedules/AvailabilitySchedules";
+import QuoteSubmissionsList from "./pages/reports/QuoteSubmissionsList";
 
 const App = () => {
   return (
@@ -252,6 +253,11 @@ const App = () => {
             exact
             path="/availability-schedules"
             element={<AvailabilitySchedules />}
+          />
+          <Route
+            exact
+            path="/quote-submissions"
+            element={<QuoteSubmissionsList />}
           />
           <Route
             exact
