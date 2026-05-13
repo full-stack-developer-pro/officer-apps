@@ -325,12 +325,6 @@ const Sidebar = ({ isSidebarOpen }) => {
       ],
     },
     {
-      title: "Quote Submissions",
-      icon: ReportIcon,
-      link: "/quote-submissions",
-      submenu: [],
-    },
-    {
       title: "Tour Tracking",
       icon: ReportIcon,
       link: "#",

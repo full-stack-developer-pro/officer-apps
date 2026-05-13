@@ -907,15 +907,6 @@ const getSeparationReportsByOfficerId = (userId) =>
 const updateSeparationReport = (id, data) =>
   axios.put(API_URL + "api/employee-separation/update/" + id, data);
 
-const getAllQuoteForms = (page = 1, limit = 10, name = "") => {
-  const endpoint = name ? "filter" : "getAll";
-  return axios.get(`${API_URL}api/quote-form/${endpoint}?page=${page}&limit=${limit}${name ? `&name=${name}` : ""}`);
-};
-
-const getQuoteFormById = (id) => {
-  return axios.get(`${API_URL}api/quote-form/get/${id}`);
-};
-
 const DataService = {
   createWorkOrderV2,
   getWorkOrdersV2ByOrgId,
@@ -1167,8 +1158,6 @@ const DataService = {
   getSeparationReportById,
   getSeparationReportsByOfficerId,
   updateSeparationReport,
-  getAllQuoteForms,
-  getQuoteFormById,
 };
 
 export default DataService;
