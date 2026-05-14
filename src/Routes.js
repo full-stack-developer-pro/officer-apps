@@ -64,6 +64,7 @@ import HourlyReportsList from "./pages/reports/HourlyReportsList";
 import DisciplinaryActionList from "./pages/officers/DisciplinaryActionList";
 import SeperationReportList from "./pages/officers/SeperationReportList";
 import AvailabilitySchedules from "./pages/timeAndAttendance/AvailabilitySchedules/AvailabilitySchedules";
+import Memo from "./pages/Memo";
 
 const App = () => {
   return (
@@ -286,6 +287,7 @@ const App = () => {
             path="/hourly-reports/:siteId/:officerId"
             element={<HourlyReportsList />}
           />
+          <Route exact path="/sites/:siteId/memo" element={<Memo />} />
         </Route>
       </Routes>
     </BrowserRouter>

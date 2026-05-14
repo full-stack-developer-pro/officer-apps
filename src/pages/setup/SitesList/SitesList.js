@@ -11,6 +11,7 @@ import TopBar from "../../../sections/TopBar";
 import { useLocation } from "react-router-dom";
 import { Switch, TextField } from "@mui/material";
 import * as XLSX from "xlsx";
+import { IoMdAdd } from "react-icons/io";
 
 const SitesList = () => {
   const location = useLocation();
@@ -61,6 +62,7 @@ const SitesList = () => {
       setEditSitePopUp(true);
     }
   }, [location.search]);
+
   const exportSitesToExcel = () => {
     if (!sites || sites.length === 0) {
       toast.error("No Data Available to Print");
@@ -180,7 +182,7 @@ const SitesList = () => {
     try {
       await DataService.updateSitesById(siteId, { isActive: newStatus });
       toast.success(
-        `Site ${newStatus ? "Activated" : "Deactivated"} Successfully`
+        `Site ${newStatus ? "Activated" : "Deactivated"} Successfully`,
       );
       getAllSites();
     } catch (error) {
@@ -198,7 +200,7 @@ const SitesList = () => {
       return;
     }
     const results = sites?.filter((siteInner) =>
-      siteInner?.siteName?.toLowerCase().includes(searchTerm)
+      siteInner?.siteName?.toLowerCase().includes(searchTerm),
     );
     setFilterSites(results);
   };
@@ -221,19 +223,19 @@ const SitesList = () => {
                   ? isActive === true
                     ? "Active Sites"
                     : isActive === false
-                    ? "Inactive Sites"
-                    : "All Sites"
+                      ? "Inactive Sites"
+                      : "All Sites"
                   : isTemp
-                  ? isActive === true
-                    ? "Active Temporary Sites"
-                    : isActive === false
-                    ? "Inactive Temporary Sites"
-                    : "Temporary Sites"
-                  : isActive === true
-                  ? "Active Permanent Sites"
-                  : isActive === false
-                  ? "Inactive Permanent Sites"
-                  : "Permanent Sites"}
+                    ? isActive === true
+                      ? "Active Temporary Sites"
+                      : isActive === false
+                        ? "Inactive Temporary Sites"
+                        : "Temporary Sites"
+                    : isActive === true
+                      ? "Active Permanent Sites"
+                      : isActive === false
+                        ? "Inactive Permanent Sites"
+                        : "Permanent Sites"}
               </h3>
             </div>
             <div className="row mt-3 mb-3 mx-0">
@@ -336,7 +338,7 @@ const SitesList = () => {
                                 .filter(Boolean)
                                 .join(", ");
                               const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                                address
+                                address,
                               )}`;
                               window.open(mapUrl, "_blank");
                             }}
@@ -393,7 +395,7 @@ const SitesList = () => {
 
                         <td>
                           {moment(item.createdAt).format(
-                            "MMM D, YYYY, h:mm:ss A"
+                            "MMM D, YYYY, h:mm:ss A",
                           )}
                         </td>
 
@@ -413,8 +415,31 @@ const SitesList = () => {
                               Option
                             </button>
                           </div>
+
+                          <Link
+                            to={`/sites/${item?._id}/memo`}
+                            style={{
+                              color: "#515967",
+                              textDecoration: "none",
+                            }}
+                          >
+                            <button className="filter-button site-btn-padding site-margin-btn w-100">
+                              {item.memoContent ? (
+                                <>
+                                  <i className="far fa-edit me-1"></i>
+                                  <span className="shrink-0">Edit Memo</span>
+                                </>
+                              ) : (
+                                <>
+                                  <IoMdAdd />
+                                  <span className="shrink-0">Memo</span>
+                                </>
+                              )}
+                            </button>
+                          </Link>
+
                           <button
-                            className="filter-button site-btn-padding site-margin-btn w-100"
+                            className="filter-button site-btn-padding site-margin-btn w-100 mt-2"
                             onClick={() => handleDeleteId(item)}
                           >
                             Remove
