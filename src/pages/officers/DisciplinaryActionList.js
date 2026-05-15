@@ -8,38 +8,28 @@ import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { DISCIPLINARY_PDF_COORDS as COORDS } from "../../constants/pdfCoordinates/disciplinary";
-import {
-  // Box,
-  // Button,
-  // Paper,
-  // Table,
-  // TableBody,
-  // TableCell,
-  // TableContainer,
-  // TableHead,
-  // TableRow,
-  // Typography,
-  // Chip,
-  // IconButton,
-  // Stack,
-  TextField,
-} from "@mui/material";
-// import AddIcon from "@mui/icons-material/Add";
-// import VisibilityIcon from "@mui/icons-material/Visibility";
-// import EditIcon from "@mui/icons-material/Edit";
-// import DeleteIcon from "@mui/icons-material/Delete";
+import { TextField } from "@mui/material";
 
 const DisciplinaryActionList = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [showPopUp, setShowPopUp] = useState(false);
   const [selectedAction, setSelectedAction] = useState(null);
 
   const filteredData = data?.filter((item) => {
     const name = item.employeeName?.toLowerCase() || "";
-    return name.includes(searchTerm.toLowerCase());
+    const matchesSearch = name.includes(searchTerm.toLowerCase());
+
+    const isSigned = !!item.employeeSignature?.name;
+    const matchesStatus =
+      statusFilter === "All" ||
+      (statusFilter === "Signed" && isSigned) ||
+      (statusFilter === "Pending" && !isSigned);
+
+    return matchesSearch && matchesStatus;
   });
 
   useEffect(() => {
@@ -73,17 +63,6 @@ const DisciplinaryActionList = () => {
       });
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm("Are you sure you want to delete this report?")) {
-      DataService.deleteDisciplinaryAction(id)
-        .then(() => {
-          toast.success("Deleted successfully");
-          fetchActions();
-        })
-        .catch((err) => toast.error("Error deleting report"));
-    }
-  };
-
   const handleEdit = (action) => {
     setSelectedAction(action);
     setShowPopUp(true);
@@ -104,7 +83,6 @@ const DisciplinaryActionList = () => {
       const firstPage = pages[0];
       const { height } = firstPage.getSize();
       const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-      const zapfFont = await pdfDoc.embedFont(StandardFonts.ZapfDingbats);
 
       const drawText = (text, x, y, size = 10) => {
         if (!text) return;
@@ -155,7 +133,9 @@ const DisciplinaryActionList = () => {
         COORDS.dateOfIncident.y,
       );
       drawText(
-        action.reportDate ? moment.utc(action.reportDate).format("MM-DD-YYYY") : "",
+        action.reportDate
+          ? moment.utc(action.reportDate).format("MM-DD-YYYY")
+          : "",
         COORDS.dateOfReport.x,
         COORDS.dateOfReport.y,
       );
@@ -200,70 +180,6 @@ const DisciplinaryActionList = () => {
           }
         }
       });
-
-      if (action.description) {
-        const wrapText = (text, maxWidth, font, fontSize) => {
-          const sanitizedText = text.replace(/\r?\n|\r/g, " ");
-          const words = sanitizedText.split(" ");
-          let line = "";
-          const result = [];
-          for (let n = 0; n < words.length; n++) {
-            let testLine = line + words[n] + " ";
-            let testWidth = font.widthOfTextAtSize(testLine, fontSize);
-            if (testWidth > maxWidth && n > 0) {
-              if (font.widthOfTextAtSize(words[n], fontSize) > maxWidth) {
-                let currentWord = words[n];
-                while (currentWord.length > 0) {
-                  let i = 0;
-                  while (
-                    i < currentWord.length &&
-                    font.widthOfTextAtSize(
-                      line + currentWord.substring(0, i + 1),
-                      fontSize,
-                    ) <= maxWidth
-                  ) {
-                    i++;
-                  }
-                  if (i === 0 && line === "") {
-                    result.push(currentWord.substring(0, 1));
-                    currentWord = currentWord.substring(1);
-                  } else if (i === 0) {
-                    result.push(line.trim());
-                    line = "";
-                  } else {
-                    result.push((line + currentWord.substring(0, i)).trim());
-                    currentWord = currentWord.substring(i);
-                    line = "";
-                  }
-                }
-              } else {
-                result.push(line.trim());
-                line = words[n] + " ";
-              }
-            } else {
-              line = testLine;
-            }
-          }
-          if (line.trim()) result.push(line.trim());
-          return result;
-        };
-
-        const wrappedLines = wrapText(
-          action.description,
-          COORDS.description.maxWidth || 450,
-          font,
-          10,
-        );
-        wrappedLines.forEach((line, i) => {
-          if (i < 5) {
-            drawText(
-              line,
-              COORDS.description.x,
-              COORDS.description.y + i * COORDS.description.lineHeight,
-            );
-          }
-        });
-      }
 
       if (action.employeeSignature?.name) {
         try {
@@ -326,12 +242,22 @@ const DisciplinaryActionList = () => {
         <TopBar title="Disciplinary Action" toggleSidebar={toggleSidebar} />
         <div className="officersSec">
           <div className="row align-items-center mb-3">
-            <div className="col-sm-6 col-6">
+            <div className="col-sm-5 col-5">
               <h3 className="colorHeadThree mb-0">
                 Disciplinary Action Reports
               </h3>
             </div>
-            <div className="col-sm-6 col-6 text-right d-flex justify-content-end align-items-center gap-3">
+            <div className="col-sm-7 col-7 text-right d-flex justify-content-end align-items-center gap-3">
+              <select
+                className="form-select form-select-sm"
+                style={{ width: "150px", height: "40px" }}
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="All">All Status</option>
+                <option value="Signed">Signed</option>
+                <option value="Pending">Pending</option>
+              </select>
               <TextField
                 label="Search Officer by Name"
                 variant="outlined"
@@ -364,7 +290,7 @@ const DisciplinaryActionList = () => {
               <tbody style={{ whiteSpace: "nowrap" }}>
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="text-center">
+                    <td colSpan={7} className="text-center">
                       <Loader />
                     </td>
                   </tr>
@@ -380,7 +306,9 @@ const DisciplinaryActionList = () => {
                       <td>
                         <p className="tData">
                           {item.incidentDate
-                            ? moment.utc(item.incidentDate).format("MMM D, YYYY")
+                            ? moment
+                                .utc(item.incidentDate)
+                                .format("MMM D, YYYY")
                             : "-"}
                         </p>
                       </td>
@@ -406,36 +334,29 @@ const DisciplinaryActionList = () => {
                         </span>
                       </td>
 
-                      <td className="text-center d-flex gap-2 align-items-center justify-content-center">
-                        <button
-                          className="btn btn-info btn-sm mr-2"
-                          onClick={() => handleViewPdf(item)}
-                          title="View PDF"
-                        >
-                          <i className="far fa-file-pdf"></i>
-                        </button>
-
-                        <button
-                          className="btn btn-warning btn-sm mr-2"
-                          onClick={() => handleEdit(item)}
-                          title="Edit"
-                        >
-                          <i className="fas fa-edit"></i>
-                        </button>
-
-                        {/* <button
-                          className="btn btn-danger btn-sm"
-                          onClick={() => handleDelete(item._id)}
-                          title="Delete"
-                        >
-                          <i className="far fa-trash-alt"></i>
-                        </button> */}
+                      <td className="text-center">
+                        <div className="d-flex gap-2 justify-content-center">
+                          <button
+                            className="btn btn-info btn-sm"
+                            onClick={() => handleViewPdf(item)}
+                            title="View PDF"
+                          >
+                            <i className="far fa-file-pdf"></i>
+                          </button>
+                          <button
+                            className="btn btn-warning btn-sm"
+                            onClick={() => handleEdit(item)}
+                            title="Edit"
+                          >
+                            <i className="fas fa-edit"></i>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={6} className="text-center">
+                    <td colSpan={7} className="text-center">
                       No records found
                     </td>
                   </tr>

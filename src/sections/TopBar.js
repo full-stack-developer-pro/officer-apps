@@ -24,7 +24,7 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
   useEffect(() => {
     const timer = setInterval(() => {
       setTime(moment());
-    }, 10000);
+    }, 1000);
     return () => clearInterval(timer);
   }, []);
 
@@ -65,11 +65,11 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
       });
   };
 
-  useEffect(() => {
-    fetchNotifications();
-    const interval = setInterval(fetchNotifications, 7000);
-    return () => clearInterval(interval);
-  }, []);
+  // useEffect(() => {
+  //   fetchNotifications();
+  //   const interval = setInterval(fetchNotifications, 7000);
+  //   return () => clearInterval(interval);
+  // }, []);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -228,7 +228,10 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                                   {canView(n) && (
                                     <span
                                       className="markAsReadBtn me-2"
-                                      onClick={() => { handleView(n); markAsRead(n._id); }}
+                                      onClick={() => {
+                                        handleView(n);
+                                        markAsRead(n._id);
+                                      }}
                                       style={{
                                         cursor: "pointer",
                                         color: "#E90602",

@@ -8,6 +8,7 @@ import ClientSite from "./pages/ClientSite";
 import ManageOfficers from "./pages/officers/ManageOfficers";
 import AddOfficer from "./pages/officers/AddOfficer";
 import EditOfficer from "./pages/officers/EditOfficer";
+import MemoReport from "./pages/officers/MemoReport";
 import VacationRequestsList from "./pages/officers/VacationRequestsList";
 import EquipmentTypes from "./pages/setup/listTypes/EquipmentTypes";
 import IncidentTypeList from "./pages/setup/listTypes/IncidentTypeList";
@@ -234,6 +235,11 @@ const App = () => {
             exact
             path="/clock-in-out-records"
             element={<ClockInOutTimesList />}
+          />
+          <Route
+            exact
+            path="/officers/memo-reports"
+            element={<MemoReport />}
           />
           <Route
             exact

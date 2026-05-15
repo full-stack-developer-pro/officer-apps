@@ -301,6 +301,7 @@ const Sidebar = ({ isSidebarOpen }) => {
         { title: "Vacation Request", link: "/officers/vacation-request" },
         { title: "Time Sheets", link: "/officers/time-sheets" },
         { title: "TimeSheets PDF", link: "/officers/time-sheet-pdf" },
+        { title: "Memos", link: "/officers/memo-reports" },
       ],
     },
     {

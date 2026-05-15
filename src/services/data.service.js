@@ -909,6 +909,14 @@ const updateSeparationReport = (id, data) =>
 
 const getAllMemos = () => axios.get(API_URL + "api/site-memo/getAll");
 
+const getMemoBySiteId = (siteId, isSigned) => {
+  let url = `${API_URL}api/site-memo/getBySiteId/${siteId}`;
+  if (isSigned !== undefined && isSigned !== "") {
+    url += `?isSigned=${isSigned}`;
+  }
+  return axios.get(url);
+};
+
 const DataService = {
   createWorkOrderV2,
   getWorkOrdersV2ByOrgId,
@@ -1161,6 +1169,7 @@ const DataService = {
   getSeparationReportsByOfficerId,
   updateSeparationReport,
   getAllMemos,
+  getMemoBySiteId,
 };
 
 export default DataService;

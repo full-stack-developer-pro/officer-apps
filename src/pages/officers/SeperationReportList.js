@@ -14,13 +14,22 @@ const SeperationReportList = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [showPopUp, setShowPopUp] = useState(false);
   const [selectedAction, setSelectedAction] = useState(null);
 
   const filteredData = data?.filter((item) => {
     const name = item.employeeName?.toLowerCase() || "";
-    return name.includes(searchTerm.toLowerCase());
+    const matchesSearch = name.includes(searchTerm.toLowerCase());
+
+    const isSigned = !!item.employeeSignature;
+    const matchesStatus =
+      statusFilter === "All" ||
+      (statusFilter === "Signed" && isSigned) ||
+      (statusFilter === "Pending" && !isSigned);
+
+    return matchesSearch && matchesStatus;
   });
 
   useEffect(() => {
@@ -264,12 +273,22 @@ const SeperationReportList = () => {
         <TopBar title="Seperation Report" toggleSidebar={toggleSidebar} />
         <div className="officersSec">
           <div className="row align-items-center mb-3">
-            <div className="col-sm-6 col-6">
+            <div className="col-sm-5 col-5">
               <h3 className="colorHeadThree mb-0">
                 Employee Seperation Reports
               </h3>
             </div>
-            <div className="col-sm-6 col-6 text-right d-flex justify-content-end align-items-center gap-3">
+            <div className="col-sm-7 col-7 text-right d-flex justify-content-end align-items-center gap-3">
+              <select
+                className="form-select form-select-sm"
+                style={{ width: "150px", height: "40px" }}
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="All">All Status</option>
+                <option value="Signed">Signed</option>
+                <option value="Pending">Pending</option>
+              </select>
               <TextField
                 label="Search Officer"
                 variant="outlined"

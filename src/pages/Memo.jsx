@@ -35,6 +35,7 @@ const Memo = () => {
     const [loading, setLoading] = useState(false);
     const [btnLoading, setBtnLoading] = useState(false);
     const [pdfLoading, setPdfLoading] = useState(false);
+    const [initialContent, setInitialContent] = useState("");
     const [htmlContent, setHtmlContent] = useState("");
     const [siteName, setSiteName] = useState("");
 
@@ -96,6 +97,7 @@ const Memo = () => {
                     setSiteName(site.siteName || "");
                     const editorContent = site.memoContent || "";
                     setHtmlContent(editorContent);
+                    setInitialContent(editorContent);
                     editor?.commands.setContent(editorContent);
                 }
                 setLoading(false);
@@ -113,7 +115,32 @@ const Memo = () => {
 
     const handleSave = () => {
         setBtnLoading(true);
-        DataService.updateSitesById(siteId, { memoContent: htmlContent })
+
+        let finalContent = htmlContent;
+        const signatureSection = `
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+            <p>&nbsp;</p>
+            <p>Officer Name: __________________________</p>
+            <p>Signature: _____________________________</p>
+            <p>Date: _______________________</p>
+            <p>&nbsp;</p>
+            <p>Security Base Group, Inc</p>
+        `;
+
+        if (!finalContent.includes("Officer Name:") || !finalContent.includes("Security Base Group, Inc")) {
+            finalContent = finalContent + signatureSection;
+        }
+
+        const payload = {
+            memoContent: finalContent,
+        };
+
+        if (finalContent !== initialContent) {
+            payload.isMemoChanged = true;
+        }
+
+        DataService.updateSitesById(siteId, payload)
             .then(() => {
                 toast.success("Memo updated successfully!");
                 navigate(-1);
