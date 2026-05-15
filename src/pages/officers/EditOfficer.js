@@ -137,7 +137,9 @@ const EditOfficer = () => {
   const fetchDisciplinaryActions = async () => {
     setDisciplinaryLoading(true);
     try {
-      const res = await DataService.getDisciplinaryActionsByOfficerId(params.id);
+      const res = await DataService.getDisciplinaryActionsByOfficerId(
+        params.id,
+      );
       setDisciplinaryActions(res?.data?.data || []);
     } catch (error) {
       console.error("Error fetching disciplinary actions:", error);
@@ -1577,7 +1579,9 @@ const EditOfficer = () => {
                   <div className="col-sm-12">
                     <div className="card">
                       <div className="card-body">
-                        <h5 className="card-title mb-4">Disciplinary Action Reports</h5>
+                        <h5 className="card-title mb-4">
+                          Disciplinary Action Reports
+                        </h5>
                         <div className="tableScroller">
                           <table className="table table-striped table-bordered">
                             <thead style={{ whiteSpace: "nowrap" }}>
@@ -1586,6 +1590,7 @@ const EditOfficer = () => {
                                 <th scope="col">Position</th>
                                 <th scope="col">Date of Incident</th>
                                 <th scope="col">Offense Level</th>
+                                <th scope="col">Added At</th>
                                 <th scope="col">Status</th>
                                 <th scope="col" className="text-center">
                                   Actions
@@ -1603,7 +1608,9 @@ const EditOfficer = () => {
                                 disciplinaryActions.map((item, i) => (
                                   <tr key={i}>
                                     <td>
-                                      <p className="tData">{item.employeeName}</p>
+                                      <p className="tData">
+                                        {item.employeeName}
+                                      </p>
                                     </td>
                                     <td>
                                       <p className="tData">{item.position}</p>
@@ -1611,7 +1618,9 @@ const EditOfficer = () => {
                                     <td>
                                       <p className="tData">
                                         {item.incidentDate
-                                          ? moment(item.incidentDate).format("MMM D, YYYY")
+                                          ? moment(item.incidentDate).format(
+                                              "MMM D, YYYY",
+                                            )
                                           : "-"}
                                       </p>
                                     </td>
@@ -1623,10 +1632,21 @@ const EditOfficer = () => {
                                       </p>
                                     </td>
                                     <td>
+                                      <p className="tData">
+                                        {item?.createdAt
+                                          ? moment
+                                              .utc(item.createdAt)
+                                              .format("MMM D, YYYY")
+                                          : "N/A"}
+                                      </p>
+                                    </td>
+                                    <td>
                                       <span
                                         className={`badge ${item.employeeSignature?.name ? "bg-success" : "bg-warning text-dark"}`}
                                       >
-                                        {item.employeeSignature?.name ? "Signed" : "Pending"}
+                                        {item.employeeSignature?.name
+                                          ? "Signed"
+                                          : "Pending"}
                                       </span>
                                     </td>
                                     <td className="text-center d-flex gap-2 align-items-center justify-content-center">

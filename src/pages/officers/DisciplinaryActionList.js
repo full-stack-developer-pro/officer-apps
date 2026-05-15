@@ -354,6 +354,7 @@ const DisciplinaryActionList = () => {
                   <th scope="col">Position</th>
                   <th scope="col">Date of Incident</th>
                   <th scope="col">Offense Level</th>
+                  <th scope="col">Created Date</th>
                   <th scope="col">Status</th>
                   <th scope="col" className="text-center">
                     Actions
@@ -388,6 +389,13 @@ const DisciplinaryActionList = () => {
                           {Array.isArray(item.offenseLevel)
                             ? item.offenseLevel.join(", ")
                             : item.offenseLevel}
+                        </p>
+                      </td>
+                      <td>
+                        <p className="tData">
+                          {item?.createdAt
+                            ? moment.utc(item.createdAt).format("MMM D, YYYY")
+                            : "N/A"}
                         </p>
                       </td>
                       <td>

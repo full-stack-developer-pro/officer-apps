@@ -107,6 +107,11 @@ const DisciplinaryActionPopUp = ({
             suspensionDays: selectedAction.suspensionDays || "",
           },
           siteId: selectedAction.siteId?._id || selectedAction.siteId || "",
+          offenseLevel: Array.isArray(selectedAction.offenseLevel)
+            ? selectedAction.offenseLevel
+            : selectedAction.offenseLevel
+              ? [selectedAction.offenseLevel]
+              : [],
         });
       }
     });
@@ -125,9 +130,7 @@ const DisciplinaryActionPopUp = ({
       } else if (name === "offense") {
         setFormData((prev) => ({
           ...prev,
-          offenseLevel: checked
-            ? [...prev.offenseLevel, value]
-            : prev.offenseLevel.filter((item) => item !== value),
+          offenseLevel: checked ? [value] : [],
         }));
       } else if (name === "action") {
         setFormData((prev) => ({
@@ -176,32 +179,6 @@ const DisciplinaryActionPopUp = ({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    const offenseOrder = [
-      "First Offense",
-      "Second Offense",
-      "Third Offense",
-      "Final Warning",
-    ];
-
-    const currentLevels = formData.offenseLevel || [];
-    let maxLevelIndex = -1;
-    offenseOrder.forEach((level, index) => {
-      if (currentLevels.includes(level)) {
-        maxLevelIndex = index;
-      }
-    });
-
-    if (maxLevelIndex > 0) {
-      for (let i = 0; i < maxLevelIndex; i++) {
-        if (!currentLevels.includes(offenseOrder[i])) {
-          toast.error(
-            `Please select all lower offense levels (e.g., ${offenseOrder[i]}) before selecting ${offenseOrder[maxLevelIndex]}`,
-          );
-          return;
-        }
-      }
-    }
 
     const data = { ...formData };
 
@@ -258,7 +235,7 @@ const DisciplinaryActionPopUp = ({
       })
       .catch((err) => {
         console.error("Error saving report", err);
-        toast.error("Error saving report");
+        toast.error(err?.response?.data?.message || "Error saving report");
       })
       .finally(() => {
         setLoading(false);
@@ -689,7 +666,13 @@ const DisciplinaryActionPopUp = ({
           type="submit"
           disabled={loading}
         >
-          {loading ? "Saving..." : "Save Report"}
+          {selectedAction
+            ? loading
+              ? "Updating..."
+              : "Update Report"
+            : loading
+              ? "Saving..."
+              : "Save Report"}
         </button>
 
         <button
