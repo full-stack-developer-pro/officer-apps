@@ -84,6 +84,8 @@ const EditOfficer = () => {
   const [isArmed, setIsArmed] = useState(false);
   const [disciplinaryActions, setDisciplinaryActions] = useState([]);
   const [disciplinaryLoading, setDisciplinaryLoading] = useState(false);
+  const [memos, setMemos] = useState([]);
+  const [memosLoading, setMemosLoading] = useState(false);
 
   useEffect(() => {
     document.title = "Edit Officer || Officer Apps";
@@ -145,6 +147,24 @@ const EditOfficer = () => {
       console.error("Error fetching disciplinary actions:", error);
     } finally {
       setDisciplinaryLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (selectedTab === "memos" && params?.id) {
+      fetchMemos();
+    }
+  }, [selectedTab, params?.id]);
+
+  const fetchMemos = async () => {
+    setMemosLoading(true);
+    try {
+      const res = await DataService.getAllMemosWithStatus("", params.id);
+      setMemos(res?.data?.data || []);
+    } catch (error) {
+      console.error("Error fetching memos:", error);
+    } finally {
+      setMemosLoading(false);
     }
   };
   const handleViewPdf = async (action) => {
@@ -715,6 +735,12 @@ const EditOfficer = () => {
                   onClick={() => setSelectedTab("disciplinary_actions")}
                 >
                   Disciplinary Actions
+                </li>
+                <li
+                  className={`${selectedTab === "memos" ? "tabActivated" : ""}`}
+                  onClick={() => setSelectedTab("memos")}
+                >
+                  Memos
                 </li>
               </ul>
             </div>
@@ -1664,6 +1690,81 @@ const EditOfficer = () => {
                                 <tr>
                                   <td colSpan={6} className="text-center">
                                     No records found
+                                  </td>
+                                </tr>
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+            {selectedTab === "memos" && (
+              <div className="tabProfileSec">
+                <div className="row">
+                  <div className="col-sm-12">
+                    <div className="card">
+                      <div className="card-body">
+                        <h5 className="card-title mb-4">
+                          Site Memo Acknowledgements
+                        </h5>
+                        <div className="tableScroller">
+                          <table
+                            className="table table-striped table-bordered"
+                            style={{ verticalAlign: "middle" }}
+                          >
+                            <thead style={{ whiteSpace: "nowrap" }}>
+                              <tr>
+                                <th scope="col">Site Name</th>
+                                <th scope="col" className="text-center">
+                                  Status
+                                </th>
+                                <th scope="col">Signed Date</th>
+                              </tr>
+                            </thead>
+                            <tbody style={{ whiteSpace: "nowrap" }}>
+                              {memosLoading ? (
+                                <tr>
+                                  <td colSpan={3} className="text-center py-4">
+                                    <Spinner />
+                                  </td>
+                                </tr>
+                              ) : memos.length > 0 ? (
+                                memos.map((item, i) => (
+                                  <tr
+                                    key={i}
+                                    style={{ verticalAlign: "middle" }}
+                                  >
+                                    <td className="font-weight-bold">
+                                      {item.siteName || "-"}
+                                    </td>
+                                    <td className="text-center">
+                                      <span
+                                        className={`badge ${item.isSigned ? "bg-success" : "bg-warning text-dark"}`}
+                                        style={{
+                                          borderRadius: "4px",
+                                          padding: "5px 10px",
+                                        }}
+                                      >
+                                        {item.isSigned ? "Signed" : "Pending"}
+                                      </span>
+                                    </td>
+                                    <td className="text-muted">
+                                      {item.isSigned && item.updatedAt
+                                        ? moment(item.updatedAt).format(
+                                            "MMM D, YYYY",
+                                          )
+                                        : "-"}
+                                    </td>
+                                  </tr>
+                                ))
+                              ) : (
+                                <tr>
+                                  <td colSpan={3} className="text-center py-4">
+                                    No site memos found for this officer
                                   </td>
                                 </tr>
                               )}

@@ -909,10 +909,17 @@ const updateSeparationReport = (id, data) =>
 
 const getAllMemos = () => axios.get(API_URL + "api/site-memo/getAll");
 
-const getAllMemosWithStatus = (isSigned) => {
+const getAllMemosWithStatus = (isSigned, officerId) => {
   let url = `${API_URL}api/site-memo/getAllWithStatus`;
+  const params = [];
   if (isSigned !== undefined && isSigned !== "") {
-    url += `?isSigned=${isSigned}`;
+    params.push(`isSigned=${isSigned}`);
+  }
+  if (officerId) {
+    params.push(`officerId=${officerId}`);
+  }
+  if (params.length > 0) {
+    url += `?${params.join("&")}`;
   }
   return axios.get(url);
 };
