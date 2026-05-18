@@ -540,11 +540,10 @@ const ManageOfficers = () => {
                       <th scope="col">Organization</th>
                       <th scope="col">Notes</th>
                       <th scope="col">Is Supervisor</th>
-                      {role === "superadmin" && (
-                        <th className="text-center" scope="col">
-                          Documents
-                        </th>
-                      )}
+
+                      <th className="text-center" scope="col">
+                        Documents
+                      </th>
                     </tr>
                   </thead>
                   <tbody style={{ whiteSpace: "nowrap" }}>
@@ -675,70 +674,74 @@ const ManageOfficers = () => {
                               {item?.isSupervisor ? "Y" : "N"}
                             </p>
                           </td>
-                          {role === "superadmin" && (
-                            <td>
-                              <div className="d-flex justify-content-around gap-1">
-                                {[
-                                  {
-                                    key: "w4",
-                                    label: "W4",
-                                    icon: "fa-file-invoice-dollar",
-                                    color: "#0d6efd",
-                                  },
-                                  {
-                                    key: "i9",
-                                    label: "I9",
-                                    icon: "fa-passport",
-                                    color: "#6610f2",
-                                  },
-                                  {
-                                    key: "handbook",
-                                    label: "Handbook",
-                                    icon: "fa-book-open",
-                                    color: "#198754",
-                                  },
-                                  {
-                                    key: "employeeRecord",
-                                    label: "Employee Record",
-                                    icon: "fa-file-alt",
-                                    color: "#fd7e14",
-                                  },
-                                ].map((doc) => {
-                                  const docData = item?.[doc.key];
-                                  const url = docData?.path || docData;
-                                  const isAvailable = !!url;
+                          <td>
+                            <div className="d-flex justify-content-around gap-1">
+                              {[
+                                {
+                                  key: "w4",
+                                  label: "W4",
+                                  icon: "fa-file-invoice-dollar",
+                                  color: "#0d6efd",
+                                },
+                                {
+                                  key: "i9",
+                                  label: "I9",
+                                  icon: "fa-passport",
+                                  color: "#6610f2",
+                                },
+                                {
+                                  key: "handbook",
+                                  label: "Handbook",
+                                  icon: "fa-book-open",
+                                  color: "#198754",
+                                },
+                                {
+                                  key: "employeeRecord",
+                                  label: "Employee Record",
+                                  icon: "fa-file-alt",
+                                  color: "#fd7e14",
+                                },
+                                {
+                                  key: "anti_harassment",
+                                  label: "Anti-harassment Policy",
+                                  icon: "fa-shield-alt",
+                                  color: "#dc3545",
+                                },
+                              ].map((doc) => {
+                                const docData = item?.[doc.key];
+                                const url = docData?.path || docData;
+                                const isAvailable = !!url;
 
-                                  return (
-                                    <i
-                                      key={doc.key}
-                                      className={`fas ${doc.icon} offDocIco ${
-                                        isAvailable ? "" : "disabled"
-                                      }`}
-                                      title={
-                                        isAvailable
-                                          ? `View ${doc.label}`
-                                          : `${doc.label} Not Available`
+                                return (
+                                  <i
+                                    key={doc.key}
+                                    className={`fas ${doc.icon} offDocIco ${
+                                      isAvailable ? "" : "disabled"
+                                    }`}
+                                    title={
+                                      isAvailable
+                                        ? `View ${doc.label}`
+                                        : `${doc.label} Not Available`
+                                    }
+                                    style={{
+                                      cursor: "pointer",
+                                      fontSize: "16px",
+                                      color: isAvailable ? doc.color : "#ccc",
+                                    }}
+                                    onClick={() => {
+                                      if (isAvailable) {
+                                        window.open(url, "_blank");
+                                      } else {
+                                        toast.error(
+                                          `${doc.label} not available for this officer`,
+                                        );
                                       }
-                                      style={{
-                                        cursor: "pointer",
-                                        fontSize: "16px",
-                                        color: isAvailable ? doc.color : "#ccc",
-                                      }}
-                                      onClick={() => {
-                                        if (isAvailable) {
-                                          window.open(url, "_blank");
-                                        } else {
-                                          toast.error(
-                                            `${doc.label} not available for this officer`,
-                                          );
-                                        }
-                                      }}
-                                    />
-                                  );
-                                })}
-                              </div>
-                            </td>
-                          )}
+                                    }}
+                                  />
+                                );
+                              })}
+                            </div>
+                          </td>
                         </tr>
                       ))}
                   </tbody>

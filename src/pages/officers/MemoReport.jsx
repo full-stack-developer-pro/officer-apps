@@ -5,7 +5,7 @@ import moment from 'moment';
 import Sidebar from '../../sections/Sidebar';
 import TopBar from '../../sections/TopBar';
 import Spinner from '../../sections/Spinner';
-import { TextField } from "@mui/material";
+import { TextField, Autocomplete } from "@mui/material";
 
 const MemoReport = () => {
     const [reportData, setReportData] = useState([]);
@@ -44,16 +44,14 @@ const MemoReport = () => {
     };
 
     useEffect(() => {
-        if (selectedSite) {
-            fetchReportData();
-        }
-    }, [selectedSite, statusFilter]);
+        fetchReportData();
+    }, [statusFilter]);
 
     const fetchReportData = async () => {
         setLoading(true);
         try {
             const isSigned = statusFilter === "All" ? "" : (statusFilter === "Signed" ? "true" : "false");
-            const res = await DataService.getMemoBySiteId(selectedSite, isSigned);
+            const res = await DataService.getAllMemosWithStatus(isSigned);
             setReportData(res.data?.data || []);
         } catch (err) {
             console.error("Error fetching report data:", err);
@@ -65,7 +63,9 @@ const MemoReport = () => {
 
     const filteredData = reportData.filter(item => {
         const fullName = `${item.officerFirstName || ''} ${item.officerLastName || ''}`.toLowerCase();
-        return fullName.includes(searchTerm.toLowerCase());
+        const matchesSearch = fullName.includes(searchTerm.toLowerCase());
+        const matchesSite = selectedSite ? item.siteId === selectedSite : true;
+        return matchesSearch && matchesSite;
     });
 
     return (
@@ -83,27 +83,53 @@ const MemoReport = () => {
                             <h3 className="colorHeadThree mb-0">Memo Acknowledgement Reports</h3>
                         </div>
                         <div className="col-sm-8 col-12 text-right d-flex justify-content-md-end justify-content-start align-items-center gap-3 mt-md-0 mt-3">
-                            <select
-                                className="form-select form-select-sm"
-                                style={{ width: '200px', height: '40px' }}
-                                value={selectedSite}
-                                onChange={(e) => setSelectedSite(e.target.value)}
-                            >
-                                <option value="" disabled>Select Site</option>
-                                {sites.map(site => (
-                                    <option key={site._id} value={site._id}>{site.siteName}</option>
-                                ))}
-                            </select>
-                            <select
-                                className="form-select form-select-sm"
-                                style={{ width: '150px', height: '40px' }}
+                            <Autocomplete
+                                options={sites || []}
+                                getOptionLabel={(opt) => opt?.siteName || ""}
+                                value={sites.find((s) => s._id === selectedSite) || null}
+                                onChange={(e, newValue) => {
+                                    setSelectedSite(newValue?._id || "");
+                                }}
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        label="Select Site"
+                                        size="small"
+                                        variant="outlined"
+                                    />
+                                )}
+                                sx={{
+                                    width: 200,
+                                    backgroundColor: "white",
+                                    "& .MuiOutlinedInput-root": {
+                                        height: "40px",
+                                    },
+                                }}
+                                isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                            />
+                            <Autocomplete
+                                options={["All", "Signed", "Pending"]}
                                 value={statusFilter}
-                                onChange={(e) => setStatusFilter(e.target.value)}
-                            >
-                                <option value="All">All Status</option>
-                                <option value="Signed">Signed</option>
-                                <option value="Pending">Pending</option>
-                            </select>
+                                onChange={(e, newValue) => {
+                                    setStatusFilter(newValue || "All");
+                                }}
+                                renderInput={(params) => (
+                                    <TextField
+                                        {...params}
+                                        label="Status"
+                                        size="small"
+                                        variant="outlined"
+                                    />
+                                )}
+                                sx={{
+                                    width: 150,
+                                    backgroundColor: "white",
+                                    "& .MuiOutlinedInput-root": {
+                                        height: "40px",
+                                    },
+                                }}
+                                disableClearable
+                            />
                             <TextField
                                 label="Search Officer"
                                 variant="outlined"
@@ -131,10 +157,6 @@ const MemoReport = () => {
                                         <td colSpan="4" className="text-center py-5">
                                             <Spinner />
                                         </td>
-                                    </tr>
-                                ) : !selectedSite ? (
-                                    <tr>
-                                        <td colSpan="4" className="text-center py-5">Please select a site to view the reports.</td>
                                     </tr>
                                 ) : filteredData.length === 0 ? (
                                     <tr>
