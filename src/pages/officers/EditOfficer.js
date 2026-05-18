@@ -1719,6 +1719,8 @@ const EditOfficer = () => {
                             <thead style={{ whiteSpace: "nowrap" }}>
                               <tr>
                                 <th scope="col">Site Name</th>
+                                <th scope="col">Officer Name</th>
+                                <th scope="col">Email</th>
                                 <th scope="col" className="text-center">
                                   Status
                                 </th>
@@ -1741,6 +1743,14 @@ const EditOfficer = () => {
                                     <td className="font-weight-bold">
                                       {item.siteName || "-"}
                                     </td>
+                                    <td className="font-weight-bold">
+                                      {item?.officerFirstName +
+                                        " " +
+                                        item?.officerLastName || "-"}
+                                    </td>
+                                    <td className="font-weight-bold">
+                                      {item.officerEmail || "-"}
+                                    </td>
                                     <td className="text-center">
                                       <span
                                         className={`badge ${item.isSigned ? "bg-success" : "bg-warning text-dark"}`}
@@ -1753,8 +1763,8 @@ const EditOfficer = () => {
                                       </span>
                                     </td>
                                     <td className="text-muted">
-                                      {item.isSigned && item.updatedAt
-                                        ? moment(item.updatedAt).format(
+                                      {item.isSigned && item.createdAt
+                                        ? moment(item.createdAt).format(
                                             "MMM D, YYYY",
                                           )
                                         : "-"}
