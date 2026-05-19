@@ -112,7 +112,7 @@ const AddSite = ({ setAddSitePopUp }) => {
       TCREmailEnabled: temperatureLogEnabled,
       VCREmailEnabled: visitorEnabled,
       isTemporary,
-      isMultipleShifts: Boolean(isMultipleShifts),
+      isMultipleShifts: isMultipleShifts,
     };
     setLoading(true);
     DataService.addSites(data)
@@ -321,10 +321,10 @@ const AddSite = ({ setAddSitePopUp }) => {
                 <div className="label_input-inner">
                   <select
                     value={isMultipleShifts}
-                    onChange={(e) => setIsMultipleShifts(e.target.value)}
+                    onChange={(e) => setIsMultipleShifts(e.target.value === "true")}
                   >
-                    <option value={true}>Yes</option>
-                    <option value={false}>No</option>
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
                   </select>
                 </div>
               </div>
