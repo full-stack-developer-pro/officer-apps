@@ -42,6 +42,8 @@ const AddSite = ({ setAddSitePopUp }) => {
   const [visitorEnabled, setVisitorEnabled] = useState(true);
   const [tourStopEnabled, setTourStopEnabled] = useState(true);
   const [isTemporary, setIsTemporary] = useState(false);
+  const [isMultipleShifts, setIsMultipleShifts] = useState(false);
+
   const navigate = useNavigate();
 
   const handleChange = (event) => {
@@ -110,6 +112,7 @@ const AddSite = ({ setAddSitePopUp }) => {
       TCREmailEnabled: temperatureLogEnabled,
       VCREmailEnabled: visitorEnabled,
       isTemporary,
+      isMultipleShifts: Boolean(isMultipleShifts),
     };
     setLoading(true);
     DataService.addSites(data)
@@ -162,7 +165,7 @@ const AddSite = ({ setAddSitePopUp }) => {
         });
       } else {
         console.error(
-          "Geocode was not successful for the following reason: " + status
+          "Geocode was not successful for the following reason: " + status,
         );
       }
     });
@@ -304,6 +307,24 @@ const AddSite = ({ setAddSitePopUp }) => {
                   >
                     <option value="Permanent">Permanent</option>
                     <option value="Temporary">Temporary</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="label_main">
+                <div className="left-side-label">
+                  <label>
+                    {" "}
+                    <span className="red-icon">*</span> Enable Multiple Shifts:
+                  </label>
+                </div>
+                <div className="label_input-inner">
+                  <select
+                    value={isMultipleShifts}
+                    onChange={(e) => setIsMultipleShifts(e.target.value)}
+                  >
+                    <option value={true}>Yes</option>
+                    <option value={false}>No</option>
                   </select>
                 </div>
               </div>
@@ -571,7 +592,7 @@ const AddSite = ({ setAddSitePopUp }) => {
                                   <input
                                     type="checkbox"
                                     checked={selectedIds.includes(
-                                      supervisor?._id
+                                      supervisor?._id,
                                     )} // Controls the state of each individual checkbox
                                     onChange={() =>
                                       handleCheckboxChange(supervisor?._id)
@@ -909,7 +930,7 @@ const AddSite = ({ setAddSitePopUp }) => {
                 <button
                   className="filter-button padding-btn-pop"
                   onClick={() => setAddSitePopUp(false)}
-                // onClick={() => setAddSitePopUp(false)}
+                  // onClick={() => setAddSitePopUp(false)}
                 >
                   <i className="far fa-times-circle"></i> Cancel
                 </button>

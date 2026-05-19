@@ -43,6 +43,8 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
   const [visitorEnabled, setVisitorEnabled] = useState(true);
   const [tourStopEnabled, setTourStopEnabled] = useState(true);
   const [isTemporary, setIsTemporary] = useState(false);
+  const [isMultipleShifts, setIsMultipleShifts] = useState(false);
+
   const navigate = useNavigate();
 
   const handleChange = (event) => {
@@ -118,7 +120,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
             siteData?.postalCode,
           ]
             .filter(Boolean)
-            .join(", ")
+            .join(", "),
         );
         // Email Enabled Reports
         setIncidentReportEnabled(siteData?.IREmailEnabled || false);
@@ -130,6 +132,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         setTruckCheckInEnabled(siteData?.TLREmailEnabled || false);
         setTemperatureLogEnabled(siteData?.TCREmailEnabled || false);
         setVisitorEnabled(siteData?.VCREmailEnabled || false);
+        setIsMultipleShifts(siteData?.isMultipleShifts || false);
       })
       .catch((error) => {
         console.error("Error fetching site data:", error);
@@ -177,6 +180,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
       TCREmailEnabled: temperatureLogEnabled,
       VCREmailEnabled: visitorEnabled,
       isTemporary,
+      isMultipleShifts: Boolean(isMultipleShifts),
     };
     setLoading(true);
     DataService.updateSitesById(selectedSiteId, data)
@@ -228,7 +232,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         });
       } else {
         console.error(
-          "Geocode was not successful for the following reason: " + status
+          "Geocode was not successful for the following reason: " + status,
         );
       }
     });
@@ -374,7 +378,26 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                   </select>
                 </div>
               </div>
+
+              <div className="label_main">
+                <div className="left-side-label">
+                  <label>
+                    {" "}
+                    <span className="red-icon">*</span> Enable Multiple Shifts:
+                  </label>
+                </div>
+                <div className="label_input-inner">
+                  <select
+                    value={isMultipleShifts}
+                    onChange={(e) => setIsMultipleShifts(e.target.value)}
+                  >
+                    <option value={true}>Yes</option>
+                    <option value={false}>No</option>
+                  </select>
+                </div>
+              </div>
             </div>
+
             <div className="Site_second_inner">
               {/* <div className="label_main">
                 <div className="left-side-label">
@@ -645,7 +668,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                                   <input
                                     type="checkbox"
                                     checked={selectedIds?.includes(
-                                      supervisor?._id
+                                      supervisor?._id,
                                     )} // Controls the state of each individual checkbox
                                     onChange={() =>
                                       handleCheckboxChange(supervisor?._id)
@@ -980,7 +1003,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                 <button
                   className="filter-button padding-btn-pop"
                   onClick={handleCancelPopUp}
-                // onClick={() => setEditSitePopUp(false)}
+                  // onClick={() => setEditSitePopUp(false)}
                 >
                   <i className="far fa-times-circle"></i> Cancel
                 </button>

@@ -1011,6 +1011,7 @@ const Dashboard = () => {
                   <InputLabel>Clock In Type</InputLabel>
                   <Select
                     value={inType}
+                    disabled={selectedReport?.clockInType}
                     label="Clock In Type"
                     onChange={(e) => setInType(e.target.value)}
                   >
@@ -1039,6 +1040,7 @@ const Dashboard = () => {
                   <InputLabel>Clock Out Type</InputLabel>
                   <Select
                     value={outType}
+                    disabled={selectedReport?.clockOutType}
                     label="Clock Out Type"
                     onChange={(e) => setOutType(e.target.value)}
                   >
