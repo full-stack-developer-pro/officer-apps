@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import moment from "moment";
+import moment from "moment-timezone";
 import Profile from "../images/profile.png";
 import ProfileInner from "../images/profileInner.png";
 import { useNavigate } from "react-router-dom";
@@ -10,7 +10,7 @@ import { useAuth } from "../authPages/AuthContext";
 const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
-  const [time, setTime] = useState(moment());
+  const [time, setTime] = useState(moment().tz("America/Los_Angeles"));
   const [profileOpen, setProfileOpen] = useState(false);
   const [notiOpen, setNotiOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
@@ -23,7 +23,7 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setTime(moment());
+      setTime(moment().tz("America/Los_Angeles"));
     }, 1000);
     return () => clearInterval(timer);
   }, []);
@@ -186,7 +186,7 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
           <div className="col-sm-4 col-12 text-center">
             <span className="runningTime">
               <i className="far fa-clock" />{" "}
-              {time.format("MMM D, YYYY, h:mm:ss A")}
+              {time.format("MMM D, YYYY, h:mm:ss A")} <small style={{ fontSize: "0.75em", opacity: 0.8 }}>PT</small>
             </span>
           </div>
 
