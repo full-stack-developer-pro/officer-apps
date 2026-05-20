@@ -6,6 +6,11 @@ import "../../customCss/TimeSheet.css";
 import dayjs from "dayjs";
 import Loader from "../../common/Loader";
 import Logo from "../../images/logo.png";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 const TimeSheetPDF = forwardRef(({ officerData, timesheetData, startDate, endDate, onEdit }, ref) => {
   console.log(startDate, endDate);
@@ -72,8 +77,14 @@ const TimeSheetPDF = forwardRef(({ officerData, timesheetData, startDate, endDat
   };
 
   const formatDate = (date) =>
+    date ? dayjs(date).tz("America/Los_Angeles").format("MMM D, YYYY") : "";
+
+  const formatTime = (date) =>
+    date ? dayjs(date).tz("America/Los_Angeles").format("hh:mm A") : "";
+
+  // No timezone conversion — for header "Dates from/to" display
+  const formatDateRaw = (date) =>
     date ? dayjs(date).format("MMM D, YYYY") : "";
-  const formatTime = (date) => (date ? dayjs(date).format("hh:mm A") : "");
 
   return (
     <div className="timesheet-container">
@@ -114,14 +125,14 @@ const TimeSheetPDF = forwardRef(({ officerData, timesheetData, startDate, endDat
           <input
             className="b_input mb-0"
             style={{ width: "12%" }}
-            value={formatDate(startDate)}
+            value={formatDateRaw(startDate)}
             readOnly
           />{" "}
           to{" "}
           <input
             className="b_input mb-0"
             style={{ width: "12%" }}
-            value={formatDate(endDate)}
+            value={formatDateRaw(endDate)}
             readOnly
           />
         </p>

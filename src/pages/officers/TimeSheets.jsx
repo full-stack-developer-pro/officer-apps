@@ -14,7 +14,14 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
 import TimeSheetPDF from "./TimeSheetPdf";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+const LA_TZ = "America/Los_Angeles";
 
 const TimeSheets = () => {
   const ref = useRef();
@@ -131,8 +138,8 @@ const TimeSheets = () => {
   const handleEditClick = (entry) => {
     setEditingEntry(entry);
     setEditFormData({
-      startTime: dayjs(entry.startDateTime),
-      endTime: dayjs(entry.endDateTime),
+      startTime: dayjs(entry.startDateTime).tz(LA_TZ),
+      endTime: dayjs(entry.endDateTime).tz(LA_TZ),
     });
     setShowEditModal(true);
   };
