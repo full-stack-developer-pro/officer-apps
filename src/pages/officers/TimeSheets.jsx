@@ -12,6 +12,7 @@ import { TextField } from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import dayjs from "dayjs";
 import TimeSheetPDF from "./TimeSheetPdf";
 
@@ -29,6 +30,12 @@ const TimeSheets = () => {
   const [viewTimeSheetPdfPopup, setViewTimeSheetPdfPopup] = useState(false);
   const [timesheetData, setTimesheetData] = useState([]);
   const pdfRef = useRef();
+
+  // Edit state
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingEntry, setEditingEntry] = useState(null);
+  const [editLoading, setEditLoading] = useState(false);
+  const [editFormData, setEditFormData] = useState({ startTime: null, endTime: null });
 
   const filteredOfficers = allOfficers?.filter((officer) => {
     const fullName = `${officer?.firstName} ${officer?.lastName}`.toLowerCase();
@@ -117,6 +124,52 @@ const TimeSheets = () => {
   const handleDownloadPdf = () => {
     if (pdfRef.current) {
       pdfRef.current.downloadPdf();
+    }
+  };
+
+  // Edit Handlers
+  const handleEditClick = (entry) => {
+    setEditingEntry(entry);
+    setEditFormData({
+      startTime: dayjs(entry.startDateTime),
+      endTime: dayjs(entry.endDateTime),
+    });
+    setShowEditModal(true);
+  };
+
+  const handleUpdateEntry = async () => {
+    if (!editingEntry) return;
+    const start = editFormData.startTime;
+    const end = editFormData.endTime;
+    if (!start || !end) {
+      toast.error("Please select both start and end times.");
+      return;
+    }
+    if (end.isBefore(start)) {
+      toast.error("End time cannot be before start time.");
+      return;
+    }
+    try {
+      setEditLoading(true);
+      const payload = {
+        startDateTime: start.toISOString(),
+        endDateTime: end.toISOString(),
+      };
+      await DataService.updateSheetById(editingEntry._id, payload);
+      toast.success("Entry updated successfully.");
+      setShowEditModal(false);
+      // Refetch to reflect updated calculations
+      const s = dayjs(startDate).format("YYYY-MM-DD");
+      const e = dayjs(endDate).format("YYYY-MM-DD");
+      const res = await DataService.getTimeSheet(s, e, selectedOfficer?._id);
+      if (res?.data?.data?.length > 0) {
+        setTimesheetData(res.data.data);
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to update entry.");
+    } finally {
+      setEditLoading(false);
     }
   };
 
@@ -307,6 +360,7 @@ const TimeSheets = () => {
             timesheetData={timesheetData}
             startDate={startDate}
             endDate={endDate}
+            onEdit={handleEditClick}
           />
         </Modal.Body>
         <Modal.Footer>
@@ -327,6 +381,56 @@ const TimeSheets = () => {
             }}
           >
             Close
+          </button>
+        </Modal.Footer>
+      </Modal>
+
+      {/* Edit Entry Modal */}
+      <Modal show={showEditModal} onHide={() => setShowEditModal(false)} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>Edit Timesheet Entry</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <div className="mb-3">
+              <TimePicker
+                label="Start Time"
+                value={editFormData.startTime}
+                onChange={(newValue) =>
+                  setEditFormData({ ...editFormData, startTime: newValue })
+                }
+                slotProps={{ textField: { fullWidth: true } }}
+                timeSteps={{ minutes: 1 }}
+              />
+            </div>
+            <div className="mb-3">
+              <TimePicker
+                label="End Time"
+                value={editFormData.endTime}
+                onChange={(newValue) =>
+                  setEditFormData({ ...editFormData, endTime: newValue })
+                }
+                slotProps={{ textField: { fullWidth: true } }}
+                timeSteps={{ minutes: 1 }}
+              />
+            </div>
+          </LocalizationProvider>
+        </Modal.Body>
+        <Modal.Footer>
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => setShowEditModal(false)}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={editLoading}
+            onClick={handleUpdateEntry}
+          >
+            {editLoading ? <Spinner /> : "Update"}
           </button>
         </Modal.Footer>
       </Modal>

@@ -1,11 +1,13 @@
 import React, { useState, useRef, forwardRef, useImperativeHandle } from "react";
+import { IconButton } from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
 import html2pdf from "html2pdf.js";
 import "../../customCss/TimeSheet.css";
 import dayjs from "dayjs";
 import Loader from "../../common/Loader";
 import Logo from "../../images/logo.png";
 
-const TimeSheetPDF = forwardRef(({ officerData, timesheetData, startDate, endDate }, ref) => {
+const TimeSheetPDF = forwardRef(({ officerData, timesheetData, startDate, endDate, onEdit }, ref) => {
   console.log(startDate, endDate);
   const printRef = useRef();
   const [loading, setLoading] = useState(false);
@@ -69,7 +71,8 @@ const TimeSheetPDF = forwardRef(({ officerData, timesheetData, startDate, endDat
     return `${hours} hr ${minutes} min${decimalStr}`;
   };
 
-  const formatDate = (date) => (date ? dayjs(date).format("MM-DD-YYYY") : "");
+  const formatDate = (date) =>
+    date ? dayjs(date).format("MMM D, YYYY") : "";
   const formatTime = (date) => (date ? dayjs(date).format("hh:mm A") : "");
 
   return (
@@ -151,6 +154,7 @@ const TimeSheetPDF = forwardRef(({ officerData, timesheetData, startDate, endDat
                 <th>Time Off Duty</th>
                 <th>Total Hours</th>
                 <th>Signature</th>
+                <th className="no-print">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -205,6 +209,15 @@ const TimeSheetPDF = forwardRef(({ officerData, timesheetData, startDate, endDat
                     ) : (
                       <span>—</span>
                     )}
+                  </td>
+                  <td className="text-center no-print">
+                    <IconButton
+                      size="small"
+                      color="primary"
+                      onClick={() => onEdit && onEdit(row)}
+                    >
+                      <EditIcon fontSize="small" />
+                    </IconButton>
                   </td>
                 </tr>
               ))}
