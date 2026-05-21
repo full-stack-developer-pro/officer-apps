@@ -22,7 +22,7 @@ import Button from "@mui/material/Button";
 import { Modal } from "react-bootstrap";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
+import DateTimePicker from "../components/ResponsiveDateTimePicker";
 import dayjs from "dayjs";
 import {
   FormControl,

@@ -24,7 +24,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
-import { DateTimePicker } from "@mui/x-date-pickers";
+import DateTimePicker from "../../../components/ResponsiveDateTimePicker";
 import Spinner from "../../../sections/Spinner";
 import { DataGrid } from "@mui/x-data-grid";
 
@@ -477,6 +477,46 @@ const ClockInOutTimesList = () => {
       setPreLoader(false);
     }, 1000);
   };
+  const totalPages = Math.ceil(totalCount / 15);
+  const handlePrevPage = () => {
+    if (page > 0) setPage(page - 1);
+  };
+  const handleNextPage = () => {
+    if (page + 1 < totalPages) setPage(page + 1);
+  };
+
+  const renderPagination = () => {
+    if (totalCount === 0) return null;
+    const fromIndex = page * 15 + 1;
+    const toIndex = Math.min((page + 1) * 15, totalCount);
+
+    return (
+      <div className="custom-pagination">
+        <button
+          className="pag-btn"
+          disabled={page === 0}
+          onClick={handlePrevPage}
+          aria-label="Previous Page"
+          type="button"
+        >
+          <i className="fas fa-chevron-left"></i>
+        </button>
+        <span className="pag-text">
+          {fromIndex}–{toIndex} of {totalCount}
+        </span>
+        <button
+          className="pag-btn"
+          disabled={page + 1 >= totalPages}
+          onClick={handleNextPage}
+          aria-label="Next Page"
+          type="button"
+        >
+          <i className="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    );
+  };
+
   return (
     <>
       <div
@@ -688,7 +728,7 @@ const ClockInOutTimesList = () => {
 
               <p>Record Count: {totalCount}</p>
             </div>
-
+            {renderPagination()}
             <div style={{ height: 600, width: "100%", background: "#fff" }}>
               <DataGrid
                 rows={records}
@@ -705,6 +745,7 @@ const ClockInOutTimesList = () => {
                     field: "officer",
                     headerName: "Officer",
                     flex: 1,
+                    minWidth: 150,
                     renderCell: (params) => {
                       const officer =
                         params.row?.officerDetails || params.row?.userId || {};
@@ -715,6 +756,7 @@ const ClockInOutTimesList = () => {
                     field: "site",
                     headerName: "Site",
                     flex: 1,
+                    minWidth: 150,
                     renderCell: (params) => {
                       const site =
                         params.row?.siteDetails ||
@@ -727,6 +769,7 @@ const ClockInOutTimesList = () => {
                     field: "timeIn",
                     headerName: "Time In",
                     flex: 1.5,
+                    minWidth: 200,
                     renderCell: (params) => (
                       <div className="inOut">
                         <div className="inOutL">
@@ -759,6 +802,7 @@ const ClockInOutTimesList = () => {
                     field: "timeOut",
                     headerName: "Time Out",
                     flex: 1.5,
+                    minWidth: 200,
                     renderCell: (params) => (
                       <div className="inOut">
                         <div className="inOutL">
@@ -892,6 +936,7 @@ const ClockInOutTimesList = () => {
                 onPaginationModelChange={(model) => setPage(model.page)}
                 loading={preLoader}
                 disableRowSelectionOnClick
+                hideFooterPagination
                 sx={{
                   "& .MuiDataGrid-columnHeaderTitle": {
                     fontWeight: "bold",
@@ -900,6 +945,7 @@ const ClockInOutTimesList = () => {
                 }}
               />
             </div>
+            {renderPagination()}
           </div>
         </div>
       </div>
