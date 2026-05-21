@@ -1243,7 +1243,7 @@ const ClockInOutTimesList = () => {
                   }
                   views={["year", "month", "day", "hours", "minutes"]}
                   timeSteps={{ minutes: 1 }}
-                  slotProps={{ textField: { fullWidth: true, size: "small" } }}
+                  slotProps={{ textField: { fullWidth: true, size: "small", readOnly: true } }}
                 />
               </div>
 
@@ -1273,7 +1273,7 @@ const ClockInOutTimesList = () => {
                   }
                   views={["year", "month", "day", "hours", "minutes"]}
                   timeSteps={{ minutes: 1 }}
-                  slotProps={{ textField: { fullWidth: true, size: "small" } }}
+                  slotProps={{ textField: { fullWidth: true, size: "small", readOnly: true } }}
                 />
               </div>
 
@@ -1425,7 +1425,7 @@ const ClockInOutTimesList = () => {
                   }
                   views={["year", "month", "day", "hours", "minutes"]}
                   timeSteps={{ minutes: 1 }}
-                  slotProps={{ textField: { fullWidth: true, size: "small" } }}
+                  slotProps={{ textField: { fullWidth: true, size: "small", readOnly: true } }}
                 />
               </div>
 
@@ -1454,7 +1454,7 @@ const ClockInOutTimesList = () => {
                   }
                   views={["year", "month", "day", "hours", "minutes"]}
                   timeSteps={{ minutes: 1 }}
-                  slotProps={{ textField: { fullWidth: true, size: "small" } }}
+                  slotProps={{ textField: { fullWidth: true, size: "small", readOnly: true } }}
                 />
               </div>
 
