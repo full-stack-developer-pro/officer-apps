@@ -497,11 +497,68 @@ span.runningTime {
   }
 }
 
+.sidebarMobileClose {
+  display: none;
+}
+
 @media screen and (max-width: 767px) {
+  /* Prevent layout shrinking by sidebar on mobile */
+  .main_layout {
+    padding-left: 0 !important;
+  }
+  .innerLeft {
+    position: fixed !important;
+    left: 0 !important;
+    margin-left: 0 !important;
+    z-index: 9999 !important;
+    box-shadow: 5px 0 15px rgba(0, 0, 0, 0.15) !important;
+    transition: transform 0.3s ease !important;
+    transform: translateX(0) !important;
+    display: block !important;
+    width: 280px !important;
+  }
+  .innerLeft.closed {
+    transform: translateX(-100%) !important;
+    display: block !important;
+    width: 280px !important;
+  }
+  .sidebar_logo {
+    width: 80% !important;
+  }
+  .sidebarMobileClose {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 20px;
+    color: #084e8a;
+    cursor: pointer;
+    z-index: 10001;
+    width: 30px;
+    height: 30px;
+    border: 2px solid #084e8a;
+    border-radius: 50%;
+  }
+
+  /* Center Top Bar elements on mobile view */
+  .topBarSec .row {
+    row-gap: 12px;
+  }
+  .topBarSec .col-12.d-flex.align-items-center {
+    justify-content: center !important;
+  }
   .userSec {
-    justify-content: space-between;
-    flex-direction: row-reverse;
-    margin-top: 15px;
+    justify-content: center !important;
+    flex-direction: row !important;
+    margin-top: 0 !important;
+  }
+  .profileOpen {
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    right: auto !important;
+    min-width: 250px !important;
   }
   .notificationsDropdown {
     right: -50px;
@@ -509,6 +566,11 @@ span.runningTime {
     top: 40px;
   }
   .notiBell {
-    margin-right: 10px;
+    margin-right: 25px !important;
+  }
+
+  /* Add vertical spacing between stacked filter inputs in mobile view only */
+  .clientOuterSec .row.mt-3 > [class*="col-"]:not(:last-child) {
+    margin-bottom: 15px !important;
   }
 }
