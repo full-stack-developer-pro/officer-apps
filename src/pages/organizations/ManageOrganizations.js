@@ -363,8 +363,8 @@ const ManageOrganizations = () => {
             toggleSidebar={toggleSidebar}
           />
           <div className="officersSec">
-            <div className="row align-items-center mb-3">
-              <div className="col-sm-6 col-6">
+            <div className="row align-items-center mb-3 gy-2">
+              <div className="col-12 col-md-6">
                 <h3 className="colorHeadThree mb-0">
                   {groupParam ? `${groupParam} ` : ""}
                   Organizations List
@@ -372,8 +372,8 @@ const ManageOrganizations = () => {
                     ? ` (${activeParam === "true" ? "Active" : "Inactive"})`
                     : ""}
                 </h3>
-                <div className="row mt-3">
-                  <div className="col-sm-6">
+                <div className="row mt-2">
+                  <div className="col-12 col-sm-8 col-md-8">
                     <form autoComplete="off">
                       <TextField
                         label="Search organization by name"
@@ -391,20 +391,20 @@ const ManageOrganizations = () => {
                 </div>
               </div>
 
-              <div className="col-sm-6 col-6 text-right d-flex justify-content-end gap-2">
+              <div className="col-12 col-md-6 text-md-right d-flex flex-wrap justify-content-start justify-content-md-end gap-2 mt-2 mt-md-0">
                 <Link
                   to="/organizations/add-organization"
-                  className="btn btn-primary"
+                  className="btn btn-primary flex-fill flex-md-grow-0"
                 >
                   <i className="fas fa-building me-2" />
                   Add Organization
                 </Link>
-                <Link to="/work-order-v2/create" className="btn btn-primary">
+                <Link to="/work-order-v2/create" className="btn btn-primary flex-fill flex-md-grow-0">
                   <i className="fas fa-plus me-2" />
                   Work Order V2
                 </Link>
                 <button
-                  className="btn btn-primary"
+                  className="btn btn-primary flex-fill flex-md-grow-0"
                   onClick={exportToExcel}
                   disabled={loading}
                 >

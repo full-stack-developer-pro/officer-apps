@@ -477,87 +477,91 @@ const DailyActivityReportsList = () => {
 
               <p>Record Count: {count}</p>
             </div>
-            <table className="table table-bordered table-margin">
-              <thead>
-                <tr className="background-color-row">
-                  {/* <th className="first-col-daily" scope="col">
-                Print
-              </th> */}
-                  <th className="common-col-daily" scope="col">
-                    Date
-                  </th>
-                  <th className="common-col-daily" scope="col">
-                    Client
-                  </th>
-                  <th className="common-col-daily" scope="col">
-                    Site
-                  </th>
-                  <th className="common-col-daily" scope="col">
-                    Officer
-                  </th>
-                  <th className="last-col-daily" scope="col"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {preLoader ? (
-                  <Loader />
-                ) : data && data.length > 0 ? (
-                  data
-                    .slice()
-                    .reverse()
-                    .map((item, i) => (
-                      <tr key={i}>
-                        <td>
-                          {moment(item?.updatedAt).format(
-                            "MMM D, YYYY, h:mm:ss A"
-                          )}
-                        </td>
-                        <td>
-                          {" "}
-                          {item?.clientSiteId?.clientId?.companyName ||
-                            item?.clientDetails?.companyName}
-                        </td>
-                        <td>
-                          {" "}
-                          {item?.clientSiteId?.siteName ||
-                            item?.siteDetails?.siteName}
-                        </td>
-                        <td>
-                          {" "}
-                          {item?.userId?.firstName ||
-                            item?.officerDetails?.firstName}
-                        </td>
-                        <td>
-                          <button
-                            className="filter-button table-btn-margin"
-                            onClick={() => confirmDelete(item?._id)}
-                          >
-                            <i className="far fa-times-circle"></i> Delete
-                          </button>
-                          <button
-                            className="filter-button table-btn-margin"
-                            onClick={() => handleDetails(item?._id)}
-                          >
-                            Details
-                          </button>
-                          <button
-                            className="filter-button"
-                            onClick={(e) => handelSentEmailFun(e, item?._id)}
-                          >
-                            Send Email
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                ) : (
-                  <tr>
-                    <td colSpan={4} style={{ textAlign: "center" }}>
-                      No data found.
-                    </td>
+            <div className="tableScroller">
+              <table className="table table-bordered table-margin">
+                <thead>
+                  <tr className="background-color-row">
+                    {/* <th className="first-col-daily" scope="col">
+                  Print
+                </th> */}
+                    <th className="common-col-daily" scope="col">
+                      Date
+                    </th>
+                    <th className="common-col-daily" scope="col">
+                      Client
+                    </th>
+                    <th className="common-col-daily" scope="col">
+                      Site
+                    </th>
+                    <th className="common-col-daily" scope="col">
+                      Officer
+                    </th>
+                    <th className="last-col-daily" scope="col"></th>
                   </tr>
-                )}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {preLoader ? (
+                    <Loader />
+                  ) : data && data.length > 0 ? (
+                    data
+                      .slice()
+                      .reverse()
+                      .map((item, i) => (
+                        <tr key={i}>
+                          <td>
+                            {moment(item?.updatedAt).format(
+                              "MMM D, YYYY, h:mm:ss A"
+                            )}
+                          </td>
+                          <td>
+                            {" "}
+                            {item?.clientSiteId?.clientId?.companyName ||
+                              item?.clientDetails?.companyName}
+                          </td>
+                          <td>
+                            {" "}
+                            {item?.clientSiteId?.siteName ||
+                              item?.siteDetails?.siteName}
+                          </td>
+                          <td>
+                            {" "}
+                            {item?.userId?.firstName ||
+                              item?.officerDetails?.firstName}
+                          </td>
+                          <td style={{ whiteSpace: "nowrap" }}>
+                            <div className="d-flex align-items-center gap-2">
+                              <button
+                                className="filter-button"
+                                onClick={() => confirmDelete(item?._id)}
+                              >
+                                <i className="far fa-times-circle"></i> Delete
+                              </button>
+                              <button
+                                className="filter-button"
+                                onClick={() => handleDetails(item?._id)}
+                              >
+                                Details
+                              </button>
+                              <button
+                                className="filter-button"
+                                onClick={(e) => handelSentEmailFun(e, item?._id)}
+                              >
+                                Send Email
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                  ) : (
+                    <tr>
+                      <td colSpan={4} style={{ textAlign: "center" }}>
+                        No data found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>

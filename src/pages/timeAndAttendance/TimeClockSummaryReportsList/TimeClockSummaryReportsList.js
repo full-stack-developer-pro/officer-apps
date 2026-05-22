@@ -471,22 +471,24 @@ const TimeClockSummaryReportsList = () => {
                         Export to CSV
                       </button>
                     </div>
-                    <table className="table table-bordered table-margin">
-                      <thead>
-                        <tr className="background-color-row border-table-sec">
-                          <th scope="col">Client</th>
-                          <th scope="col">Minutes</th>
-                          <th scope="col">Hours</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td className="p-1"> sacasc</td>
-                          <td className="p-1">sacsac </td>
-                          <td className="p-1">sacsac </td>
-                        </tr>
-                      </tbody>
-                    </table>
+                    <div className="tableScroller">
+                      <table className="table table-bordered table-margin">
+                        <thead>
+                          <tr className="background-color-row border-table-sec">
+                            <th scope="col">Client</th>
+                            <th scope="col">Minutes</th>
+                            <th scope="col">Hours</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td className="p-1"> sacasc</td>
+                            <td className="p-1">sacsac </td>
+                            <td className="p-1">sacsac </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
                 {siteSummary && (
@@ -501,24 +503,26 @@ const TimeClockSummaryReportsList = () => {
                         Export to CSV
                       </button>
                     </div>
-                    <table className="table table-bordered table-margin">
-                      <thead>
-                        <tr className="background-color-row border-table-sec">
-                          <th scope="col">Client</th>
-                          <th scope="col">Site</th>
-                          <th scope="col">Minutes</th>
-                          <th scope="col">Hours</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td className="p-1"> sacasc</td>
-                          <td className="p-1"> sacasc</td>
-                          <td className="p-1"> sacasc</td>
-                          <td className="p-1">sacsac </td>
-                        </tr>
-                      </tbody>
-                    </table>
+                    <div className="tableScroller">
+                      <table className="table table-bordered table-margin">
+                        <thead>
+                          <tr className="background-color-row border-table-sec">
+                            <th scope="col">Client</th>
+                            <th scope="col">Site</th>
+                            <th scope="col">Minutes</th>
+                            <th scope="col">Hours</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td className="p-1"> sacasc</td>
+                            <td className="p-1"> sacasc</td>
+                            <td className="p-1"> sacasc</td>
+                            <td className="p-1">sacsac </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
                 {officerSummary && (
@@ -638,32 +642,34 @@ const TimeClockSummaryReportsList = () => {
                         Export to CSV
                       </button>
                     </div>
-                    <table className="table table-bordered table-margin">
-                      <thead>
-                        <tr className="background-color-row border-table-sec">
-                          <th scope="col">Client</th>
-                          <th scope="col">Site</th>
-                          <th scope="col">Officer</th>
-                          <th scope="col">Employee #</th>
-                          <th scope="col">Start</th>
-                          <th scope="col">End</th>
-                          <th scope="col">Minutes</th>
-                          <th scope="col">Hours</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td className="p-1"> sacasc</td>
-                          <td className="p-1"> sacasc</td>
-                          <td className="p-1"> sacasc</td>
-                          <td className="p-1">sacsac </td>
-                          <td className="p-1">sacsac </td>
-                          <td className="p-1">sacsac </td>
-                          <td className="p-1">sacsac </td>
-                          <td className="p-1">sacsac </td>
-                        </tr>
-                      </tbody>
-                    </table>
+                    <div className="tableScroller">
+                      <table className="table table-bordered table-margin">
+                        <thead>
+                          <tr className="background-color-row border-table-sec">
+                            <th scope="col">Client</th>
+                            <th scope="col">Site</th>
+                            <th scope="col">Officer</th>
+                            <th scope="col">Employee #</th>
+                            <th scope="col">Start</th>
+                            <th scope="col">End</th>
+                            <th scope="col">Minutes</th>
+                            <th scope="col">Hours</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td className="p-1"> sacasc</td>
+                            <td className="p-1"> sacasc</td>
+                            <td className="p-1"> sacasc</td>
+                            <td className="p-1">sacsac </td>
+                            <td className="p-1">sacsac </td>
+                            <td className="p-1">sacsac </td>
+                            <td className="p-1">sacsac </td>
+                            <td className="p-1">sacsac </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 )}
               </div>

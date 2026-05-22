@@ -134,12 +134,12 @@ const CallOffDuties = () => {
 
           <div className="officersSec">
             <div className="row align-items-center mb-3">
-              <div className="col-sm-6 col-6">
+              <div className="col-12 col-md-6">
                 <h3 className="colorHeadThree mb-0">
                   Call Off / Substitute Duties
                 </h3>
                 <div className="row mt-3">
-                  <div className="col-sm-6">
+                  <div className="col-12 col-sm-8 col-md-6">
                     <form autoComplete="off">
                       <TextField
                         label="Search by officer"
@@ -158,7 +158,7 @@ const CallOffDuties = () => {
                   </div>
                 </div>
               </div>
-              <div className="col-sm-6 col-6 text-right"></div>
+              <div className="col-12 col-md-6 text-right"></div>
             </div>
 
             {filteredDuties && filteredDuties.length > 0 ? (

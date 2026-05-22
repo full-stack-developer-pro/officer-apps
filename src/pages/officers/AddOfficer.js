@@ -1225,9 +1225,9 @@ const AddOfficer = () => {
               </div>
             )}
             <div className="row">
-              <div className="col-sm-12 d-flex align-items-center">
+              <div className="col-sm-12 d-flex flex-wrap align-items-center gap-2">
                 <button
-                  className="btn btn-primary"
+                  className="btn btn-primary flex-fill flex-md-grow-0"
                   disabled={btnLoading}
                   onClick={handleSubmit}
                 >
@@ -1235,7 +1235,7 @@ const AddOfficer = () => {
                 </button>
                 <Link
                   to="/officers/manage-officers"
-                  className="btn btn-danger ms-3"
+                  className="btn btn-danger flex-fill flex-md-grow-0"
                 >
                   Cancel
                 </Link>

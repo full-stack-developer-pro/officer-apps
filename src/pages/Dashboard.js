@@ -301,40 +301,36 @@ const Dashboard = () => {
           <TopBar title="Dashboard" toggleSidebar={toggleSidebar} />
 
           {/* --- Filters --- */}
-          <div className="row align-items-center py-4">
-            <div className="col-sm-3">
+          <div className="row align-items-center py-4 gy-2">
+            <div className="col-12 col-sm-3">
               <h4 className="colorHeadFour m-0">Dashboard</h4>
             </div>
-            <div className="col-sm-6 text-center">
+            <div className="col-12 col-sm-6 text-center">
               <div
-                className="d-inline-block alert alert-info py-2 px-3 mb-0 text-center"
+                className="d-inline-block alert alert-info py-2 px-3 mb-0 text-center w-100"
                 style={{ fontSize: "15px" }}
               >
                 <strong>Note:</strong> The statistics shown below reflect data
-                for today — {moment(new Date()).format("MMM D, YYYY")}
+                for today — {moment().tz("America/Los_Angeles").format("MMM D, YYYY")}
               </div>
             </div>
-            <div className="col-sm-3">
-              <div className="rightSelecters row align-items-center justify-content-end">
-                <div className="col-sm-6 text-end">
-                  <button
-                    className="btn btn-primary"
-                    disabled={statsLoading}
-                    onClick={getStatistics}
-                  >
-                    <i
-                      className={`fas fa-redo-alt me-2 ${
-                        statsLoading ? "fa-spin" : "cursor-pointer"
-                      }`}
-                    />
-                    Refresh
-                  </button>
-                </div>
-              </div>
+            <div className="col-12 col-sm-3 text-end mt-2 mt-sm-0">
+              <button
+                className="btn btn-primary"
+                disabled={statsLoading}
+                onClick={getStatistics}
+              >
+                <i
+                  className={`fas fa-redo-alt me-2 ${
+                    statsLoading ? "fa-spin" : "cursor-pointer"
+                  }`}
+                />
+                Refresh
+              </button>
             </div>
           </div>
 
-          <div className="row align-items-stretch g-4 row-cols-1 row-cols-md-3 row-cols-lg-5">
+          <div className="row align-items-stretch g-2 g-md-4 row-cols-2 row-cols-md-3 row-cols-lg-5">
             {countSec.map((countInner, index) => (
               <div className="col" key={index}>
                 <div
@@ -343,11 +339,11 @@ const Dashboard = () => {
                   }`}
                   onClick={() => setActiveTab(countInner.key)}
                 >
-                  <div className="row align-items-center justify-content-between mb-3">
-                    <div className="col-sm-6">
+                  <div className="row align-items-center justify-content-between mb-2 mb-md-3">
+                    <div className="col-6">
                       <h2 className="countText">{countInner.count}</h2>
                     </div>
-                    <div className="col-sm-6 text-right">
+                    <div className="col-6 text-end">
                       <img
                         src={countInner.img}
                         alt="countIcon"
@@ -356,13 +352,10 @@ const Dashboard = () => {
                     </div>
                   </div>
                   <div className="row align-items-center justify-content-between">
-                    <div className="col-sm-8">
-                      <h5 className="colorHeadFive m-0">{countInner.title}</h5>
-                      {/* <h5 className="subTitleCount m-0">
-                        {countInner?.subTitle || ""}
-                      </h5> */}
+                    <div className="col-9">
+                      <h5 className="colorHeadFive m-0" style={{ fontSize: "14px", fontWeight: "bold" }}>{countInner.title}</h5>
                     </div>
-                    <div className="col-sm-4 text-right">
+                    <div className="col-3 text-end">
                       <i
                         className={`fas fa-redo-alt ${
                           refreshingIndex === index
@@ -670,21 +663,24 @@ const Dashboard = () => {
                                 display: "flex",
                                 alignItems: "center",
                                 flexWrap: "wrap",
-                                gap: 1,
+                                gap: { xs: 0.8, sm: 1.5 },
                                 width: "100%",
+                                fontSize: { xs: "12px", sm: "15px" },
                               }}
                             >
-                              <AccountCircleIcon color="primary" />
+                              <AccountCircleIcon color="primary" sx={{ fontSize: { xs: "18px", sm: "24px" } }} />
                               <strong>
                                 {officerData?.firstName} {officerData?.lastName}
                               </strong>
-                              <BusinessIcon color="action" sx={{ ml: 1 }} />
-                              {officerData?.siteName}
+                              <BusinessIcon color="action" sx={{ ml: { xs: 0.5, sm: 1 }, fontSize: { xs: "18px", sm: "24px" } }} />
+                              <span>{officerData?.siteName}</span>
                               {officerData?.reports?.length > 0 && (
-                                <span className="small text-muted ms-auto d-flex align-items-center mt-1 mt-sm-0">
+                                <span 
+                                  className="text-muted ms-auto d-flex align-items-center mt-1 mt-sm-0"
+                                  style={{ fontSize: "11px" }}
+                                >
                                   <AccessTimeIcon
-                                    fontSize="small"
-                                    sx={{ mr: 0.5 }}
+                                    sx={{ mr: 0.5, fontSize: { xs: "14px", sm: "18px" } }}
                                   />
                                   Last submitted:{" "}
                                   {moment(
@@ -780,21 +776,24 @@ const Dashboard = () => {
                                 display: "flex",
                                 alignItems: "center",
                                 flexWrap: "wrap",
-                                gap: 1,
+                                gap: { xs: 0.8, sm: 1.5 },
                                 width: "100%",
+                                fontSize: { xs: "12px", sm: "15px" },
                               }}
                             >
-                              <AccountCircleIcon color="primary" />
+                              <AccountCircleIcon color="primary" sx={{ fontSize: { xs: "18px", sm: "24px" } }} />
                               <strong>
                                 {officerData?.firstName} {officerData?.lastName}
                               </strong>
-                              <BusinessIcon color="action" sx={{ ml: 1 }} />
-                              {officerData?.siteName}
+                              <BusinessIcon color="action" sx={{ ml: { xs: 0.5, sm: 1 }, fontSize: { xs: "18px", sm: "24px" } }} />
+                              <span>{officerData?.siteName}</span>
                               {officerData?.reports?.length > 0 && (
-                                <span className="small text-muted ms-auto d-flex align-items-center mt-1 mt-sm-0">
+                                <span 
+                                  className="text-muted ms-auto d-flex align-items-center mt-1 mt-sm-0"
+                                  style={{ fontSize: "11px" }}
+                                >
                                   <AccessTimeIcon
-                                    fontSize="small"
-                                    sx={{ mr: 0.5 }}
+                                    sx={{ mr: 0.5, fontSize: { xs: "14px", sm: "18px" } }}
                                   />
                                   Last submitted:{" "}
                                   {moment(

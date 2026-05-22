@@ -559,11 +559,17 @@ span.runningTime {
     transform: translateX(-50%) !important;
     right: auto !important;
     min-width: 250px !important;
+    top: 45px !important;
+    bottom: auto !important;
   }
   .notificationsDropdown {
-    right: -50px;
-    width: 340px;
-    top: 40px;
+    position: fixed !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 90% !important;
+    max-width: 400px !important;
+    top: 160px !important;
+    right: auto !important;
   }
   .notiBell {
     margin-right: 25px !important;

@@ -89,109 +89,111 @@ const AddSiteVisitFeedback = ({ setAddSiteVisitPopup, getList }) => {
           className="fas fa-times"
           onClick={() => setAddSiteVisitPopup(false)}
         />
-        <div className="popupHeader">
-          <h3>Add Site Visit Feedback</h3>
-        </div>
+        <div className="popupScroller" style={{ paddingRight: "10px" }}>
+          <div className="popupHeader">
+            <h3>Add Site Visit Feedback</h3>
+          </div>
 
-        <div className="popupBody py-4">
-          <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <div className="container">
-              <div className="row mb-4">
-                <div className="col-sm-6">
-                  <Autocomplete
-                    options={allClients}
-                    getOptionLabel={(option) => option?.companyName || ""}
-                    value={
-                      allClients?.find(
-                        (option) => option?._id === selectedClient
-                      ) || null
-                    }
-                    size="small"
-                    sx={{ width: "100%", background: "#fff" }}
-                    onChange={(event, newValue) => {
-                      setSelectedClient(newValue?._id || "");
-                      setSelectedSite(null);
-                      getSitesById(newValue?._id);
-                    }}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="Select Client*"
-                        variant="outlined"
-                      />
-                    )}
-                  />
+          <div className="popupBody py-4">
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <div className="container">
+                <div className="row g-3 mb-3">
+                  <div className="col-sm-6">
+                    <Autocomplete
+                      options={allClients}
+                      getOptionLabel={(option) => option?.companyName || ""}
+                      value={
+                        allClients?.find(
+                          (option) => option?._id === selectedClient
+                        ) || null
+                      }
+                      size="small"
+                      sx={{ width: "100%", background: "#fff" }}
+                      onChange={(event, newValue) => {
+                        setSelectedClient(newValue?._id || "");
+                        setSelectedSite(null);
+                        getSitesById(newValue?._id);
+                      }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          label="Select Client*"
+                          variant="outlined"
+                        />
+                      )}
+                    />
+                  </div>
+
+                  <div className="col-sm-6">
+                    <Autocomplete
+                      options={sites}
+                      disabled={!selectedClient || sites?.length < 1}
+                      getOptionLabel={(option) => option?.siteName || ""}
+                      value={
+                        sites?.find((option) => option?._id === selectedSite) ||
+                        null
+                      }
+                      size="small"
+                      sx={{ width: "100%", background: "#fff" }}
+                      onChange={(event, newValue) => {
+                        setSelectedSite(newValue?._id || "");
+                      }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          label="Select Site*"
+                          variant="outlined"
+                        />
+                      )}
+                    />
+                  </div>
                 </div>
 
-                <div className="col-sm-6">
-                  <Autocomplete
-                    options={sites}
-                    disabled={!selectedClient || sites?.length < 1}
-                    getOptionLabel={(option) => option?.siteName || ""}
-                    value={
-                      sites?.find((option) => option?._id === selectedSite) ||
-                      null
-                    }
-                    size="small"
-                    sx={{ width: "100%", background: "#fff" }}
-                    onChange={(event, newValue) => {
-                      setSelectedSite(newValue?._id || "");
-                    }}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        label="Select Site*"
-                        variant="outlined"
-                      />
-                    )}
-                  />
+                <div className="row g-3 mb-3">
+                  <div className="col-sm-6">
+                    <DatePicker
+                      label="Visit Date"
+                      value={visitDate}
+                      disableFuture
+                      onChange={setVisitDate}
+                      slotProps={{
+                        textField: {
+                          fullWidth: true,
+                          size: "small",
+                          inputProps: { readOnly: true },
+                        },
+                      }}
+                    />
+                  </div>
+
+                  <div className="col-sm-6">
+                    <TextField
+                      label="Visitor Name*"
+                      value={visitorName}
+                      onChange={(e) => setVisitorName(e.target.value)}
+                      fullWidth
+                      size="small"
+                    />
+                  </div>
+                </div>
+
+                <div className="row g-3 mb-3">
+                  <div className="col-sm-12">
+                    <TextField
+                      label="Feedback*"
+                      value={feedback}
+                      onChange={(e) => setFeedback(e.target.value)}
+                      fullWidth
+                      multiline
+                      minRows={3}
+                      variant="outlined"
+                      size="small"
+                    />
+                  </div>
                 </div>
               </div>
-
-              <div className="row mb-4">
-                <div className="col-sm-6">
-                  <DatePicker
-                    label="Visit Date"
-                    value={visitDate}
-                    disableFuture
-                    onChange={setVisitDate}
-                    slotProps={{
-                      textField: {
-                        fullWidth: true,
-                        size: "small",
-                        inputProps: { readOnly: true },
-                      },
-                    }}
-                  />
-                </div>
-
-                <div className="col-sm-6">
-                  <TextField
-                    label="Visitor Name*"
-                    value={visitorName}
-                    onChange={(e) => setVisitorName(e.target.value)}
-                    fullWidth
-                    size="small"
-                  />
-                </div>
-              </div>
-
-              <div className="row mb-4">
-                <div className="col-sm-12">
-                  <TextField
-                    label="Feedback*"
-                    value={feedback}
-                    onChange={(e) => setFeedback(e.target.value)}
-                    fullWidth
-                    multiline
-                    minRows={3}
-                    variant="outlined"
-                    size="small"
-                  />
-                </div>
-              </div>
-            </div>
-          </LocalizationProvider>
+            </LocalizationProvider>
+          </div>
         </div>
 
         <div className="popupFooter">

@@ -296,57 +296,63 @@ const PolicyManualList = () => {
                     <span style={{ marginLeft: "10px" }}>Record Count: 11</span>
                   </div>
 
-                  <table className="table table-bordered table-margin">
-                    <thead>
-                      <tr className="client-table-border">
-                        <th className="site-col-tabel-1" scope="col">
-                          Category
-                        </th>
-                        <th className="site-col-tabel-1" scope="col">
-                          Sub Category
-                        </th>
-                        <th className="site-col-tabel-1" scope="col">
-                          Title
-                        </th>
+                  <div className="tableScroller">
+                    <table className="table table-bordered table-margin">
+                      <thead>
+                        <tr className="client-table-border">
+                          <th className="site-col-tabel-1" scope="col">
+                            Category
+                          </th>
+                          <th className="site-col-tabel-1" scope="col">
+                            Sub Category
+                          </th>
+                          <th className="site-col-tabel-1" scope="col">
+                            Title
+                          </th>
 
-                        <th className="site-col-tabel-2" scope="col"></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data && data.length > 0 ? (
-                        data.map((item) => (
-                          <tr key={item?._id} className="padding-client-table">
-                            <td>{item?.categoryName?.categoryName}</td>
-                            <td>{item?.subCategoryName?.categoryName}</td>
-                            <td>{item?.title}</td>
-                            <td>
-                              <button
-                                className="filter-button site-btn-padding site-margin-btn"
-                                onClick={() => handleEdit(item?._id)}
-                              >
-                                <i className="far fa-clock"></i> Edit
-                              </button>
+                          <th className="site-col-tabel-2" scope="col">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {data && data.length > 0 ? (
+                          data.map((item) => (
+                            <tr key={item?._id} className="padding-client-table">
+                              <td>{item?.categoryName?.categoryName}</td>
+                              <td>{item?.subCategoryName?.categoryName}</td>
+                              <td>{item?.title}</td>
+                              <td style={{ whiteSpace: "nowrap" }}>
+                                <div className="d-inline-flex gap-2">
+                                  <button
+                                    className="filter-button site-btn-padding site-margin-btn"
+                                    style={{ margin: 0 }}
+                                    onClick={() => handleEdit(item?._id)}
+                                  >
+                                    <i className="far fa-clock"></i> Edit
+                                  </button>
 
-                              <button
-                                className="filter-button site-btn-padding site-margin-btn"
-                                onClick={() =>
-                                  confirmDelete(item?._id, item?.title)
-                                }
-                              >
-                                <i className="far fa-times-circle"></i> Remove
-                              </button>
+                                  <button
+                                    className="filter-button site-btn-padding site-margin-btn"
+                                    style={{ margin: 0 }}
+                                    onClick={() =>
+                                      confirmDelete(item?._id, item?.title)
+                                    }
+                                  >
+                                    <i className="far fa-times-circle"></i> Remove
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td colSpan="4" className="no-data-message">
+                              No data found
                             </td>
                           </tr>
-                        ))
-                      ) : (
-                        <tr>
-                          <td colSpan="5" className="no-data-message">
-                            No data found
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             </div>

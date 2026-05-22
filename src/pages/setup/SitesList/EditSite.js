@@ -477,39 +477,24 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
             <div className="tab-content">
               {activeTab === "Site Location" && (
                 <div className="main_tabs_maps">
-                  <div style={{ padding: "10px" }}>
-                    <label style={{ marginRight: "10px" }}>
+                  <div className="address-input-wrapper">
+                    <label>
                       Address of Site:
                     </label>
-                    <input
-                      type="text"
-                      placeholder="Enter a location"
-                      ref={inputRef}
-                      value={siteAddress}
-                      onChange={(e) => setSiteAddress(e.target.value)}
-                      style={{
-                        width: "300px",
-                        padding: "8px",
-                        marginRight: "10px",
-                        borderRadius: "5px",
-                        border: "1px solid #ccc",
-                      }}
-                    />
-
-                    <button
-                      onClick={handleSearchLocation}
-                      style={{
-                        padding: "8px 12px",
-                        borderRadius: "5px",
-                        backgroundColor: "#f3f3f4",
-                        color: "#515967",
-                        border: "none",
-                        cursor: "pointer",
-                        fontSize: "16px",
-                      }}
-                    >
-                      Go
-                    </button>
+                    <div className="address-input-flex">
+                      <input
+                        type="text"
+                        placeholder="Enter a location"
+                        ref={inputRef}
+                        value={siteAddress}
+                        onChange={(e) => setSiteAddress(e.target.value)}
+                      />
+                      <button
+                        onClick={handleSearchLocation}
+                      >
+                        Go
+                      </button>
+                    </div>
                   </div>
                   <div className="text_area_map">
                     <p>

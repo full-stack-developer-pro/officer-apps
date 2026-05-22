@@ -40,9 +40,14 @@ const ClientSite = () => {
     getAllClients();
   }, [isTemp]);
 
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const [showSitesModal, setShowSitesModal] = useState(false);
+
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth < 768) {
+      const mobile = window.innerWidth < 768;
+      setIsMobile(mobile);
+      if (mobile) {
         setIsSidebarOpen(false);
       }
     };
@@ -298,8 +303,8 @@ const ClientSite = () => {
                 : "Permanent Clients"}
             </h3>
 
-            <div className="row mt-3">
-              <div className="col-sm-3">
+            <div className="row g-3 mt-1">
+              <div className="col-lg-3 col-md-4 col-12">
                 <TextField
                   label="Search client by name"
                   variant="outlined"
@@ -310,9 +315,9 @@ const ClientSite = () => {
                   onChange={(e) => filterData(e.target.value)}
                 />
               </div>
-              <div className="col-sm-9 d-flex align-items-center justify-content-end">
+              <div className="col-lg-9 col-md-8 col-12 d-flex flex-wrap gap-2 justify-content-md-end justify-content-start">
                 <button
-                  className="btn btn-primary me-3"
+                  className="btn btn-primary"
                   onClick={() => setAddClientPop(true)}
                 >
                   <i className="far me-2 fa-user-circle" />
@@ -323,7 +328,7 @@ const ClientSite = () => {
                   All Sites
                 </Link>
                 <button
-                  className="btn btn-primary ms-3"
+                  className="btn btn-primary"
                   onClick={exportClientsToExcel}
                   disabled={loading}
                 >
@@ -333,7 +338,7 @@ const ClientSite = () => {
               </div>
             </div>
             <div className="row my-3 mt-3 align-items-stretch">
-              <div className="col-sm-8">
+              <div className={isMobile ? "col-12" : "col-sm-8"}>
                 <div className="allClientsSec">
                   {filterClients?.length > 0 ? (
                     <>
@@ -359,6 +364,9 @@ const ClientSite = () => {
                                 setSelectedClient(item);
                                 setAllSites([]);
                                 getSitesById(item?._id);
+                                if (isMobile) {
+                                  setShowSitesModal(true);
+                                }
                               }}
                             >
                               <div className="row">
@@ -388,6 +396,20 @@ const ClientSite = () => {
                                         setEditClientPop(true);
                                       }}
                                     />
+                                    {isMobile && (
+                                      <i
+                                        className="far fa-eye me-2 text-primary"
+                                        style={{ cursor: "pointer", fontSize: "14px" }}
+                                        onClick={(event) => {
+                                          event.stopPropagation();
+                                          setSelectedClient(item);
+                                          setAllSites([]);
+                                          getSitesById(item?._id);
+                                          setShowSitesModal(true);
+                                        }}
+                                        title="View Sites"
+                                      />
+                                    )}
                                     <div
                                       className="d-flex align-items-center"
                                       onClick={(event) =>
@@ -493,74 +515,76 @@ const ClientSite = () => {
                   )}
                 </div>
               </div>
-              <div className="col-sm-4">
-                <div className="singleSite">
-                  <h3 className="colorHeadThree">
-                    {selectedClient?.clientName}
-                  </h3>
-                  {allSites?.length > 0 ? (
-                    <div className="tableScroller">
-                      <table className="table table-striped table-bordered">
-                        <thead style={{ whiteSpace: "nowrap" }}>
-                          <tr>
-                            <th scope="col">Site Name</th>
-                            <th scope="col">Site Address</th>
-                            <th scope="col">View Site</th>
-                          </tr>
-                        </thead>
-                        <tbody style={{ whiteSpace: "nowrap" }}>
-                          {allSites &&
-                            allSites?.length > 0 &&
-                            allSites
-                              ?.slice()
-                              .reverse()
-                              .map((item, i) => (
-                                <tr key={i}>
-                                  <td>
-                                    <p className="tData">{item?.siteName}</p>
-                                  </td>
-                                  <td>
-                                    <p
-                                      className="tData"
-                                      style={{ wordWrap: "break-word" }}
-                                    >
-                                      {[
-                                        item?.address1,
-                                        item?.city,
-                                        item?.state,
-                                        item?.postalCode,
-                                      ]
-                                        .filter(Boolean)
-                                        .join(", ")}
-                                    </p>
-                                  </td>
-                                  <td>
-                                    <button
-                                      className="filter-button site-btn-padding site-margin-btn"
-                                      onClick={() =>
-                                        navigate(`/sites?siteId=${item?._id}`)
-                                      }
-                                    >
-                                      View<i className="fas fa-eye ms-1"></i>
-                                    </button>
-                                  </td>
-                                </tr>
-                              ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <div className="text-center mt-4">
-                      <img
-                        src={NotFound}
-                        alt="noData"
-                        className="noData mb-2"
-                      />
-                      <p className="mb-3">No Sites Found.</p>
-                    </div>
-                  )}
+              {!isMobile && (
+                <div className="col-sm-4">
+                  <div className="singleSite">
+                    <h3 className="colorHeadThree">
+                      {selectedClient?.clientName}
+                    </h3>
+                    {allSites?.length > 0 ? (
+                      <div className="tableScroller">
+                        <table className="table table-striped table-bordered">
+                          <thead style={{ whiteSpace: "nowrap" }}>
+                            <tr>
+                              <th scope="col">Site Name</th>
+                              <th scope="col">Site Address</th>
+                              <th scope="col">View Site</th>
+                            </tr>
+                          </thead>
+                          <tbody style={{ whiteSpace: "nowrap" }}>
+                            {allSites &&
+                              allSites?.length > 0 &&
+                              allSites
+                                ?.slice()
+                                .reverse()
+                                .map((item, i) => (
+                                  <tr key={i}>
+                                    <td>
+                                      <p className="tData">{item?.siteName}</p>
+                                    </td>
+                                    <td>
+                                      <p
+                                        className="tData"
+                                        style={{ wordWrap: "break-word" }}
+                                      >
+                                        {[
+                                          item?.address1,
+                                          item?.city,
+                                          item?.state,
+                                          item?.postalCode,
+                                        ]
+                                          .filter(Boolean)
+                                          .join(", ")}
+                                      </p>
+                                    </td>
+                                    <td>
+                                      <button
+                                        className="filter-button site-btn-padding site-margin-btn"
+                                        onClick={() =>
+                                          navigate(`/sites?siteId=${item?._id}`)
+                                        }
+                                      >
+                                        View<i className="fas fa-eye ms-1"></i>
+                                      </button>
+                                    </td>
+                                  </tr>
+                                ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <div className="text-center mt-4">
+                        <img
+                          src={NotFound}
+                          alt="noData"
+                          className="noData mb-2"
+                        />
+                        <p className="mb-3">No Sites Found.</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
           <Modal
@@ -808,6 +832,89 @@ const ClientSite = () => {
               </button>
             </Modal.Footer>
           </Modal>
+          {isMobile && (
+            <Modal
+              show={showSitesModal}
+              onHide={() => setShowSitesModal(false)}
+              centered
+              size="lg"
+            >
+              <Modal.Header closeButton>
+                <Modal.Title>{selectedClient?.clientName} - Sites Details</Modal.Title>
+              </Modal.Header>
+              <Modal.Body>
+                {allSites?.length > 0 ? (
+                  <div className="tableScroller">
+                    <table className="table table-striped table-bordered">
+                      <thead style={{ whiteSpace: "nowrap" }}>
+                        <tr>
+                          <th scope="col">Site Name</th>
+                          <th scope="col">Site Address</th>
+                          <th scope="col">View Site</th>
+                        </tr>
+                      </thead>
+                      <tbody style={{ whiteSpace: "nowrap" }}>
+                        {allSites
+                          ?.slice()
+                          .reverse()
+                          .map((item, i) => (
+                            <tr key={i}>
+                              <td>
+                                <p className="tData">{item?.siteName}</p>
+                              </td>
+                              <td>
+                                <p
+                                  className="tData"
+                                  style={{ wordWrap: "break-word" }}
+                                >
+                                  {[
+                                    item?.address1,
+                                    item?.city,
+                                    item?.state,
+                                    item?.postalCode,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(", ")}
+                                </p>
+                              </td>
+                              <td>
+                                <button
+                                  className="filter-button site-btn-padding site-margin-btn"
+                                  onClick={() => {
+                                    setShowSitesModal(false);
+                                    navigate(`/sites?siteId=${item?._id}`);
+                                  }}
+                                >
+                                  View<i className="fas fa-eye ms-1"></i>
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="text-center mt-4">
+                    <img
+                      src={NotFound}
+                      alt="noData"
+                      className="noData mb-2"
+                    />
+                    <p className="mb-3">No Sites Found.</p>
+                  </div>
+                )}
+              </Modal.Body>
+              <Modal.Footer>
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={() => setShowSitesModal(false)}
+                >
+                  Close
+                </button>
+              </Modal.Footer>
+            </Modal>
+          )}
         </div>
       </div>
     </>

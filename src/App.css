@@ -2303,3 +2303,274 @@ label.label-3 {
     display: none !important;
   }
 }
+
+/* Address Search Fields Style */
+.address-input-wrapper {
+  padding: 10px;
+}
+.address-input-wrapper label {
+  margin-right: 10px;
+  font-weight: 500;
+}
+.address-input-flex {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.address-input-flex input {
+  width: 300px;
+  padding: 8px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  outline: none;
+}
+.address-input-flex button {
+  padding: 8px 12px;
+  border-radius: 5px;
+  background-color: #f3f3f4;
+  color: #515967;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.2s;
+}
+.address-input-flex button:hover {
+  background-color: #e4e4e5;
+}
+
+@media screen and (max-width: 767px) {
+  /* Add/Edit Site Pop-up Responsiveness */
+  .main-sec-popup {
+    padding: 15px 10px !important;
+  }
+  .inner-sec-popup {
+    width: 95% !important;
+    max-width: 95% !important;
+  }
+  .main_inner_sec {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    margin: 15px 0 !important;
+  }
+  .Site_first_inner {
+    width: 100% !important;
+    padding: 0 20px !important;
+  }
+  .Site_second_inner,
+  .Site_third_inner {
+    display: none !important;
+  }
+  .label_main {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding-bottom: 10px !important;
+  }
+  .left-side-label {
+    width: 100% !important;
+    text-align: left !important;
+    margin-right: 0 !important;
+    margin-bottom: 4px !important;
+  }
+  .label_input-inner {
+    width: 100% !important;
+  }
+  .label_input-inner select,
+  .label_input-inner input[type="text"] {
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+  }
+  .tab-buttons {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    margin-bottom: 10px !important;
+  }
+  .tab-buttons button {
+    border-radius: 4px !important;
+    flex: 1 1 calc(50% - 6px) !important;
+    text-align: center !important;
+    padding: 10px 5px !important;
+  }
+  .tab-buttons button.active {
+    background-color: #515967 !important;
+    color: white !important;
+    border-color: #515967 !important;
+  }
+  .main_tabs_area {
+    margin: 0 20px !important;
+    padding: 15px !important;
+  }
+  .tab-content {
+    margin-top: 0 !important;
+    padding: 20px 15px !important;
+  }
+  .inner-sec-popup input,
+  .inner-sec-popup select,
+  .inner-sec-popup textarea {
+    box-sizing: border-box !important;
+  }
+  .second_feature_innner {
+    padding: 10px !important;
+    box-sizing: border-box !important;
+  }
+  .address-input-flex {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+  .address-input-flex input {
+    width: 100% !important;
+  }
+  .address-input-flex button {
+    width: 100% !important;
+  }
+  .assignment_table table {
+    width: 100% !important;
+  }
+  .feature_item {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 8px 0 !important;
+  }
+  .feature_label {
+    width: 100% !important;
+    text-align: left !important;
+    margin-right: 0 !important;
+    margin-bottom: 4px !important;
+  }
+  .feature_input {
+    width: 100% !important;
+  }
+  .feature_input input[type="text"],
+  .feature_input input[type="number"] {
+    width: 100% !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+  }
+  .paid-weekly-field {
+    margin: 0 !important;
+  }
+  .report-settings {
+    padding: 10px !important;
+  }
+  .report-settings th, 
+  .report-settings td {
+    padding: 6px !important;
+    font-size: 11px !important;
+  }
+  .report-settings select {
+    padding: 4px !important;
+    font-size: 11px !important;
+  }
+  .tableScroller {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabOfficeSec {
+    border-bottom: none !important;
+  }
+  .tabOfficeSec ul {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin-bottom: 10px !important;
+  }
+  .tabOfficeSec ul li {
+    flex: 1 1 auto !important;
+    text-align: center !important;
+    border: 1px solid #dfdfdf !important;
+    border-radius: 20px !important;
+    padding: 6px 12px !important;
+    background-color: #f8f9fa !important;
+    font-size: 13px !important;
+    border-bottom: 1px solid #dfdfdf !important;
+  }
+  .tabOfficeSec ul li.tabActivated {
+    background-color: var(--blue) !important;
+    color: white !important;
+    border-color: var(--blue) !important;
+    border-bottom: 1px solid var(--blue) !important;
+  }
+  .inner-sec-filter-sec {
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  .left-side-filter-sec {
+    width: 100% !important;
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+  }
+  .left-side-inner-filter {
+    margin-bottom: 12px !important;
+    align-items: center !important;
+  }
+  .label-filter-sec {
+    width: 25% !important;
+    text-align: left !important;
+    padding-right: 10px !important;
+    font-size: 13px !important;
+  }
+  .select-filter-sec {
+    width: 75% !important;
+  }
+  .select-filter-sec select,
+  .select-filter-sec input.main-section {
+    font-size: 13px !important;
+    padding: 6px 8px !important;
+    height: auto !important;
+  }
+  .left-side-inner-filter button {
+    margin-left: 0 !important;
+    width: 100% !important;
+    padding: 8px 16px !important;
+    font-size: 14px !important;
+  }
+  .inner-sec-middle-home {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    padding: 6px !important;
+    border: none !important;
+  }
+  .inner-sec-middle-home button {
+    flex: 1 1 auto !important;
+    margin-right: 0 !important;
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+  }
+  .top-sec-middle-time-clock {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    margin-bottom: 10px !important;
+  }
+  .top-sec-middle-time-clock .filter-button {
+    flex: 1 1 auto !important;
+    text-align: center !important;
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+    margin-right: 0 !important;
+  }
+  .clientInner i.fa-caret-right {
+    right: 8px !important;
+    top: 50% !important;
+    transform: translateY(-50%) rotate(90deg) !important;
+  }
+  .left-side-ccr-add,
+  .right-side-ccr-add {
+    width: 100% !important;
+    margin-right: 0 !important;
+  }
+  .left-side-ccr-add label {
+    margin-bottom: 4px !important;
+  }
+  .inner-sec-add-ccr {
+    margin-bottom: 12px !important;
+  }
+  .add-ccr-sec {
+    padding: 15px 20px !important;
+  }
+  .bottom-sec-pop-btn {
+    padding: 12px 20px !important;
+  }
+}
+

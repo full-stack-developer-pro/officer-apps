@@ -29,6 +29,7 @@ import dayjs from "dayjs";
 const AvailabilitySchedules = () => {
   const ref = useRef();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const [loading, setLoading] = useState(false);
   const [records, setRecords] = useState([]);
   const [selectedSchedule, setSelectedSchedule] = useState(null);
@@ -37,6 +38,7 @@ const AvailabilitySchedules = () => {
   const [filterDay, setFilterDay] = useState("");
   const [filterStartTime, setFilterStartTime] = useState(null);
   const [filterEndTime, setFilterEndTime] = useState(null);
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
 
 
   const [addPopup, setAddPopup] = useState(false);
@@ -76,7 +78,9 @@ const AvailabilitySchedules = () => {
 
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth < 768) setIsSidebarOpen(false);
+      const mobile = window.innerWidth < 768;
+      if (mobile) setIsSidebarOpen(false);
+      setIsMobile(mobile);
     };
     window.addEventListener("resize", handleResize);
     handleResize();
@@ -332,8 +336,8 @@ const AvailabilitySchedules = () => {
           <div className="clientOuterSec my-4">
             <h3 className="colorHeadThree mb-0">Availability Schedules</h3>
 
-            <div className="row mt-3">
-              <div className="col-sm-4">
+            <div className="row g-2 mt-2">
+              <div className="col-12 col-sm-4">
                 <TextField
                   label="Search by officer name or email"
                   variant="outlined"
@@ -345,7 +349,7 @@ const AvailabilitySchedules = () => {
                   onChange={(e) => setSearchText(e.target.value)}
                 />
               </div>
-              <div className="col-sm-4">
+              <div className="col-12 col-sm-4">
                 <TextField
                   label="Search by city"
                   variant="outlined"
@@ -357,7 +361,7 @@ const AvailabilitySchedules = () => {
                   onChange={(e) => setSearchCity(e.target.value)}
                 />
               </div>
-              <div className="col-sm-4 text-end">
+              <div className="col-12 col-sm-4 text-end d-grid d-sm-block">
                 <button
                   className="btn btn-primary"
                   onClick={() => {
@@ -371,15 +375,15 @@ const AvailabilitySchedules = () => {
             </div>
 
             <div
-              className="row mt-3 p-3 mx-0 rounded shadow-sm"
+              className="row g-2 mt-2 p-3 mx-0 rounded shadow-sm"
               style={{ background: "#f8f9fa", border: "1px solid #dee2e6" }}
             >
-              <div className="col-12 mb-2">
+              <div className="col-12 mb-0">
                 <span className="fw-bold small text-uppercase text-muted">
                   Availability Check
                 </span>
               </div>
-              <div className="col-sm-3">
+              <div className="col-12 col-sm-3">
                 <FormControl fullWidth size="small">
                   <InputLabel>Day</InputLabel>
                   <Select
@@ -397,7 +401,7 @@ const AvailabilitySchedules = () => {
                   </Select>
                 </FormControl>
               </div>
-              <div className="col-sm-3">
+              <div className="col-12 col-sm-3">
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                   <TimePicker
                     label="Start Time"
@@ -413,7 +417,7 @@ const AvailabilitySchedules = () => {
                   />
                 </LocalizationProvider>
               </div>
-              <div className="col-sm-3">
+              <div className="col-12 col-sm-3">
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                   <TimePicker
                     label="End Time"
@@ -429,7 +433,7 @@ const AvailabilitySchedules = () => {
                   />
                 </LocalizationProvider>
               </div>
-              <div className="col-sm-3 d-flex gap-2">
+              <div className="col-12 col-sm-3 d-flex gap-2">
                 <button
                   className="btn btn-outline-secondary btn-sm flex-grow-1"
                   onClick={() => {
@@ -444,8 +448,8 @@ const AvailabilitySchedules = () => {
             </div>
 
 
-            <div className="row my-3 mt-3 align-items-stretch">
-              <div className="col-sm-8">
+            <div className="row my-2 mt-2 align-items-stretch">
+              <div className={isMobile ? "col-12" : "col-sm-8"}>
                 <div className="allClientsSec">
                   {loading ? (
                     <div className="text-center p-5"><Spinner /></div>
@@ -454,7 +458,12 @@ const AvailabilitySchedules = () => {
                       <div
                         className={`clientInner ${selectedSchedule?._id === item?._id ? "activated" : ""}`}
                         key={i}
-                        onClick={() => setSelectedSchedule(item)}
+                        onClick={() => {
+                          setSelectedSchedule(item);
+                          if (isMobile) {
+                            setShowDetailsModal(true);
+                          }
+                        }}
                       >
                         <div className="row align-items-center">
                           <div className="col-sm-2">
@@ -464,6 +473,10 @@ const AvailabilitySchedules = () => {
                                 onClick={(e) => { e.stopPropagation(); setDeleteId(item._id); setDeletePopup(true); }} />
                               <i className="fas fa-pencil-alt text-primary cursor-pointer"
                                 onClick={(e) => { e.stopPropagation(); handleEditTrigger(item); }} />
+                              {isMobile && (
+                                <i className="far fa-eye text-success cursor-pointer"
+                                  onClick={(e) => { e.stopPropagation(); setSelectedSchedule(item); setShowDetailsModal(true); }} />
+                              )}
                             </div>
                           </div>
                           <div className="col-sm-2">
@@ -501,46 +514,48 @@ const AvailabilitySchedules = () => {
                 </div>
               </div>
 
-              <div className="col-sm-4">
-                <div className="singleSite h-100">
-                  <h3 className="colorHeadThree">Schedule Details</h3>
-                  {selectedSchedule ? (
-                    <div className="mt-4">
-                      <div className="mb-4">
-                        <h5 className="fw-bold mb-1">{selectedSchedule.officerName}</h5>
-                        <p className="text-muted small mb-0">{selectedSchedule.email}</p>
-                        <p className="text-muted small">{selectedSchedule.phone}</p>
-                      </div>
+              {!isMobile && (
+                <div className="col-sm-4">
+                  <div className="singleSite h-100">
+                    <h3 className="colorHeadThree">Schedule Details</h3>
+                    {selectedSchedule ? (
+                      <div className="mt-4">
+                        <div className="mb-4">
+                          <h5 className="fw-bold mb-1">{selectedSchedule.officerName}</h5>
+                          <p className="text-muted small mb-0">{selectedSchedule.email}</p>
+                          <p className="text-muted small">{selectedSchedule.phone}</p>
+                        </div>
 
-                      <div className="tableScroller">
-                        <table className="table table-striped table-bordered">
-                          <thead>
-                            <tr>
-                              <th>Day</th>
-                              <th>Available Time</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {selectedSchedule.days.map(day => (
-                              <tr key={day}>
-                                <td className="fw-bold">{day}</td>
-                                <td>
-                                  {formatToAMPM(selectedSchedule.schedules[day].start)} -{" "}
-                                  {formatToAMPM(selectedSchedule.schedules[day].end)}
-                                </td>
+                        <div className="tableScroller">
+                          <table className="table table-striped table-bordered">
+                            <thead>
+                              <tr>
+                                <th>Day</th>
+                                <th>Available Time</th>
                               </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                            </thead>
+                            <tbody>
+                              {selectedSchedule.days.map(day => (
+                                <tr key={day}>
+                                  <td className="fw-bold">{day}</td>
+                                  <td>
+                                    {formatToAMPM(selectedSchedule.schedules[day].start)} -{" "}
+                                    {formatToAMPM(selectedSchedule.schedules[day].end)}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <div className="text-center mt-5">
-                      <p className="text-muted">Select a schedule to view details</p>
-                    </div>
-                  )}
+                    ) : (
+                      <div className="text-center mt-5">
+                        <p className="text-muted">Select a schedule to view details</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
@@ -653,6 +668,53 @@ const AvailabilitySchedules = () => {
           <button className="btn btn-danger" onClick={() => setDeletePopup(false)}>Cancel</button>
         </Modal.Footer>
       </Modal>
+
+      {/* Details Modal on Mobile */}
+      {isMobile && (
+        <Modal show={showDetailsModal} onHide={() => setShowDetailsModal(false)} centered size="lg">
+          <Modal.Header closeButton>
+            <Modal.Title>Schedule Details</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            {selectedSchedule ? (
+              <div>
+                <div className="mb-3">
+                  <h5 className="fw-bold mb-1">{selectedSchedule.officerName}</h5>
+                  <p className="text-muted small mb-0">{selectedSchedule.email}</p>
+                  <p className="text-muted small mb-0">{selectedSchedule.phone}</p>
+                </div>
+
+                <div className="tableScroller">
+                  <table className="table table-striped table-bordered mb-0">
+                    <thead>
+                      <tr>
+                        <th>Day</th>
+                        <th>Available Time</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selectedSchedule.days.map(day => (
+                        <tr key={day}>
+                          <td className="fw-bold">{day}</td>
+                          <td>
+                            {formatToAMPM(selectedSchedule.schedules[day].start)} -{" "}
+                            {formatToAMPM(selectedSchedule.schedules[day].end)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ) : (
+              <p className="text-muted">No schedule selected</p>
+            )}
+          </Modal.Body>
+          <Modal.Footer>
+            <button className="btn btn-danger" onClick={() => setShowDetailsModal(false)}>Close</button>
+          </Modal.Footer>
+        </Modal>
+      )}
     </>
   );
 };
