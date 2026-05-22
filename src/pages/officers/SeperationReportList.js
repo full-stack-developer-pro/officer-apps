@@ -373,7 +373,7 @@ const SeperationReportList = () => {
                             onClick={() => handleEdit(item)}
                             title="Edit"
                           >
-                            <i className="fas fa-edit"></i>
+                            <i className="far fa-edit"></i>
                           </button>
                         </div>
                       </td>
