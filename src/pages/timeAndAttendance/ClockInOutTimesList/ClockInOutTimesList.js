@@ -1299,7 +1299,7 @@ const ClockInOutTimesList = () => {
                   <Select
                     value={inType}
                     label="Clock In Type"
-                    disabled={selectedReport?.clockInType}
+                    // disabled={selectedReport?.clockInType}
                     onChange={(e) => setInType(e.target.value)}
                   >
                     <MenuItem value={1}>Shift</MenuItem>
@@ -1329,7 +1329,7 @@ const ClockInOutTimesList = () => {
                   <Select
                     value={outType}
                     label="Clock Out Type"
-                    disabled={selectedReport?.clockOutType}
+                    // disabled={selectedReport?.clockOutType}
                     onChange={(e) => setOutType(e.target.value)}
                   >
                     <MenuItem value={1}>Shift</MenuItem>
