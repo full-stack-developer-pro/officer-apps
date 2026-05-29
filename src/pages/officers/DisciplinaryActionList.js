@@ -217,6 +217,70 @@ const DisciplinaryActionList = () => {
         }
       });
 
+      if (action.description) {
+        const wrapText = (text, maxWidth, font, fontSize) => {
+          const sanitizedText = text.replace(/\r?\n|\r/g, " ");
+          const words = sanitizedText.split(" ");
+          let line = "";
+          const result = [];
+          for (let n = 0; n < words.length; n++) {
+            let testLine = line + words[n] + " ";
+            let testWidth = font.widthOfTextAtSize(testLine, fontSize);
+            if (testWidth > maxWidth && n > 0) {
+              if (font.widthOfTextAtSize(words[n], fontSize) > maxWidth) {
+                let currentWord = words[n];
+                while (currentWord.length > 0) {
+                  let i = 0;
+                  while (
+                    i < currentWord.length &&
+                    font.widthOfTextAtSize(
+                      line + currentWord.substring(0, i + 1),
+                      fontSize,
+                    ) <= maxWidth
+                  ) {
+                    i++;
+                  }
+                  if (i === 0 && line === "") {
+                    result.push(currentWord.substring(0, 1));
+                    currentWord = currentWord.substring(1);
+                  } else if (i === 0) {
+                    result.push(line.trim());
+                    line = "";
+                  } else {
+                    result.push((line + currentWord.substring(0, i)).trim());
+                    currentWord = currentWord.substring(i);
+                    line = "";
+                  }
+                }
+              } else {
+                result.push(line.trim());
+                line = words[n] + " ";
+              }
+            } else {
+              line = testLine;
+            }
+          }
+          if (line.trim()) result.push(line.trim());
+          return result;
+        };
+
+        const wrappedLines = wrapText(
+          action.description,
+          COORDS.description.maxWidth || 450,
+          font,
+          10,
+        );
+        wrappedLines.forEach((line, i) => {
+          if (i < 5) {
+            drawText(
+              line,
+              COORDS.description.x,
+              COORDS.description.y + i * COORDS.description.lineHeight,
+            );
+          }
+        });
+      }
+
       if (action.employeeSignature?.name) {
         try {
           const sigImg = await pdfDoc.embedPng(action.employeeSignature.name);
