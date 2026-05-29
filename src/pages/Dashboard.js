@@ -249,16 +249,16 @@ const Dashboard = () => {
       inDateLocal:
         momentIn && momentIn.isValid()
           ? momentIn.format("YYYY-MM-DDTHH:mm:ssZ")
-          : undefined,
+          : null,
       outDateLocal:
         momentOut && momentOut.isValid()
           ? momentOut.format("YYYY-MM-DDTHH:mm:ssZ")
-          : undefined,
+          : null,
       day:
         momentIn && momentIn.isValid() ? dayNames[momentIn.day()] : undefined,
       comment: comments || undefined,
-      clockInType: inType ? Number(inType) : undefined,
-      clockOutType: outType ? Number(outType) : undefined,
+      clockInType: inType ? Number(inType) : null,
+      clockOutType: outType ? Number(outType) : null,
     };
 
     data = Object.fromEntries(
@@ -292,9 +292,8 @@ const Dashboard = () => {
       <LoadingBar color="#084e8a" ref={ref} height={5} />
 
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -321,9 +320,8 @@ const Dashboard = () => {
                 onClick={getStatistics}
               >
                 <i
-                  className={`fas fa-redo-alt me-2 ${
-                    statsLoading ? "fa-spin" : "cursor-pointer"
-                  }`}
+                  className={`fas fa-redo-alt me-2 ${statsLoading ? "fa-spin" : "cursor-pointer"
+                    }`}
                 />
                 Refresh
               </button>
@@ -334,9 +332,8 @@ const Dashboard = () => {
             {countSec.map((countInner, index) => (
               <div className="col" key={index}>
                 <div
-                  className={`dashCountSec h-100 d-flex flex-column justify-content-between ${
-                    activeTab === countInner.key ? "activeBox" : ""
-                  }`}
+                  className={`dashCountSec h-100 d-flex flex-column justify-content-between ${activeTab === countInner.key ? "activeBox" : ""
+                    }`}
                   onClick={() => setActiveTab(countInner.key)}
                 >
                   <div className="row align-items-center justify-content-between mb-2 mb-md-3">
@@ -357,11 +354,10 @@ const Dashboard = () => {
                     </div>
                     <div className="col-3 text-end">
                       <i
-                        className={`fas fa-redo-alt ${
-                          refreshingIndex === index
-                            ? "fa-spin"
-                            : "cursor-pointer"
-                        }`}
+                        className={`fas fa-redo-alt ${refreshingIndex === index
+                          ? "fa-spin"
+                          : "cursor-pointer"
+                          }`}
                         style={{ cursor: "pointer" }}
                         onClick={() => handleBoxRefresh(index)}
                       />
@@ -424,14 +420,14 @@ const Dashboard = () => {
                                 🕒 Shift:{" "}
                                 {item?.startDateTime
                                   ? moment
-                                      .utc(item?.startDateTime)
-                                      .format("MMM D, YYYY, h:mm A")
+                                    .utc(item?.startDateTime)
+                                    .format("MMM D, YYYY, h:mm A")
                                   : "N/A"}{" "}
                                 →{" "}
                                 {item?.endDateTime
                                   ? moment
-                                      .utc(item?.endDateTime)
-                                      .format("MMM D, YYYY, h:mm A")
+                                    .utc(item?.endDateTime)
+                                    .format("MMM D, YYYY, h:mm A")
                                   : "N/A"}
                               </>
                             ) : (
@@ -442,8 +438,8 @@ const Dashboard = () => {
                                 ❗ The officer haven't checked out yet
                                 {item.endDateTime
                                   ? ` (${moment
-                                      .utc(item.endDateTime)
-                                      .format("MMM D, YYYY, h:mm A")})`
+                                    .utc(item.endDateTime)
+                                    .format("MMM D, YYYY, h:mm A")})`
                                   : ""}
                                 <Button
                                   variant="outlined"
@@ -461,20 +457,25 @@ const Dashboard = () => {
                                     setInTime(
                                       item?.clockInTime
                                         ? moment
-                                            .tz(
-                                              item.clockInTime,
-                                              "America/Los_Angeles",
-                                            )
-                                            .format("YYYY-MM-DDTHH:mm")
-                                        : "",
+                                          .tz(
+                                            item.clockInTime,
+                                            "America/Los_Angeles",
+                                          )
+                                          .format("YYYY-MM-DDTHH:mm")
+                                        : null,
                                     );
                                     setOutTime(
-                                      moment()
-                                        .tz("America/Los_Angeles")
-                                        .format("YYYY-MM-DDTHH:mm"),
+                                      item?.clockOutTime
+                                        ? moment
+                                          .tz(
+                                            item.clockOutTime,
+                                            "America/Los_Angeles",
+                                          )
+                                          .format("YYYY-MM-DDTHH:mm")
+                                        : null,
                                     );
-                                    setInType(item?.clockInType || "");
-                                    setOutType(item?.clockInType || 1);
+                                    setInType(item?.clockInType || null);
+                                    setOutType(item?.clockOutType || null);
                                     setComments(item?.comments || "");
                                     setEditPopup(true);
                                   }}
@@ -489,8 +490,8 @@ const Dashboard = () => {
                             ⏰ Checked In:{" "}
                             {item?.createdAt
                               ? moment(item?.createdAt)
-                                  .tz("America/Los_Angeles")
-                                  .format("MMM D, YYYY, h:mm A")
+                                .tz("America/Los_Angeles")
+                                .format("MMM D, YYYY, h:mm A")
                               : "N/A"}
                           </p>
 
@@ -675,7 +676,7 @@ const Dashboard = () => {
                               <BusinessIcon color="action" sx={{ ml: { xs: 0.5, sm: 1 }, fontSize: { xs: "18px", sm: "24px" } }} />
                               <span>{officerData?.siteName}</span>
                               {officerData?.reports?.length > 0 && (
-                                <span 
+                                <span
                                   className="text-muted ms-auto d-flex align-items-center mt-1 mt-sm-0"
                                   style={{ fontSize: "11px" }}
                                 >
@@ -705,12 +706,12 @@ const Dashboard = () => {
                                     boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
                                   }}
                                   onMouseOver={(e) =>
-                                    (e.currentTarget.style.backgroundColor =
-                                      "#f8f9fa")
+                                  (e.currentTarget.style.backgroundColor =
+                                    "#f8f9fa")
                                   }
                                   onMouseOut={(e) =>
-                                    (e.currentTarget.style.backgroundColor =
-                                      "#fff")
+                                  (e.currentTarget.style.backgroundColor =
+                                    "#fff")
                                   }
                                   onClick={() => {
                                     setPreviewReport({
@@ -788,7 +789,7 @@ const Dashboard = () => {
                               <BusinessIcon color="action" sx={{ ml: { xs: 0.5, sm: 1 }, fontSize: { xs: "18px", sm: "24px" } }} />
                               <span>{officerData?.siteName}</span>
                               {officerData?.reports?.length > 0 && (
-                                <span 
+                                <span
                                   className="text-muted ms-auto d-flex align-items-center mt-1 mt-sm-0"
                                   style={{ fontSize: "11px" }}
                                 >
@@ -816,12 +817,12 @@ const Dashboard = () => {
                                     boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
                                   }}
                                   onMouseOver={(e) =>
-                                    (e.currentTarget.style.backgroundColor =
-                                      "#f8f9fa")
+                                  (e.currentTarget.style.backgroundColor =
+                                    "#f8f9fa")
                                   }
                                   onMouseOut={(e) =>
-                                    (e.currentTarget.style.backgroundColor =
-                                      "#fff")
+                                  (e.currentTarget.style.backgroundColor =
+                                    "#fff")
                                   }
                                   onClick={() => {
                                     setPreviewReport({
@@ -1137,33 +1138,33 @@ const Dashboard = () => {
                 {(previewReport?.additionalNotes ||
                   previewReport?.specialInstructions ||
                   previewReport?.notes) && (
-                  <div className="p-3 bg-light rounded mb-3 border">
-                    <p
-                      className="d-flex align-items-center mb-2 fw-bold"
-                      style={{ color: "#084E8A" }}
-                    >
-                      <EventNoteIcon sx={{ mr: 1 }} />
-                      Report Details
-                    </p>
-                    {previewReport?.additionalNotes && (
-                      <p className="mb-1">
-                        <strong>Additional Notes:</strong>{" "}
-                        {previewReport?.additionalNotes}
+                    <div className="p-3 bg-light rounded mb-3 border">
+                      <p
+                        className="d-flex align-items-center mb-2 fw-bold"
+                        style={{ color: "#084E8A" }}
+                      >
+                        <EventNoteIcon sx={{ mr: 1 }} />
+                        Report Details
                       </p>
-                    )}
-                    {previewReport?.specialInstructions && (
-                      <p className="mb-1">
-                        <strong>Special Instructions:</strong>{" "}
-                        {previewReport?.specialInstructions}
-                      </p>
-                    )}
-                    {previewReport?.notes && (
-                      <p className="mb-1">
-                        <strong>Notes:</strong> {previewReport?.notes}
-                      </p>
-                    )}
-                  </div>
-                )}
+                      {previewReport?.additionalNotes && (
+                        <p className="mb-1">
+                          <strong>Additional Notes:</strong>{" "}
+                          {previewReport?.additionalNotes}
+                        </p>
+                      )}
+                      {previewReport?.specialInstructions && (
+                        <p className="mb-1">
+                          <strong>Special Instructions:</strong>{" "}
+                          {previewReport?.specialInstructions}
+                        </p>
+                      )}
+                      {previewReport?.notes && (
+                        <p className="mb-1">
+                          <strong>Notes:</strong> {previewReport?.notes}
+                        </p>
+                      )}
+                    </div>
+                  )}
               </div>
 
               {previewReport?.attachments?.length > 0 && (

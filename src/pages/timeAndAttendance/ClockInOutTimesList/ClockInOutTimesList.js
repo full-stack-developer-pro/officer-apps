@@ -265,14 +265,14 @@ const ClockInOutTimesList = () => {
   const settingData = (item) => {
     const momentIn = moment.tz(item?.inDateLocal, "America/Los_Angeles");
     const momentOut = moment.tz(item?.outDateLocal, "America/Los_Angeles");
-    setInTime(momentIn?.isValid() ? momentIn.format("YYYY-MM-DDTHH:mm") : "");
+    setInTime(momentIn?.isValid() ? momentIn.format("YYYY-MM-DDTHH:mm") : null);
     setOutTime(
       momentOut?.isValid()
         ? momentOut.format("YYYY-MM-DDTHH:mm")
-        : moment().tz("America/Los_Angeles").format("YYYY-MM-DDTHH:mm"),
+        : null,
     );
-    setInType(item?.clockInType);
-    setOutType(item?.clockOutType || item?.clockInType || 1);
+    setInType(item?.clockInType || null);
+    setOutType(item?.clockOutType || null);
     setComments(item?.comment);
     setSelectedReport(item);
     setEditPopup(true);
@@ -344,8 +344,8 @@ const ClockInOutTimesList = () => {
         setPreLoader(false);
         toast.error(
           error?.response?.data?.message ||
-            error.message ||
-            "Something went wrong",
+          error.message ||
+          "Something went wrong",
         );
       });
   };
@@ -425,8 +425,8 @@ const ClockInOutTimesList = () => {
         setPreLoader(false);
         toast.error(
           error?.response?.data?.message ||
-            error.message ||
-            "Something went wrong",
+          error.message ||
+          "Something went wrong",
         );
       });
   };
@@ -520,9 +520,8 @@ const ClockInOutTimesList = () => {
   return (
     <>
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -533,18 +532,16 @@ const ClockInOutTimesList = () => {
               <h1>Clock In/Out Times</h1>
               <button className="filter-btn" onClick={toggleFilter}>
                 <i
-                  className={` filter-icon fas fa-caret-${
-                    isFilterVisible ? "up" : "down"
-                  }`}
+                  className={` filter-icon fas fa-caret-${isFilterVisible ? "up" : "down"
+                    }`}
                 ></i>
                 {isFilterVisible ? " Hide Filter" : " Show Filter"}
               </button>
             </div>
             <div
               ref={filterRef}
-              className={`${
-                isFilterVisible ? "activated" : ""
-              } filter-main-sec`}
+              className={`${isFilterVisible ? "activated" : ""
+                } filter-main-sec`}
             >
               <LocalizationProvider dateAdapter={AdapterDayjs}>
                 <div className="row g-3">
@@ -838,15 +835,14 @@ const ClockInOutTimesList = () => {
                     renderCell: (params) => (
                       <span>
                         <span
-                          className={`locationIn ${
-                            params.row?.locationRatingIn === "Very Good"
-                              ? "vg"
-                              : params.row?.locationRatingIn === "Good"
-                                ? "g"
-                                : params.row?.locationRatingIn === "Average"
-                                  ? "a"
-                                  : ""
-                          }`}
+                          className={`locationIn ${params.row?.locationRatingIn === "Very Good"
+                            ? "vg"
+                            : params.row?.locationRatingIn === "Good"
+                              ? "g"
+                              : params.row?.locationRatingIn === "Average"
+                                ? "a"
+                                : ""
+                            }`}
                         ></span>
                         {params.row?.locationRatingIn || "-"}
                       </span>
@@ -859,15 +855,14 @@ const ClockInOutTimesList = () => {
                     renderCell: (params) => (
                       <span>
                         <span
-                          className={`locationIn ${
-                            params.row?.locationRatingOut === "Very Good"
-                              ? "vg"
-                              : params.row?.locationRatingOut === "Good"
-                                ? "g"
-                                : params.row?.locationRatingOut === "Average"
-                                  ? "a"
-                                  : ""
-                          }`}
+                          className={`locationIn ${params.row?.locationRatingOut === "Very Good"
+                            ? "vg"
+                            : params.row?.locationRatingOut === "Good"
+                              ? "g"
+                              : params.row?.locationRatingOut === "Average"
+                                ? "a"
+                                : ""
+                            }`}
                         ></span>
                         {params.row?.locationRatingOut || "-"}
                       </span>
@@ -1088,15 +1083,14 @@ const ClockInOutTimesList = () => {
                       <p>
                         {" "}
                         <span
-                          className={`locationIn ${
-                            selectedReport?.locationRatingIn === "Very Good"
-                              ? "vg"
-                              : selectedReport?.locationRatingIn === "Good"
-                                ? "g"
-                                : selectedReport?.locationRatingIn === "Average"
-                                  ? "a"
-                                  : ""
-                          }`}
+                          className={`locationIn ${selectedReport?.locationRatingIn === "Very Good"
+                            ? "vg"
+                            : selectedReport?.locationRatingIn === "Good"
+                              ? "g"
+                              : selectedReport?.locationRatingIn === "Average"
+                                ? "a"
+                                : ""
+                            }`}
                         ></span>
                         {selectedReport?.locationRatingIn}
                       </p>
@@ -1212,16 +1206,15 @@ const ClockInOutTimesList = () => {
                       <p>
                         {" "}
                         <span
-                          className={`locationIn ${
-                            selectedReport?.locationRatingOut === "Very Good"
-                              ? "vg"
-                              : selectedReport?.locationRatingOut === "Good"
-                                ? "g"
-                                : selectedReport?.locationRatingOut ===
-                                    "Average"
-                                  ? "a"
-                                  : ""
-                          }`}
+                          className={`locationIn ${selectedReport?.locationRatingOut === "Very Good"
+                            ? "vg"
+                            : selectedReport?.locationRatingOut === "Good"
+                              ? "g"
+                              : selectedReport?.locationRatingOut ===
+                                "Average"
+                                ? "a"
+                                : ""
+                            }`}
                         ></span>
                         {selectedReport?.locationRatingOut}
                       </p>
