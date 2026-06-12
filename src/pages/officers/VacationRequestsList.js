@@ -78,7 +78,7 @@ const VacationRequestsList = () => {
     DataService.getVacationsList()
       .then((res) => {
         const list = res?.data?.data || [];
-        setData([...list].reverse());
+        setData([...list]);
       })
       .catch((err) => console.error("Error fetching vacation list:", err))
       .finally(() => setPreLoader(false));
