@@ -1,5 +1,6 @@
 import axios from "axios";
 import AuthService from "../services/auth.service";
+import COUNTRIES from "../constants/countries";
 
 // const API_URL = "http://localhost:8000/";
 
@@ -701,7 +702,7 @@ const siteActivityFilter = (data) => {
   return axios.post(API_URL + "api/admin/site-activity", data);
 };
 const getCountries = () => {
-  return axios.get("https://restcountries.com/v3.1/all?fields=name");
+  return Promise.resolve({ data: COUNTRIES });
 };
 const getTourStopScans = () => {
   return axios.get(API_URL + "api/tour-stop-scan/getAll");
