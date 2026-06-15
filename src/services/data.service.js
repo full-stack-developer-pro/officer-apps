@@ -908,6 +908,9 @@ const getSeparationReportsByOfficerId = (userId) =>
 const updateSeparationReport = (id, data) =>
   axios.put(API_URL + "api/employee-separation/update/" + id, data);
 
+const deleteSeparationReport = (id) =>
+  axios.delete(API_URL + "api/employee-separation/delete/" + id);
+
 const getAllMemos = () => axios.get(API_URL + "api/site-memo/getAll");
 
 const getAllMemosWithStatus = (isSigned, officerId) => {
@@ -1184,6 +1187,7 @@ const DataService = {
   getSeparationReportById,
   getSeparationReportsByOfficerId,
   updateSeparationReport,
+  deleteSeparationReport,
   getAllMemos,
   getAllMemosWithStatus,
   getMemoBySiteId,

@@ -18,6 +18,7 @@ const SeperationReportList = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [showPopUp, setShowPopUp] = useState(false);
   const [selectedAction, setSelectedAction] = useState(null);
+  const [deleteAction, setDeleteAction] = useState(null);
 
   const filteredData = data?.filter((item) => {
     const name = item.employeeName?.toLowerCase() || "";
@@ -71,6 +72,41 @@ const SeperationReportList = () => {
   const handleAdd = () => {
     setSelectedAction(null);
     setShowPopUp(true);
+  };
+
+  const handleDelete = (id) => {
+    setLoading(true);
+    DataService.deleteSeparationReport(id)
+      .then(() => {
+        toast.success("Separation Report deleted successfully");
+        fetchReports();
+      })
+      .catch((err) => {
+        console.error("Error deleting separation report", err);
+        const resMessage =
+          (err.response && err.response.data && err.response.data.message) ||
+          err.message ||
+          err.toString();
+        toast.error(resMessage);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+
+  const confirmDelete = (item) => {
+    setDeleteAction(item);
+  };
+
+  const cancelDelete = () => {
+    setDeleteAction(null);
+  };
+
+  const executeDelete = () => {
+    if (deleteAction) {
+      handleDelete(deleteAction._id);
+      setDeleteAction(null);
+    }
   };
 
   const handleViewPdf = async (report) => {
@@ -360,20 +396,45 @@ const SeperationReportList = () => {
                         </span>
                       </td>
                       <td className="text-center">
+                        <style>{`
+                          .pdf-icon-custom {
+                            font-size: 14px !important;
+                            font-weight: 400 !important;
+                          }
+                          .edit-icon-custom {
+                            font-size: 14px !important;
+                            font-weight: 400 !important;
+                          }
+                          .delete-icon-custom {
+                            font-size: 14px !important;
+                            font-weight: 400 !important;
+                          }
+                          .btn-danger-sm-custom {
+                            padding: .25rem .5rem !important;
+                            line-height: 1.5 !important;
+                          }
+                        `}</style>
                         <div className="d-flex gap-2 justify-content-center">
                           <button
                             className="btn btn-info btn-sm"
                             onClick={() => handleViewPdf(item)}
                             title="View PDF"
                           >
-                            <i className="far fa-file-pdf"></i>
+                            <i className="far fa-file-pdf pdf-icon-custom"></i>
                           </button>
                           <button
                             className="btn btn-warning btn-sm"
                             onClick={() => handleEdit(item)}
                             title="Edit"
                           >
-                            <i className="far fa-edit"></i>
+                            <i className="far fa-edit edit-icon-custom"></i>
+                          </button>
+                          <button
+                            className="btn btn-danger btn-sm btn-danger-sm-custom"
+                            onClick={() => confirmDelete(item)}
+                            title="Delete"
+                          >
+                            <i className="far fa-trash-alt delete-icon-custom"></i>
                           </button>
                         </div>
                       </td>
@@ -397,6 +458,40 @@ const SeperationReportList = () => {
           selectedAction={selectedAction}
           fetchReports={fetchReports}
         />
+      )}
+      {deleteAction && (
+        <div className="main_email_outer">
+          <div className="delete_div_a" data-aos="zoom-in">
+            <div className="delete_div">
+              <i
+                id="exclamation_sign"
+                className="fas fa-exclamation-triangle"
+              ></i>
+              <h3>Are you sure?</h3>
+              <p>
+                This action will delete all details about the Separation Report,
+                <br />
+                You won’t be able to revert this!
+              </p>
+              <div className="button_div">
+                <button
+                  onClick={executeDelete}
+                  type="button"
+                  className="btn btn-danger"
+                >
+                  Yes, delete it
+                </button>
+                <button
+                  onClick={cancelDelete}
+                  type="button"
+                  className="btn btn-outline-danger"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
