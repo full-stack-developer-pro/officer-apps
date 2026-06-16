@@ -396,6 +396,7 @@ const AddSchedule = ({
                       <Autocomplete
                         options={officers || []}
                         getOptionLabel={(option) => option.firstName || ""}
+                        getOptionKey={(option) => option?._id}
                         value={
                           officers?.find(
                             (option) => option._id === selectedOfficers,

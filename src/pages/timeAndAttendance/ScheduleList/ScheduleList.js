@@ -599,6 +599,7 @@ const ScheduleList = () => {
                   <Autocomplete
                     options={sites || []}
                     getOptionLabel={(option) => option.siteName || ""}
+                    getOptionKey={(option) => option?._id}
                     value={
                       sites?.find((s) => s?._id === selectedSiteId) || null
                     }
@@ -629,6 +630,15 @@ const ScheduleList = () => {
                     getOptionLabel={(option) =>
                       `${option?.firstName} ${option?.lastName}` || ""
                     }
+                    getOptionKey={(option) => option?._id}
+                    renderOption={(props, option) => {
+                      const { key, ...optionProps } = props;
+                      return (
+                        <li key={option?._id || key} {...optionProps}>
+                          {`${option?.firstName} ${option?.lastName}`}
+                        </li>
+                      );
+                    }}
                     value={
                       officers?.find((o) => o?._id === selectedOfficerId) ||
                       null

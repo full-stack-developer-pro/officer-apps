@@ -583,6 +583,7 @@ const AvailabilitySchedules = () => {
                 <Autocomplete
                   options={officerData}
                   getOptionLabel={(opt) => `${opt?.firstName || ""} ${opt?.lastName || ""}`}
+                  getOptionKey={(opt) => opt?._id}
                   value={officerData.find(o => o._id === selectedOfficerId) || null}
                   onChange={(e, newVal) => setSelectedOfficerId(newVal?._id || "")}
                   renderInput={(params) => <TextField {...params} label="Select Officer*" size="small" />}

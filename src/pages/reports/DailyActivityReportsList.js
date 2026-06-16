@@ -325,6 +325,7 @@ const DailyActivityReportsList = () => {
                       getOptionLabel={(opt) =>
                         `${opt?.firstName || ""} ${opt?.lastName || ""}`
                       }
+                      getOptionKey={(opt) => opt?._id}
                       value={
                         officers?.find((o) => o?._id === selectedOfficer) ||
                         null
@@ -348,6 +349,7 @@ const DailyActivityReportsList = () => {
                     <Autocomplete
                       options={clientData || []}
                       getOptionLabel={(opt) => opt?.companyName || ""}
+                      getOptionKey={(opt) => opt?._id}
                       value={
                         clientData?.find((c) => c?._id === selectedClient) || null
                       }
@@ -373,6 +375,7 @@ const DailyActivityReportsList = () => {
                     <Autocomplete
                       options={sitesData || []}
                       getOptionLabel={(opt) => opt?.siteName || ""}
+                      getOptionKey={(opt) => opt?._id}
                       value={
                         sitesData?.find((s) => s?._id === selectedSite) || null
                       }
@@ -398,6 +401,7 @@ const DailyActivityReportsList = () => {
                     <Autocomplete
                       options={observationData || []}
                       getOptionLabel={(opt) => opt?.typeName || ""}
+                      getOptionKey={(opt) => opt?._id}
                       value={
                         observationData?.find((o) => o?._id === selectedObservation) || null
                       }
