@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Sidebar from "../sections/Sidebar";
 import TopBar from "../sections/TopBar";
 import LoadingBar from "react-top-loading-bar";
+import EmailThread from "../components/EmailThread";
 import {
   TextField,
   Checkbox,
@@ -56,6 +57,7 @@ const ClientSite = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [showEmailThreadModal, setShowEmailThreadModal] = useState(false);
   const [allClients, setAllClients] = useState([]);
   const [allSites, setAllSites] = useState([]);
   const [selectedClient, setSelectedClient] = useState({});
@@ -370,7 +372,7 @@ const ClientSite = () => {
                               }}
                             >
                               <div className="row">
-                                <div className="col-sm-2">
+                                <div className="col-sm-3">
                                   <label className="tLabel">Actions</label>
                                   <div className="tIco d-flex align-items-center gap-2">
                                     <i
@@ -395,6 +397,16 @@ const ClientSite = () => {
                                         );
                                         setEditClientPop(true);
                                       }}
+                                    />
+                                    <i
+                                      className="fas fa-envelope me-2"
+                                      title="Email Communication"
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        setSelectedClient(item);
+                                        setShowEmailThreadModal(true);
+                                      }}
+                                      style={{ cursor: "pointer", color: "rgb(8, 78, 138)" }}
                                     />
                                     {isMobile && (
                                       <i
@@ -492,7 +504,7 @@ const ClientSite = () => {
                                     {item?.phoneNumber || "N/A"}
                                   </p>
                                 </div>
-                                <div className="col-sm-2">
+                                <div className="col-sm-1">
                                   <label className="tLabel">No. of Sites</label>
                                   <p className="tData">{item?.siteCount}</p>
                                 </div>
@@ -914,6 +926,18 @@ const ClientSite = () => {
                 </button>
               </Modal.Footer>
             </Modal>
+          )}
+          {showEmailThreadModal && selectedClient?._id && (
+            <EmailThread
+              contextId={selectedClient._id}
+              contextModel="Officer"
+              recipientEmail={selectedClient.emailAddress}
+              show={showEmailThreadModal}
+              onHide={() => {
+                setShowEmailThreadModal(false);
+                setSelectedClient({});
+              }}
+            />
           )}
         </div>
       </div>

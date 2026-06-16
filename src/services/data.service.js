@@ -936,6 +936,16 @@ const getMemoBySiteId = (siteId, isSigned) => {
   return axios.get(url);
 };
 
+const sendOfficerEmail = (formData) => {
+  return axios.post(API_URL + "api/email/send", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+};
+
+const getOfficerEmailsByContextId = (contextId) => {
+  return axios.get(API_URL + `api/email/get/${contextId}`);
+};
+
 const DataService = {
   createWorkOrderV2,
   getWorkOrdersV2ByOrgId,
@@ -1191,6 +1201,8 @@ const DataService = {
   getAllMemos,
   getAllMemosWithStatus,
   getMemoBySiteId,
+  sendOfficerEmail,
+  getOfficerEmailsByContextId,
 };
 
 export default DataService;

@@ -4,6 +4,7 @@ import TopBar from "../../sections/TopBar";
 import Sidebar from "../../sections/Sidebar";
 import "../../customCss/ManageOfficers.css";
 import DataService from "../../services/data.service";
+import EmailThread from "../../components/EmailThread";
 import { toast } from "react-toastify";
 import { Modal } from "react-bootstrap";
 import NotFound from "../../images/no-data-found.jpeg";
@@ -67,6 +68,7 @@ const ManageOfficers = () => {
   const [deleteOfficerPop, setDeleteOfficerPop] = useState(false);
   const [passOfficerPop, setPassOfficerPop] = useState(false);
   const [forgotPasswordPopup, setForgotPasswordPopup] = useState(false);
+  const [showEmailThreadModal, setShowEmailThreadModal] = useState(false);
   const [btnLoading, setBtnLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [oldPassword, setOldPassword] = useState("");
@@ -533,6 +535,7 @@ const ManageOfficers = () => {
                   <thead style={{ whiteSpace: "nowrap" }}>
                     <tr>
                       <th scope="col">Action</th>
+                      <th scope="col" className="text-center">Email Admin</th>
                       <th scope="col">User Name</th>
                       <th scope="col">Name</th>
                       <th scope="col">Email</th>
@@ -637,6 +640,29 @@ const ManageOfficers = () => {
                                 }}
                               />
                             </div>
+                          </td>
+                          <td className="text-center">
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-primary"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setSelectedOfficer(item);
+                                setShowEmailThreadModal(true);
+                              }}
+                              style={{
+                                padding: "4px 8px",
+                                fontSize: "11px",
+                                fontWeight: "700",
+                                textTransform: "uppercase",
+                                letterSpacing: "0.5px",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "6px"
+                              }}
+                            >
+                              <i className="fas fa-envelope" /> Email
+                            </button>
                           </td>
                           <td>
                             <p className="tData">{item?.userName}</p>
@@ -893,6 +919,18 @@ const ManageOfficers = () => {
           </button>
         </Modal.Footer>
       </Modal>
+      {showEmailThreadModal && selectedOfficer?._id && (
+        <EmailThread
+          contextId={selectedOfficer._id}
+          contextModel="Officer"
+          recipientEmail={selectedOfficer.emailAddress}
+          show={showEmailThreadModal}
+          onHide={() => {
+            setShowEmailThreadModal(false);
+            setSelectedOfficer({});
+          }}
+        />
+      )}
       <Modal
         show={forgotPasswordPopup}
         onHide={() => {
