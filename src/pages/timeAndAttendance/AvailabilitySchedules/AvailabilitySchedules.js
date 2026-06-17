@@ -24,6 +24,7 @@ import { Modal } from "react-bootstrap";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
 
 const AvailabilitySchedules = () => {
@@ -36,8 +37,10 @@ const AvailabilitySchedules = () => {
   const [searchText, setSearchText] = useState("");
   const [searchCity, setSearchCity] = useState("");
   const [filterDay, setFilterDay] = useState("");
+  const [filterDate, setFilterDate] = useState(null);
   const [filterStartTime, setFilterStartTime] = useState(null);
   const [filterEndTime, setFilterEndTime] = useState(null);
+  const [filterShift, setFilterShift] = useState("");
   const [showDetailsModal, setShowDetailsModal] = useState(false);
 
 
@@ -270,6 +273,13 @@ const AvailabilitySchedules = () => {
       });
   };
 
+  // Shift type → canonical time window mapping
+  const SHIFT_WINDOWS = {
+    day:       { start: "06:00", end: "14:00" },
+    swing:     { start: "14:00", end: "22:00" },
+    graveyard: { start: "22:00", end: "06:00" },
+  };
+
   const filteredRecords = records.filter((r) => {
     const matchesSearch =
       (r.officerName || "").toLowerCase().includes(searchText.toLowerCase()) ||
@@ -279,41 +289,54 @@ const AvailabilitySchedules = () => {
       (r.city || "").toLowerCase().includes(searchCity.toLowerCase());
 
     const matchesAvailability = () => {
+      // Resolve effective start/end from shift type OR manual pickers
+      let effectiveStart = filterStartTime;
+      let effectiveEnd   = filterEndTime;
+
+      if (filterShift && SHIFT_WINDOWS[filterShift]) {
+        const win = SHIFT_WINDOWS[filterShift];
+        effectiveStart = dayjs(`2024-01-01T${win.start}`);
+        effectiveEnd   = dayjs(`2024-01-01T${win.end}`);
+      }
+
       // If no filters set, show all
-      if (!filterDay && !filterStartTime && !filterEndTime) return true;
+      if (!filterDay && !effectiveStart && !effectiveEnd) return true;
 
       const daysToCheck = filterDay ? [filterDay] : r.days;
 
-      // For day match without time
-      if (filterDay && !filterStartTime && !filterEndTime) {
+      // Day-only filter (no time)
+      if (filterDay && !effectiveStart && !effectiveEnd) {
         return r.days.includes(filterDay);
       }
 
       // Check if any of the relevant days match the time window
       return daysToCheck.some((day) => {
-        const avail = r.schedules[day];
+        const avail = r.schedules?.[day];
         if (!avail) return false;
 
+        // Graveyard crosses midnight — special handling
+        if (filterShift === "graveyard") {
+          const availStartStr = avail.start;
+          // Officer covers graveyard if their shift starts at/after 22:00 OR ends at/before 06:00
+          const startsEvening = availStartStr >= "22:00";
+          const endsEarlyMorning = avail.end <= "06:00";
+          return startsEvening || endsEarlyMorning;
+        }
+
         const availStart = dayjs(`2024-01-01T${avail.start}`);
-        const availEnd = dayjs(`2024-01-01T${avail.end}`);
+        const availEnd   = dayjs(`2024-01-01T${avail.end}`);
 
         let startMatch = true;
-        if (filterStartTime) {
-          const fStart = dayjs(filterStartTime)
-            .set("year", 2024)
-            .set("month", 0)
-            .set("date", 1);
-          // Officer is available if their shift starts before or at the requested start
+        if (effectiveStart) {
+          const fStart = dayjs(effectiveStart).set("year", 2024).set("month", 0).set("date", 1);
+          // Officer starts before or at the requested window start
           startMatch = fStart.isAfter(availStart) || fStart.isSame(availStart);
         }
 
         let endMatch = true;
-        if (filterEndTime) {
-          const fEnd = dayjs(filterEndTime)
-            .set("year", 2024)
-            .set("month", 0)
-            .set("date", 1);
-          // Officer is available if their shift ends after or at the requested end
+        if (effectiveEnd) {
+          const fEnd = dayjs(effectiveEnd).set("year", 2024).set("month", 0).set("date", 1);
+          // Officer ends after or at the requested window end
           endMatch = fEnd.isBefore(availEnd) || fEnd.isSame(availEnd);
         }
 
@@ -382,14 +405,46 @@ const AvailabilitySchedules = () => {
                 <span className="fw-bold small text-uppercase text-muted">
                   Availability Check
                 </span>
+                <span className="ms-2 text-muted small">
+                  — Find officers available on a specific date/day or shift
+                </span>
               </div>
+
+              {/* Filter by Date */}
               <div className="col-12 col-sm-3">
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DatePicker
+                    label="Filter by Date"
+                    value={filterDate}
+                    onChange={(v) => {
+                      setFilterDate(v);
+                      // Auto-set day-of-week from selected date
+                      if (v && v.isValid()) {
+                        setFilterDay(v.format("dddd")); // e.g. "Monday"
+                      } else {
+                        setFilterDay("");
+                      }
+                    }}
+                    slotProps={{
+                      textField: {
+                        size: "small",
+                        fullWidth: true,
+                        sx: { background: "#fff" },
+                      },
+                      field: { clearable: true, onClear: () => { setFilterDate(null); setFilterDay(""); } },
+                    }}
+                  />
+                </LocalizationProvider>
+              </div>
+
+              {/* Filter by Day (also updated when date is picked) */}
+              <div className="col-12 col-sm-2">
                 <FormControl fullWidth size="small">
-                  <InputLabel>Day</InputLabel>
+                  <InputLabel>Filter by Day</InputLabel>
                   <Select
                     value={filterDay}
-                    label="Day"
-                    onChange={(e) => setFilterDay(e.target.value)}
+                    label="Filter by Day"
+                    onChange={(e) => { setFilterDay(e.target.value); setFilterDate(null); }}
                     sx={{ background: "#fff" }}
                   >
                     <MenuItem value="">All Days</MenuItem>
@@ -401,43 +456,91 @@ const AvailabilitySchedules = () => {
                   </Select>
                 </FormControl>
               </div>
+
+              {/* Filter by Shift Type */}
               <div className="col-12 col-sm-3">
+                <FormControl fullWidth size="small">
+                  <InputLabel>Filter by Shift</InputLabel>
+                  <Select
+                    value={filterShift}
+                    label="Filter by Shift"
+                    onChange={(e) => {
+                      setFilterShift(e.target.value);
+                      // Clear manual time pickers when shift is selected
+                      if (e.target.value) {
+                        setFilterStartTime(null);
+                        setFilterEndTime(null);
+                      }
+                    }}
+                    sx={{ background: "#fff" }}
+                  >
+                    <MenuItem value="">All Shifts</MenuItem>
+                    <MenuItem value="day">
+                      <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <span style={{ fontSize: 16 }}>☀️</span> Day (06:00 AM – 02:00 PM)
+                      </span>
+                    </MenuItem>
+                    <MenuItem value="swing">
+                      <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <span style={{ fontSize: 16 }}>🌆</span> Swing (02:00 PM – 10:00 PM)
+                      </span>
+                    </MenuItem>
+                    <MenuItem value="graveyard">
+                      <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <span style={{ fontSize: 16 }}>🌙</span> Graveyard (10:00 PM – 06:00 AM)
+                      </span>
+                    </MenuItem>
+                  </Select>
+                </FormControl>
+              </div>
+
+              {/* Manual Start/End Time (disabled when a shift is selected) */}
+              <div className="col-12 col-sm-2">
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                   <TimePicker
                     label="Start Time"
                     value={filterStartTime}
-                    onChange={(v) => setFilterStartTime(v)}
+                    onChange={(v) => { setFilterStartTime(v); setFilterShift(""); }}
+                    disabled={!!filterShift}
                     slotProps={{
                       textField: {
                         size: "small",
                         fullWidth: true,
-                        sx: { background: "#fff" },
+                        sx: { background: filterShift ? "#f0f0f0" : "#fff" },
+                        helperText: filterShift ? "Cleared by shift" : "",
                       },
                     }}
                   />
                 </LocalizationProvider>
               </div>
-              <div className="col-12 col-sm-3">
+              <div className="col-12 col-sm-2">
                 <LocalizationProvider dateAdapter={AdapterDayjs}>
                   <TimePicker
                     label="End Time"
                     value={filterEndTime}
-                    onChange={(v) => setFilterEndTime(v)}
+                    onChange={(v) => { setFilterEndTime(v); setFilterShift(""); }}
+                    disabled={!!filterShift}
                     slotProps={{
                       textField: {
                         size: "small",
                         fullWidth: true,
-                        sx: { background: "#fff" },
+                        sx: { background: filterShift ? "#f0f0f0" : "#fff" },
+                        helperText: filterShift ? "Cleared by shift" : "",
                       },
                     }}
                   />
                 </LocalizationProvider>
               </div>
-              <div className="col-12 col-sm-3 d-flex gap-2">
+
+              {/* Clear button */}
+              <div className="col-12 col-sm-2 d-flex gap-2 align-items-start">
                 <button
                   className="btn btn-outline-secondary btn-sm flex-grow-1"
+                  style={{ marginTop: 4 }}
                   onClick={() => {
+                    setFilterDate(null);
                     setFilterDay("");
+                    setFilterShift("");
                     setFilterStartTime(null);
                     setFilterEndTime(null);
                   }}
@@ -445,6 +548,19 @@ const AvailabilitySchedules = () => {
                   Clear Filters
                 </button>
               </div>
+
+              {/* Active filter badge */}
+              {(filterShift || filterDay || filterDate) && (
+                <div className="col-12 mt-1">
+                  <small className="text-primary fw-semibold">
+                    Showing officers available
+                    {filterDate && filterDate.isValid()
+                      ? ` on ${filterDate.format("ddd, MMM D YYYY")} (${filterDay})`
+                      : filterDay ? ` on ${filterDay}` : ""}
+                    {filterShift ? ` · ${filterShift.charAt(0).toUpperCase() + filterShift.slice(1)} shift` : ""}
+                  </small>
+                </div>
+              )}
             </div>
 
 
