@@ -112,6 +112,7 @@ const SendEmailModal = ({
   references,
   isReply,
   parentSubject,
+  isToEditable = false,
 }) => {
   const [formData, setFormData] = useState({
     to: recipientEmail || "",
@@ -214,9 +215,16 @@ const SendEmailModal = ({
 
   // Strip Quill's empty placeholder "<p><br></p>"
   const isBodyEmpty = (html) => !html || html.replace(/<[^>]*>/g, "").trim() === "";
-
   const handleSend = async () => {
-    if (!formData.to.trim())  { toast.error("Recipient (To) is required!"); return; }
+    const emailTo = formData.to.trim();
+    if (!emailTo) { toast.error("Recipient (To) is required!"); return; }
+    
+    // Regular expression for validating standard email formats
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(emailTo)) {
+      toast.error("Please enter a valid email address!");
+      return;
+    }
     if (!formData.subject.trim()) { toast.error("Subject is required!"); return; }
     if (isBodyEmpty(body))    { toast.error("Email body is required!"); return; }
 
@@ -225,7 +233,9 @@ const SendEmailModal = ({
     data.append("to", formData.to.trim());
     data.append("subject", formData.subject.trim());
     data.append("body", body);
-    data.append("contextId", contextId);
+    if (contextId) {
+      data.append("contextId", contextId);
+    }
     data.append("contextModel", contextModel || "Officer");
     attachments.forEach((file) => data.append("attachments", file));
 
@@ -327,7 +337,7 @@ const SendEmailModal = ({
             value={formData.to}
             onChange={handleChange}
             placeholder="recipient@example.com"
-            slotProps={{ input: { readOnly: true } }}
+            InputProps={{ readOnly: !isToEditable }}
             sx={{ background: "#fff", mb: 2.5, borderRadius: "8px" }}
           />
 

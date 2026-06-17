@@ -736,7 +736,7 @@ const updateSheetById = (id, data) => {
 const getScheduleByUserId = (officerId, siteId) => {
   return axios.get(
     API_URL +
-      `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`,
+    `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`,
   );
 };
 const getChekoutAlerts = () => {
@@ -944,6 +944,22 @@ const sendOfficerEmail = (formData) => {
 
 const getOfficerEmailsByContextId = (contextId) => {
   return axios.get(API_URL + `api/email/get/${contextId}`);
+};
+
+const getEmailsByThreadId = (threadId) => {
+  return axios.get(API_URL + `api/email/getByThreadId/${threadId}`);
+};
+
+const getEmailThreads = (page = 1, limit = 15, search = "") => {
+  let url = `${API_URL}api/email/getAllIndividualThreads?page=${page}&limit=${limit}`;
+  if (search) {
+    url += `&search=${encodeURIComponent(search)}`;
+  }
+  return axios.get(url);
+};
+
+const deleteEmailThread = (id) => {
+  return axios.delete(API_URL + `api/email/delete/${id}`);
 };
 
 const DataService = {
@@ -1203,6 +1219,9 @@ const DataService = {
   getMemoBySiteId,
   sendOfficerEmail,
   getOfficerEmailsByContextId,
+  getEmailsByThreadId,
+  getEmailThreads,
+  deleteEmailThread,
 };
 
 export default DataService;

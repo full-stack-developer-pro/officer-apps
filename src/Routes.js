@@ -10,6 +10,7 @@ import AddOfficer from "./pages/officers/AddOfficer";
 import EditOfficer from "./pages/officers/EditOfficer";
 import MemoReport from "./pages/officers/MemoReport";
 import VacationRequestsList from "./pages/officers/VacationRequestsList";
+import ManageEmailThreads from "./pages/officers/ManageEmailThreads";
 import EquipmentTypes from "./pages/setup/listTypes/EquipmentTypes";
 import IncidentTypeList from "./pages/setup/listTypes/IncidentTypeList";
 import MaintenanceTypeList from "./pages/setup/listTypes/MaintenanceTypeList";
@@ -131,6 +132,11 @@ const App = () => {
             exact
             path="/officers/vacation-request"
             element={<VacationRequestsList />}
+          />
+          <Route
+            exact
+            path="/officers/email-threads"
+            element={<ManageEmailThreads />}
           />
           <Route
             exact

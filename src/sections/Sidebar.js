@@ -10,6 +10,7 @@ import HelpIcon from "../images/help.svg";
 import OrganizationIcon from "../images/officers.svg";
 import { Link } from "react-router-dom";
 import DataService from "../services/data.service";
+import MessageIcon from "../images/messagin.svg";
 
 const Sidebar = ({ isSidebarOpen }) => {
   const [openMenus, setOpenMenus] = useState([]);
@@ -304,6 +305,7 @@ const Sidebar = ({ isSidebarOpen }) => {
         { title: "All Memos", link: "/officers/memo-reports" },
       ],
     },
+
     {
       title: "Reports",
       icon: ReportIcon,
@@ -354,6 +356,12 @@ const Sidebar = ({ isSidebarOpen }) => {
         { title: "Payroll", link: "/payroll" },
         { title: "Availability Schedules", link: "/availability-schedules" },
       ],
+    },
+    {
+      title: "Manage Email Threads",
+      icon: MessageIcon,
+      link: "/officers/email-threads",
+      submenu: [],
     },
     {
       title: "Help",
@@ -407,9 +415,9 @@ const Sidebar = ({ isSidebarOpen }) => {
                   <span className="down_arrow">
                     <i
                       className={`fas ${openMenus.includes(item?.title) ||
-                          isActiveLink(item, url)
-                          ? "fa-chevron-up"
-                          : "fa-chevron-down"
+                        isActiveLink(item, url)
+                        ? "fa-chevron-up"
+                        : "fa-chevron-down"
                         }`}
                     />
                   </span>
@@ -419,8 +427,8 @@ const Sidebar = ({ isSidebarOpen }) => {
               {item?.submenu?.length > 0 && (
                 <ul
                   className={`submenuSec ${openMenus.includes(item?.title) || isActiveLink(item, url)
-                      ? "open"
-                      : ""
+                    ? "open"
+                    : ""
                     }`}
                 >
                   {item?.submenu?.map((sub, subIndex) => (
@@ -444,9 +452,9 @@ const Sidebar = ({ isSidebarOpen }) => {
                           <span className="down_arrow">
                             <i
                               className={`fas ${openInnerMenus.includes(sub?.title) ||
-                                  isActiveLink(sub, url)
-                                  ? "fa-chevron-up"
-                                  : "fa-chevron-down"
+                                isActiveLink(sub, url)
+                                ? "fa-chevron-up"
+                                : "fa-chevron-down"
                                 }`}
                             />
                           </span>
@@ -456,9 +464,9 @@ const Sidebar = ({ isSidebarOpen }) => {
                       {sub?.submenu?.length > 0 && (
                         <ul
                           className={`innerSubmenuSec ${openInnerMenus.includes(sub?.title) ||
-                              isActiveLink(sub, url)
-                              ? "open"
-                              : ""
+                            isActiveLink(sub, url)
+                            ? "open"
+                            : ""
                             }`}
                         >
                           {sub?.submenu?.map((inner, innerIndex) => (
@@ -482,9 +490,9 @@ const Sidebar = ({ isSidebarOpen }) => {
                                   <span className="down_arrow">
                                     <i
                                       className={`fas ${openInnerMenus.includes(inner?.title) ||
-                                          isActiveLink(inner, url)
-                                          ? "fa-chevron-up"
-                                          : "fa-chevron-down"
+                                        isActiveLink(inner, url)
+                                        ? "fa-chevron-up"
+                                        : "fa-chevron-down"
                                         }`}
                                     />
                                   </span>
@@ -494,9 +502,9 @@ const Sidebar = ({ isSidebarOpen }) => {
                               {inner?.submenu?.length > 0 && (
                                 <ul
                                   className={`innerSubmenuSecDeep ${openInnerMenus.includes(inner?.title) ||
-                                      isActiveLink(inner, url)
-                                      ? "open"
-                                      : ""
+                                    isActiveLink(inner, url)
+                                    ? "open"
+                                    : ""
                                     }`}
                                 >
                                   {inner?.submenu?.map((deep, deepIndex) => (
@@ -521,8 +529,8 @@ const Sidebar = ({ isSidebarOpen }) => {
                                               className={`fas ${openInnerMenus.includes(
                                                 deep?.title,
                                               ) || isActiveLink(deep, url)
-                                                  ? "fa-chevron-up"
-                                                  : "fa-chevron-down"
+                                                ? "fa-chevron-up"
+                                                : "fa-chevron-down"
                                                 }`}
                                             />
                                           </span>
@@ -534,8 +542,8 @@ const Sidebar = ({ isSidebarOpen }) => {
                                           className={`innerSubmenuSecDeepMost ${openInnerMenus.includes(
                                             deep?.title,
                                           ) || isActiveLink(deep, url)
-                                              ? "open"
-                                              : ""
+                                            ? "open"
+                                            : ""
                                             }`}
                                         >
                                           {deep?.submenu?.map(

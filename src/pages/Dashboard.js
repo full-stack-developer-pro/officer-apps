@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import Sidebar from "../sections/Sidebar";
 import "../customCss/Common.css";
 import "../customCss/Dashboard.css";
@@ -45,6 +46,7 @@ import EventNoteIcon from "@mui/icons-material/EventNote";
 import Spinner from "../sections/Spinner";
 
 const Dashboard = () => {
+  const navigate = useNavigate();
   const ref = useRef();
   const [activeMarker, setActiveMarker] = useState(null);
   const [sitesData, setSitesData] = useState([]);
@@ -370,27 +372,48 @@ const Dashboard = () => {
 
           <div className="row mt-5">
             <div className="col-sm-8">
-              <h5 className="m-0 colorHeadFive">
-                {activeTab === "onDuty"
-                  ? "Officers on Duty"
-                  : activeTab === "vacation"
-                    ? "Officers on Vacation"
-                    : activeTab === "lateArrival"
-                      ? "Late Arrival Officers"
-                      : activeTab === "vacationRequest"
-                        ? "Pending Vacation Requests"
-                        : activeTab === "incidentReport"
-                          ? "Incident Reports"
-                          : activeTab === "dailyActivity"
-                            ? "Daily Activity Reports (By Officer)"
-                            : activeTab === "hourlyReport"
-                              ? "Hourly Reports"
-                              : activeTab === "openShifts"
-                                ? "Open Shifts"
-                                : activeTab === "tourMissed"
-                                  ? "Tour Missed"
-                                  : "Details"}
-              </h5>
+              <div className="d-flex justify-content-between align-items-center mb-3">
+                <h5 className="m-0 colorHeadFive">
+                  {activeTab === "onDuty"
+                    ? "Officers on Duty"
+                    : activeTab === "vacation"
+                      ? "Officers on Vacation"
+                      : activeTab === "lateArrival"
+                        ? "Late Arrival Officers"
+                        : activeTab === "vacationRequest"
+                          ? "Pending Vacation Requests"
+                          : activeTab === "incidentReport"
+                            ? "Incident Reports"
+                            : activeTab === "dailyActivity"
+                              ? "Daily Activity Reports (By Officer)"
+                              : activeTab === "hourlyReport"
+                                ? "Hourly Reports"
+                                : activeTab === "openShifts"
+                                  ? "Open Shifts"
+                                  : activeTab === "tourMissed"
+                                    ? "Tour Missed"
+                                    : "Details"}
+                </h5>
+                {activeTab === "vacationRequest" && (
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    sx={{
+                      fontSize: "12px",
+                      textTransform: "none",
+                      borderColor: "#084e8a",
+                      color: "#084e8a",
+                      "&:hover": {
+                        borderColor: "#063b68",
+                        backgroundColor: "rgba(8, 78, 138, 0.04)",
+                      },
+                    }}
+                    onClick={() => navigate("/officers/vacation-request")}
+                  >
+                    View All Vacation Requests
+                  </Button>
+                )}
+              </div>
 
               <div className="mt-3 officerCardList">
                 {activeTab === "onDuty" &&
@@ -609,9 +632,30 @@ const Dashboard = () => {
                             {moment(item?.endDate).format("MMM D, YYYY")}
                           </p>
 
-                          <p className="m-0 small text-end">
-                            ✉️ {item?.emailAddress}
-                          </p>
+                          <div className="d-flex justify-content-between align-items-center mt-2">
+                            <span className="small text-muted">✉️ {item?.emailAddress}</span>
+                            <Button
+                              variant="contained"
+                              size="small"
+                              sx={{
+                                fontSize: "12px",
+                                textTransform: "none",
+                                backgroundColor: "#084e8a",
+                                "&:hover": {
+                                  backgroundColor: "#063b68",
+                                },
+                              }}
+                              onClick={() => {
+                                if (item?._id) {
+                                  navigate(`/officers/vacation-request?id=${item._id}`);
+                                } else {
+                                  navigate("/officers/vacation-request");
+                                }
+                              }}
+                            >
+                              Manage Request
+                            </Button>
+                          </div>
                         </div>
                       ))
                   ) : (

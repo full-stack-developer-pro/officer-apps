@@ -129,11 +129,15 @@ const EmailThread = ({ contextId, contextModel, recipientEmail, show, onHide }) 
   const fetchEmails = useCallback(() => {
     if (!contextId) return;
     setLoading(true);
-    DataService.getOfficerEmailsByContextId(contextId)
+    const apiCall = (contextModel === "EmailThread" || contextModel === "Individual")
+      ? DataService.getEmailsByThreadId(contextId)
+      : DataService.getOfficerEmailsByContextId(contextId);
+
+    apiCall
       .then((res) => { if (res.data.success) setEmails(res.data.data || []); })
       .catch((err) => console.error("Error fetching email thread", err))
       .finally(() => setLoading(false));
-  }, [contextId]);
+  }, [contextId, contextModel]);
 
   useEffect(() => {
     if (isModalVisible) {

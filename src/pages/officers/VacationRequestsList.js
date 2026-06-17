@@ -509,8 +509,9 @@ const VacationRequestsList = () => {
   const handleDeleteClick = (item) => {
     showConfirm({
       title: "Delete Vacation Request",
-      message: `Are you sure you want to delete the vacation request for ${item?.userId?.firstName || "this officer"
-        }?`,
+      message: `Are you sure you want to delete the vacation request for ${
+        `${item?.userId?.firstName || ""} ${item?.userId?.lastName || ""}`.trim() || "this officer"
+      }?`,
       confirmText: "Delete",
       cancelText: "Cancel",
       onConfirm: async () => {
@@ -561,6 +562,8 @@ const VacationRequestsList = () => {
       .finally(() => setBtnLoading(false));
   };
 
+  const filteredData = data;
+
   return (
     <>
       <div
@@ -601,7 +604,7 @@ const VacationRequestsList = () => {
               </button>
 
               <button className="filter-button">
-                Record Count: {data.length}
+                Record Count: {filteredData.length}
               </button>
             </div>
 
@@ -610,26 +613,56 @@ const VacationRequestsList = () => {
                 <tr className="background-color-row">
                   <th>Date Entered</th>
                   <th>Vacation Date</th>
+                  <th className="text-center">Timeline</th>
                   <th>Officer</th>
-                  <th>Info</th>
+                  <th style={{ width: "30%" }}>Info</th>
                   <th className="text-center">Status</th>
                   <th></th>
                 </tr>
               </thead>
               <tbody>
-                {data.length > 0 ? (
-                  data.map((item) => {
+                {filteredData.length > 0 ? (
+                  filteredData.map((item) => {
                     const isDisabled =
                       item?.vacationRequestStatus === "Approved";
+                    const requestType = item?.requestType || (moment(item?.endDate).isBefore(moment(), "day") ? "past" : "upcoming");
+                    const isPast = requestType === "past";
                     return (
-                      <tr key={item._id}>
+                      <tr
+                        key={item._id}
+                        style={
+                          isPast
+                            ? {
+                                opacity: 0.75,
+                                backgroundColor: "#f9fafb",
+                              }
+                            : {}
+                        }
+                      >
                         <td>{moment(item?.createdAt).format("lll")}</td>
-                        <td>
+                        <td style={{ whiteSpace: "nowrap" }}>
                           {moment(item?.startDate).format("LL")} -{" "}
                           {moment(item?.endDate).format("LL")}
                         </td>
-                        <td>{item?.userId?.firstName}</td>
-                        <td>{item?.reason}</td>
+                        <td className="text-center">
+                          <span
+                            className="badge text-white"
+                            style={{
+                              fontSize: "10px",
+                              padding: "3px 6px",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.5px",
+                              fontWeight: "700",
+                              backgroundColor: isPast ? "#6c757d" : "#084e8a",
+                            }}
+                          >
+                            {requestType}
+                          </span>
+                        </td>
+                        <td>
+                          {`${item?.userId?.firstName || ""} ${item?.userId?.lastName || ""}`.trim()}
+                        </td>
+                        <td style={{ wordBreak: "break-word" }}>{item?.reason}</td>
                         <td className="text-center">
                           <span
                             style={{ cursor: "pointer" }}
@@ -673,7 +706,7 @@ const VacationRequestsList = () => {
                   })
                 ) : (
                   <tr>
-                    <td colSpan={6} className="text-center">
+                    <td colSpan={7} className="text-center">
                       No data found.
                     </td>
                   </tr>
@@ -726,7 +759,9 @@ const VacationRequestsList = () => {
                 flex: 1,
               }}
             >
-              <h4>{vacationData?.userId?.firstName}</h4>
+              <h4>
+                {`${vacationData?.userId?.firstName || ""} ${vacationData?.userId?.lastName || ""}`.trim()}
+              </h4>
               <p className="mb-1">
                 {moment(vacationData?.startDate).format("LL")} –{" "}
                 {moment(vacationData?.endDate).format("LL")}
