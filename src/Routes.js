@@ -67,6 +67,7 @@ import DisciplinaryActionList from "./pages/officers/DisciplinaryActionList";
 import SeperationReportList from "./pages/officers/SeperationReportList";
 import AvailabilitySchedules from "./pages/timeAndAttendance/AvailabilitySchedules/AvailabilitySchedules";
 import Memo from "./pages/Memo";
+import ManageAutomatedEmails from "./pages/officers/ManageAutomatedEmails";
 
 const App = () => {
   return (
@@ -300,6 +301,11 @@ const App = () => {
             element={<HourlyReportsList />}
           />
           <Route exact path="/sites/:siteId/memo" element={<Memo />} />
+          <Route
+            exact
+            path="/officers/automated-emails"
+            element={<ManageAutomatedEmails />}
+          />
         </Route>
       </Routes>
     </BrowserRouter>

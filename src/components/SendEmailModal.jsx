@@ -113,6 +113,7 @@ const SendEmailModal = ({
   isReply,
   parentSubject,
   isToEditable = false,
+  notificationLinkType,
 }) => {
   const [formData, setFormData] = useState({
     to: recipientEmail || "",
@@ -237,6 +238,9 @@ const SendEmailModal = ({
       data.append("contextId", contextId);
     }
     data.append("contextModel", contextModel || "Officer");
+    if (notificationLinkType) {
+      data.append("notificationLinkType", notificationLinkType);
+    }
     attachments.forEach((file) => data.append("attachments", file));
 
     if (threadId) {

@@ -121,6 +121,16 @@ const ClientSite = () => {
         const clients = data?.data?.data || [];
         setAllClients(clients);
         setFilterClients(clients);
+        
+        const openId = searchParams.get("open");
+        if (openId) {
+          const client = clients.find((c) => c._id === openId);
+          if (client) {
+            setSelectedClient(client);
+            getSitesById(client._id);
+            setShowEmailThreadModal(true);
+          }
+        }
       })
       .catch((error) => {
         toast.error("Failed to fetch Client Details");
@@ -937,6 +947,7 @@ const ClientSite = () => {
                 setShowEmailThreadModal(false);
                 setSelectedClient({});
               }}
+              notificationLinkType="Client"
             />
           )}
         </div>

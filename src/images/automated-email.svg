@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Envelope body outline -->
+  <rect x="6" y="14" width="52" height="36" rx="3" stroke="#fff" stroke-width="3" fill="none"/>
+  <!-- Envelope flap (V shape) -->
+  <polyline points="6,14 32,36 58,14" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <!-- Lightning bolt outline (automation) -->
+  <polyline points="35,16 28,30 33,30 27,46" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+</svg>

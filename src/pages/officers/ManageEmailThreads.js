@@ -31,6 +31,12 @@ const ManageEmailThreads = () => {
   useEffect(() => {
     document.title = "Manage Email Threads || Officer Apps";
     window.scrollTo(0, 0);
+    const queryParams = new URLSearchParams(window.location.search);
+    const openId = queryParams.get("open");
+    if (openId) {
+      setSelectedThread({ _id: openId, thread: openId });
+      setShowEmailThreadModal(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -273,6 +279,7 @@ const ManageEmailThreads = () => {
             setSelectedThread(null);
             fetchThreads(pagination.page);
           }}
+          notificationLinkType="Individual"
         />
       )}
 
@@ -289,6 +296,7 @@ const ManageEmailThreads = () => {
             setShowComposeModal(false);
             fetchThreads(1);
           }}
+          notificationLinkType="Individual"
         />
       )}
 

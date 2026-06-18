@@ -7,10 +7,12 @@ import OfficerIcon from "../images/officers.svg";
 import ReportIcon from "../images/reports.svg";
 import TimeIcon from "../images/time.svg";
 import HelpIcon from "../images/help.svg";
-import OrganizationIcon from "../images/officers.svg";
+import OrganizationIcon from "../images/organizations.svg";
+import TourTrackingIcon from "../images/tour-tracking.svg";
 import { Link } from "react-router-dom";
 import DataService from "../services/data.service";
 import MessageIcon from "../images/messagin.svg";
+import AutomatedEmailIcon from "../images/automated-email.svg";
 
 const Sidebar = ({ isSidebarOpen }) => {
   const [openMenus, setOpenMenus] = useState([]);
@@ -329,7 +331,7 @@ const Sidebar = ({ isSidebarOpen }) => {
     },
     {
       title: "Tour Tracking",
-      icon: ReportIcon,
+      icon: TourTrackingIcon,
       link: "#",
       submenu: [
         {
@@ -361,6 +363,12 @@ const Sidebar = ({ isSidebarOpen }) => {
       title: "Manage Email Threads",
       icon: MessageIcon,
       link: "/officers/email-threads",
+      submenu: [],
+    },
+    {
+      title: "Manage Automated Emails",
+      icon: AutomatedEmailIcon,
+      link: "/officers/automated-emails",
       submenu: [],
     },
     {

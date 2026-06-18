@@ -962,6 +962,19 @@ const deleteEmailThread = (id) => {
   return axios.delete(API_URL + `api/email/delete/${id}`);
 };
 
+// ─── Automated Emails ─────────────────────────────────────────────────────────
+const getAutomatedEmails = (type) => {
+  return axios.get(API_URL + `api/automation-email/get?type=${type}`);
+};
+
+const addAutomatedEmail = (data) => {
+  return axios.post(API_URL + "api/automation-email/create", data);
+};
+
+const updateAutomatedEmail = (id, data) => {
+  return axios.post(API_URL + "api/automation-email/create", data);
+};
+
 const DataService = {
   createWorkOrderV2,
   getWorkOrdersV2ByOrgId,
@@ -1222,6 +1235,9 @@ const DataService = {
   getEmailsByThreadId,
   getEmailThreads,
   deleteEmailThread,
+  getAutomatedEmails,
+  addAutomatedEmail,
+  updateAutomatedEmail,
 };
 
 export default DataService;

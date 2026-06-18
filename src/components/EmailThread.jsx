@@ -112,7 +112,7 @@ const getBodySnippet = (htmlOrText) => {
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-const EmailThread = ({ contextId, contextModel, recipientEmail, show, onHide }) => {
+const EmailThread = ({ contextId, contextModel, recipientEmail, show, onHide, notificationLinkType }) => {
   const [emails, setEmails] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showThreadModalInternal, setShowThreadModalInternal] = useState(false);
@@ -145,6 +145,16 @@ const EmailThread = ({ contextId, contextModel, recipientEmail, show, onHide }) 
     }
   }, [isModalVisible, fetchEmails]);
 
+  useEffect(() => {
+    if (!isControlled) {
+      const queryParams = new URLSearchParams(window.location.search);
+      const openId = queryParams.get("open");
+      if (openId && openId === contextId) {
+        setShowThreadModalInternal(true);
+      }
+    }
+  }, [contextId, isControlled]);
+
   // Default expand only the latest email
   useEffect(() => {
     if (emails && emails.length > 0) {
@@ -165,6 +175,8 @@ const EmailThread = ({ contextId, contextModel, recipientEmail, show, onHide }) 
     if (lastEmail.direction === "inbound") {
       const match = lastEmail.from.match(/<([^>]+)>/);
       to = match ? match[1] : lastEmail.from;
+    } else if (!to) {
+      to = Array.isArray(lastEmail.to) ? lastEmail.to[0] : lastEmail.to;
     }
 
     setReplyConfig({
@@ -494,6 +506,7 @@ const EmailThread = ({ contextId, contextModel, recipientEmail, show, onHide }) 
         inReplyTo={replyConfig?.inReplyTo}
         references={replyConfig?.references}
         parentSubject={replyConfig?.subject}
+        notificationLinkType={notificationLinkType}
       />
     </>
   );

@@ -273,231 +273,233 @@ const SitesList = () => {
             </span>
           </div>
 
-          <table className="table table-bordered table-margin">
-            <thead>
-              <tr className="client-table-border">
-                <th className="site-col-tabel-1" scope="col">
-                  Client
-                </th>
-                <th className="site-col-tabel-1" scope="col">
-                  Site
-                </th>
-                <th className="site-col-tabel-1" scope="col">
-                  Site Address
-                </th>
-                <th className="site-col-tabel-1" scope="col">
-                  Enabled Email Reports
-                </th>
-                <th className="site-col-tabel-1" scope="col">
-                  Created At
-                </th>
-                <th className="site-col-tabel-1" scope="col">
-                  Status
-                </th>
-                <th className="site-col-tabel-2" scope="col">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {preLoader ? (
-                <tr>
-                  <td>
-                    <Loader />
-                  </td>
+          <div className="tableScroller">
+            <table className="table table-bordered table-margin">
+              <thead>
+                <tr className="client-table-border">
+                  <th className="site-col-tabel-1" scope="col">
+                    Client
+                  </th>
+                  <th className="site-col-tabel-1" scope="col">
+                    Site
+                  </th>
+                  <th className="site-col-tabel-1" scope="col">
+                    Site Address
+                  </th>
+                  <th className="site-col-tabel-1" scope="col">
+                    Enabled Email Reports
+                  </th>
+                  <th className="site-col-tabel-1" scope="col">
+                    Created At
+                  </th>
+                  <th className="site-col-tabel-1" scope="col">
+                    Status
+                  </th>
+                  <th className="site-col-tabel-2" scope="col">
+                    Actions
+                  </th>
                 </tr>
-              ) : filterSites && filterSites?.length > 0 ? (
-                filterSites
-                  ?.slice()
-                  .reverse()
-                  .map((item, i) => {
-                    return (
-                      <tr className="padding-client-table" key={i}>
-                        <td>{item?.clientId?.companyName}</td>
-                        <td
-                          className="siteVisitTd"
-                          style={{ position: "relative" }}
-                        >
-                          {item?.siteName}
-                          {!item?.siteVisited && (
-                            <span className="siteVisitLabel">Not Visited</span>
-                          )}
-                        </td>
-                        <td className="td_item_center text-start">
-                          <p
-                            className="py-1 px-2 mb-0 d-flex"
-                            title="View Address on Map"
-                            style={{ cursor: "pointer" }}
-                            onClick={() => {
-                              const address = [
+              </thead>
+              <tbody>
+                {preLoader ? (
+                  <tr>
+                    <td>
+                      <Loader />
+                    </td>
+                  </tr>
+                ) : filterSites && filterSites?.length > 0 ? (
+                  filterSites
+                    ?.slice()
+                    .reverse()
+                    .map((item, i) => {
+                      return (
+                        <tr className="padding-client-table" key={i}>
+                          <td>{item?.clientId?.companyName}</td>
+                          <td
+                            className="siteVisitTd"
+                            style={{ position: "relative" }}
+                          >
+                            {item?.siteName}
+                            {!item?.siteVisited && (
+                              <span className="siteVisitLabel">Not Visited</span>
+                            )}
+                          </td>
+                          <td className="td_item_center text-start">
+                            <p
+                              className="py-1 px-2 mb-0 d-flex"
+                              title="View Address on Map"
+                              style={{ cursor: "pointer" }}
+                              onClick={() => {
+                                const address = [
+                                  item?.address1,
+                                  item?.city,
+                                  item?.state,
+                                  item?.postalCode,
+                                ]
+                                  .filter(Boolean)
+                                  .join(", ");
+                                const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                                  address,
+                                )}`;
+                                window.open(mapUrl, "_blank");
+                              }}
+                            >
+                              <i
+                                className="fas fa-map-marker-alt me-1 mt-1"
+                                style={{ color: "#E74D47" }}
+                              />
+                              {[
                                 item?.address1,
                                 item?.city,
                                 item?.state,
                                 item?.postalCode,
                               ]
                                 .filter(Boolean)
-                                .join(", ");
-                              const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                                address,
-                              )}`;
-                              window.open(mapUrl, "_blank");
-                            }}
+                                .join(", ")}
+                            </p>
+                          </td>
+                          <td
+                            className="td_item_center text-start"
+                            style={{ minWidth: "400px" }}
                           >
-                            <i
-                              className="fas fa-map-marker-alt me-1 mt-1"
-                              style={{ color: "#E74D47" }}
-                            />
-                            {[
-                              item?.address1,
-                              item?.city,
-                              item?.state,
-                              item?.postalCode,
-                            ]
-                              .filter(Boolean)
-                              .join(", ")}
-                          </p>
-                        </td>
-                        <td
-                          className="td_item_center text-start"
-                          style={{ minWidth: "400px" }}
-                        >
-                          {(() => {
-                            const reportLabels = {
-                              IREmailEnabled: "Incident Report",
-                              DAREmailEnabled: "Daily Activity Report",
-                              FIREmailEnabled: "Field Inspection Report",
-                              MREmailEnabled: "Maintenance Report",
-                              TSREmailEnabled: "Tour Stop Report",
-                              PVREmailEnabled: "Parking Violation Report",
-                              TLREmailEnabled: "Truck Log Report",
-                              TCREmailEnabled: "Temperature Check-In Report",
-                              VCREmailEnabled: "Vehicle Check-In Report",
-                            };
-
-                            const enabledReports = Object.entries(reportLabels)
-                              .filter(([key]) => item[key])
-                              .map(([_, label]) => label);
-
-                            return enabledReports.length > 0 ? (
-                              <ul className="ps-1 enabledReports">
-                                {enabledReports?.map((label) => (
-                                  <li key={label}>
-                                    <i className="fas fa-check" />
-                                    {label}
-                                  </li>
-                                ))}
-                              </ul>
-                            ) : (
-                              <p className="text-center mb-0">None</p>
-                            );
-                          })()}
-                        </td>
-
-                        <td>
-                          {moment(item.createdAt).format(
-                            "MMM D, YYYY, h:mm:ss A",
-                          )}
-                        </td>
-
-                        <td>
-                          <div className="d-flex gap-1 mb-2">
-                            <button
-                              className="filter-button site-btn-padding site-margin-btn w-50"
-                              onClick={() => handleEditClick(item?._id)}
-                            >
-                              <i className="far fa-clock"></i> Edit
-                            </button>
-
-                            <button
-                              className="filter-button w-50"
-                              onClick={() => handleOptionClick(item)}
-                            >
-                              Option
-                            </button>
-                          </div>
-
-                          <Link
-                            to={`/sites/${item?._id}/memo`}
-                            style={{
-                              color: "#515967",
-                              textDecoration: "none",
-                            }}
-                          >
-                            <button className="filter-button site-btn-padding site-margin-btn w-100">
-                              {item.memoContent ? (
-                                <>
-                                  <i className="far fa-edit me-1"></i>
-                                  <span className="shrink-0">Edit Memo</span>
-                                </>
+                            {(() => {
+                              const reportLabels = {
+                                IREmailEnabled: "Incident Report",
+                                DAREmailEnabled: "Daily Activity Report",
+                                FIREmailEnabled: "Field Inspection Report",
+                                MREmailEnabled: "Maintenance Report",
+                                TSREmailEnabled: "Tour Stop Report",
+                                PVREmailEnabled: "Parking Violation Report",
+                                TLREmailEnabled: "Truck Log Report",
+                                TCREmailEnabled: "Temperature Check-In Report",
+                                VCREmailEnabled: "Vehicle Check-In Report",
+                              };
+  
+                              const enabledReports = Object.entries(reportLabels)
+                                .filter(([key]) => item[key])
+                                .map(([_, label]) => label);
+  
+                              return enabledReports.length > 0 ? (
+                                <ul className="ps-1 enabledReports">
+                                  {enabledReports?.map((label) => (
+                                    <li key={label}>
+                                      <i className="fas fa-check" />
+                                      {label}
+                                    </li>
+                                  ))}
+                                </ul>
                               ) : (
-                                <>
-                                  <IoMdAdd />
-                                  <span className="shrink-0">Memo</span>
-                                </>
-                              )}
-                            </button>
-                          </Link>
-
-                          <button
-                            className="filter-button site-btn-padding site-margin-btn w-100 mt-2"
-                            onClick={() => handleDeleteId(item)}
-                          >
-                            Remove
-                          </button>
-                        </td>
-                        <td>
-                          <div
-                            className="d-flex align-items-center"
-                            onClick={(event) => event.stopPropagation()}
-                          >
-                            <Switch
-                              checked={item?.isActive}
-                              onChange={() =>
-                                handleStatusToggle(item?._id, !item?.isActive)
-                              }
-                              disabled={updatingSiteId === item?._id}
-                              size="small"
-                              sx={{
-                                "& .MuiSwitch-switchBase.Mui-checked": {
-                                  color: "#2e7d32",
-                                },
-                                "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                                  {
-                                    backgroundColor: "#2e7d32",
-                                  },
-                                "& .MuiSwitch-track": {
-                                  backgroundColor: "#d32f2f",
-                                },
-                                "& .MuiSwitch-thumb": {
-                                  color: item?.isActive ? "#2e7d32" : "#d32f2f",
-                                },
-                                transform: "scale(1)",
-                                marginRight: "0px",
-                                marginLeft: "-4px",
-                              }}
-                            />
-                            <span
+                                <p className="text-center mb-0">None</p>
+                              );
+                            })()}
+                          </td>
+  
+                          <td>
+                            {moment(item.createdAt).format(
+                              "MMM D, YYYY, h:mm:ss A",
+                            )}
+                          </td>
+  
+                          <td>
+                            <div className="d-flex gap-1 mb-2">
+                              <button
+                                className="filter-button site-btn-padding site-margin-btn w-50"
+                                onClick={() => handleEditClick(item?._id)}
+                              >
+                                <i className="far fa-clock"></i> Edit
+                              </button>
+  
+                              <button
+                                className="filter-button w-50"
+                                onClick={() => handleOptionClick(item)}
+                              >
+                                Option
+                              </button>
+                            </div>
+  
+                            <Link
+                              to={`/sites/${item?._id}/memo`}
                               style={{
-                                fontSize: "0.8rem",
-                                fontWeight: 500,
-                                color: item?.isActive ? "#2e7d32" : "#d32f2f",
-                                marginLeft: "2px",
+                                color: "#515967",
+                                textDecoration: "none",
                               }}
                             >
-                              {item?.isActive ? "Active" : "Inactive"}
-                            </span>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-              ) : (
-                <tr className="not_data_found">
-                  <td>No data found</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                              <button className="filter-button site-btn-padding site-margin-btn w-100">
+                                {item.memoContent ? (
+                                  <>
+                                    <i className="far fa-edit me-1"></i>
+                                    <span className="shrink-0">Edit Memo</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <IoMdAdd />
+                                    <span className="shrink-0">Memo</span>
+                                  </>
+                                )}
+                              </button>
+                            </Link>
+  
+                            <button
+                              className="filter-button site-btn-padding site-margin-btn w-100 mt-2"
+                              onClick={() => handleDeleteId(item)}
+                            >
+                              Remove
+                            </button>
+                          </td>
+                          <td>
+                            <div
+                              className="d-flex align-items-center"
+                              onClick={(event) => event.stopPropagation()}
+                            >
+                              <Switch
+                                checked={item?.isActive}
+                                onChange={() =>
+                                  handleStatusToggle(item?._id, !item?.isActive)
+                                }
+                                disabled={updatingSiteId === item?._id}
+                                size="small"
+                                sx={{
+                                  "& .MuiSwitch-switchBase.Mui-checked": {
+                                    color: "#2e7d32",
+                                  },
+                                  "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
+                                    {
+                                      backgroundColor: "#2e7d32",
+                                    },
+                                  "& .MuiSwitch-track": {
+                                    backgroundColor: "#d32f2f",
+                                  },
+                                  "& .MuiSwitch-thumb": {
+                                    color: item?.isActive ? "#2e7d32" : "#d32f2f",
+                                  },
+                                  transform: "scale(1)",
+                                  marginRight: "0px",
+                                  marginLeft: "-4px",
+                                }}
+                              />
+                              <span
+                                style={{
+                                  fontSize: "0.8rem",
+                                  fontWeight: 500,
+                                  color: item?.isActive ? "#2e7d32" : "#d32f2f",
+                                  marginLeft: "2px",
+                                }}
+                              >
+                                {item?.isActive ? "Active" : "Inactive"}
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                ) : (
+                  <tr className="not_data_found">
+                    <td>No data found</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 

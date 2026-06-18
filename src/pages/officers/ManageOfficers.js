@@ -146,8 +146,18 @@ const ManageOfficers = () => {
     if (typeof isActive === "boolean") filters.isActive = isActive;
     DataService.getOfficers(filters)
       .then((data) => {
-        setAllOfficers(data?.data?.data);
-        setFilterOfficers(data?.data?.data);
+        const officers = data?.data?.data || [];
+        setAllOfficers(officers);
+        setFilterOfficers(officers);
+        
+        const openId = searchParams.get("open");
+        if (openId) {
+          const officer = officers.find((o) => o._id === openId);
+          if (officer) {
+            setSelectedOfficer(officer);
+            setShowEmailThreadModal(true);
+          }
+        }
         ref.current.complete();
         setLoading(false);
       })
@@ -929,6 +939,7 @@ const ManageOfficers = () => {
             setShowEmailThreadModal(false);
             setSelectedOfficer({});
           }}
+          notificationLinkType="Officer"
         />
       )}
       <Modal
