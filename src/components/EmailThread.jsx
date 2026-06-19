@@ -140,10 +140,8 @@ const EmailThread = ({ contextId, contextModel, recipientEmail, show, onHide, no
   }, [contextId, contextModel]);
 
   useEffect(() => {
-    if (isModalVisible) {
-      fetchEmails();
-    }
-  }, [isModalVisible, fetchEmails]);
+    fetchEmails();
+  }, [fetchEmails, isModalVisible]);
 
   useEffect(() => {
     if (!isControlled) {

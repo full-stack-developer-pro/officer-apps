@@ -323,8 +323,8 @@ const ManageAutomatedEmails = () => {
       .then(() => {
         toast.success(lunchId ? "Lunch Break email updated!" : "Lunch Break email saved!");
         fetchExistingTemplates();
-      })
-      .catch((err) => {
+      }) 
+      .catch((err) => { 
         const msg = err?.response?.data?.message || err.message || err.toString();
         toast.error(msg);
       })
