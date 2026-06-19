@@ -2574,3 +2574,28 @@ label.label-3 {
   }
 }
 
+/* SBG custom outline button overrides */
+.btn-sbg-outline {
+  color: #084e8a !important;
+  border-color: #084e8a !important;
+  background-color: transparent !important;
+  transition: all 0.2s ease-in-out;
+}
+.btn-sbg-outline:hover {
+  color: #ffffff !important;
+  background-color: #084e8a !important;
+  border-color: #084e8a !important;
+}
+
+.btn-secondary-outline-custom {
+  color: #6c757d !important;
+  border-color: #6c757d !important;
+  background-color: transparent !important;
+  transition: all 0.2s ease-in-out;
+}
+.btn-secondary-outline-custom:hover {
+  color: #ffffff !important;
+  background-color: #6c757d !important;
+  border-color: #6c757d !important;
+}
+

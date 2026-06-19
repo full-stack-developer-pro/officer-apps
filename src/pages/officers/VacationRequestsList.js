@@ -100,13 +100,20 @@ const VacationRequestsList = () => {
       .finally(() => setPreLoader(false));
   };
 
-  const handleActionClick = async (id) => {
+  const handleActionClick = async (itemOrId) => {
+    const id = typeof itemOrId === "object" ? itemOrId?._id : itemOrId;
     setSelectedEdit(id);
     setActionPopup(true);
     setShowAssignFlow(false);
     setFilteredSchedules([]);
     setDateAssignments([]);
-    await getVacationRequestById(id);
+    const details = await getVacationRequestById(id);
+    if (details && typeof itemOrId === "object" && itemOrId?.relievingOfficerId) {
+      setVacationData({
+        ...details,
+        relievingOfficerId: itemOrId.relievingOfficerId,
+      });
+    }
   };
 
   const onApproveClick = () => {
@@ -357,6 +364,7 @@ const VacationRequestsList = () => {
           postItem: item.dateRow.postItem,
           instruction: item.dateRow.instruction,
           absentOfficerId: vacationData?.userId?._id || null,
+          vacationId: vacationData?._id || null,
           callOff: true,
         };
         return DataService.Createschedule(payload);
@@ -509,9 +517,8 @@ const VacationRequestsList = () => {
   const handleDeleteClick = (item) => {
     showConfirm({
       title: "Delete Vacation Request",
-      message: `Are you sure you want to delete the vacation request for ${
-        `${item?.userId?.firstName || ""} ${item?.userId?.lastName || ""}`.trim() || "this officer"
-      }?`,
+      message: `Are you sure you want to delete the vacation request for ${`${item?.userId?.firstName || ""} ${item?.userId?.lastName || ""}`.trim() || "this officer"
+        }?`,
       confirmText: "Delete",
       cancelText: "Cancel",
       onConfirm: async () => {
@@ -611,13 +618,13 @@ const VacationRequestsList = () => {
             <table className="table table-bordered table-margin">
               <thead>
                 <tr className="background-color-row">
-                  <th>Date Entered</th>
-                  <th>Vacation Date</th>
-                  <th className="text-center">Timeline</th>
-                  <th>Officer</th>
-                  <th style={{ width: "30%" }}>Info</th>
-                  <th className="text-center">Status</th>
-                  <th></th>
+                  <th style={{ minWidth: "140px" }}>Date Entered</th>
+                  <th style={{ minWidth: "180px" }}>Vacation Date</th>
+                  <th className="text-center" style={{ minWidth: "90px" }}>Timeline</th>
+                  <th style={{ minWidth: "120px" }}>Officer</th>
+                  <th style={{ width: "30%", minWidth: "250px" }}>Info</th>
+                  <th className="text-center" style={{ minWidth: "90px" }}>Status</th>
+                  <th className="text-center" style={{ width: "20%", minWidth: "180px" }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -633,9 +640,9 @@ const VacationRequestsList = () => {
                         style={
                           isPast
                             ? {
-                                opacity: 0.75,
-                                backgroundColor: "#f9fafb",
-                              }
+                              opacity: 0.75,
+                              backgroundColor: "#f9fafb",
+                            }
                             : {}
                         }
                       >
@@ -665,18 +672,6 @@ const VacationRequestsList = () => {
                         <td style={{ wordBreak: "break-word" }}>{item?.reason}</td>
                         <td className="text-center">
                           <span
-                            style={{ cursor: "pointer" }}
-                            onClick={() => {
-                              if (isDisabled) {
-                                toast.warning(
-                                  item?.vacationRequestStatus === "Approved"
-                                    ? "This request is already approved."
-                                    : "Cannot perform actions on this request.",
-                                );
-                                return;
-                              }
-                              handleActionClick(item?._id);
-                            }}
                             className={`vacBadge ${item?.vacationRequestStatus === "Approved"
                               ? "vac-approved"
                               : item?.vacationRequestStatus === "Rejected"
@@ -690,16 +685,60 @@ const VacationRequestsList = () => {
                           </span>
                         </td>
                         <td className="text-center">
-                          <i
-                            className="fas fa-trash-alt"
-                            title="Delete Request"
-                            style={{
-                              cursor: "pointer",
-                              color: "#d32f2f",
-                              fontSize: "16px",
-                            }}
-                            onClick={() => handleDeleteClick(item)}
-                          />
+                          <div className="d-flex align-items-center justify-content-center gap-2 flex-nowrap">
+                            {item?.vacationRequestStatus === "Pending" && (
+                              <button
+                                className="btn btn-sm btn-primary"
+                                style={{
+                                  fontSize: "11px",
+                                  padding: "3px 8px",
+                                  backgroundColor: "#084e8a",
+                                  borderColor: "#084e8a",
+                                  width: "150px",
+                                }}
+                                onClick={() => handleActionClick(item)}
+                              >
+                                Review Request
+                              </button>
+                            )}
+                            {item?.vacationRequestStatus === "Approved" && (
+                              <button
+                                className={`btn btn-sm ${item?.relievingOfficerId ? "btn-sbg-outline" : "btn-secondary-outline-custom"}`}
+                                style={{
+                                  fontSize: "11px",
+                                  padding: "3px 8px",
+                                  width: "150px",
+                                }}
+                                onClick={() => handleActionClick(item)}
+                              >
+                                {item?.relievingOfficerId ? "View Assigned Officer" : "No Officer Assigned"}
+                              </button>
+                            )}
+                            {item?.vacationRequestStatus === "Rejected" && (
+                              <button
+                                className="btn btn-sm btn-secondary-outline-custom"
+                                style={{
+                                  fontSize: "11px",
+                                  padding: "3px 8px",
+                                  width: "150px",
+                                }}
+                                onClick={() => handleActionClick(item)}
+                              >
+                                View Reason
+                              </button>
+                            )}
+                            <i
+                              className="fas fa-trash-alt"
+                              title="Delete Request"
+                              style={{
+                                cursor: "pointer",
+                                color: "#d32f2f",
+                                fontSize: "15px",
+                                marginLeft: "4px",
+                              }}
+                              onClick={() => handleDeleteClick(item)}
+                            />
+                          </div>
                         </td>
                       </tr>
                     );
@@ -748,7 +787,9 @@ const VacationRequestsList = () => {
               />
               <h3 style={{ margin: 0 }}>Vacation Request</h3>
               <p className="mb-0" style={{ color: "#666", fontSize: 14 }}>
-                You can change status of this vacation request here.
+                {vacationData?.vacationRequestStatus === "Pending"
+                  ? "You can change status of this vacation request here."
+                  : "View the details of this vacation request."}
               </p>
             </div>
 
@@ -772,6 +813,32 @@ const VacationRequestsList = () => {
                   <p style={{ whiteSpace: "pre-wrap" }}>
                     <strong>Reason:</strong> {vacationData.reason}
                   </p>
+                </div>
+              )}
+
+              {vacationData?.vacationRequestStatus === "Approved" && (
+                <div style={{ margin: "15px 0", padding: "12px", background: "#f0f8ff", border: "1px solid #b0c4de", borderRadius: "6px" }}>
+                  <h5 style={{ color: "#084e8a", fontWeight: "bold", fontSize: "14px", marginBottom: "8px" }}>
+                    <i className="fas fa-user-shield me-2" />
+                    Assigned Relieving Officer
+                  </h5>
+                  {vacationData?.relievingOfficerId ? (
+                    <div>
+                      <p className="mb-1" style={{ fontSize: "13px" }}>
+                        <strong>Name:</strong> {`${vacationData.relievingOfficerId.firstName || ""} ${vacationData.relievingOfficerId.lastName || ""}`.trim()}
+                      </p>
+                      <p className="mb-1" style={{ fontSize: "13px" }}>
+                        <strong>Email:</strong> {vacationData.relievingOfficerId.emailAddress || "N/A"}
+                      </p>
+                      <p className="mb-0" style={{ fontSize: "13px" }}>
+                        <strong>Phone:</strong> {vacationData.relievingOfficerId.phoneNumber || "N/A"}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="mb-0 text-muted" style={{ fontSize: "13px" }}>
+                      No relieving officer assigned to this request.
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -1022,21 +1089,25 @@ const VacationRequestsList = () => {
                 <div className="button_div">
                   <div className="d-flex justify-content-between">
                     <div>
-                      <button
-                        onClick={() => handleUpdate("Approved")}
-                        className="action-btn btn-approve ms-0"
-                        disabled={loading}
-                      >
-                        Approve
-                      </button>
+                      {vacationData?.vacationRequestStatus === "Pending" && (
+                        <>
+                          <button
+                            onClick={() => handleUpdate("Approved")}
+                            className="action-btn btn-approve ms-0"
+                            disabled={loading}
+                          >
+                            Approve
+                          </button>
 
-                      <button
-                        onClick={() => handleUpdate("Rejected")}
-                        className="action-btn btn-reject"
-                        disabled={loading}
-                      >
-                        Reject
-                      </button>
+                          <button
+                            onClick={() => handleUpdate("Rejected")}
+                            className="action-btn btn-reject"
+                            disabled={loading}
+                          >
+                            Reject
+                          </button>
+                        </>
+                      )}
                     </div>
 
                     <div>
