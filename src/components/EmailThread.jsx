@@ -41,6 +41,7 @@ const IconFileDoc = ({ size = 24, color = "#2196F3" }) => (
   </svg>
 );
 
+
 const IconFilePdf = ({ size = 24, color = "#F44336" }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -112,7 +113,7 @@ const getBodySnippet = (htmlOrText) => {
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-const EmailThread = ({ contextId, contextModel, recipientEmail, show, onHide, notificationLinkType }) => {
+const EmailThread = ({ contextId, contextModel, recipientEmail, show, onHide, notificationLinkType, disableAutoOpen }) => {
   const [emails, setEmails] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showThreadModalInternal, setShowThreadModalInternal] = useState(false);
@@ -144,14 +145,14 @@ const EmailThread = ({ contextId, contextModel, recipientEmail, show, onHide, no
   }, [fetchEmails, isModalVisible]);
 
   useEffect(() => {
-    if (!isControlled) {
+    if (!isControlled && !disableAutoOpen) {
       const queryParams = new URLSearchParams(window.location.search);
       const openId = queryParams.get("open");
       if (openId && openId === contextId) {
         setShowThreadModalInternal(true);
       }
     }
-  }, [contextId, isControlled]);
+  }, [contextId, isControlled, disableAutoOpen]);
 
   // Default expand only the latest email
   useEffect(() => {
