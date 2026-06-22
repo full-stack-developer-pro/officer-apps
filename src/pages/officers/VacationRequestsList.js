@@ -571,6 +571,25 @@ const VacationRequestsList = () => {
 
   const filteredData = data;
 
+  // Compute leaves overlapping current week + next week (Approved only)
+  const upcomingLeavesWindow = (() => {
+    const today = moment();
+    const currentWeekStart = today.clone().startOf("isoWeek"); // Monday this week
+    const nextWeekEnd = today.clone().add(1, "week").endOf("isoWeek"); // Sunday next week
+    return { start: currentWeekStart, end: nextWeekEnd };
+  })();
+
+  const upcomingWeekLeaves = data.filter((item) => {
+    if (item?.vacationRequestStatus !== "Approved") return false;
+    const start = moment(item.startDate);
+    const end = moment(item.endDate);
+    // overlaps if leave start <= window end AND leave end >= window start
+    return start.isSameOrBefore(upcomingLeavesWindow.end, "day") && end.isSameOrAfter(upcomingLeavesWindow.start, "day");
+  });
+
+  const upcomingLeaveIds = new Set(upcomingWeekLeaves.map((i) => i._id));
+
+
   return (
     <>
       <div
@@ -615,6 +634,54 @@ const VacationRequestsList = () => {
               </button>
             </div>
 
+            {/* ── Upcoming / Current Week Leave Banner ── */}
+            {upcomingWeekLeaves.length > 0 && (
+              <div
+                style={{
+                  background: "linear-gradient(135deg, rgba(8, 78, 138, 0.05) 0%, rgba(8, 78, 138, 0.1) 100%)",
+                  border: "1.5px solid rgba(8, 78, 138, 0.3)",
+                  borderRadius: "10px",
+                  padding: "12px 18px",
+                  marginBottom: "14px",
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: "12px",
+                  marginTop: "14px",
+                }}
+              >
+                <i
+                  className="fas fa-calendar-times"
+                  style={{ color: "rgb(8, 78, 138)", fontSize: "20px", marginTop: "2px", flexShrink: 0 }}
+                />
+                <div>
+                  <strong style={{ color: "rgb(8, 78, 138)", fontSize: "14px" }}>
+                    {upcomingWeekLeaves.length} officer{upcomingWeekLeaves.length > 1 ? "s" : ""} on approved leave in the current / upcoming week:
+                  </strong>
+                  <div style={{ marginTop: "6px", display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                    {upcomingWeekLeaves.map((item) => (
+                      <span
+                        key={item._id}
+                        style={{
+                          background: "rgb(8, 78, 138)",
+                          color: "#fff",
+                          borderRadius: "20px",
+                          padding: "3px 10px",
+                          fontSize: "12px",
+                          fontWeight: "600",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {`${item?.userId?.firstName || ""} ${item?.userId?.lastName || ""}`.trim()}
+                        <span style={{ opacity: 0.85, fontWeight: 400, marginLeft: 5, color: "#fff" }}>
+                          ({moment(item.startDate).format("MMM D")} – {moment(item.endDate).format("MMM D")})
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
             <table className="table table-bordered table-margin">
               <thead>
                 <tr className="background-color-row">
@@ -634,16 +701,16 @@ const VacationRequestsList = () => {
                       item?.vacationRequestStatus === "Approved";
                     const requestType = item?.requestType || (moment(item?.endDate).isBefore(moment(), "day") ? "past" : "upcoming");
                     const isPast = requestType === "past";
+                    const isUpcomingLeave = upcomingLeaveIds.has(item._id);
                     return (
                       <tr
                         key={item._id}
                         style={
-                          isPast
-                            ? {
-                              opacity: 0.75,
-                              backgroundColor: "#f9fafb",
-                            }
-                            : {}
+                          isUpcomingLeave
+                            ? { backgroundColor: "rgba(8, 78, 138, 0.06)", borderLeft: "4px solid rgb(8, 78, 138)" }
+                            : isPast
+                              ? { opacity: 0.75, backgroundColor: "#f9fafb" }
+                              : {}
                         }
                       >
                         <td>{moment(item?.createdAt).format("lll")}</td>

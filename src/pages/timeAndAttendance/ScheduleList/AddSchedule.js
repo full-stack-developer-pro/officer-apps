@@ -11,10 +11,12 @@ import {
   Autocomplete,
 } from "@mui/material";
 import dayjs from "dayjs";
+import moment from "moment";
 import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { Spinner } from "react-bootstrap";
 import Chip from "@mui/material/Chip";
+
 
 const daysList = [
   "monday",
@@ -46,7 +48,60 @@ const AddSchedule = ({
   const [previousSchedule, setPreviousSchedule] = useState(null);
   const [specialInstructions, setSpecialInstructions] = useState("");
   const [postItems, setPostItems] = useState("");
+  const [weeklyHoursMap, setWeeklyHoursMap] = useState({});
+  const [weeklyHoursLoading, setWeeklyHoursLoading] = useState(false);
   const navigate = useNavigate();
+
+  const fetchWeeklyHours = async (officersList = officers) => {
+    setWeeklyHoursLoading(true);
+    try {
+      const weekStart = moment().startOf("isoWeek").format("YYYY-MM-DD"); // Monday
+      const today = moment().format("YYYY-MM-DD"); // Through today
+      const res = await DataService.trackFilter({
+        fromDate: weekStart,
+        toDate: today,
+        limit: 10000,
+      });
+      const records = res?.data?.clockInOutData || [];
+      const hoursMap = {};
+      records.forEach((rec) => {
+        let officerId = rec?.userId?._id || rec?.userId || rec?.officerDetails?._id;
+        
+        if (!officerId) {
+          const userName = rec?.officerDetails?.userName || rec?.userId?.userName;
+          const empNum = rec?.officerDetails?.employeeNumber || rec?.userId?.employeeNumber;
+          const matched = (officersList || []).find((o) => 
+            (userName && o.userName?.toLowerCase() === userName.toLowerCase()) ||
+            (empNum && o.employeeNumber === empNum)
+          );
+          if (matched) {
+            officerId = matched._id;
+          }
+        }
+
+        if (!officerId) return;
+
+        let diff = 0;
+        if (rec?.minutesBetween !== undefined) {
+          diff = Number(rec.minutesBetween) / 60;
+        } else {
+          const clockIn = rec?.inDateLocal || rec?.clockIn || rec?.startTime || rec?.checkIn;
+          const clockOut = rec?.outDateLocal || rec?.clockOut || rec?.endTime || rec?.checkOut;
+          if (!clockIn || !clockOut) return;
+          diff = moment(clockOut).diff(moment(clockIn), "hours", true);
+        }
+
+        if (diff < 0) diff = 0;
+        if (diff > 24) diff = 24;
+        hoursMap[officerId] = (hoursMap[officerId] || 0) + diff;
+      });
+      setWeeklyHoursMap(hoursMap);
+    } catch (err) {
+      console.error("Failed to load weekly hours:", err);
+    } finally {
+      setWeeklyHoursLoading(false);
+    }
+  };
 
   const getSitesById = (id) => {
     if (id) {
@@ -63,7 +118,9 @@ const AddSchedule = ({
   const getAllOfficers = () => {
     DataService.getOfficers()
       .then((data) => {
-        setOfficers(data?.data?.data || []);
+        const list = data?.data?.data || [];
+        setOfficers(list);
+        fetchWeeklyHours(list);
       })
       .catch((error) => {
         toast.error("Failed to fetch Officers Details");
@@ -122,8 +179,10 @@ const AddSchedule = ({
   useEffect(() => {
     if (editMode && scheduleData) {
       try {
-        setStartDate(scheduleData.from ? dayjs(scheduleData.from) : null);
-        setEndDate(scheduleData.to ? dayjs(scheduleData.to) : null);
+        const cleanFrom = scheduleData.from ? (typeof scheduleData.from === "string" ? scheduleData.from.replace(/Z$/, "").split("T")[0] : scheduleData.from) : null;
+        const cleanTo = scheduleData.to ? (typeof scheduleData.to === "string" ? scheduleData.to.replace(/Z$/, "").split("T")[0] : scheduleData.to) : null;
+        setStartDate(cleanFrom ? dayjs(cleanFrom) : null);
+        setEndDate(cleanTo ? dayjs(cleanTo) : null);
         setSpecialInstructions(scheduleData.instruction || "");
         setPostItems(scheduleData.postItem || "");
 
@@ -180,21 +239,31 @@ const AddSchedule = ({
   }, [editMode, scheduleData]);
 
   useEffect(() => {
-    if (editMode && sites.length > 0 && scheduleData?.siteId?._id) {
-      setSelectedOption(scheduleData.siteId._id);
+    if (editMode && sites.length > 0 && scheduleData?.siteId) {
+      const sId = typeof scheduleData.siteId === "object" ? scheduleData.siteId?._id : scheduleData.siteId;
+      if (sId) {
+        setSelectedOption(sId);
+      }
     }
   }, [sites, editMode, scheduleData]);
 
   useEffect(() => {
-    if (editMode && allClients.length > 0 && scheduleData?.clientId) {
-      setSelectedClient(scheduleData.clientId);
-      getSitesById(scheduleData.clientId);
+    if (editMode && allClients.length > 0) {
+      const rawClientId = scheduleData?.clientId || scheduleData?.siteId?.clientId;
+      const cId = typeof rawClientId === "object" ? rawClientId?._id : rawClientId;
+      if (cId) {
+        setSelectedClient(cId);
+        getSitesById(cId);
+      }
     }
   }, [allClients, editMode, scheduleData]);
 
   useEffect(() => {
-    if (editMode && officers.length > 0 && scheduleData?.officerId?._id) {
-      setSelectedOfficers(scheduleData.officerId._id);
+    if (editMode && officers.length > 0 && scheduleData?.officerId) {
+      const oId = typeof scheduleData.officerId === "object" ? scheduleData.officerId?._id : scheduleData.officerId;
+      if (oId) {
+        setSelectedOfficers(oId);
+      }
     }
   }, [officers, editMode, scheduleData]);
 
@@ -407,39 +476,129 @@ const AddSchedule = ({
                         onChange={(event, newValue) => {
                           setSelectedOfficers(newValue?._id || "");
                         }}
-                        renderOption={(props, option) => (
-                          <div
-                            {...props}
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "8px",
-                            }}
-                          >
-                            <span style={{ fontSize: "16px", color: "black" }}>
-                              {option.firstName}
-                            </span>
-
-                            {option?.isArmed && (
-                              <Chip
-                                label="Armed"
-                                size="small"
-                                sx={{
-                                  backgroundColor: "#28a745",
+                        renderOption={(props, option) => {
+                          const hrs = weeklyHoursMap[option._id];
+                          let hoursEl = null;
+                          if (weeklyHoursLoading && hrs === undefined) {
+                            hoursEl = <span style={{ color: "#aaa", fontSize: "11px" }}>...</span>;
+                          } else if (hrs === undefined) {
+                            hoursEl = (
+                              <span style={{ fontSize: "11px", color: "#aaa", fontStyle: "italic" }}>
+                                No data
+                              </span>
+                            );
+                          } else {
+                            const rounded = hrs.toFixed(1);
+                            const badgeColor =
+                              hrs >= 40
+                                ? "#d32f2f"
+                                : hrs >= 32
+                                ? "#e6a800"
+                                : "#2e7d32";
+                            hoursEl = (
+                              <span
+                                style={{
+                                  display: "inline-block",
+                                  background: badgeColor,
                                   color: "#fff",
-                                  "& .MuiChip-label": {
-                                    color: "#fff",
-                                    fontWeight: 500,
-                                  },
+                                  borderRadius: "10px",
+                                  padding: "2px 8px",
+                                  fontSize: "11px",
+                                  fontWeight: "700",
+                                  whiteSpace: "nowrap",
                                 }}
-                              />
-                            )}
-                          </div>
-                        )}
+                              >
+                                {rounded} hrs
+                              </span>
+                            );
+                          }
+
+                          return (
+                            <div
+                              {...props}
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                width: "100%",
+                                gap: "8px",
+                              }}
+                            >
+                              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                                <span style={{ fontSize: "16px", color: "black" }}>
+                                  {option.firstName}
+                                </span>
+
+                                {option?.isArmed && (
+                                  <Chip
+                                    label="Armed"
+                                    size="small"
+                                    sx={{
+                                      backgroundColor: "#28a745",
+                                      color: "#fff",
+                                      "& .MuiChip-label": {
+                                        color: "#fff",
+                                        fontWeight: 500,
+                                      },
+                                    }}
+                                  />
+                                )}
+                              </div>
+                              {hoursEl}
+                            </div>
+                          );
+                        }}
                         renderInput={(params) => {
                           const selected = officers?.find(
                             (o) => o._id === selectedOfficers,
                           );
+
+                          const hrs = selected ? weeklyHoursMap[selected._id] : undefined;
+                          let hoursBadge = null;
+                          if (selected) {
+                            if (weeklyHoursLoading && hrs === undefined) {
+                              hoursBadge = <span style={{ color: "#aaa", fontSize: "11px", marginRight: "8px" }}>...</span>;
+                            } else if (hrs !== undefined) {
+                              const rounded = hrs.toFixed(1);
+                              const badgeColor =
+                                hrs >= 40
+                                  ? "#d32f2f"
+                                  : hrs >= 32
+                                  ? "#e6a800"
+                                  : "#2e7d32";
+                              hoursBadge = (
+                                <span
+                                  title={`${rounded} hrs clocked in current week`}
+                                  style={{
+                                    display: "inline-block",
+                                    background: badgeColor,
+                                    color: "#fff",
+                                    borderRadius: "10px",
+                                    padding: "2px 8px",
+                                    fontSize: "11px",
+                                    fontWeight: "700",
+                                    whiteSpace: "nowrap",
+                                    marginRight: "8px",
+                                  }}
+                                >
+                                  {rounded} hrs
+                                </span>
+                              );
+                            } else {
+                              hoursBadge = (
+                                <span
+                                  style={{
+                                    fontSize: "11px",
+                                    color: "#aaa",
+                                    fontStyle: "italic",
+                                    marginRight: "8px",
+                                  }}
+                                >
+                                  No data
+                                </span>
+                              );
+                            }
+                          }
 
                           return (
                             <TextField
@@ -450,6 +609,7 @@ const AddSchedule = ({
                                 ...params.InputProps,
                                 endAdornment: (
                                   <>
+                                    {hoursBadge}
                                     {selected?.isArmed && (
                                       <Chip
                                         label="Armed"
@@ -461,6 +621,7 @@ const AddSchedule = ({
                                             color: "#fff",
                                             fontWeight: 500,
                                           },
+                                          marginRight: "8px",
                                         }}
                                       />
                                     )}
@@ -472,6 +633,22 @@ const AddSchedule = ({
                           );
                         }}
                       />
+                      {/* Hours worked legend for ongoing week */}
+                      <div className="mt-1 d-flex flex-wrap gap-2 align-items-center" style={{ fontSize: "10px", lineHeight: "1.2", color: "#666", paddingLeft: "4px" }}>
+                        <span style={{ fontWeight: 600 }}>Hours (current week):</span>
+                        <span className="d-flex align-items-center gap-1">
+                          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#2e7d32", display: "inline-block" }} />
+                          <span>&lt;32h</span>
+                        </span>
+                        <span className="d-flex align-items-center gap-1">
+                          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#e6a800", display: "inline-block" }} />
+                          <span>32-39.9h</span>
+                        </span>
+                        <span className="d-flex align-items-center gap-1">
+                          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#d32f2f", display: "inline-block" }} />
+                          <span>40h+</span>
+                        </span>
+                      </div>
                     </div>
                   </div>
 

@@ -817,3 +817,8 @@ span.runningTime {
   text-align: center;
 }
 
+/* ── Shimmer skeleton animation (used in Schedule Excel popup loader) ── */
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

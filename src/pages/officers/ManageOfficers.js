@@ -89,6 +89,9 @@ const ManageOfficers = () => {
   const [confForgotPassword, setConfForgotPassword] = useState("");
   const [showNewForgot, setShowNewForgot] = useState(false);
   const [showConfForgot, setShowConfForgot] = useState(false);
+  // Map of officerId -> hours worked this week (from clock-in/out records)
+  const [weeklyHoursMap, setWeeklyHoursMap] = useState({});
+  const [weeklyHoursLoading, setWeeklyHoursLoading] = useState(false);
 
   useEffect(() => {
     document.title = "Manage Officers || Officer Apps";
@@ -160,6 +163,8 @@ const ManageOfficers = () => {
         }
         ref.current.complete();
         setLoading(false);
+        // Fetch weekly hours after officers are loaded
+        fetchWeeklyHours(officers);
       })
       .catch((error) => {
         toast.error("Failed to fetch Officers Details");
@@ -167,6 +172,59 @@ const ManageOfficers = () => {
         ref.current.complete();
         setLoading(false);
       });
+  };
+
+  const fetchWeeklyHours = async (officersList = allOfficers) => {
+    setWeeklyHoursLoading(true);
+    try {
+      const weekStart = moment().startOf("isoWeek").format("YYYY-MM-DD"); // Monday
+      const today = moment().format("YYYY-MM-DD"); // Through today
+      const res = await DataService.trackFilter({
+        fromDate: weekStart,
+        toDate: today,
+        limit: 10000,
+      });
+      const records = res?.data?.clockInOutData || [];
+      // Group by officerId and sum hours
+      const hoursMap = {};
+      records.forEach((rec) => {
+        let officerId = rec?.userId?._id || rec?.userId || rec?.officerDetails?._id;
+        
+        // Robust fallback matching using userName or employeeNumber
+        if (!officerId) {
+          const userName = rec?.officerDetails?.userName || rec?.userId?.userName;
+          const empNum = rec?.officerDetails?.employeeNumber || rec?.userId?.employeeNumber;
+          const matched = (officersList || []).find((o) => 
+            (userName && o.userName?.toLowerCase() === userName.toLowerCase()) ||
+            (empNum && o.employeeNumber === empNum)
+          );
+          if (matched) {
+            officerId = matched._id;
+          }
+        }
+
+        if (!officerId) return;
+
+        let diff = 0;
+        if (rec?.minutesBetween !== undefined) {
+          diff = Number(rec.minutesBetween) / 60;
+        } else {
+          const clockIn = rec?.inDateLocal || rec?.clockIn || rec?.startTime || rec?.checkIn;
+          const clockOut = rec?.outDateLocal || rec?.clockOut || rec?.endTime || rec?.checkOut;
+          if (!clockIn || !clockOut) return;
+          diff = moment(clockOut).diff(moment(clockIn), "hours", true);
+        }
+
+        if (diff < 0) diff = 0;
+        if (diff > 24) diff = 24; // sanity cap
+        hoursMap[officerId] = (hoursMap[officerId] || 0) + diff;
+      });
+      setWeeklyHoursMap(hoursMap);
+    } catch (err) {
+      console.error("Failed to load weekly hours:", err);
+    } finally {
+      setWeeklyHoursLoading(false);
+    }
   };
 
   const resetFields = () => {
@@ -539,6 +597,26 @@ const ManageOfficers = () => {
                 </button>
               </div>
             </div>
+
+            {/* ── Hours Worked Legend ── */}
+            <div className="d-flex flex-wrap gap-3 align-items-center mb-3 px-1" style={{ fontSize: "12px" }}>
+              <span className="fw-bold" style={{ color: "#555" }}>
+                Hours Worked Legend (current week: {moment().startOf("isoWeek").format("MMM D")} &ndash; {moment().endOf("isoWeek").format("MMM D, YYYY")}):
+              </span>
+              <span className="d-flex align-items-center gap-1">
+                <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#2e7d32", display: "inline-block" }} />
+                <span style={{ color: "#555" }}>Green: under 32 hrs (lighter workload)</span>
+              </span>
+              <span className="d-flex align-items-center gap-1">
+                <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#e6a800", display: "inline-block" }} />
+                <span style={{ color: "#555" }}>Amber: 32–39.9 hrs (getting full)</span>
+              </span>
+              <span className="d-flex align-items-center gap-1">
+                <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#d32f2f", display: "inline-block" }} />
+                <span style={{ color: "#555" }}>Red: 40+ hrs (at/over limit)</span>
+              </span>
+            </div>
+
             {filterOfficers?.length > 0 ? (
               <div className="tableScroller">
                 <table className="table table-striped table-bordered">
@@ -553,7 +631,13 @@ const ManageOfficers = () => {
                       <th scope="col">Organization</th>
                       <th scope="col">Notes</th>
                       <th scope="col">Is Supervisor</th>
-
+                      <th scope="col" className="text-center"
+                        title="Total hours clocked in this week (Mon–today) based on actual clock-in/out records. Green: <32 hrs, Amber: 32-39.9 hrs, Red: 40+ hrs.">
+                        Hours This Week
+                        {weeklyHoursLoading && (
+                          <i className="fas fa-spinner fa-spin ms-1" style={{ fontSize: "11px", opacity: 0.7 }} />
+                        )}
+                      </th>
                       <th className="text-center" scope="col">
                         Documents
                       </th>
@@ -709,6 +793,52 @@ const ManageOfficers = () => {
                             <p className="tData">
                               {item?.isSupervisor ? "Y" : "N"}
                             </p>
+                          </td>
+                          <td className="text-center">
+                            {(() => {
+                              const hrs = weeklyHoursMap[item?._id];
+                              if (weeklyHoursLoading && hrs === undefined) {
+                                return <span style={{ color: "#aaa", fontSize: "12px" }}>...</span>;
+                              }
+                              if (hrs === undefined) {
+                                return (
+                                  <span
+                                    style={{
+                                      fontSize: "11px",
+                                      color: "#aaa",
+                                      fontStyle: "italic",
+                                    }}
+                                  >
+                                    No data
+                                  </span>
+                                );
+                              }
+                              const rounded = hrs.toFixed(1);
+                              const badgeColor =
+                                hrs >= 40
+                                  ? "#d32f2f"
+                                  : hrs >= 32
+                                  ? "#e6a800"
+                                  : "#2e7d32";
+                              return (
+                                <span
+                                  title={`${rounded} hrs clocked in Mon–today`}
+                                  style={{
+                                    display: "inline-block",
+                                    background: badgeColor,
+                                    color: "#fff",
+                                    borderRadius: "12px",
+                                    padding: "3px 10px",
+                                    fontSize: "12px",
+                                    fontWeight: "700",
+                                    whiteSpace: "nowrap",
+                                    minWidth: "60px",
+                                  }}
+                                >
+                                  {rounded} hrs
+                                </span>
+                              );
+                            })()}
                           </td>
                           <td>
                             <div className="d-flex justify-content-around gap-1">

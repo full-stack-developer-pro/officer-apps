@@ -135,39 +135,123 @@ const ScheduleList = () => {
   const [datesAndDays, setDatesAndDays] = useState([]);
   const [viewMode, setViewMode] = useState(null); // 'site' or 'filtered'
 
+  const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const WEEK_DAY_SHORT = { Monday: "Mon", Tuesday: "Tue", Wednesday: "Wed", Thursday: "Thu", Friday: "Fri", Saturday: "Sat", Sunday: "Sun" };
+
+  // Excel popup week state — defaults to current Monday
+  // Uses plain moment because stored datetimes are naive wall-clock
+  // times (Z suffix but not true UTC). Matches how the calendar renders them.
+  const [excelWeekStart, setExcelWeekStart] = useState(
+    () => moment().startOf("isoWeek") // Monday
+  );
+
+  // Derived: end of that week (Sunday)
+  const excelWeekEnd = excelWeekStart.clone().endOf("isoWeek");
+
+  // The 7 actual date objects for Mon–Sun of the selected excel week
+  const excelWeekDates = WEEK_DAYS.map((day, idx) =>
+    excelWeekStart.clone().add(idx, "days")
+  );
+
+  // Navigate excel popup weeks
+  const goPrevWeek = () => setExcelWeekStart((w) => w.clone().subtract(1, "week"));
+  const goNextWeek = () => setExcelWeekStart((w) => w.clone().add(1, "week"));
+
+  /**
+   * Get shift time string for a specific day within the selected excel week.
+   *
+   * IMPORTANT: DB stores datetimes as naive wall-clock times (e.g. 08:00:00Z
+   * means "8 AM shift", NOT 8 AM UTC). We read with moment.utc() to get the
+   * raw stored value — same as how the calendar strips the Z suffix.
+   */
+  const getDaySlotTime = (dates, dayMoment) => {
+    const targetDate = dayMoment.format("YYYY-MM-DD");
+    const slots = (dates || []).filter((d) => {
+      const slotDate = moment.utc(d.date || d.startDateTime).format("YYYY-MM-DD");
+      return slotDate === targetDate;
+    });
+    if (!slots.length) return null;
+    return slots
+      .map((s) => `${moment.utc(s.startDateTime).format("h:mm A")} \u2013 ${moment.utc(s.endDateTime).format("h:mm A")}`)
+      .join("\n");
+  };
+
+  /**
+   * Calculate total hours for slots in the selected week.
+   * Uses moment.utc() to match the calendar's naive wall-clock reading.
+   */
+  const calcTotalHours = (dates) => {
+    const weekStartStr = excelWeekStart.format("YYYY-MM-DD");
+    const weekEndStr = excelWeekEnd.format("YYYY-MM-DD");
+    return (dates || [])
+      .filter((d) => {
+        const slotDate = moment.utc(d.date || d.startDateTime).format("YYYY-MM-DD");
+        return slotDate >= weekStartStr && slotDate <= weekEndStr;
+      })
+      .reduce((acc, d) => {
+        let diff = moment.utc(d.endDateTime).diff(moment.utc(d.startDateTime), "hours", true);
+        if (diff < 0) diff += 24;
+        return acc + diff;
+      }, 0)
+      .toFixed(1);
+  };
+
+  const getConsolidatedSchedules = () => {
+    const groups = {};
+    (scheduled || []).forEach((item) => {
+      const officerId = item?.officerId?._id;
+      const siteId = item?.siteId?._id || "no-site";
+      const key = officerId ? `${officerId}_${siteId}` : `open_${item?._id}`;
+      if (!groups[key]) {
+        groups[key] = {
+          ...item,
+          dates: [...(item?.dates || [])],
+        };
+      } else {
+        groups[key].dates = [...groups[key].dates, ...(item?.dates || [])];
+      }
+    });
+    return Object.values(groups);
+  };
+
   const exportToExcel = () => {
-    const filteredData = (scheduled || []).filter((item) => {
+    const consolidated = getConsolidatedSchedules();
+    const filtered = consolidated.filter((item) => {
       const name =
         `${item?.officerId?.firstName || ""} ${item?.officerId?.lastName || ""}`.toLowerCase();
-      return name.includes(excelSearchQuery.toLowerCase());
+      const site = (item?.siteId?.siteName || "").toLowerCase();
+      const query = excelSearchQuery.toLowerCase();
+      if (!name.includes(query) && !site.includes(query)) return false;
+      // Only include if officer has any shift in the selected week
+      return excelWeekDates.some((dayMoment) => getDaySlotTime(item.dates, dayMoment) !== null);
     });
 
-    if (filteredData.length === 0) {
-      toast.warn("No data available to export.");
+    if (filtered.length === 0) {
+      toast.warn("No schedule data found for the selected week.");
       return;
     }
 
-    const tableData = filteredData.map((item) => {
-      const groupings = groupTimings(item.dates || []);
-      const timingsStr = groupings
-        .map((g) => `${g.days}: ${g.time}`)
-        .join("\n");
-      return {
-        "Officer Name": `${item?.officerId?.firstName || ""} ${
-          item?.officerId?.lastName || ""
-        }`,
+    const weekLabel = `${excelWeekStart.format("MMM D")} - ${excelWeekEnd.format("MMM D, YYYY")}`;
+    const tableData = filtered.map((item) => {
+      const row = {
+        "Officer Name": `${item?.officerId?.firstName || ""} ${item?.officerId?.lastName || ""}`,
         "Phone Number": item?.officerId?.phoneNumber || "-",
-        Timings: timingsStr,
         Email: item?.officerId?.emailAddress || "-",
         Username: item?.officerId?.userName || "-",
         Site: item?.siteId?.siteName || "-",
       };
+      excelWeekDates.forEach((dayMoment, idx) => {
+        const label = `${WEEK_DAY_SHORT[WEEK_DAYS[idx]]} ${dayMoment.format("D MMM")}`;
+        row[label] = getDaySlotTime(item.dates, dayMoment) || "-";
+      });
+      row["Total Hrs"] = calcTotalHours(item.dates);
+      return row;
     });
 
     const ws = XLSX.utils.json_to_sheet(tableData);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Schedules");
-    XLSX.writeFile(wb, "Filtered_Schedule_Details.xlsx");
+    XLSX.utils.book_append_sheet(wb, ws, `Schedule ${weekLabel}`);
+    XLSX.writeFile(wb, `Schedule_${excelWeekStart.format("YYYY-MM-DD")}.xlsx`);
   };
 
   const handleChange = (event) => {
@@ -494,9 +578,8 @@ const ScheduleList = () => {
     <>
       {dataLoading && <Loader />}
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -522,28 +605,21 @@ const ScheduleList = () => {
                 <button
                   className="filter-button py-2"
                   onClick={() => setExcelSheetPopup((s) => !s)}
-                  style={{ background: "#EF671A", color: "#fff" }}
+                  style={{ background: "#EF671A", color: "#fff", minWidth: 130 }}
+                  disabled={dataLoading}
                 >
-                  <i
-                    className={` filter-icon fas fa-caret-${
-                      excelSheetPopup ? "up" : "down"
-                    }`}
-                  ></i>
-                  {excelSheetPopup ? "Hide Excel" : "Show Excel"}
+                  {dataLoading ? (
+                    <>
+                      <i className="fas fa-spinner fa-spin me-2" />
+                      Loading...
+                    </>
+                  ) : (
+                    <>
+                      <i className={`filter-icon fas fa-caret-${excelSheetPopup ? "up" : "down"}`} />
+                      {excelSheetPopup ? " Hide Excel" : " Show Excel"}
+                    </>
+                  )}
                 </button>
-
-                {/* <button
-                  className="filter-button py-2"
-                  onClick={() => setSheetPopup((s) => !s)}
-                  style={{ background: "#EF671A", color: "#fff" }}
-                >
-                  <i
-                    className={` filter-icon fas fa-caret-${
-                      sheetPopup ? "up" : "down"
-                    }`}
-                  ></i>
-                  {sheetPopup ? "Hide Table" : "Show Table"}
-                </button> */}
 
                 <button
                   className="filter-button py-2"
@@ -555,9 +631,8 @@ const ScheduleList = () => {
 
                 <button className="filter-btn py-2" onClick={toggleFilter}>
                   <i
-                    className={` filter-icon fas fa-caret-${
-                      isFilterVisible ? "up" : "down"
-                    }`}
+                    className={` filter-icon fas fa-caret-${isFilterVisible ? "up" : "down"
+                      }`}
                   ></i>
                   {isFilterVisible ? " Hide Filter" : " Show Filter"}
                 </button>
@@ -566,9 +641,8 @@ const ScheduleList = () => {
 
             <div
               ref={filterRef}
-              className={`${
-                isFilterVisible ? "activated" : ""
-              } filter-main-sec`}
+              className={`${isFilterVisible ? "activated" : ""
+                } filter-main-sec`}
             >
               <div className="row g-3">
                 <div className="col-md-2">
@@ -781,30 +855,13 @@ const ScheduleList = () => {
               }}
             />
 
-            {/* {sheetPopup && (
-               <div className="popupOuter">
-                 <div
-                   className="popupInner"
-                   style={{ minWidth: "80%", maxWidth: "80%" }}
-                 >
-                   <i
-                     className="fas fa-times hideMe"
-                     onClick={() => {
-                       setSheetPopup(false);
-                     }}
-                   />
-                   <ScheduleSheet scheduled={scheduled} />
-                 </div>
-               </div>
-             )} */}
-
             {excelSheetPopup && (
               <div className="popupOuter">
                 <div
                   className="popupInner"
                   style={{
-                    minWidth: "90%",
-                    maxWidth: "90%",
+                    minWidth: "95%",
+                    maxWidth: "95%",
                     maxHeight: "90vh",
                     display: "flex",
                     flexDirection: "column",
@@ -812,130 +869,209 @@ const ScheduleList = () => {
                 >
                   <i
                     className="fas fa-times hideMe"
-                    onClick={() => {
-                      setExcelSheetPopup(false);
-                    }}
+                    onClick={() => setExcelSheetPopup(false)}
                   />
-                  <div className="popupHeader mb-4 d-flex justify-content-between align-items-center">
-                    <h3>Filtered Schedule Details</h3>
+
+                  {/* ── Popup Header ── */}
+                  <div className="popupHeader mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                      <h3 className="mb-2 text-start">Filtered Schedule Details</h3>
+                      {/* Week navigation */}
+                      <div className="d-flex align-items-center gap-2 mb-2">
+                        <button
+                          className="btn btn-sm btn-outline-secondary"
+                          onClick={goPrevWeek}
+                          title="Previous week"
+                          disabled={dataLoading}
+                          style={{ padding: "2px 10px", fontWeight: 700 }}
+                        >
+                          ← Prev
+                        </button>
+                        <span
+                          style={{
+                            fontWeight: "700",
+                            fontSize: "14px",
+                            color: "#084e8a",
+                            minWidth: "200px",
+                            textAlign: "center",
+                          }}
+                        >
+                          {excelWeekStart.format("MMM D")} &ndash; {excelWeekEnd.format("MMM D, YYYY")}
+                        </span>
+                        <button
+                          className="btn btn-sm btn-outline-secondary"
+                          onClick={goNextWeek}
+                          title="Next week"
+                          disabled={dataLoading}
+                          style={{ padding: "2px 10px", fontWeight: 700 }}
+                        >
+                          Next →
+                        </button>
+                        <button
+                          className="btn btn-sm"
+                          onClick={() => setExcelWeekStart(moment().startOf("isoWeek"))}
+                          disabled={dataLoading}
+                          style={{ fontSize: "11px", color: "#084e8a", textDecoration: "underline", background: "none", border: "none", padding: 0 }}
+                        >
+                          Today
+                        </button>
+                      </div>
+                      <div style={{ fontSize: "11px", color: "#6c757d", marginTop: "6px" }}>
+                        <i className="fas fa-info-circle me-1" />
+                        Note: Total hours are rounded to 1 decimal place (e.g., 15 mins = 0.3 hrs, 30 mins = 0.5 hrs, 45 mins = 0.8 hrs).
+                      </div>
+                    </div>
 
                     <div className="d-flex gap-3 align-items-center">
                       <TextField
                         size="small"
-                        placeholder="Search Officer by Name..."
+                        placeholder="Search by Officer or Site..."
                         value={excelSearchQuery}
                         onChange={(e) => setExcelSearchQuery(e.target.value)}
-                        sx={{ background: "#fff", width: "300px" }}
+                        sx={{ background: "#fff", width: "260px" }}
+                        disabled={dataLoading}
                       />
                       <button
                         className="btn btn-primary"
                         onClick={exportToExcel}
+                        disabled={dataLoading}
                         style={{
-                          background: "#EF671A",
-                          borderColor: "#EF671A",
+                          background: dataLoading ? "#ccc" : "#EF671A",
+                          borderColor: dataLoading ? "#ccc" : "#EF671A",
+                          whiteSpace: "nowrap",
+                          cursor: dataLoading ? "not-allowed" : "pointer",
                         }}
                       >
-                        Download Sheet <i className="far fa-file-excel ms-2" />
+                        {dataLoading ? (
+                          <><i className="fas fa-spinner fa-spin me-2" />Loading data...</>
+                        ) : (
+                          <>Download Sheet <i className="far fa-file-excel ms-2" /></>
+                        )}
                       </button>
                     </div>
                   </div>
-                  <div
-                    className="tableScroller"
-                    style={{ overflowY: "auto", flex: 1 }}
-                  >
-                    <table className="table table-bordered">
-                      <thead style={{ background: "#EF671A", color: "#fff" }}>
+
+                  {/* ── Table ── */}
+                  <div className="tableScroller" style={{ overflowY: "auto", flex: 1 }}>
+                    <table className="table table-bordered" style={{ fontSize: "13px" }}>
+                      <thead style={{ background: "#EF671A", color: "#fff", whiteSpace: "nowrap", position: "sticky", top: 0, zIndex: 2 }}>
                         <tr>
                           <th>Officer Name</th>
-                          <th>Phone Number</th>
-                          <th>Timings</th>
-                          <th>Email</th>
-                          <th>Username</th>
+                          <th>Phone</th>
                           <th>Site</th>
+                          {excelWeekDates.map((dayMoment, idx) => (
+                            <th key={idx} style={{ textAlign: "center", minWidth: "100px" }}>
+                              <div>{WEEK_DAY_SHORT[WEEK_DAYS[idx]]}</div>
+                              <div style={{ fontSize: "11px", fontWeight: "400", opacity: 0.9 }}>
+                                {dayMoment.format("D MMM")}
+                              </div>
+                            </th>
+                          ))}
+                          <th style={{ textAlign: "center" }}>Total Hrs</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {(() => {
-                          const filtered = (scheduled || []).filter((item) => {
-                            const name = `${item?.officerId?.firstName || ""} ${
-                              item?.officerId?.lastName || ""
-                            }`.toLowerCase();
-                            return name.includes(
-                              excelSearchQuery.toLowerCase(),
-                            );
-                          });
+                        {dataLoading ? (
+                          // ── Skeleton rows while API is loading ──
+                          Array.from({ length: 8 }).map((_, rowIdx) => (
+                            <tr key={rowIdx}>
+                              {Array.from({ length: 11 }).map((_, colIdx) => (
+                                <td key={colIdx}>
+                                  <div
+                                    style={{
+                                      height: colIdx === 0 ? 42 : 18,
+                                      borderRadius: 6,
+                                      background: "linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%)",
+                                      backgroundSize: "200% 100%",
+                                      animation: "shimmer 1.4s infinite",
+                                      opacity: 0.7,
+                                    }}
+                                  />
+                                </td>
+                              ))}
+                            </tr>
+                          ))
+                        ) : (
+                          (() => {
+                            const consolidated = getConsolidatedSchedules();
+                            const filtered = consolidated.filter((item) => {
+                              const name = `${item?.officerId?.firstName || ""} ${item?.officerId?.lastName || ""}`.toLowerCase();
+                              const site = (item?.siteId?.siteName || "").toLowerCase();
+                              const query = excelSearchQuery.toLowerCase();
+                              if (!name.includes(query) && !site.includes(query)) return false;
+                              // Only show if officer has at least one shift this week
+                              return excelWeekDates.some((dm) => getDaySlotTime(item?.dates, dm) !== null);
+                            });
 
-                          const stringToPastelColor = (str) => {
-                            let hash = 0;
-                            for (let i = 0; i < str.length; i++) {
-                              hash = str.charCodeAt(i) + ((hash << 5) - hash);
-                            }
-                            const hue = Math.abs(hash % 360);
-                            return `hsl(${hue}, 70%, 93%)`;
-                          };
+                            const stringToPastelColor = (str) => {
+                              let hash = 0;
+                              for (let i = 0; i < str.length; i++) {
+                                hash = str.charCodeAt(i) + ((hash << 5) - hash);
+                              }
+                              const hue = Math.abs(hash % 360);
+                              return `hsl(${hue}, 70%, 93%)`;
+                            };
+                            const siteColorMap = {};
+                            const getSiteColor = (siteId) => {
+                              if (!siteId) return "transparent";
+                              if (!siteColorMap[siteId]) siteColorMap[siteId] = stringToPastelColor(siteId);
+                              return siteColorMap[siteId];
+                            };
 
-                          const siteColorMap = {};
-
-                          const getSiteColor = (siteId) => {
-                            if (!siteId) return "transparent";
-                            if (!siteColorMap[siteId]) {
-                              siteColorMap[siteId] =
-                                stringToPastelColor(siteId);
-                            }
-                            return siteColorMap[siteId];
-                          };
-
-                          return filtered.length > 0 ? (
-                            filtered.map((item, index) => {
-                              const bgColor = getSiteColor(item?.siteId?._id);
+                            if (filtered.length === 0) {
                               return (
-                                <tr
-                                  key={index}
-                                  style={{
-                                    "--bs-table-bg-type": "solid",
-                                    "--bs-table-bg": bgColor,
-                                    backgroundColor: bgColor,
-                                  }}
-                                >
-                                  <td style={{ backgroundColor: bgColor }}>
-                                    {item?.officerId?.firstName}{" "}
-                                    {item?.officerId?.lastName}
-                                  </td>
-                                  <td style={{ backgroundColor: bgColor }}>
-                                    {item?.officerId?.phoneNumber || "-"}
-                                  </td>
-                                  <td style={{ backgroundColor: bgColor }}>
-                                    {groupTimings(item?.dates || []).map(
-                                      (group, gIndex) => (
-                                        <div
-                                          key={gIndex}
-                                          style={{ fontSize: "12px" }}
-                                        >
-                                          {group.days}: {group.time}
-                                        </div>
-                                      ),
-                                    )}
-                                  </td>
-                                  <td style={{ backgroundColor: bgColor }}>
-                                    {item?.officerId?.emailAddress || "-"}
-                                  </td>
-                                  <td style={{ backgroundColor: bgColor }}>
-                                    {item?.officerId?.userName || "-"}
-                                  </td>
-                                  <td style={{ backgroundColor: bgColor }}>
-                                    {item?.siteId?.siteName || "-"}
+                                <tr>
+                                  <td colSpan="11" className="text-center py-4" style={{ color: "#888" }}>
+                                    <i className="fas fa-calendar-times me-2" />
+                                    No schedules found for the week of {excelWeekStart.format("MMM D, YYYY")}.
                                   </td>
                                 </tr>
                               );
-                            })
-                          ) : (
-                            <tr>
-                              <td colSpan="6" className="text-center">
-                                No data found
-                              </td>
-                            </tr>
-                          );
-                        })()}
+                            }
+
+                            return filtered.map((item, index) => {
+                              const bgColor = getSiteColor(item?.siteId?._id);
+                              return (
+                                <tr key={index} style={{ backgroundColor: bgColor }}>
+                                  <td style={{ backgroundColor: bgColor, whiteSpace: "nowrap" }}>
+                                    <strong>{item?.officerId?.firstName} {item?.officerId?.lastName}</strong>
+                                    <div style={{ fontSize: "11px", color: "#555", marginTop: 2 }}>{item?.officerId?.emailAddress || ""}</div>
+                                    <div style={{ fontSize: "11px", color: "#555" }}>{item?.officerId?.userName || ""}</div>
+                                  </td>
+                                  <td style={{ backgroundColor: bgColor, whiteSpace: "nowrap" }}>
+                                    {item?.officerId?.phoneNumber || "-"}
+                                  </td>
+                                  <td style={{ backgroundColor: bgColor, whiteSpace: "nowrap" }}>
+                                    {item?.siteId?.siteName || "-"}
+                                  </td>
+                                  {excelWeekDates.map((dayMoment, idx) => {
+                                    const timeStr = getDaySlotTime(item?.dates, dayMoment);
+                                    return (
+                                      <td
+                                        key={idx}
+                                        style={{
+                                          backgroundColor: timeStr ? bgColor : "transparent",
+                                          textAlign: "center",
+                                          fontSize: "11px",
+                                          whiteSpace: "nowrap",
+                                          color: timeStr ? "#1a1a1a" : "#bbb",
+                                          fontWeight: timeStr ? "600" : "normal",
+                                        }}
+                                      >
+                                        {timeStr
+                                          ? timeStr.split("\n").map((t, i) => <div key={i}>{t}</div>)
+                                          : "—"}
+                                      </td>
+                                    );
+                                  })}
+                                  <td style={{ backgroundColor: bgColor, textAlign: "center", fontWeight: "bold" }}>
+                                    {calcTotalHours(item?.dates)}
+                                  </td>
+                                </tr>
+                              );
+                            });
+                          })()
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -1032,9 +1168,9 @@ const ScheduleList = () => {
                             transform: "translateX(20px)",
                           },
                           "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                            {
-                              backgroundColor: "#1976d2",
-                            },
+                          {
+                            backgroundColor: "#1976d2",
+                          },
                           "& .MuiSwitch-thumb": {
                             boxShadow: "0 2px 4px rgba(0,0,0,0.3)",
                           },
