@@ -657,6 +657,9 @@ const downloadVacationFile = () => {
     responseType: "blob",
   });
 };
+const getSchedulesByVacationId = (vacationId) => {
+  return axios.get(API_URL + "api/schedule/getByVacationId/" + vacationId);
+};
 const trainingSubmit = (data) => {
   return axios.post(API_URL + "api/training-session/create", data);
 };
@@ -1153,6 +1156,7 @@ const DataService = {
   deleteVacation,
   addVacation,
   downloadVacationFile,
+  getSchedulesByVacationId,
   trainingSubmit,
   filterIncident,
   getCheckInOutLog,

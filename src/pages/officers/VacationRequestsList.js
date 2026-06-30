@@ -26,6 +26,8 @@ const VacationRequestsList = () => {
   const [dataLoading, setDataLoading] = useState(false);
   const [assignLoading, setAssignLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [globalOfficer, setGlobalOfficer] = useState(null);
+  const [assignedSchedules, setAssignedSchedules] = useState([]);
   const [confirmModal, setConfirmModal] = useState({
     open: false,
     title: "",
@@ -107,7 +109,19 @@ const VacationRequestsList = () => {
     setShowAssignFlow(false);
     setFilteredSchedules([]);
     setDateAssignments([]);
+    setGlobalOfficer(null);
+    setAssignedSchedules([]);
     const details = await getVacationRequestById(id);
+
+    if (details && details.vacationRequestStatus === "Approved") {
+      try {
+        const schedRes = await DataService.getSchedulesByVacationId(id);
+        setAssignedSchedules(schedRes?.data?.data || []);
+      } catch (err) {
+        console.error("Failed to fetch assigned schedules for vacation", err);
+      }
+    }
+
     if (details && typeof itemOrId === "object" && itemOrId?.relievingOfficerId) {
       setVacationData({
         ...details,
@@ -154,7 +168,17 @@ const VacationRequestsList = () => {
           day: d.day,
           originalStart: moment.utc(d.startDateTime).format("h:mm A"),
           originalEnd: moment.utc(d.endDateTime).format("h:mm A"),
-          slots: [{ officerId: null, startTime: "", endTime: "" }],
+          slots: [
+            {
+              officerId: null,
+              startTime: d.startDateTime
+                ? moment.utc(d.startDateTime).format("HH:mm")
+                : "",
+              endTime: d.endDateTime
+                ? moment.utc(d.endDateTime).format("HH:mm")
+                : "",
+            },
+          ],
         });
       }
     }
@@ -168,6 +192,7 @@ const VacationRequestsList = () => {
     await getAllOfficers();
     setDateAssignments([]);
     setFilteredSchedules([]);
+    setGlobalOfficer(null);
     setShowAssignPrompt(false);
     setActionPopup(true);
     setShowAssignFlow(true);
@@ -254,6 +279,7 @@ const VacationRequestsList = () => {
       setFilteredSchedules(list);
       const assignments = buildDateAssignments(list);
       setDateAssignments(assignments);
+      setGlobalOfficer(null);
       if (!list.length)
         toast.warn("No schedule templates found for these dates.");
     } catch (error) {
@@ -277,6 +303,23 @@ const VacationRequestsList = () => {
           ),
         };
       }),
+    );
+    if (field === "officerId") {
+      setGlobalOfficer(null);
+    }
+  };
+
+  const handleGlobalOfficerChange = (newValue) => {
+    setGlobalOfficer(newValue);
+    const officerId = newValue?._id || null;
+    setDateAssignments((prev) =>
+      prev.map((dateRow) => ({
+        ...dateRow,
+        slots: dateRow.slots.map((slot) => ({
+          ...slot,
+          officerId,
+        })),
+      })),
     );
   };
 
@@ -382,6 +425,8 @@ const VacationRequestsList = () => {
       setShowAssignPrompt(false);
       setDateAssignments([]);
       setFilteredSchedules([]);
+      setGlobalOfficer(null);
+      setAssignedSchedules([]);
       getVacationsList();
     } catch (err) {
       console.error("Assign + approve failed", err);
@@ -460,6 +505,14 @@ const VacationRequestsList = () => {
   };
 
   const assignAndApprove = async () => {
+    const hasUnassignedDates = dateAssignments.some((dateRow) =>
+      dateRow.slots.some((slot) => !slot.officerId)
+    );
+
+    if (hasUnassignedDates) {
+      return toast.error("Please select an officer for all dates.");
+    }
+
     const allSlots = getAllFilledSlots();
     if (!allSlots.length)
       return toast.error("Please assign at least one date to an officer.");
@@ -505,7 +558,7 @@ const VacationRequestsList = () => {
     }
     showConfirm({
       title: "Create & Approve",
-      message: `This will make ${allSlots.length} API call(s) to create schedule(s) and then approve the vacation. Proceed?`,
+      message: `This will assign the relieving officer(s) to the selected ${allSlots.length} date(s) and approve the vacation request. Do you want to proceed?`,
       confirmText: "Create & Approve",
       cancelText: "Cancel",
       onConfirm: async () => {
@@ -884,13 +937,61 @@ const VacationRequestsList = () => {
               )}
 
               {vacationData?.vacationRequestStatus === "Approved" && (
-                <div style={{ margin: "15px 0", padding: "12px", background: "#f0f8ff", border: "1px solid #b0c4de", borderRadius: "6px" }}>
-                  <h5 style={{ color: "#084e8a", fontWeight: "bold", fontSize: "14px", marginBottom: "8px" }}>
+                <div style={{ margin: "15px 0" }}>
+                  <h5 style={{ color: "#084e8a", fontWeight: "bold", fontSize: "14px", marginBottom: "10px" }}>
                     <i className="fas fa-user-shield me-2" />
-                    Assigned Relieving Officer
+                    Assigned Relieving Officer(s) by Date
                   </h5>
-                  {vacationData?.relievingOfficerId ? (
-                    <div>
+                  {assignedSchedules.length > 0 ? (
+                    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                      {assignedSchedules.map((sched, idx) => {
+                        const dateObj = sched.dates?.[0] || {};
+                        const dateStr = dateObj.date ? moment.utc(dateObj.date).format("LL") : "N/A";
+                        const dayStr = dateObj.day || "";
+                        const startTimeStr = dateObj.startDateTime ? moment.utc(dateObj.startDateTime).format("h:mm A") : "N/A";
+                        const endTimeStr = dateObj.endDateTime ? moment.utc(dateObj.endDateTime).format("h:mm A") : "N/A";
+                        const officerName = `${sched.officerId?.firstName || ""} ${sched.officerId?.lastName || ""}`.trim() || "Unassigned";
+                        return (
+                          <div
+                            key={idx}
+                            style={{
+                              padding: "12px",
+                              background: "#f8f9fa",
+                              border: "1px solid #e9ecef",
+                              borderRadius: "8px",
+                              boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
+                            }}
+                          >
+                            <div className="d-flex justify-content-between align-items-center mb-2" style={{ borderBottom: "1px solid #eee", paddingBottom: "6px" }}>
+                              <div>
+                                <strong style={{ fontSize: "13px", color: "#333" }}>{dateStr}</strong>
+                                <span style={{ fontSize: "12px", color: "#666", marginLeft: "6px" }}>({dayStr})</span>
+                              </div>
+                              <span style={{ fontSize: "11px", color: "#888" }}>
+                                {startTimeStr} – {endTimeStr}
+                              </span>
+                            </div>
+                            <div className="row" style={{ fontSize: "12px" }}>
+                              <div className="col-12 mb-1">
+                                <strong>Site:</strong> {sched.siteId?.siteName || "N/A"}
+                                {sched.postItem ? ` | Post: ${sched.postItem}` : ""}
+                              </div>
+                              <div className="col-md-6 mb-1">
+                                <strong>Officer:</strong> {officerName}
+                              </div>
+                              <div className="col-md-6 mb-1">
+                                <strong>Phone:</strong> {sched.officerId?.phoneNumber || "N/A"}
+                              </div>
+                              <div className="col-12">
+                                <strong>Email:</strong> {sched.officerId?.emailAddress || "N/A"}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : vacationData?.relievingOfficerId ? (
+                    <div style={{ padding: "12px", background: "#f0f8ff", border: "1px solid #b0c4de", borderRadius: "6px" }}>
                       <p className="mb-1" style={{ fontSize: "13px" }}>
                         <strong>Name:</strong> {`${vacationData.relievingOfficerId.firstName || ""} ${vacationData.relievingOfficerId.lastName || ""}`.trim()}
                       </p>
@@ -903,7 +1004,7 @@ const VacationRequestsList = () => {
                     </div>
                   ) : (
                     <p className="mb-0 text-muted" style={{ fontSize: "13px" }}>
-                      No relieving officer assigned to this request.
+                      No relieving officer schedules assigned.
                     </p>
                   )}
                 </div>
@@ -925,6 +1026,42 @@ const VacationRequestsList = () => {
                       {dataLoading ? "Loading..." : "Reload Templates"}
                     </button>
                   </div>
+
+                  {dateAssignments.length > 0 && (
+                    <div
+                      style={{
+                        background: "#f0f7ff",
+                        border: "1px solid #b3d7ff",
+                        borderRadius: 8,
+                        padding: 12,
+                        marginBottom: 15,
+                      }}
+                    >
+                      <label style={{ fontSize: 13, fontWeight: 600, display: "block", marginBottom: 6, color: "#1976d2" }}>
+                        <i className="fas fa-user-friends me-1" /> Quick Assign Same Officer to All Dates
+                      </label>
+                      <Autocomplete
+                        options={(officers || []).filter(
+                          (o) => o._id !== vacationData.userId._id,
+                        )}
+                        getOptionLabel={(option) =>
+                          `${option?.firstName || ""} ${option?.lastName || ""}`.trim()
+                        }
+                        value={globalOfficer}
+                        onChange={(event, newValue) => handleGlobalOfficerChange(newValue)}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            placeholder="Select Officer to assign to all days"
+                            size="small"
+                            variant="outlined"
+                          />
+                        )}
+                        isOptionEqualToValue={(option, value) => option?._id === value?._id}
+                        size="small"
+                      />
+                    </div>
+                  )}
 
                   {dateAssignments.length > 0 ? (
                     <div>
@@ -1014,7 +1151,7 @@ const VacationRequestsList = () => {
                                     (o) => o._id === slot.officerId,
                                   ) || null
                                 }
-                                sx={{ background: "#fff", mb: 1 }}
+                                sx={{ background: "#fff", mb: 2 }}
                                 onChange={(event, newValue) =>
                                   updateSlot(
                                     dateIdx,
@@ -1053,6 +1190,7 @@ const VacationRequestsList = () => {
                                       )
                                     }
                                     InputLabelProps={{ shrink: true }}
+                                    InputProps={{ readOnly: true }}
                                   />
                                 </div>
                                 <div className="col-6">
@@ -1071,29 +1209,14 @@ const VacationRequestsList = () => {
                                       )
                                     }
                                     InputLabelProps={{ shrink: true }}
+                                    InputProps={{ readOnly: true }}
                                   />
                                 </div>
                               </div>
                             </div>
                           ))}
 
-                          <button
-                            type="button"
-                            onClick={() => addSlot(dateIdx)}
-                            disabled={assignLoading}
-                            style={{
-                              fontSize: 12,
-                              padding: "3px 10px",
-                              background: "none",
-                              border: "1px dashed #999",
-                              borderRadius: 4,
-                              color: "#555",
-                              cursor: "pointer",
-                            }}
-                          >
-                            <i className="fas fa-plus me-1" />
-                            Add Officer for this date
-                          </button>
+
                         </div>
                       ))}
 
@@ -1101,12 +1224,7 @@ const VacationRequestsList = () => {
                         <button
                           className="action-btn btn-approve"
                           onClick={assignAndApprove}
-                          disabled={
-                            assignLoading ||
-                            !dateAssignments.some((d) =>
-                              d.slots.some((s) => s.officerId),
-                            )
-                          }
+                          disabled={assignLoading}
                         >
                           {assignLoading
                             ? "Assigning & Approving..."
