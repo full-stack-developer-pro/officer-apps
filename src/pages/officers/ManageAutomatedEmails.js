@@ -237,6 +237,16 @@ const ManageAutomatedEmails = () => {
   const [breakContent, setBreakContent] = useState("");
   const [breakId, setBreakId] = useState(null);
 
+  // Hourly Report
+  const [hourlyReportSubject, setHourlyReportSubject] = useState("");
+  const [hourlyReportContent, setHourlyReportContent] = useState("");
+  const [hourlyReportId, setHourlyReportId] = useState(null);
+
+  // Daily Activity Report (DAR)
+  const [darReportSubject, setDarReportSubject] = useState("");
+  const [darReportContent, setDarReportContent] = useState("");
+  const [darReportId, setDarReportId] = useState(null);
+
   useEffect(() => {
     document.title = "Manage Automated Emails || Officer Apps";
     window.scrollTo(0, 0);
@@ -256,10 +266,14 @@ const ManageAutomatedEmails = () => {
     Promise.all([
       DataService.getAutomatedEmails("lunch"),
       DataService.getAutomatedEmails("break"),
+      DataService.getAutomatedEmails("hourly-report"),
+      DataService.getAutomatedEmails("dar-report"),
     ])
-      .then(([lunchRes, breakRes]) => {
+      .then(([lunchRes, breakRes, hourlyRes, darRes]) => {
         const lunch = lunchRes?.data?.data;
         const brk = breakRes?.data?.data;
+        const hourly = hourlyRes?.data?.data;
+        const dar = darRes?.data?.data;
 
         if (lunch) {
           setLunchId(lunch._id);
@@ -288,6 +302,26 @@ const ManageAutomatedEmails = () => {
           setBreakId(null);
           setBreakSubject("");
           setBreakContent("");
+        }
+
+        if (hourly) {
+          setHourlyReportId(hourly._id);
+          setHourlyReportSubject(hourly.subject || "");
+          setHourlyReportContent(hourly.emailContent || "");
+        } else {
+          setHourlyReportId(null);
+          setHourlyReportSubject("");
+          setHourlyReportContent("");
+        }
+
+        if (dar) {
+          setDarReportId(dar._id);
+          setDarReportSubject(dar.subject || "");
+          setDarReportContent(dar.emailContent || "");
+        } else {
+          setDarReportId(null);
+          setDarReportSubject("");
+          setDarReportContent("");
         }
       })
       .catch((err) => console.error("Error fetching automated emails:", err))
@@ -360,6 +394,64 @@ const ManageAutomatedEmails = () => {
       .finally(() => setLoading(false));
   };
 
+  // ── Hourly Report Submit ─────────────────────────────────────────────────────
+  const handleHourlyReportSubmit = (e) => {
+    e.preventDefault();
+    if (!hourlyReportSubject.trim()) {
+      toast.error("Subject is required.");
+      return;
+    }
+    if (isEmptyHtml(hourlyReportContent)) {
+      toast.error("Email Content is required.");
+      return;
+    }
+    const payload = {
+      type: "hourly-report",
+      subject: hourlyReportSubject,
+      emailContent: hourlyReportContent,
+    };
+    setLoading(true);
+    DataService.addAutomatedEmail(payload)
+      .then(() => {
+        toast.success(hourlyReportId ? "Hourly Report email updated!" : "Hourly Report email saved!");
+        fetchExistingTemplates();
+      })
+      .catch((err) => {
+        const msg = err?.response?.data?.message || err.message || err.toString();
+        toast.error(msg);
+      })
+      .finally(() => setLoading(false));
+  };
+
+  // ── Daily Activity Report Submit ─────────────────────────────────────────────
+  const handleDarReportSubmit = (e) => {
+    e.preventDefault();
+    if (!darReportSubject.trim()) {
+      toast.error("Subject is required.");
+      return;
+    }
+    if (isEmptyHtml(darReportContent)) {
+      toast.error("Email Content is required.");
+      return;
+    }
+    const payload = {
+      type: "dar-report",
+      subject: darReportSubject,
+      emailContent: darReportContent,
+    };
+    setLoading(true);
+    DataService.addAutomatedEmail(payload)
+      .then(() => {
+        toast.success(darReportId ? "Daily Activity Report email updated!" : "Daily Activity Report email saved!");
+        fetchExistingTemplates();
+      })
+      .catch((err) => {
+        const msg = err?.response?.data?.message || err.message || err.toString();
+        toast.error(msg);
+      })
+      .finally(() => setLoading(false));
+  };
+
   const handleShiftTimingChange = (shiftHour, value) => {
     setLunchTimings((prev) =>
       prev.map((t) =>
@@ -384,10 +476,12 @@ const ManageAutomatedEmails = () => {
               </div>
 
               {/* ── Tabs ── */}
-              <div style={{ display: "flex", gap: "0", marginBottom: "24px", borderBottom: "2px solid #dee2e6" }}>
+              <div style={{ display: "flex", gap: "0", marginBottom: "24px", borderBottom: "2px solid #dee2e6", flexWrap: "wrap" }}>
                 {[
-                  { key: "lunch", label: "🍽️ Lunch Break Email" },
-                  { key: "break", label: "☕ Break Email" },
+                  { key: "lunch", label: "🍽️ Lunch Break Email", saved: !!lunchId },
+                  { key: "break", label: "☕ Break Email", saved: !!breakId },
+                  { key: "hourly-report", label: "📋 Hourly Report Email", saved: !!hourlyReportId },
+                  { key: "dar-report", label: "📅 Daily Activity Report Email", saved: !!darReportId },
                 ].map((tab) => (
                   <button
                     key={tab.key}
@@ -407,12 +501,7 @@ const ManageAutomatedEmails = () => {
                     }}
                   >
                     {tab.label}
-                    {tab.key === "lunch" && lunchId && (
-                      <span style={{ marginLeft: "6px", color: "#28a745", fontSize: "11px" }}>
-                        <i className="fas fa-check-circle" />
-                      </span>
-                    )}
-                    {tab.key === "break" && breakId && (
+                    {tab.saved && (
                       <span style={{ marginLeft: "6px", color: "#28a745", fontSize: "11px" }}>
                         <i className="fas fa-check-circle" />
                       </span>
@@ -565,6 +654,108 @@ const ManageAutomatedEmails = () => {
                     >
                       <i className="fas fa-save" />
                       {breakId ? "Update" : "Save"} Break Email
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {/* ══════════ HOURLY REPORT FORM ══════════ */}
+              {activeTab === "hourly-report" && (
+                <div style={{ background: "#fff", borderRadius: "10px", padding: "28px", boxShadow: "0 2px 12px rgba(8,78,138,0.08)", maxWidth: "860px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "20px" }}>
+                    <span style={{ background: "#17a2b8", color: "#fff", borderRadius: "8px", padding: "5px 14px", fontSize: "13px", fontWeight: 600 }}>
+                      📋 Hourly Report
+                    </span>
+                    <p style={{ margin: 0, color: "#6c757d", fontSize: "13px" }}>
+                      Sent to officers regarding Hourly Report submission. Send time is managed statically by the backend.
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleHourlyReportSubmit}>
+                    {/* Subject */}
+                    <div className="mb-4">
+                      <label className="form-label" style={{ fontWeight: 600 }}>
+                        Subject <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={hourlyReportSubject}
+                        onChange={(e) => setHourlyReportSubject(e.target.value)}
+                        placeholder="e.g. Hourly Report Reminder"
+                        required
+                      />
+                    </div>
+
+                    {/* Email Content — Rich Text Editor */}
+                    <div className="mb-4">
+                      <label className="form-label" style={{ fontWeight: 600 }}>
+                        Email Content <span className="text-danger">*</span>
+                      </label>
+                      <RichTextEditor
+                        value={hourlyReportContent}
+                        onChange={setHourlyReportContent}
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      style={{ background: "#084e8a", color: "#fff", border: "none", borderRadius: "8px", padding: "10px 28px", fontWeight: 600, fontSize: "14px", cursor: "pointer", display: "flex", alignItems: "center", gap: "8px" }}
+                    >
+                      <i className="fas fa-save" />
+                      {hourlyReportId ? "Update" : "Save"} Hourly Report Email
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {/* ══════════ DAR FORM ══════════ */}
+              {activeTab === "dar-report" && (
+                <div style={{ background: "#fff", borderRadius: "10px", padding: "28px", boxShadow: "0 2px 12px rgba(8,78,138,0.08)", maxWidth: "860px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "20px" }}>
+                    <span style={{ background: "#28a745", color: "#fff", borderRadius: "8px", padding: "5px 14px", fontSize: "13px", fontWeight: 600 }}>
+                      📅 DAR Email
+                    </span>
+                    <p style={{ margin: 0, color: "#6c757d", fontSize: "13px" }}>
+                      Sent to officers regarding Daily Activity Report submission. Send time is managed statically by the backend.
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleDarReportSubmit}>
+                    {/* Subject */}
+                    <div className="mb-4">
+                      <label className="form-label" style={{ fontWeight: 600 }}>
+                        Subject <span className="text-danger">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={darReportSubject}
+                        onChange={(e) => setDarReportSubject(e.target.value)}
+                        placeholder="e.g. Daily Activity Report Reminder"
+                        required
+                      />
+                    </div>
+
+                    {/* Email Content — Rich Text Editor */}
+                    <div className="mb-4">
+                      <label className="form-label" style={{ fontWeight: 600 }}>
+                        Email Content <span className="text-danger">*</span>
+                      </label>
+                      <RichTextEditor
+                        value={darReportContent}
+                        onChange={setDarReportContent}
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      style={{ background: "#084e8a", color: "#fff", border: "none", borderRadius: "8px", padding: "10px 28px", fontWeight: 600, fontSize: "14px", cursor: "pointer", display: "flex", alignItems: "center", gap: "8px" }}
+                    >
+                      <i className="fas fa-save" />
+                      {darReportId ? "Update" : "Save"} Daily Activity Report Email
                     </button>
                   </form>
                 </div>
