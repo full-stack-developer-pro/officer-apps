@@ -65,6 +65,8 @@ const Dashboard = () => {
     dailyActivityReportCounts: 0,
     hourlyReportCounts: 0,
     openShiftCount: 0,
+    currentShiftListCount: 0,
+    currentShiftList: [],
   });
 
   useEffect(() => {
@@ -150,6 +152,12 @@ const Dashboard = () => {
       key: "onDuty",
       title: "Officers on Duty",
       count: statisticsData?.onDutyCount || 0,
+      img: OfficerDuty,
+    },
+    {
+      key: "officerAttendance",
+      title: "Officer Attendance",
+      count: statisticsData?.currentShiftListCount || 0,
       img: OfficerDuty,
     },
     {
@@ -390,9 +398,11 @@ const Dashboard = () => {
                                 ? "Hourly Reports"
                                 : activeTab === "openShifts"
                                   ? "Open Shifts"
-                                  : activeTab === "tourMissed"
-                                    ? "Tour Missed"
-                                    : "Details"}
+                                  : activeTab === "officerAttendance"
+                                    ? "Officer Attendance"
+                                    : activeTab === "tourMissed"
+                                      ? "Tour Missed"
+                                      : "Details"}
                 </h5>
                 {activeTab === "vacationRequest" && (
                   <Button
@@ -934,16 +944,116 @@ const Dashboard = () => {
 
                           <p className="m-0 small text-end">
                             🕒{" "}
-                            {moment(item?.startDateTime).format(
-                              "MMM D, YYYY, h:mm A",
-                            )}{" "}
+                            {item?.startDateTime
+                              ? moment.utc(item.startDateTime).format(
+                                "MMM D, YYYY, h:mm A",
+                              )
+                              : "N/A"}{" "}
                             →{" "}
-                            {moment(item?.endDateTime).format(
-                              "MMM D, YYYY, h:mm A",
-                            )}
+                            {item?.endDateTime
+                              ? moment.utc(item.endDateTime).format(
+                                "MMM D, YYYY, h:mm A",
+                              )
+                              : "N/A"}
                           </p>
                         </div>
                       ))
+                  ) : (
+                    <NoDataComp />
+                  ))}
+                {activeTab === "officerAttendance" &&
+                  (statisticsData?.currentShiftList?.length > 0 ? (
+                    statisticsData.currentShiftList
+                      .slice()
+                      .reverse()
+                      .map((item, idx) => {
+                        let cardBg = "#fff";
+                        let cardBorder = "#dfdfdf";
+                        let statusColor = "#333";
+
+                        if (item?.status === "On Duty") {
+                          cardBg = "#e8f5e9";
+                          cardBorder = "#c8e6c9";
+                          statusColor = "#2e7d32";
+                        } else if (item?.status === "Absent") {
+                          cardBg = "#ffebee";
+                          cardBorder = "#ffcdd2";
+                          statusColor = "#c62828";
+                        } else if (item?.status === "Call Off") {
+                          cardBg = "#e3f2fd";
+                          cardBorder = "#bbdefb";
+                          statusColor = "#1565c0";
+                        }
+
+                        return (
+                          <div
+                            key={idx}
+                            className="officerCard p-3 mb-2 border rounded"
+                            style={{
+                              backgroundColor: cardBg,
+                              borderColor: cardBorder,
+                              borderWidth: "1.5px",
+                            }}
+                          >
+                            <div className="d-flex justify-content-between align-items-center mb-1">
+                              <h6 className="m-0">
+                                Officer Name: {item?.officerName || "N/A"}
+                                {item?.status === "Call Off" && item?.absentOfficerName && item?.absentOfficerName.trim() !== "" && item?.absentOfficerName !== item?.officerName && (
+                                  <span className="small text-muted" style={{ fontWeight: "normal" }}>
+                                    {" "}(Covering: {item.absentOfficerName})
+                                  </span>
+                                )}
+                              </h6>
+                              <span
+                                className="badge px-2 py-1"
+                                style={{
+                                  backgroundColor: statusColor,
+                                  color: "#fff",
+                                  fontSize: "12px",
+                                  borderRadius: "4px",
+                                }}
+                              >
+                                {item?.status || "N/A"}
+                              </span>
+                            </div>
+
+                            <p className="small mb-1 text-muted">
+                              Site: <strong>{item?.siteName || "N/A"}</strong>
+                            </p>
+
+                            <p className="small mb-1">
+                              📍 {item?.siteAddress || "N/A"}
+                            </p>
+
+                            <p className="m-0 small text-end">
+                              🕒{" "}
+                              {item?.shiftStart
+                                ? moment.utc(item.shiftStart).format(
+                                  "MMM D, YYYY, h:mm A",
+                                )
+                                : "N/A"}{" "}
+                              →{" "}
+                              {item?.shiftEnd
+                                ? moment.utc(item.shiftEnd).format(
+                                  "MMM D, YYYY, h:mm A",
+                                )
+                                : "N/A"}
+                            </p>
+
+                            {item?.absentOfficerPhone && item.absentOfficerPhone.trim() !== "" && (
+                              <p className="m-0 small text-end">
+                                📞 Absent Officer Phone: {item.absentOfficerPhone}
+                              </p>
+                            )}
+
+                            {item?.absentOfficerEmail && item.absentOfficerEmail.trim() !== "" && (
+                              <p className="m-0 small text-end">
+                                ✉️ Absent Officer Email: {item.absentOfficerEmail}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })
                   ) : (
                     <NoDataComp />
                   ))}
