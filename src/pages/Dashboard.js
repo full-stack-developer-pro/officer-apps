@@ -675,8 +675,6 @@ const Dashboard = () => {
                 {activeTab === "incidentReport" &&
                   (statisticsData?.incidentReportList?.length > 0 ? (
                     statisticsData.incidentReportList
-                      .slice()
-                      .reverse()
                       .map((item, idx) => (
                         <div
                           key={idx}
@@ -695,9 +693,11 @@ const Dashboard = () => {
 
                           <p className="m-0 small text-end">
                             🕒{" "}
-                            {moment(item?.createdAt).format(
-                              "MMM D, YYYY, h:mm A",
-                            )}
+                            {item?.createdAt
+                              ? moment(item.createdAt)
+                                .tz("America/Los_Angeles")
+                                .format("MMM D, YYYY, h:mm A")
+                              : "N/A"}
                           </p>
                         </div>
                       ))
@@ -708,8 +708,6 @@ const Dashboard = () => {
                 {activeTab === "dailyActivity" &&
                   (statisticsData?.dailyActivityReportList?.length > 0 ? (
                     statisticsData.dailyActivityReportList
-                      .slice()
-                      .reverse()
                       .map((officerData, idx) => (
                         <Accordion key={idx} className="mb-3">
                           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -742,7 +740,9 @@ const Dashboard = () => {
                                     officerData.reports[
                                       officerData.reports.length - 1
                                     ].createdAt,
-                                  ).format("MMM D, h:mm A")}
+                                  )
+                                    .tz("America/Los_Angeles")
+                                    .format("MMM D, h:mm A")}
                                 </span>
                               )}
                             </Typography>
@@ -785,9 +785,9 @@ const Dashboard = () => {
                                         fontSize="small"
                                         sx={{ mr: 0.5 }}
                                       />
-                                      {moment(report?.createdAt).format(
-                                        "MMM D, YYYY, h:mm A",
-                                      )}
+                                      {moment(report?.createdAt)
+                                        .tz("America/Los_Angeles")
+                                        .format("MMM D, YYYY, h:mm A")}
                                     </span>
                                     {report?.attachments?.length > 0 && (
                                       <Chip
@@ -821,8 +821,6 @@ const Dashboard = () => {
                 {activeTab === "hourlyReport" &&
                   (statisticsData?.hourlyReportList?.length > 0 ? (
                     statisticsData.hourlyReportList
-                      .slice()
-                      .reverse()
                       .map((officerData, idx) => (
                         <Accordion key={idx} className="mb-3">
                           <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -853,7 +851,9 @@ const Dashboard = () => {
                                   Last submitted:{" "}
                                   {moment(
                                     officerData.reports[0].createdAt,
-                                  ).format("MMM D, h:mm A")}
+                                  )
+                                    .tz("America/Los_Angeles")
+                                    .format("MMM D, h:mm A")}
                                 </span>
                               )}
                             </Typography>
@@ -896,9 +896,9 @@ const Dashboard = () => {
                                         fontSize="small"
                                         sx={{ mr: 0.5 }}
                                       />
-                                      {moment(report?.createdAt).format(
-                                        "MMM D, YYYY, h:mm A",
-                                      )}
+                                      {moment(report?.createdAt)
+                                        .tz("America/Los_Angeles")
+                                        .format("MMM D, YYYY, h:mm A")}
                                     </span>
                                     {report?.attachments?.length > 0 && (
                                       <Chip
@@ -1283,9 +1283,9 @@ const Dashboard = () => {
                   <AccessTimeIcon color="action" sx={{ mr: 1 }} />
                   <strong>Submitted At:</strong>{" "}
                   <span className="ms-2">
-                    {moment(previewReport?.createdAt).format(
-                      "MMM D, YYYY, h:mm A",
-                    )}
+                    {moment(previewReport?.createdAt)
+                      .tz("America/Los_Angeles")
+                      .format("MMM D, YYYY, h:mm A")}
                   </span>
                 </p>
 
