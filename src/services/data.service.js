@@ -978,6 +978,27 @@ const updateAutomatedEmail = (id, data) => {
   return axios.post(API_URL + "api/automation-email/create", data);
 };
 
+// ─── Photostamps ─────────────────────────────────────────────────────────────
+const addPhotostamp = (data) => {
+  return axios.post(API_URL + "api/photostamps/add", data, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+};
+
+const getPhotostamps = (siteId, date) => {
+  return axios.get(API_URL + `api/photostamps/get?siteId=${siteId}&date=${date}`);
+};
+
+const getPhotostampById = (id) => {
+  return axios.get(API_URL + `api/photostamps/get/${id}`);
+};
+
+const deletePhotostamp = (id) => {
+  return axios.delete(API_URL + `api/photostamps/delete/${id}`);
+};
+
 const DataService = {
   createWorkOrderV2,
   getWorkOrdersV2ByOrgId,
@@ -1242,6 +1263,10 @@ const DataService = {
   getAutomatedEmails,
   addAutomatedEmail,
   updateAutomatedEmail,
+  addPhotostamp,
+  getPhotostamps,
+  getPhotostampById,
+  deletePhotostamp,
 };
 
 export default DataService;

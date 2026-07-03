@@ -438,6 +438,21 @@ const SitesList = () => {
                                 )}
                               </button>
                             </Link>
+
+                            {item?.isTemporary && (
+                              <Link
+                                to={`/sites/${item?._id}/photostamps`}
+                                style={{
+                                  color: "#515967",
+                                  textDecoration: "none",
+                                }}
+                              >
+                                <button className="filter-button site-btn-padding site-margin-btn w-100 mt-2">
+                                  <i className="far fa-images me-1"></i>
+                                  <span className="shrink-0">Photostamps</span>
+                                </button>
+                              </Link>
+                            )}
   
                             <button
                               className="filter-button site-btn-padding site-margin-btn w-100 mt-2"

@@ -68,6 +68,7 @@ import SeperationReportList from "./pages/officers/SeperationReportList";
 import AvailabilitySchedules from "./pages/timeAndAttendance/AvailabilitySchedules/AvailabilitySchedules";
 import Memo from "./pages/Memo";
 import ManageAutomatedEmails from "./pages/officers/ManageAutomatedEmails";
+import Photostamps from "./pages/setup/SitesList/Photostamps";
 
 const App = () => {
   return (
@@ -301,6 +302,7 @@ const App = () => {
             element={<HourlyReportsList />}
           />
           <Route exact path="/sites/:siteId/memo" element={<Memo />} />
+          <Route exact path="/sites/:siteId/photostamps" element={<Photostamps />} />
           <Route
             exact
             path="/officers/automated-emails"

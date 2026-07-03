@@ -8,13 +8,15 @@ import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { DISCIPLINARY_PDF_COORDS as COORDS } from "../../constants/pdfCoordinates/disciplinary";
-import { TextField } from "@mui/material";
+import { TextField, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
 
 const DisciplinaryActionList = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [activeFilter, setActiveFilter] = useState("All");
+  const [permanentFilter, setPermanentFilter] = useState("All");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [showPopUp, setShowPopUp] = useState(false);
   const [selectedAction, setSelectedAction] = useState(null);
@@ -30,7 +32,19 @@ const DisciplinaryActionList = () => {
       (statusFilter === "Signed" && isSigned) ||
       (statusFilter === "Pending" && !isSigned);
 
-    return matchesSearch && matchesStatus;
+    const officerActive = item.officerId?.isActive;
+    const matchesActive =
+      activeFilter === "All" ||
+      (activeFilter === "Active" && (officerActive === true || String(officerActive) === "true")) ||
+      (activeFilter === "Inactive" && (officerActive === false || String(officerActive) === "false"));
+
+    const officerPermanent = item.officerId?.isPermanent;
+    const matchesPermanent =
+      permanentFilter === "All" ||
+      (permanentFilter === "Permanent" && (officerPermanent === true || String(officerPermanent) === "true")) ||
+      (permanentFilter === "Temporary" && (officerPermanent === false || String(officerPermanent) === "false"));
+
+    return matchesSearch && matchesStatus && matchesActive && matchesPermanent;
   });
 
   useEffect(() => {
@@ -341,23 +355,52 @@ const DisciplinaryActionList = () => {
       <div className="innerRight">
         <TopBar title="Disciplinary Action" toggleSidebar={toggleSidebar} />
         <div className="officersSec">
-          <div className="row align-items-center mb-3">
-            <div className="col-sm-5 col-5">
+          <div className="row align-items-center mb-3 gap-2 gap-md-0">
+            <div className="col-md-3 col-12">
               <h3 className="colorHeadThree mb-0">
                 Disciplinary Action Reports
               </h3>
             </div>
-            <div className="col-sm-7 col-7 text-right d-flex justify-content-end align-items-center gap-3">
-              <select
-                className="form-select form-select-sm"
-                style={{ width: "150px", height: "40px" }}
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-              >
-                <option value="All">All Status</option>
-                <option value="Signed">Signed</option>
-                <option value="Pending">Pending</option>
-              </select>
+            <div className="col-md-9 col-12 text-right d-flex flex-wrap justify-content-md-end justify-content-start align-items-center gap-2">
+              <FormControl size="small" sx={{ background: "#fff", minWidth: 160, textAlign: "left" }}>
+                <InputLabel id="active-filter-label">Active Status</InputLabel>
+                <Select
+                  labelId="active-filter-label"
+                  label="Active Status"
+                  value={activeFilter}
+                  onChange={(e) => setActiveFilter(e.target.value)}
+                >
+                  <MenuItem value="All">All Active Status</MenuItem>
+                  <MenuItem value="Active">Active Officers</MenuItem>
+                  <MenuItem value="Inactive">Inactive Officers</MenuItem>
+                </Select>
+              </FormControl>
+              <FormControl size="small" sx={{ background: "#fff", minWidth: 180, textAlign: "left" }}>
+                <InputLabel id="permanent-filter-label">Employment Type</InputLabel>
+                <Select
+                  labelId="permanent-filter-label"
+                  label="Employment Type"
+                  value={permanentFilter}
+                  onChange={(e) => setPermanentFilter(e.target.value)}
+                >
+                  <MenuItem value="All">All Employment Types</MenuItem>
+                  <MenuItem value="Permanent">Permanent</MenuItem>
+                  <MenuItem value="Temporary">Temporary</MenuItem>
+                </Select>
+              </FormControl>
+              <FormControl size="small" sx={{ background: "#fff", minWidth: 160, textAlign: "left" }}>
+                <InputLabel id="status-filter-label">Report Status</InputLabel>
+                <Select
+                  labelId="status-filter-label"
+                  label="Report Status"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                >
+                  <MenuItem value="All">All Report Status</MenuItem>
+                  <MenuItem value="Signed">Signed Reports</MenuItem>
+                  <MenuItem value="Pending">Pending Reports</MenuItem>
+                </Select>
+              </FormControl>
               <TextField
                 label="Search Officer by Name"
                 variant="outlined"
@@ -398,7 +441,23 @@ const DisciplinaryActionList = () => {
                   filteredData.map((item, i) => (
                     <tr key={i}>
                       <td>
-                        <p className="tData">{item.employeeName}</p>
+                        <div className="d-flex flex-column">
+                          <p className="tData mb-0">{item.employeeName}</p>
+                          {item.officerId && (
+                            <div className="d-flex gap-1 mt-1" style={{ fontSize: "10px" }}>
+                              {item.officerId.isActive ? (
+                                <span className="badge bg-success bg-gradient" style={{ fontSize: "9px", padding: "2px 4px" }}>Active</span>
+                              ) : (
+                                <span className="badge bg-danger bg-gradient" style={{ fontSize: "9px", padding: "2px 4px" }}>Inactive</span>
+                              )}
+                              {item.officerId.isPermanent ? (
+                                <span className="badge bg-primary bg-gradient" style={{ fontSize: "9px", padding: "2px 4px" }}>Permanent</span>
+                              ) : (
+                                <span className="badge bg-secondary bg-gradient" style={{ fontSize: "9px", padding: "2px 4px" }}>Temporary</span>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </td>
                       <td>
                         <p className="tData">{item.position}</p>
