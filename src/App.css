@@ -963,8 +963,8 @@ input::-webkit-inner-spin-button {
 .colorGuideSec p.officerDeleteDate span {
   background: grey;
 }
-.colorGuideSec p.inactiveOfficer span {
-  background: #168873;
+.colorGuideSec p.inactiveSchedule span {
+  background: #9e9e9e;
 }
 
 .top-bar-schedule-sec {

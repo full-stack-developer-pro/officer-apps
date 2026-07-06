@@ -239,6 +239,7 @@ const ScheduleList = () => {
         Email: item?.officerId?.emailAddress || "-",
         Username: item?.officerId?.userName || "-",
         Site: item?.siteId?.siteName || "-",
+        Status: item?.status === false ? "Inactive" : "Active",
       };
       excelWeekDates.forEach((dayMoment, idx) => {
         const label = `${WEEK_DAY_SHORT[WEEK_DAYS[idx]]} ${dayMoment.format("D MMM")}`;
@@ -542,23 +543,26 @@ const ScheduleList = () => {
   }, []);
 
   useEffect(() => {
-    const formattedEvents = scheduled?.flatMap((item) =>
-      item?.dates?.map((dateItem) => {
+    const formattedEvents = scheduled?.flatMap((item) => {
+      const isScheduleActive = item?.status !== false;
+      return item?.dates?.map((dateItem) => {
         const rawStart = dateItem.startDateTime.replace(/Z$/, "");
         const rawEnd = dateItem.endDateTime.replace(/Z$/, "");
         const start = new Date(rawStart);
         const end = new Date(rawEnd);
+        const inactiveLabel = isScheduleActive ? "" : " | Inactive";
         return {
-          title: `Officer: ${item?.officerId?.firstName} | Site: ${item?.siteId?.siteName}`,
+          title: `Officer: ${item?.officerId?.firstName} | Site: ${item?.siteId?.siteName}${inactiveLabel}`,
           isOfficerActive: item?.officerId?.isActive,
+          isScheduleActive,
           start,
           end,
           allDay: false,
           resourceId: item._id,
           isOfficerDeleted: item?.isOfficerDeleted ? true : false,
         };
-      }),
-    );
+      });
+    });
 
     setEvents(formattedEvents);
   }, [scheduled]);
@@ -597,6 +601,10 @@ const ScheduleList = () => {
 
                   <p className="mb-0 ms-0 pastDate">
                     <span></span>Past Dates
+                  </p>
+
+                  <p className="mb-0 ms-0 inactiveSchedule">
+                    <span></span>Inactive Schedule
                   </p>
                 </div>
               </div>
@@ -844,7 +852,21 @@ const ScheduleList = () => {
                   return {};
                 }
                 const isPast = moment(event.start).isBefore(moment(), "day");
+                const isInactive = event?.isScheduleActive === false;
                 const isOfficerDeleted = event?.isOfficerDeleted;
+
+                if (isInactive) {
+                  return {
+                    style: {
+                      backgroundColor: isPast ? "#757575" : "#9e9e9e",
+                      color: "#fff",
+                      borderColor: isPast ? "#616161" : "#757575",
+                      opacity: 1,
+                      textDecoration: "line-through",
+                    },
+                  };
+                }
+
                 return {
                   style: {
                     backgroundColor: isPast ? "#f35b58ff" : undefined,
@@ -959,6 +981,7 @@ const ScheduleList = () => {
                           <th>Officer Name</th>
                           <th>Phone</th>
                           <th>Site</th>
+                          <th style={{ textAlign: "center" }}>Status</th>
                           {excelWeekDates.map((dayMoment, idx) => (
                             <th key={idx} style={{ textAlign: "center", minWidth: "100px" }}>
                               <div>{WEEK_DAY_SHORT[WEEK_DAYS[idx]]}</div>
@@ -975,7 +998,7 @@ const ScheduleList = () => {
                           // ── Skeleton rows while API is loading ──
                           Array.from({ length: 8 }).map((_, rowIdx) => (
                             <tr key={rowIdx}>
-                              {Array.from({ length: 11 }).map((_, colIdx) => (
+                              {Array.from({ length: 12 }).map((_, colIdx) => (
                                 <td key={colIdx}>
                                   <div
                                     style={{
@@ -1021,7 +1044,7 @@ const ScheduleList = () => {
                             if (filtered.length === 0) {
                               return (
                                 <tr>
-                                  <td colSpan="11" className="text-center py-4" style={{ color: "#888" }}>
+                                  <td colSpan="12" className="text-center py-4" style={{ color: "#888" }}>
                                     <i className="fas fa-calendar-times me-2" />
                                     No schedules found for the week of {excelWeekStart.format("MMM D, YYYY")}.
                                   </td>
@@ -1031,18 +1054,33 @@ const ScheduleList = () => {
 
                             return filtered.map((item, index) => {
                               const bgColor = getSiteColor(item?.siteId?._id);
+                              const isInactive = item?.status === false;
+                              const rowStyle = isInactive
+                                ? { backgroundColor: "#e0e0e0" }
+                                : { backgroundColor: bgColor };
                               return (
-                                <tr key={index} style={{ backgroundColor: bgColor }}>
-                                  <td style={{ backgroundColor: bgColor, whiteSpace: "nowrap" }}>
+                                <tr key={index} style={rowStyle}>
+                                  <td style={{ ...rowStyle, whiteSpace: "nowrap" }}>
                                     <strong>{item?.officerId?.firstName} {item?.officerId?.lastName}</strong>
                                     <div style={{ fontSize: "11px", color: "#555", marginTop: 2 }}>{item?.officerId?.emailAddress || ""}</div>
                                     <div style={{ fontSize: "11px", color: "#555" }}>{item?.officerId?.userName || ""}</div>
                                   </td>
-                                  <td style={{ backgroundColor: bgColor, whiteSpace: "nowrap" }}>
+                                  <td style={{ ...rowStyle, whiteSpace: "nowrap" }}>
                                     {item?.officerId?.phoneNumber || "-"}
                                   </td>
-                                  <td style={{ backgroundColor: bgColor, whiteSpace: "nowrap" }}>
+                                  <td style={{ ...rowStyle, whiteSpace: "nowrap" }}>
                                     {item?.siteId?.siteName || "-"}
+                                  </td>
+                                  <td
+                                    style={{
+                                      ...rowStyle,
+                                      textAlign: "center",
+                                      whiteSpace: "nowrap",
+                                      fontWeight: "600",
+                                      color: isInactive ? "#757575" : "#168873",
+                                    }}
+                                  >
+                                    {isInactive ? "Inactive" : "Active"}
                                   </td>
                                   {excelWeekDates.map((dayMoment, idx) => {
                                     const timeStr = getDaySlotTime(item?.dates, dayMoment);
@@ -1050,12 +1088,13 @@ const ScheduleList = () => {
                                       <td
                                         key={idx}
                                         style={{
-                                          backgroundColor: timeStr ? bgColor : "transparent",
+                                          ...(timeStr ? rowStyle : { backgroundColor: "transparent" }),
                                           textAlign: "center",
                                           fontSize: "11px",
                                           whiteSpace: "nowrap",
-                                          color: timeStr ? "#1a1a1a" : "#bbb",
+                                          color: timeStr ? (isInactive ? "#757575" : "#1a1a1a") : "#bbb",
                                           fontWeight: timeStr ? "600" : "normal",
+                                          textDecoration: isInactive && timeStr ? "line-through" : "none",
                                         }}
                                       >
                                         {timeStr
@@ -1064,7 +1103,7 @@ const ScheduleList = () => {
                                       </td>
                                     );
                                   })}
-                                  <td style={{ backgroundColor: bgColor, textAlign: "center", fontWeight: "bold" }}>
+                                  <td style={{ ...rowStyle, textAlign: "center", fontWeight: "bold" }}>
                                     {calcTotalHours(item?.dates)}
                                   </td>
                                 </tr>
@@ -1101,6 +1140,21 @@ const ScheduleList = () => {
             <div className="popupScroller" style={{ paddingRight: "25px" }}>
               <div className="popupHeader">
                 <h3>SECURITY BASE GROUP, INC. WORK SCHEDULE</h3>
+                <span
+                  style={{
+                    display: "inline-block",
+                    marginTop: "8px",
+                    padding: "4px 12px",
+                    borderRadius: "4px",
+                    fontSize: "13px",
+                    fontWeight: "700",
+                    backgroundColor:
+                      selectedEvent.schedule?.status === false ? "#9e9e9e" : "#168873",
+                    color: "#fff",
+                  }}
+                >
+                  {selectedEvent.schedule?.status === false ? "Inactive" : "Active"}
+                </span>
               </div>
 
               <h5 className="ms-lg-2 mt-4 mb-2 ms-0">Client Details:</h5>

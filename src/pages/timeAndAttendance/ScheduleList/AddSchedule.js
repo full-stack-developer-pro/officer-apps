@@ -9,6 +9,8 @@ import {
   Checkbox,
   Typography,
   Autocomplete,
+  Switch,
+  Box,
 } from "@mui/material";
 import dayjs from "dayjs";
 import moment from "moment";
@@ -50,6 +52,7 @@ const AddSchedule = ({
   const [postItems, setPostItems] = useState("");
   const [weeklyHoursMap, setWeeklyHoursMap] = useState({});
   const [weeklyHoursLoading, setWeeklyHoursLoading] = useState(false);
+  const [scheduleStatus, setScheduleStatus] = useState(true);
   const navigate = useNavigate();
 
   const fetchWeeklyHours = async (officersList = officers) => {
@@ -185,6 +188,7 @@ const AddSchedule = ({
         setEndDate(cleanTo ? dayjs(cleanTo) : null);
         setSpecialInstructions(scheduleData.instruction || "");
         setPostItems(scheduleData.postItem || "");
+        setScheduleStatus(scheduleData.status !== false);
 
         const newTimeSchedule = {
           all: { start: null, end: null },
@@ -345,6 +349,7 @@ const AddSchedule = ({
       times: finalSchedulePayload,
       postItem: postItems,
       instruction: specialInstructions,
+      status: editMode ? scheduleStatus : true,
     };
 
     setBtnLoading(true);
@@ -920,6 +925,55 @@ const AddSchedule = ({
                         </div>
                       ))}
                     </>
+                  )}
+                  {editMode && (
+                    <div className="row g-3 mb-3">
+                      <div className="col-12">
+                        <Box
+                          display="flex"
+                          alignItems="center"
+                          gap={1}
+                          sx={{
+                            background: "#f8f9fa",
+                            border: "1px solid #dee2e6",
+                            borderRadius: "6px",
+                            padding: "10px 16px",
+                          }}
+                        >
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontWeight: !scheduleStatus ? "bold" : "normal",
+                              color: !scheduleStatus ? "primary.main" : "text.secondary",
+                            }}
+                          >
+                            Inactive
+                          </Typography>
+                          <Switch
+                            checked={scheduleStatus}
+                            onChange={(e) => setScheduleStatus(e.target.checked)}
+                            inputProps={{ "aria-label": "schedule status" }}
+                            sx={{
+                              "& .MuiSwitch-switchBase.Mui-checked": {
+                                color: "#fff",
+                              },
+                              "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
+                                backgroundColor: "#168873",
+                              },
+                            }}
+                          />
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontWeight: scheduleStatus ? "bold" : "normal",
+                              color: scheduleStatus ? "primary.main" : "text.secondary",
+                            }}
+                          >
+                            Active
+                          </Typography>
+                        </Box>
+                      </div>
+                    </div>
                   )}
                   <div className="row g-3 mb-2">
                     <div className="col-sm-6">
