@@ -978,6 +978,15 @@ const updateAutomatedEmail = (id, data) => {
   return axios.post(API_URL + "api/automation-email/create", data);
 };
 
+// ─── Automation Email Logs ──────────────────────────────────────────────────
+const getAutomationEmailLogs = (params = {}) => {
+  return axios.get(API_URL + "api/automation-email-logs/get", { params });
+};
+
+const getAutomationEmailLogById = (id) => {
+  return axios.get(API_URL + `api/automation-email-logs/get/${id}`);
+};
+
 // ─── Photostamps ─────────────────────────────────────────────────────────────
 const addPhotostamp = (data) => {
   return axios.post(API_URL + "api/photostamps/add", data, {
@@ -1263,6 +1272,8 @@ const DataService = {
   getAutomatedEmails,
   addAutomatedEmail,
   updateAutomatedEmail,
+  getAutomationEmailLogs,
+  getAutomationEmailLogById,
   addPhotostamp,
   getPhotostamps,
   getPhotostampById,

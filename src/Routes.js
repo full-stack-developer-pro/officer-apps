@@ -68,6 +68,7 @@ import SeperationReportList from "./pages/officers/SeperationReportList";
 import AvailabilitySchedules from "./pages/timeAndAttendance/AvailabilitySchedules/AvailabilitySchedules";
 import Memo from "./pages/Memo";
 import ManageAutomatedEmails from "./pages/officers/ManageAutomatedEmails";
+import ManageAutomatedEmailLogs from "./pages/officers/ManageAutomatedEmailLogs";
 import Photostamps from "./pages/setup/SitesList/Photostamps";
 
 const App = () => {
@@ -307,6 +308,11 @@ const App = () => {
             exact
             path="/officers/automated-emails"
             element={<ManageAutomatedEmails />}
+          />
+          <Route
+            exact
+            path="/officers/automated-email-logs"
+            element={<ManageAutomatedEmailLogs />}
           />
         </Route>
       </Routes>
