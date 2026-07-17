@@ -275,7 +275,9 @@ const EditOfficer = () => {
 
       if (action.description) {
         const wrapText = (text, maxWidth, font, fontSize) => {
-          const sanitizedText = text.replace(/\r?\n|\r/g, " ");
+          const sanitizedText = text
+            .replace(/\r?\n|\r/g, " ")
+            .replace(/\u2011/g, "-");
           const words = sanitizedText.split(" ");
           let line = "";
           const result = [];

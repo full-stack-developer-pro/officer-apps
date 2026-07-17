@@ -29,7 +29,7 @@ export const AuthProvider = ({ children }) => {
         const fcmToken = await requestForToken();
         if (fcmToken) {
           await DataService.updateFCMToken({ token: fcmToken });
-          console.log("FCM Token registered successfully");
+          // console.log("FCM Token registered successfully");
           if (isManual) toast.success("Notifications enabled!");
         } else if (isManual) {
           toast.warn("Notification permission was not granted.");

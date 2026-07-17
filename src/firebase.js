@@ -21,7 +21,6 @@ export const requestForToken = async () => {
         "BKat9LXsOyiw5B4uF1VgxxulDUAwJKChcgaG9WP9EtMtdxv96yCQYp-9QBE7NG6uX7DddJvRupnUyDIsILHIMAQ",
     });
     if (currentToken) {
-      console.log("Current token for client: ", currentToken);
       return currentToken;
     } else {
       console.log(

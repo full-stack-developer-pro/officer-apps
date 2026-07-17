@@ -140,8 +140,8 @@ const DisciplinaryActionPopUp = ({
             actions: checked
               ? [...prev.disciplinaryAction.actions, value]
               : prev.disciplinaryAction.actions.filter(
-                  (item) => item !== value,
-                ),
+                (item) => item !== value,
+              ),
           },
         }));
       }
