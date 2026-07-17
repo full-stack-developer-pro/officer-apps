@@ -134,6 +134,12 @@ const ScheduleList = () => {
   const [excelSearchQuery, setExcelSearchQuery] = useState("");
   const [datesAndDays, setDatesAndDays] = useState([]);
   const [viewMode, setViewMode] = useState(null); // 'site' or 'filtered'
+  const [currentRange, setCurrentRange] = useState({ start: null, end: null });
+  const [activeFilters, setActiveFilters] = useState({ siteId: "", officerId: "", shiftType: "" });
+  const [excelSchedules, setExcelSchedules] = useState([]);
+  const [excelLoading, setExcelLoading] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+
 
   const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   const WEEK_DAY_SHORT = { Monday: "Mon", Tuesday: "Tue", Wednesday: "Wed", Thursday: "Thu", Friday: "Fri", Saturday: "Sat", Sunday: "Sun" };
@@ -198,7 +204,8 @@ const ScheduleList = () => {
 
   const getConsolidatedSchedules = () => {
     const groups = {};
-    (scheduled || []).forEach((item) => {
+    const targetList = excelSheetPopup ? excelSchedules : (scheduled || []);
+    targetList.forEach((item) => {
       const officerId = item?.officerId?._id;
       const siteId = item?.siteId?._id || "no-site";
       const key = officerId ? `${officerId}_${siteId}` : `open_${item?._id}`;
@@ -355,7 +362,7 @@ const ScheduleList = () => {
     try {
       await DataService.deleteSchedule(selectedEvent?.resourceId);
       toast.success("Schedule deleted successfully!");
-      getAllSchedule();
+      refreshCalendar();
       setSelectedEvent(null);
       setDeleteSchedulePop(false);
     } catch (err) {
@@ -363,6 +370,23 @@ const ScheduleList = () => {
       console.error(err);
     } finally {
       setBtnLoading(false);
+    }
+  };
+
+  const refreshCalendar = () => {
+    if (currentRange.start && currentRange.end) {
+      if (activeFilters.siteId || activeFilters.officerId || activeFilters.shiftType) {
+        getAllFilterSchedule(
+          activeFilters.siteId,
+          activeFilters.officerId,
+          activeFilters.shiftType,
+          currentRange.start,
+          currentRange.end,
+          true
+        );
+      } else {
+        getAllSchedule(currentRange.start, currentRange.end, true);
+      }
     }
   };
 
@@ -380,25 +404,27 @@ const ScheduleList = () => {
     }
   }, [isFilterVisible]);
 
-  const getAllSchedule = async () => {
-    setDataLoading(true);
+  const getAllSchedule = async (start = currentRange.start, end = currentRange.end, showLoader = false) => {
+    if (!start || !end) return;
+    if (showLoader) setDataLoading(true);
     try {
-      const response = await DataService.Getschedule();
+      const response = await DataService.Getschedule(start, end);
       if (response?.data?.data) {
         setScheduled(response.data.data);
-        setDataLoading(false);
       } else {
+        setScheduled([]);
         toast.warn("No schedule data found.");
-        setDataLoading(false);
       }
     } catch (error) {
       console.error("Error fetching schedule:", error);
       toast.error("Failed to load schedule. Please try again.");
+    } finally {
       setDataLoading(false);
     }
   };
-  const getAllFilterSchedule = async (siteId, officerId, shiftType) => {
-    setDataLoading(true);
+  const getAllFilterSchedule = async (siteId, officerId, shiftType, start = currentRange.start, end = currentRange.end, showLoader = false) => {
+    if (!start || !end) return;
+    if (showLoader) setDataLoading(true);
 
     const siteParam = siteId === null ? "" : siteId;
     const officerParam = officerId === null ? "" : officerId;
@@ -408,11 +434,14 @@ const ScheduleList = () => {
         siteParam,
         officerParam,
         shiftType,
+        start,
+        end
       );
 
       if (response?.data?.data) {
         setScheduled(response.data.data);
       } else {
+        setScheduled([]);
         toast.warn("No schedule found.");
       }
     } catch (error) {
@@ -539,8 +568,45 @@ const ScheduleList = () => {
   };
 
   useEffect(() => {
-    getAllSchedule();
-  }, []);
+    const activeDate = date || new Date();
+    const activeView = view || "day";
+    
+    let start, end;
+    if (activeView === "month") {
+      start = moment.tz(activeDate, "America/Los_Angeles").startOf("month").subtract(7, "days").startOf("day").toISOString();
+      end = moment.tz(activeDate, "America/Los_Angeles").endOf("month").add(7, "days").endOf("day").toISOString();
+    } else if (activeView === "week") {
+      start = moment.tz(activeDate, "America/Los_Angeles").startOf("week").subtract(1, "day").startOf("day").toISOString();
+      end = moment.tz(activeDate, "America/Los_Angeles").endOf("week").endOf("day").toISOString();
+    } else if (activeView === "day") {
+      start = moment.tz(activeDate, "America/Los_Angeles").subtract(1, "day").startOf("day").toISOString();
+      end = moment.tz(activeDate, "America/Los_Angeles").endOf("day").toISOString();
+    } else if (activeView === "agenda") {
+      start = moment.tz(activeDate, "America/Los_Angeles").subtract(1, "day").startOf("day").toISOString();
+      end = moment.tz(activeDate, "America/Los_Angeles").add(1, "month").endOf("day").toISOString();
+    }
+
+    if (start && end) {
+      setCurrentRange({ start, end });
+      const showLoader = isInitialLoad;
+      if (isInitialLoad) {
+        setIsInitialLoad(false);
+      }
+
+      if (activeFilters.siteId || activeFilters.officerId || activeFilters.shiftType) {
+        getAllFilterSchedule(
+          activeFilters.siteId,
+          activeFilters.officerId,
+          activeFilters.shiftType,
+          start,
+          end,
+          showLoader
+        );
+      } else {
+        getAllSchedule(start, end, showLoader);
+      }
+    }
+  }, [date, view, activeFilters]);
 
   useEffect(() => {
     const formattedEvents = scheduled?.flatMap((item) => {
@@ -568,15 +634,41 @@ const ScheduleList = () => {
   }, [scheduled]);
 
   const handleApplyFilter = () => {
-    getAllFilterSchedule(selectedSiteId, selectedOfficerId, shiftType);
+    setActiveFilters({
+      siteId: selectedSiteId || "",
+      officerId: selectedOfficerId || "",
+      shiftType: shiftType || "",
+    });
+    setDataLoading(true);
   };
 
   const handleClearFilter = () => {
     setSelectedSiteId("");
     setSelectedOfficerId("");
     setShiftType("");
-    getAllSchedule();
+    setActiveFilters({ siteId: "", officerId: "", shiftType: "" });
+    setDataLoading(true);
   };
+
+  useEffect(() => {
+    if (excelSheetPopup) {
+      const startISO = moment.tz(excelWeekStart, "America/Los_Angeles").startOf("isoWeek").startOf("day").toISOString();
+      const endISO = moment.tz(excelWeekEnd, "America/Los_Angeles").endOf("isoWeek").endOf("day").toISOString();
+      
+      setExcelLoading(true);
+      DataService.Getschedule(startISO, endISO)
+        .then((response) => {
+          setExcelSchedules(response?.data?.data || []);
+        })
+        .catch((err) => {
+          console.error("Error fetching excel schedules:", err);
+          toast.error("Failed to load schedules for the excel sheet.");
+        })
+        .finally(() => {
+          setExcelLoading(false);
+        });
+    }
+  }, [excelWeekStart, excelSheetPopup]);
 
   return (
     <>
@@ -904,7 +996,7 @@ const ScheduleList = () => {
                           className="btn btn-sm btn-outline-secondary"
                           onClick={goPrevWeek}
                           title="Previous week"
-                          disabled={dataLoading}
+                          disabled={excelLoading}
                           style={{ padding: "2px 10px", fontWeight: 700 }}
                         >
                           ← Prev
@@ -924,7 +1016,7 @@ const ScheduleList = () => {
                           className="btn btn-sm btn-outline-secondary"
                           onClick={goNextWeek}
                           title="Next week"
-                          disabled={dataLoading}
+                          disabled={excelLoading}
                           style={{ padding: "2px 10px", fontWeight: 700 }}
                         >
                           Next →
@@ -932,7 +1024,7 @@ const ScheduleList = () => {
                         <button
                           className="btn btn-sm"
                           onClick={() => setExcelWeekStart(moment().startOf("isoWeek"))}
-                          disabled={dataLoading}
+                          disabled={excelLoading}
                           style={{ fontSize: "11px", color: "#084e8a", textDecoration: "underline", background: "none", border: "none", padding: 0 }}
                         >
                           Today
@@ -951,20 +1043,20 @@ const ScheduleList = () => {
                         value={excelSearchQuery}
                         onChange={(e) => setExcelSearchQuery(e.target.value)}
                         sx={{ background: "#fff", width: "260px" }}
-                        disabled={dataLoading}
+                        disabled={excelLoading}
                       />
                       <button
                         className="btn btn-primary"
                         onClick={exportToExcel}
-                        disabled={dataLoading}
+                        disabled={excelLoading}
                         style={{
-                          background: dataLoading ? "#ccc" : "#EF671A",
-                          borderColor: dataLoading ? "#ccc" : "#EF671A",
+                          background: excelLoading ? "#ccc" : "#EF671A",
+                          borderColor: excelLoading ? "#ccc" : "#EF671A",
                           whiteSpace: "nowrap",
-                          cursor: dataLoading ? "not-allowed" : "pointer",
+                          cursor: excelLoading ? "not-allowed" : "pointer",
                         }}
                       >
-                        {dataLoading ? (
+                        {excelLoading ? (
                           <><i className="fas fa-spinner fa-spin me-2" />Loading data...</>
                         ) : (
                           <>Download Sheet <i className="far fa-file-excel ms-2" /></>
@@ -994,7 +1086,7 @@ const ScheduleList = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {dataLoading ? (
+                        {excelLoading ? (
                           // ── Skeleton rows while API is loading ──
                           Array.from({ length: 8 }).map((_, rowIdx) => (
                             <tr key={rowIdx}>
@@ -1625,9 +1717,14 @@ const ScheduleList = () => {
                     } else {
                       setSiteScheduleLoading(true);
                       try {
+                        const startISO = moment.tz(currentWeekStart, "America/Los_Angeles").startOf("day").toISOString();
+                        const endISO = moment.tz(currentWeekEnd, "America/Los_Angeles").endOf("day").toISOString();
                         const response = await DataService.Getfilterschedule(
                           selectedEvent.schedule?.siteId?._id,
                           "",
+                          "",
+                          startISO,
+                          endISO
                         );
                         if (response?.data?.data) {
                           setSiteSchedules(response.data.data);
@@ -1706,10 +1803,14 @@ const ScheduleList = () => {
                       } else {
                         setSiteScheduleLoading(true);
                         try {
+                          const startISO = moment.tz(currentWeekStart, "America/Los_Angeles").startOf("day").toISOString();
+                          const endISO = moment.tz(currentWeekEnd, "America/Los_Angeles").endOf("day").toISOString();
                           const response = await DataService.Getfilterschedule(
                             selectedSiteId || "",
                             selectedOfficerId || "",
                             shiftType || "",
+                            startISO,
+                            endISO
                           );
                           if (response?.data?.data) {
                             setSiteSchedules(response.data.data);
@@ -1827,7 +1928,7 @@ const ScheduleList = () => {
             setAddClientPop(false);
             setEditMode(false);
             setSelectedEvent(null);
-            getAllSchedule();
+            refreshCalendar();
           }}
         />
       )}
@@ -1839,7 +1940,7 @@ const ScheduleList = () => {
           slot={selectedEvent.slot}
           schedule={selectedEvent.schedule}
           onSaveSuccess={() => {
-            getAllSchedule();
+            refreshCalendar();
             setShowEditSlotModal(false);
             setSelectedEvent(null);
           }}

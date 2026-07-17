@@ -225,8 +225,12 @@ const getOfficersById = (id) => {
 const Createschedule = (data) => {
   return axios.post(API_URL + "api/schedule/create", data);
 };
-const Getschedule = () => {
-  return axios.get(API_URL + "api/schedule/getAll");
+const Getschedule = (start, end) => {
+  let url = `${API_URL}api/schedule/getAll`;
+  if (start && end) {
+    url += `?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
+  }
+  return axios.get(url);
 };
 const CreateOfficer = (data) => {
   return axios.post(API_URL + "api/officer/create", data);
@@ -722,9 +726,12 @@ const deleteTool = (id) => {
 const updateTool = (id, data) => {
   return axios.put(API_URL + "api/tool/update/" + id, data);
 };
-const Getfilterschedule = (sId, oId, shiftType) => {
+const Getfilterschedule = (sId, oId, shiftType, start, end) => {
   let url = `${API_URL}api/schedule/filter?siteId=${sId || ""}&officerId=${oId || ""}`;
   if (shiftType) url += `&shiftType=${shiftType}`;
+  if (start && end) {
+    url += `&start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
+  }
   return axios.get(url);
 };
 const getAllTimeSheets = () => {
