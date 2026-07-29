@@ -44,6 +44,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
   const [tourStopEnabled, setTourStopEnabled] = useState(true);
   const [isTemporary, setIsTemporary] = useState(false);
   const [isMultipleShifts, setIsMultipleShifts] = useState(false);
+  const [excludeLunchBreakFromTimesheet, setExcludeLunchBreakFromTimesheet] = useState(false);
 
   const navigate = useNavigate();
 
@@ -133,6 +134,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         setTemperatureLogEnabled(siteData?.TCREmailEnabled || false);
         setVisitorEnabled(siteData?.VCREmailEnabled || false);
         setIsMultipleShifts(siteData?.isMultipleShifts || false);
+        setExcludeLunchBreakFromTimesheet(siteData?.excludeLunchBreakFromTimesheet || false);
       })
       .catch((error) => {
         console.error("Error fetching site data:", error);
@@ -181,6 +183,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
       VCREmailEnabled: visitorEnabled,
       isTemporary,
       isMultipleShifts: isMultipleShifts,
+      excludeLunchBreakFromTimesheet: excludeLunchBreakFromTimesheet ? true : false,
     };
     setLoading(true);
     DataService.updateSitesById(selectedSiteId, data)
@@ -393,6 +396,26 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                   >
                     <option value="true">Yes</option>
                     <option value="false">No</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="label_main">
+                <div className="left-side-label">
+                  <label>
+                    {" "}
+                    Exclude Lunch Break From Timesheet:
+                  </label>
+                </div>
+                <div className="label_input-inner">
+                  <select
+                    value={excludeLunchBreakFromTimesheet}
+                    onChange={(e) =>
+                      setExcludeLunchBreakFromTimesheet(e.target.value === "true")
+                    }
+                  >
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
                   </select>
                 </div>
               </div>

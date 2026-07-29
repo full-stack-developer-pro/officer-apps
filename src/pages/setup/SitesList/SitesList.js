@@ -106,6 +106,7 @@ const SitesList = () => {
           Address: fullAddress || "-",
           "Enabled Reports": enabledReports,
           "Visited Status": item?.siteVisited ? "Visited" : "Not Visited",
+          "Exclude Lunch Break": item?.excludeLunchBreakFromTimesheet ? "Yes" : "No",
           "Created Date": item?.createdAt
             ? moment(item.createdAt).format("MMM D, YYYY, h:mm:ss A")
             : "-",

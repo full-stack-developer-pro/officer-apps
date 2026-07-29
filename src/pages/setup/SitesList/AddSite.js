@@ -43,6 +43,7 @@ const AddSite = ({ setAddSitePopUp }) => {
   const [tourStopEnabled, setTourStopEnabled] = useState(true);
   const [isTemporary, setIsTemporary] = useState(false);
   const [isMultipleShifts, setIsMultipleShifts] = useState(false);
+  const [excludeLunchBreakFromTimesheet, setExcludeLunchBreakFromTimesheet] = useState(false);
 
   const navigate = useNavigate();
 
@@ -113,6 +114,7 @@ const AddSite = ({ setAddSitePopUp }) => {
       VCREmailEnabled: visitorEnabled,
       isTemporary,
       isMultipleShifts: isMultipleShifts,
+      excludeLunchBreakFromTimesheet: excludeLunchBreakFromTimesheet ? true : false,
     };
     setLoading(true);
     DataService.addSites(data)
@@ -325,6 +327,26 @@ const AddSite = ({ setAddSitePopUp }) => {
                   >
                     <option value="true">Yes</option>
                     <option value="false">No</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="label_main">
+                <div className="left-side-label">
+                  <label>
+                    {" "}
+                    Exclude Lunch Break From Timesheet:
+                  </label>
+                </div>
+                <div className="label_input-inner">
+                  <select
+                    value={excludeLunchBreakFromTimesheet}
+                    onChange={(e) =>
+                      setExcludeLunchBreakFromTimesheet(e.target.value === "true")
+                    }
+                  >
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
                   </select>
                 </div>
               </div>
