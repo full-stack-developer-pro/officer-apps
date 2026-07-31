@@ -231,7 +231,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         setCenter({ lat: location.lat(), lng: location.lng() });
         setGeofence({
           center: { lat: location.lat(), lng: location.lng() },
-          radius: 10,
+          radius: 500,
         });
       } else {
         console.error(
@@ -1011,7 +1011,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                 <button
                   className="filter-button padding-btn-pop"
                   onClick={handleCancelPopUp}
-                  // onClick={() => setEditSitePopUp(false)}
+                // onClick={() => setEditSitePopUp(false)}
                 >
                   <i className="far fa-times-circle"></i> Cancel
                 </button>
