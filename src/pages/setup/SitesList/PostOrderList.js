@@ -1,19 +1,34 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import moment from "moment";
+import html2pdf from "html2pdf.js";
 import DataService from "../../../services/data.service";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
-const styles = {
-  input: {
-    opacity: "0%",
-    position: "absolute",
+import Spinner from "../../../sections/Spinner";
+import { TextField } from "@mui/material";
+
+const THEME_COLOR = "#084E8A";
+
+const muiInputSx = {
+  backgroundColor: "#fff",
+  "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": {
+    borderColor: THEME_COLOR,
+  },
+  "& .MuiInputLabel-root.Mui-focused": {
+    color: THEME_COLOR,
   },
 };
+
 const PostOrderList = () => {
+  const navigate = useNavigate();
+  const params = useParams();
   const inputFileRef = useRef();
   const imgRef = useRef(null);
+
   const [file, setFile] = useState(null);
+  const [existingImageUrl, setExistingImageUrl] = useState("");
   const [addressOne, setAddressOne] = useState("");
   const [addressTwo, setAddressTwo] = useState("");
   const [city, setCity] = useState("");
@@ -31,114 +46,238 @@ const PostOrderList = () => {
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(false);
   const [btnloading, setBtnloading] = useState(false);
-  const [data, setData] = useState([]);
-  const params = useParams();
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [siteData, setSiteData] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
         setIsSidebarOpen(false);
       }
     };
-
     window.addEventListener("resize", handleResize);
     handleResize();
-
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
 
   const onFileChangeCapture = (e) => {
     const selectedFile = e.target.files[0];
-
-    if (!selectedFile) {
-      console.error(
-        "Failed to execute 'readAsDataURL' on 'FileReader': parameter 1 is not of type 'Blob'. No file selected."
-      );
-      return;
-    }
+    if (!selectedFile) return;
 
     setFile(selectedFile);
-
+    setExistingImageUrl("");
     const reader = new FileReader();
     reader.readAsDataURL(selectedFile);
     reader.onloadend = function () {
-      imgRef.current.src = reader.result;
+      if (imgRef.current) {
+        imgRef.current.src = reader.result;
+      }
     };
   };
 
-  const triggerFile = () => {
-    inputFileRef.current.click();
+  const triggerFile = (e) => {
+    e.preventDefault();
+    if (inputFileRef.current) {
+      inputFileRef.current.click();
+    }
   };
+
   const removeFile = () => {
     setFile(null);
+    setExistingImageUrl("");
     if (imgRef.current) {
       imgRef.current.src = "";
     }
-    inputFileRef.current.value = null;
+    if (inputFileRef.current) {
+      inputFileRef.current.value = null;
+    }
   };
 
-  // const addPostOrder = (e) => {
-  //   e.preventDefault();
-  //   setBtnloading(true);
+  useEffect(() => {
+    if (params?.id) {
+      getSitesById();
+    }
+  }, [params?.id]);
 
-  //   if (!addressOne) {
-  //     toast.error("Address 1 is required.");
-  //     setBtnloading(false);
-  //     return;
-  //   }
-  //   if (!city) {
-  //     toast.error("City is required.");
-  //     setBtnloading(false);
-  //     return;
-  //   }
-  //   if (!provinceRegion) {
-  //     toast.error("State/Province/Region.");
-  //     setBtnloading(false);
-  //     return;
-  //   }
-  //   if (!postalCode) {
-  //     toast.error("Postal Code is required.");
-  //     setBtnloading(false);
-  //     return;
-  //   }
+  const extractImageUrl = (dataObj) => {
+    if (!dataObj) return "";
+    const rawImg = dataObj?.image || dataObj?.postOrderImage || dataObj?.attachments || dataObj?.file;
+    if (!rawImg) return "";
+    if (typeof rawImg === "string") return rawImg;
+    if (Array.isArray(rawImg) && rawImg.length > 0) {
+      const first = rawImg[0];
+      return typeof first === "string" ? first : (first?.url || first?.path || "");
+    }
+    if (typeof rawImg === "object") {
+      return rawImg?.url || rawImg?.path || "";
+    }
+    return "";
+  };
 
-  //   const formData = new FormData();
-  //   formData.append("address1", addressOne);
-  //   formData.append("address2", addressTwo);
-  //   formData.append("city", city);
-  //   formData.append("state", provinceRegion);
-  //   formData.append("postalCode", postalCode);
-  //   formData.append("phoneNo", number);
-  //   formData.append("clientContact", clientContact);
-  //   formData.append("clientPhone", clientPhone);
-  //   formData.append("maintenance", maintenance);
-  //   formData.append("maintenancePhone", maintenanceNumber);
-  //   formData.append("policeContact", police);
-  //   formData.append("policePhone", policeNumber);
-  //   formData.append("towingContact", towing);
-  //   formData.append("towingPhone", towingNumber);
-  //   formData.append("postOrderComments", comment);
+  const getSitesById = () => {
+    setLoading(true);
+    DataService.getSitesById(params?.id)
+      .then((res) => {
+        const dataObj = res?.data?.data || res?.data;
+        setSiteData(dataObj);
+        setAddressOne(dataObj?.address1 || "");
+        setAddressTwo(dataObj?.address2 || "");
+        setCity(dataObj?.city || "");
+        setProvinceRegion(dataObj?.state || "");
+        setPostalCode(dataObj?.postalCode || "");
+        setNumber(dataObj?.phoneNo || "");
+        setClientContact(dataObj?.clientContact || "");
+        setClientPhone(dataObj?.clientPhone || "");
+        setMaintenance(dataObj?.maintenance || "");
+        setMaintenanceNumber(dataObj?.maintenancePhone || "");
+        setPolice(dataObj?.policeContact || "");
+        setPoliceNumber(dataObj?.policePhone || "");
+        setTowing(dataObj?.towingContact || "");
+        setTowingNumber(dataObj?.towingPhone || "");
+        setComment(dataObj?.postOrderComments || "");
 
-  //   if (file.length > 0) {
-  //     file.forEach(({ file }) => {
-  //       formData.append("attachments", file);
-  //     });
-  //   }
+        const prefilledImg = extractImageUrl(dataObj);
+        setExistingImageUrl(prefilledImg);
+      })
+      .catch((error) => {
+        console.error("Error fetching site details:", error);
+        toast.error("Failed to load site details");
+      })
+      .finally(() => setLoading(false));
+  };
 
-  //   DataService.addPostOrder(formData)
-  //     .then((response) => {
-  //       setFile([]);
-  //       toast.success("Submitted successfully!");
-  //       setBtnloading(false);
-  //     })
-  //     .catch((error) => {
-  //       toast.error("Submission failed. Please try again.");
-  //       setBtnloading(false);
-  //     });
-  // };
+  const handleDownloadPdf = () => {
+    setPdfLoading(true);
+    const siteName = siteData?.siteName || "Site";
+    const container = document.createElement("div");
+
+    const activeImgSrc = file ? (imgRef.current?.src || "") : existingImageUrl;
+
+    container.innerHTML = `
+      <div style="padding: 30px; font-family: Helvetica, Arial, sans-serif; color: #1e293b; line-height: 1.5; background-color: #ffffff;">
+        <style>
+          * { box-sizing: border-box; }
+          .header-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; border-bottom: 2px solid ${THEME_COLOR}; padding-bottom: 10px; }
+          .section-title { color: ${THEME_COLOR}; font-size: 15px; font-weight: bold; margin-top: 20px; margin-bottom: 10px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
+          .info-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+          .info-table td { padding: 6px 8px; font-size: 13px; border: 1px solid #e2e8f0; vertical-align: top; }
+          .info-table th { padding: 6px 8px; font-size: 13px; border: 1px solid #cbd5e1; background-color: #f8fafc; text-align: left; font-weight: bold; }
+          .comments-box { background-color: #f8fafc; border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; font-size: 13px; white-space: pre-wrap; margin-bottom: 20px; }
+        </style>
+
+        <table class="header-table">
+          <tr>
+            <td style="border: none; padding: 0;">
+              <h2 style="margin: 0; color: ${THEME_COLOR}; font-size: 22px;">SITE POST ORDERS</h2>
+              <p style="margin: 4px 0 0 0; color: #64748b; font-size: 14px;"><strong>Site Name:</strong> ${siteName}</p>
+            </td>
+            <td style="border: none; padding: 0; text-align: right; vertical-align: top;">
+              <span style="font-size: 12px; color: #64748b;">Generated: ${moment().format("MMM D, YYYY")}</span>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Location & Address -->
+        <div class="section-title">1. Site Location & Address</div>
+        <table class="info-table">
+          <tr>
+            <th style="width: 25%;">Address 1:</th>
+            <td style="width: 75%;" colspan="3">${addressOne || "-"}</td>
+          </tr>
+          ${addressTwo ? `<tr><th>Address 2:</th><td colspan="3">${addressTwo}</td></tr>` : ""}
+          <tr>
+            <th style="width: 25%;">City:</th>
+            <td style="width: 25%;">${city || "-"}</td>
+            <th style="width: 25%;">State / Region:</th>
+            <td style="width: 25%;">${provinceRegion || "-"}</td>
+          </tr>
+          <tr>
+            <th>Postal Code:</th>
+            <td>${postalCode || "-"}</td>
+            <th>Site Phone:</th>
+            <td>${number || "-"}</td>
+          </tr>
+        </table>
+
+        <!-- Emergency & Contacts -->
+        <div class="section-title">2. Emergency & Site Contacts</div>
+        <table class="info-table">
+          <thead>
+            <tr>
+              <th>Contact Type</th>
+              <th>Contact Name / Dept</th>
+              <th>Phone Number</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Client Contact</strong></td>
+              <td>${clientContact || "-"}</td>
+              <td>${clientPhone || "-"}</td>
+            </tr>
+            <tr>
+              <td><strong>Maintenance</strong></td>
+              <td>${maintenance || "-"}</td>
+              <td>${maintenanceNumber || "-"}</td>
+            </tr>
+            <tr>
+              <td><strong>Police Department</strong></td>
+              <td>${police || "-"}</td>
+              <td>${policeNumber || "-"}</td>
+            </tr>
+            <tr>
+              <td><strong>Towing Company</strong></td>
+              <td>${towing || "-"}</td>
+              <td>${towingNumber || "-"}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Instructions & Comments -->
+        <div class="section-title">3. Post Order Instructions & Notes</div>
+        <div class="comments-box">${comment || "No specific post order instructions provided."}</div>
+
+        ${
+          activeImgSrc
+            ? `
+            <div class="section-title">4. Attachment Image</div>
+            <div style="text-align: center; margin-top: 10px;">
+              <img src="${activeImgSrc}" style="max-width: 100%; max-height: 250px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px;" alt="Post Order Attachment" />
+            </div>
+          `
+            : ""
+        }
+      </div>
+    `;
+
+    const fileName = `Post_Orders_${siteName.replace(/[^a-zA-Z0-9]/g, "_")}.pdf`;
+
+    const opt = {
+      margin: [0.4, 0.4],
+      filename: fileName,
+      image: { type: "jpeg", quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, scrollY: 0, windowWidth: 800 },
+      jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
+      pagebreak: { mode: ["css", "legacy"] },
+    };
+
+    html2pdf()
+      .set(opt)
+      .from(container)
+      .save()
+      .then(() => setPdfLoading(false))
+      .catch((err) => {
+        console.error("PDF generation error:", err);
+        toast.error("Failed to generate PDF");
+        setPdfLoading(false);
+      });
+  };
+
   const addPostOrder = (e) => {
     e.preventDefault();
     setBtnloading(true);
@@ -163,299 +302,422 @@ const PostOrderList = () => {
       setBtnloading(false);
       return;
     }
-    const postData = {
-      address1: addressOne,
-      address2: addressTwo,
-      city: city,
-      state: provinceRegion,
-      postalCode: postalCode,
-      phoneNo: number,
-      clientContact: clientContact,
-      clientPhone: clientPhone,
-      maintenance: maintenance,
-      maintenancePhone: maintenanceNumber,
-      policeContact: police,
-      policePhone: policeNumber,
-      towingContact: towing,
-      towingPhone: towingNumber,
-      postOrderComments: comment,
-    };
 
-    DataService.updatePostOrder(params?.id, postData)
-      .then((response) => {
-        setFile([]);
-        toast.success("Submitted successfully!");
+    const formData = new FormData();
+    formData.append("address1", addressOne);
+    formData.append("address2", addressTwo || "");
+    formData.append("city", city);
+    formData.append("state", provinceRegion);
+    formData.append("postalCode", postalCode);
+    formData.append("phoneNo", number || "");
+    formData.append("clientContact", clientContact || "");
+    formData.append("clientPhone", clientPhone || "");
+    formData.append("maintenance", maintenance || "");
+    formData.append("maintenancePhone", maintenanceNumber || "");
+    formData.append("policeContact", police || "");
+    formData.append("policePhone", policeNumber || "");
+    formData.append("towingContact", towing || "");
+    formData.append("towingPhone", towingNumber || "");
+    formData.append("postOrderComments", comment || "");
+
+    if (file) {
+      formData.append("image", file);
+    }
+
+    DataService.updatePostOrder(params?.id, formData)
+      .then(() => {
+        toast.success("Post orders updated successfully!");
         setBtnloading(false);
       })
       .catch((error) => {
+        console.error("Submission error:", error);
         toast.error("Submission failed. Please try again.");
         setBtnloading(false);
       });
   };
 
-  useEffect(() => {
-    getSitesById();
-  }, []);
-
-  const getSitesById = () => {
-    DataService.getSitesById(params?.id)
-      .then((data) => {
-        setData(data?.data?.data);
-        setAddressOne(data?.data?.data?.address1);
-        setAddressTwo(data?.data?.data?.address2);
-        setCity(data?.data?.data?.city);
-        setProvinceRegion(data?.data?.data?.state);
-        setPostalCode(data?.data?.data?.postalCode);
-        setNumber(data?.data?.data?.phoneNo);
-        setClientContact(data?.data?.data?.clientContact);
-        setClientPhone(data?.data?.data?.clientPhone);
-        setMaintenance(data?.data?.data?.maintenance);
-        setMaintenanceNumber(data?.data?.data?.maintenancePhone);
-        setPolice(data?.data?.data?.policeContact);
-        setPoliceNumber(data?.data?.data?.policePhone);
-        setTowing(data?.data?.data?.towingContact);
-        setTowingNumber(data?.data?.data?.towingPhone);
-        setComment(data?.data?.data?.postOrderComments);
-      })
-      .catch((error) => {
-        console.error("Error fetching Client Users types:", error);
-      });
-  };
-
   return (
-    <>
-      <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
-      >
-        <Sidebar isSidebarOpen={isSidebarOpen} />
-        <div className="innerRight">
-          <TopBar
-            title="Post Orders"
-            toggleSidebar={toggleSidebar}
-          />
-          <div className="main-sec-allpage">
-            <div className="top-bar-sec-flex">
-              <h1> Post Orders for Site: Home Depot</h1>
-            </div>
-            <div className="main-sec-profile">
-              <div className=" profile-inner-sc-width">
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>
-                    Address 1 <span className="redTick">*</span>
-                  </label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <input
-                    type="text"
-                    value={addressOne}
-                    onChange={(e) => setAddressOne(e.target.value)}
-                  />
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>Address 2 </label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <input
-                    type="text"
-                    value={addressTwo}
-                    onChange={(e) => setAddressTwo(e.target.value)}
-                  />
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>
-                    City <span className="redTick">*</span>
-                  </label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <input
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                  />
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>
-                    State/Province/Region <span className="redTick">*</span>
-                  </label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <input
-                    type="email"
-                    value={provinceRegion}
-                    onChange={(e) => setProvinceRegion(e.target.value)}
-                  />
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>
-                    Postal Code <span className="redTick">*</span>
-                  </label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <input
-                    type="number"
-                    value={postalCode}
-                    onChange={(e) => setPostalCode(e.target.value)}
-                  />
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>Phone </label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <input
-                    type="text"
-                    value={number}
-                    onChange={(e) => setNumber(e.target.value)}
-                  />
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>Client Contact </label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <input
-                    type="text"
-                    value={clientContact}
-                    onChange={(e) => setClientContact(e.target.value)}
-                  />
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>Phone </label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <input
-                    type="number"
-                    value={clientPhone}
-                    onChange={(e) => setClientPhone(e.target.value)}
-                  />
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>Maintenance </label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <input
-                    type="text"
-                    value={maintenance}
-                    onChange={(e) => setMaintenance(e.target.value)}
-                  />
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>Phone </label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <input
-                    type="number"
-                    value={maintenanceNumber}
-                    onChange={(e) => setMaintenanceNumber(e.target.value)}
-                  />
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>Police</label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <input
-                    type="text"
-                    value={police}
-                    onChange={(e) => setPolice(e.target.value)}
-                  />
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>Phone </label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <input
-                    type="number"
-                    value={policeNumber}
-                    onChange={(e) => setPoliceNumber(e.target.value)}
-                  />
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>Towing Co.</label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <input
-                    type="text"
-                    value={towing}
-                    onChange={(e) => setTowing(e.target.value)}
-                  />
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>Phone </label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <input
-                    type="number"
-                    value={towingNumber}
-                    onChange={(e) => setTowingNumber(e.target.value)}
-                  />
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <label>Comments </label>
-                </div>
-                <div className="main-label-filed-pop profile-label-filed">
-                  <textarea
-                    value={comment}
-                    onChange={(e) => setComment(e.target.value)}
-                  />
-                </div>
-                {/* <div className="file-upload-sec">
-              <button>
-                <i className="fas fa-arrow-circle-up"></i> Upload File
-              </button>
-              <input
-                type="file"
-                ref={inputFileRef}
-                style={styles.input}
-                accept="image/*"
-                onChangeCapture={onFileChangeCapture}
-              />
-            </div> */}
-                <div className="file-upload-sec">
-                  <button onClick={triggerFile}>
-                    <i className="fas fa-arrow-circle-up"></i> Upload File
+    <div
+      className={`main_layout ${
+        isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+      }`}
+    >
+      <Sidebar isSidebarOpen={isSidebarOpen} />
+      <div className="innerRight">
+        <TopBar title="Post Orders" toggleSidebar={toggleSidebar} />
+
+        <div className="officersSec p-3">
+          <div
+            className="card border-0 shadow-sm"
+            style={{ borderRadius: "12px", backgroundColor: "#fff" }}
+          >
+            {/* Header Toolbar */}
+            <div
+              className="card-header bg-white border-bottom p-3"
+              style={{ borderColor: "#f1f5f9" }}
+            >
+              <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
+                <div className="d-flex align-items-start gap-3">
+                  <button
+                    className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 flex-shrink-0 mt-1"
+                    onClick={() => navigate(-1)}
+                    style={{ borderRadius: "8px", height: "36px" }}
+                    type="button"
+                  >
+                    <i className="fas fa-arrow-left"></i> Back
                   </button>
-                  <input
-                    type="file"
-                    ref={inputFileRef}
-                    style={{ display: "none" }}
-                    accept="image/*"
-                    onChange={onFileChangeCapture}
-                  />
-                  <div className="file-uploaded-sec">
-                    {file && (
-                      <>
-                        <img
-                          ref={imgRef}
-                          alt="Selected File"
-                          style={{ marginTop: "10px", maxWidth: "100%" }}
-                        />
-                      </>
-                    )}
-                    {file && (
-                      <div className="remove-image-sec" onClick={removeFile}>
-                        <i className="fas fa-times-circle"></i>
-                      </div>
-                    )}
+                  <div>
+                    <h4
+                      className="mb-1 font-weight-bold"
+                      style={{ fontSize: "18px", color: "#1e293b", lineHeight: "1.3" }}
+                    >
+                      Post Orders for Site:{" "}
+                      <span style={{ color: THEME_COLOR }}>
+                        {siteData?.siteName || "Site"}
+                      </span>
+                    </h4>
+                    <span className="text-muted d-block" style={{ fontSize: "12px" }}>
+                      Configure site location, emergency contacts, and post instructions
+                    </span>
                   </div>
                 </div>
 
                 <button
-                  className="main-btn"
-                  onClick={addPostOrder}
-                  disabled={btnloading}
+                  type="button"
+                  className="btn btn-sm btn-outline-danger d-flex align-items-center justify-content-center gap-2 align-self-stretch align-self-sm-auto"
+                  onClick={handleDownloadPdf}
+                  disabled={pdfLoading}
+                  style={{ borderRadius: "8px", fontWeight: 500, height: "36px", whiteSpace: "nowrap" }}
+                  title="Download Post Orders PDF"
                 >
-                  {btnloading ? (
-                    <span className="spinner-border spinner-border-sm"></span>
-                  ) : (
-                    " submit"
-                  )}
+                  <i className="fas fa-file-pdf text-danger"></i>
+                  {pdfLoading ? "Generating..." : "Download PDF"}
                 </button>
               </div>
+            </div>
+
+            {/* Form Body */}
+            <div className="card-body p-4">
+              {loading ? (
+                <div className="text-center py-5">
+                  <Spinner />
+                  <p className="text-muted mt-2">Loading post order details...</p>
+                </div>
+              ) : (
+                <form onSubmit={addPostOrder}>
+                  {/* Section 1: Location & Address */}
+                  <div className="mb-4">
+                    <h6
+                      className="font-weight-bold mb-3 pb-2 border-bottom d-flex align-items-center gap-2"
+                      style={{ color: THEME_COLOR, fontSize: "15px" }}
+                    >
+                      <i className="fas fa-map-marker-alt"></i> Site Address & Location
+                    </h6>
+                    <div className="row g-3">
+                      <div className="col-md-8">
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="Address 1"
+                          required
+                          variant="outlined"
+                          value={addressOne}
+                          onChange={(e) => setAddressOne(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+                      <div className="col-md-4">
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="Address 2"
+                          variant="outlined"
+                          value={addressTwo}
+                          onChange={(e) => setAddressTwo(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+                      <div className="col-md-4">
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="City"
+                          required
+                          variant="outlined"
+                          value={city}
+                          onChange={(e) => setCity(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+                      <div className="col-md-4">
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="State / Province / Region"
+                          required
+                          variant="outlined"
+                          value={provinceRegion}
+                          onChange={(e) => setProvinceRegion(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+                      <div className="col-md-4">
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="Postal Code"
+                          required
+                          variant="outlined"
+                          value={postalCode}
+                          onChange={(e) => setPostalCode(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+                      <div className="col-md-4">
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="Site Phone Number"
+                          variant="outlined"
+                          value={number}
+                          onChange={(e) => setNumber(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Section 2: Emergency & Site Contacts */}
+                  <div className="mb-4">
+                    <h6
+                      className="font-weight-bold mb-3 pb-2 border-bottom d-flex align-items-center gap-2"
+                      style={{ color: THEME_COLOR, fontSize: "15px" }}
+                    >
+                      <i className="fas fa-phone-alt"></i> Emergency & Site Contacts
+                    </h6>
+                    <div className="row g-3">
+                      <div className="col-md-6">
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="Client Contact Name"
+                          variant="outlined"
+                          value={clientContact}
+                          onChange={(e) => setClientContact(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+                      <div className="col-md-6">
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="Client Phone Number"
+                          variant="outlined"
+                          value={clientPhone}
+                          onChange={(e) => setClientPhone(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+
+                      <div className="col-md-6">
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="Maintenance Contact Name"
+                          variant="outlined"
+                          value={maintenance}
+                          onChange={(e) => setMaintenance(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+                      <div className="col-md-6">
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="Maintenance Phone Number"
+                          variant="outlined"
+                          value={maintenanceNumber}
+                          onChange={(e) => setMaintenanceNumber(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+
+                      <div className="col-md-6">
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="Police Contact / Department"
+                          variant="outlined"
+                          value={police}
+                          onChange={(e) => setPolice(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+                      <div className="col-md-6">
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="Police Phone Number"
+                          variant="outlined"
+                          value={policeNumber}
+                          onChange={(e) => setPoliceNumber(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+
+                      <div className="col-md-6">
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="Towing Company Contact"
+                          variant="outlined"
+                          value={towing}
+                          onChange={(e) => setTowing(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+                      <div className="col-md-6">
+                        <TextField
+                          fullWidth
+                          size="small"
+                          label="Towing Phone Number"
+                          variant="outlined"
+                          value={towingNumber}
+                          onChange={(e) => setTowingNumber(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Section 3: Comments & File Upload */}
+                  <div className="mb-4">
+                    <h6
+                      className="font-weight-bold mb-3 pb-2 border-bottom d-flex align-items-center gap-2"
+                      style={{ color: THEME_COLOR, fontSize: "15px" }}
+                    >
+                      <i className="fas fa-clipboard-list"></i> Post Order Instructions & Attachments
+                    </h6>
+                    <div className="row g-3">
+                      <div className="col-md-12">
+                        <TextField
+                          fullWidth
+                          multiline
+                          rows={4}
+                          label="Post Order Instructions / Comments"
+                          variant="outlined"
+                          value={comment}
+                          onChange={(e) => setComment(e.target.value)}
+                          sx={muiInputSx}
+                        />
+                      </div>
+
+                      <div className="col-md-12">
+                        <label className="form-label font-weight-500 text-muted" style={{ fontSize: "13px" }}>
+                          Upload Attachment Image
+                        </label>
+                        <div className="d-flex align-items-center gap-3">
+                          <button
+                            className="btn btn-sm d-flex align-items-center gap-2"
+                            onClick={triggerFile}
+                            type="button"
+                            style={{
+                              borderRadius: "8px",
+                              borderColor: THEME_COLOR,
+                              color: THEME_COLOR,
+                              border: `1px solid ${THEME_COLOR}`,
+                              backgroundColor: "#fff",
+                            }}
+                          >
+                            <i className="fas fa-cloud-upload-alt"></i> Upload File
+                          </button>
+                          <input
+                            type="file"
+                            ref={inputFileRef}
+                            style={{ display: "none" }}
+                            accept="image/*"
+                            onChange={onFileChangeCapture}
+                          />
+                        </div>
+
+                        {(file || existingImageUrl) && (
+                          <div className="mt-3 position-relative d-inline-block">
+                            <img
+                              ref={imgRef}
+                              src={file ? undefined : existingImageUrl}
+                              alt="Attachment Preview"
+                              style={{
+                                maxHeight: "150px",
+                                borderRadius: "8px",
+                                border: "1px solid #cbd5e1",
+                                padding: "4px",
+                                display: "block",
+                              }}
+                            />
+                            <button
+                              type="button"
+                              className="btn btn-danger position-absolute d-flex align-items-center justify-content-center rounded-circle border-0 shadow-sm"
+                              onClick={removeFile}
+                              style={{
+                                top: "-8px",
+                                right: "-8px",
+                                width: "26px",
+                                height: "26px",
+                                padding: 0,
+                                cursor: "pointer",
+                                backgroundColor: "#dc2626",
+                                zIndex: 10,
+                              }}
+                              title="Remove File"
+                            >
+                              <i className="fas fa-times text-white" style={{ fontSize: "13px" }}></i>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Actions Bar */}
+                  <div className="d-flex align-items-center justify-content-end gap-2 pt-3 border-top">
+                    <button
+                      type="button"
+                      className="btn btn-outline-secondary"
+                      onClick={() => navigate(-1)}
+                      style={{ borderRadius: "8px" }}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="btn text-white font-weight-600"
+                      disabled={btnloading}
+                      style={{
+                        backgroundColor: THEME_COLOR,
+                        borderColor: THEME_COLOR,
+                        borderRadius: "8px",
+                        padding: "8px 24px",
+                      }}
+                    >
+                      {btnloading ? (
+                        <>
+                          <span className="spinner-border spinner-border-sm me-2"></span>
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <i className="fas fa-save me-1"></i> Submit
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

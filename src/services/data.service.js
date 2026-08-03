@@ -923,17 +923,27 @@ const deleteSeparationReport = (id) =>
 
 const getAllMemos = () => axios.get(API_URL + "api/site-memo/getAll");
 
-const getAllMemosWithStatus = (isSigned, officerId) => {
+const getAllMemosWithStatus = (isSignedOrParamsObj, officerId) => {
   let url = `${API_URL}api/site-memo/getAllWithStatus`;
-  const params = [];
-  if (isSigned !== undefined && isSigned !== "") {
-    params.push(`isSigned=${isSigned}`);
+  const queryParams = new URLSearchParams();
+
+  if (typeof isSignedOrParamsObj === "object" && isSignedOrParamsObj !== null) {
+    const { isSigned, siteId, officerName, page, limit, officerId: offId } = isSignedOrParamsObj;
+    if (isSigned !== undefined && isSigned !== "") queryParams.append("isSigned", isSigned);
+    if (siteId) queryParams.append("siteId", siteId);
+    if (officerName) queryParams.append("officerName", officerName);
+    if (page) queryParams.append("page", page);
+    if (limit) queryParams.append("limit", limit);
+    if (offId) queryParams.append("officerId", offId);
+  } else {
+    const isSigned = isSignedOrParamsObj;
+    if (isSigned !== undefined && isSigned !== "") queryParams.append("isSigned", isSigned);
+    if (officerId) queryParams.append("officerId", officerId);
   }
-  if (officerId) {
-    params.push(`officerId=${officerId}`);
-  }
-  if (params.length > 0) {
-    url += `?${params.join("&")}`;
+
+  const queryString = queryParams.toString();
+  if (queryString) {
+    url += `?${queryString}`;
   }
   return axios.get(url);
 };
