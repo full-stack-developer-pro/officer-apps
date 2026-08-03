@@ -10,6 +10,7 @@ const ResponsiveDateTimePicker = ({ label, value, onChange, ...props }) => {
     // Mobile: Render native HTML5 datetime-local input
     // The value prop expects a string in 'YYYY-MM-DDTHH:mm' format
     const formattedVal = value ? dayjs(value).format("YYYY-MM-DDTHH:mm") : "";
+    const minVal = props?.minDate ? dayjs(props.minDate).format("YYYY-MM-DDTHH:mm") : undefined;
 
     return (
       <div className="mobile-datetime-wrapper" style={{ display: "flex", flexDirection: "column", width: "100%" }}>
@@ -21,6 +22,7 @@ const ResponsiveDateTimePicker = ({ label, value, onChange, ...props }) => {
         <input
           type="datetime-local"
           value={formattedVal}
+          min={minVal}
           onChange={(e) => {
             const val = e.target.value; // string in YYYY-MM-DDTHH:mm format
             // Pass a dayjs object back to match MUI's onChange behavior

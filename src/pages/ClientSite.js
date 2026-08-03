@@ -13,6 +13,10 @@ import {
   MenuItem,
   Switch,
 } from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
+import DateTimePicker from "../components/ResponsiveDateTimePicker";
 import { toast } from "react-toastify";
 import DataService from "../services/data.service";
 import "../customCss/Clients.css";
@@ -72,6 +76,7 @@ const ClientSite = () => {
   const [deleteClientPop, setDeleteClientPop] = useState(false);
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [startDateTime, setStartDateTime] = useState("");
   const [isTemporary, setIsTemporary] = useState(false);
   const [emailIncident, setEmailIncident] = useState(false);
   const [updatingClientId, setUpdatingClientId] = useState(null);
@@ -187,6 +192,7 @@ const ClientSite = () => {
       ...(companyName && { companyName }),
       ...(email && { emailAddress: email }),
       ...(phoneNumber && { phoneNumber }),
+      ...(startDateTime && { startDateTime }),
       ...(emailIncident !== undefined && {
         emailIncidentsToUsers: !!emailIncident,
         isTemporary,
@@ -212,6 +218,7 @@ const ClientSite = () => {
     setClientName("");
     setEmail("");
     setPhoneNumber("");
+    setStartDateTime("");
     setIsTemporary(false);
     setEmailIncident(false);
     setEditClient({});
@@ -226,6 +233,7 @@ const ClientSite = () => {
       ...(companyName && { companyName }),
       ...(email && { emailAddress: email }),
       ...(phoneNumber && { phoneNumber }),
+      ...(startDateTime && { startDateTime }),
       ...(emailIncident !== undefined && {
         emailIncidentsToUsers: !!emailIncident,
         isTemporary,
@@ -402,6 +410,12 @@ const ClientSite = () => {
                                         setClientName(item?.clientName || "");
                                         setEmail(item?.emailAddress || "");
                                         setPhoneNumber(item?.phoneNumber || "");
+                                        setStartDateTime(
+                                          item?.startDateTime
+                                            ? item.startDateTime.slice(0, 16)
+                                            : ""
+                                        );
+                                        setIsTemporary(item?.isTemporary || false);
                                         setEmailIncident(
                                           item?.emailIncidentsToUsers || false
                                         );
@@ -657,10 +671,27 @@ const ClientSite = () => {
                   variant="outlined"
                   fullWidth
                   size="small"
-                  type="number"
+                  type="text"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                 />
+              </div>
+              <div className="mb-3">
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DateTimePicker
+                    label="Start Date & Time"
+                    value={startDateTime ? dayjs(startDateTime) : null}
+                    minDate={dayjs().subtract(1, "day").startOf("day")}
+                    onChange={(newVal) =>
+                      setStartDateTime(
+                        newVal ? dayjs(newVal).format("YYYY-MM-DDTHH:mm") : ""
+                      )
+                    }
+                    slotProps={{
+                      textField: { fullWidth: true, size: "small" },
+                    }}
+                  />
+                </LocalizationProvider>
               </div>
               <div className="mb-3">
                 <FormControl fullWidth>
@@ -760,10 +791,27 @@ const ClientSite = () => {
                   variant="outlined"
                   fullWidth
                   size="small"
-                  type="number"
+                  type="text"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                 />
+              </div>
+              <div className="mb-3">
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DateTimePicker
+                    label="Start Date & Time"
+                    value={startDateTime ? dayjs(startDateTime) : null}
+                    minDate={dayjs().subtract(1, "day").startOf("day")}
+                    onChange={(newVal) =>
+                      setStartDateTime(
+                        newVal ? dayjs(newVal).format("YYYY-MM-DDTHH:mm") : ""
+                      )
+                    }
+                    slotProps={{
+                      textField: { fullWidth: true, size: "small" },
+                    }}
+                  />
+                </LocalizationProvider>
               </div>
               <div className="mb-3">
                 <FormControl fullWidth>
