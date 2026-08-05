@@ -22,10 +22,15 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
 
+import Pagination from "../../components/Pagination";
+
 const DailyActivityReportsList = () => {
   const filterRef = useRef(null);
   const [data, setData] = useState([]);
-  const [count, setCount] = useState([]);
+  const [count, setCount] = useState(0);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const [totalRecords, setTotalRecords] = useState(0);
   const [openSections, setOpenSections] = useState({ 0: true });
 
   const [isFilterVisible, setIsFilterVisible] = useState("");
@@ -76,11 +81,14 @@ const DailyActivityReportsList = () => {
 
   useEffect(() => {
     document.title = "Dashboard";
-    getDailyActivityReport();
     getOfficers();
     getClients();
     getObservationType();
   }, []);
+
+  useEffect(() => {
+    getDailyActivityReport();
+  }, [page, limit]);
 
   const handleChangeObservation = (event) => {
     setSelectedObservation(event.target.value);
@@ -119,8 +127,10 @@ const DailyActivityReportsList = () => {
         } else {
           toast.error("No Data Found for Selected Options!!");
         }
-        setData(res?.data);
-        setCount(res?.data?.length);
+        const filteredList = res?.data || [];
+        setData(filteredList);
+        setCount(filteredList.length);
+        setTotalRecords(filteredList.length);
       })
       .catch((error) => {
         setLoading(false);
@@ -174,14 +184,22 @@ const DailyActivityReportsList = () => {
 
   const getDailyActivityReport = () => {
     setPreLoader(true);
-    DataService.getDailyActivityReport()
-      .then((data) => {
-        setData(data?.data?.data);
-        setCount(data?.data?.count);
+    DataService.getDailyActivityReport({ page, limit })
+      .then((res) => {
+        const list = res?.data?.data || [];
+        const countVal =
+          res?.data?.count ??
+          res?.data?.totalRecords ??
+          res?.data?.totalCount ??
+          res?.data?.total ??
+          (Array.isArray(list) ? list.length : 0);
+        setData(list);
+        setCount(countVal);
+        setTotalRecords(countVal);
         setPreLoader(false);
       })
       .catch((error) => {
-        console.error("Error fetching Daily Activity eport:", error);
+        console.error("Error fetching Daily Activity report:", error);
         setPreLoader(false);
       });
   };
@@ -481,6 +499,19 @@ const DailyActivityReportsList = () => {
 
               <p>Record Count: {count}</p>
             </div>
+
+            <div className="mb-2">
+              <Pagination
+                page={page}
+                limit={limit}
+                totalRecords={totalRecords || (typeof count === "number" ? count : 0)}
+                onPageChange={(newPage) => setPage(newPage)}
+                onLimitChange={(newLimit) => {
+                  setLimit(newLimit);
+                  setPage(1);
+                }}
+              />
+            </div>
             <div className="tableScroller">
               <table className="table table-bordered table-margin">
                 <thead>
@@ -566,6 +597,17 @@ const DailyActivityReportsList = () => {
                 </tbody>
               </table>
             </div>
+
+            <Pagination
+              page={page}
+              limit={limit}
+              totalRecords={totalRecords || (typeof count === "number" ? count : 0)}
+              onPageChange={(newPage) => setPage(newPage)}
+              onLimitChange={(newLimit) => {
+                setLimit(newLimit);
+                setPage(1);
+              }}
+            />
           </div>
         </div>
       </div>

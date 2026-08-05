@@ -358,8 +358,8 @@ const fieldInspectionFilter = (data) => {
 // const getfieldInspectionById = (id) => {
 //   return axios.get(`${API_URL}api/field-inspection/get/${id}`);
 // };
-const getDailyActivityReport = () => {
-  return axios.get(`${API_URL}api/daily-activity-report/getAll`);
+const getDailyActivityReport = (params = {}) => {
+  return axios.get(`${API_URL}api/daily-activity-report/getAll`, { params });
 };
 
 const getDailyActivityReportById = (id) => {
@@ -711,8 +711,8 @@ const siteActivityFilter = (data) => {
 const getCountries = () => {
   return Promise.resolve({ data: COUNTRIES });
 };
-const getTourStopScans = () => {
-  return axios.get(API_URL + "api/tour-stop-scan/getAll");
+const getTourStopScans = (params = {}) => {
+  return axios.get(API_URL + "api/tour-stop-scan/getAll", { params });
 };
 const getToolDetails = () => {
   return axios.get(API_URL + "api/tool/getAll");

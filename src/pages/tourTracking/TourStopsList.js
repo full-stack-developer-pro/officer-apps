@@ -7,10 +7,14 @@ import Loader from "../../common/Loader";
 import icon from "../../images/excel.png";
 import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
+import Pagination from "../../components/Pagination";
 
 const TourStopsList = () => {
   const [data, setData] = useState([]);
   const [count, setCount] = useState(0);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const [totalRecords, setTotalRecords] = useState(0);
   const [exportLoading, setExportLoading] = useState(false);
   const [dailyPopUp, setDailyPopUp] = useState(false);
   const [selectedEdit, setSelectedEdit] = useState(null);
@@ -33,17 +37,25 @@ const TourStopsList = () => {
     setIsSidebarOpen((prev) => !prev);
   };
 
-  // Fetch data on mount
+  // Fetch data on page or limit change
   useEffect(() => {
     getTourStopScans();
-  }, []);
+  }, [page, limit]);
 
   const getTourStopScans = () => {
     setPreLoader(true);
-    DataService.getTourStopScans()
+    DataService.getTourStopScans({ page, limit })
       .then((res) => {
-        setData(res?.data?.data || []);
-        setCount(res?.data?.data?.length || 0);
+        const list = res?.data?.data || [];
+        const countVal =
+          res?.data?.count ??
+          res?.data?.totalRecords ??
+          res?.data?.totalCount ??
+          res?.data?.total ??
+          (Array.isArray(list) ? list.length : 0);
+        setData(list);
+        setCount(countVal);
+        setTotalRecords(countVal);
         setPreLoader(false);
       })
       .catch((error) => {
@@ -159,6 +171,19 @@ const TourStopsList = () => {
               <button className="filter-button">Record Count: {count}</button>
             </div>
 
+            <div className="mb-2">
+              <Pagination
+                page={page}
+                limit={limit}
+                totalRecords={totalRecords || (typeof count === "number" ? count : 0)}
+                onPageChange={(newPage) => setPage(newPage)}
+                onLimitChange={(newLimit) => {
+                  setLimit(newLimit);
+                  setPage(1);
+                }}
+              />
+            </div>
+
             <table className="table table-bordered table-margin">
               <thead>
                 <tr className="background-color-row">
@@ -217,6 +242,17 @@ const TourStopsList = () => {
                 ) : null}
               </tbody>
             </table>
+
+            <Pagination
+              page={page}
+              limit={limit}
+              totalRecords={totalRecords || (typeof count === "number" ? count : 0)}
+              onPageChange={(newPage) => setPage(newPage)}
+              onLimitChange={(newLimit) => {
+                setLimit(newLimit);
+                setPage(1);
+              }}
+            />
           </div>
         </div>
       </div>

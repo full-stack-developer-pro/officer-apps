@@ -588,7 +588,7 @@ body {
   margin: 20px 0px;
 }
 .Site_first_inner {
-  width: 45%;
+  width: 55%;
 }
 .right-side-schedule-pop-shift select {
   width: 100%;
@@ -602,10 +602,10 @@ body {
 }
 
 .Site_second_inner {
-  width: 30%;
+  width: 25%;
 }
 .Site_third_inner {
-  width: 25%;
+  width: 20%;
 }
 i.fas.fa-times {
   font-size: 20px;
@@ -2454,7 +2454,7 @@ label.label-3 {
   .report-settings {
     padding: 10px !important;
   }
-  .report-settings th, 
+  .report-settings th,
   .report-settings td {
     padding: 6px !important;
     font-size: 11px !important;
@@ -2598,4 +2598,3 @@ label.label-3 {
   background-color: #6c757d !important;
   border-color: #6c757d !important;
 }
-

@@ -44,6 +44,23 @@ const AddSite = ({ setAddSitePopUp }) => {
   const [isTemporary, setIsTemporary] = useState(false);
   const [isMultipleShifts, setIsMultipleShifts] = useState(false);
   const [excludeLunchBreakFromTimesheet, setExcludeLunchBreakFromTimesheet] = useState(false);
+  const [sitePost, setSitePost] = useState([]);
+  const [newPostInput, setNewPostInput] = useState("");
+
+  const handleAddPost = () => {
+    const trimmed = newPostInput.trim();
+    if (!trimmed) return;
+    if (sitePost.includes(trimmed)) {
+      toast.error("Option already added");
+      return;
+    }
+    setSitePost([...sitePost, trimmed]);
+    setNewPostInput("");
+  };
+
+  const handleRemovePost = (indexToRemove) => {
+    setSitePost(sitePost.filter((_, idx) => idx !== indexToRemove));
+  };
 
   const navigate = useNavigate();
 
@@ -115,6 +132,7 @@ const AddSite = ({ setAddSitePopUp }) => {
       isTemporary,
       isMultipleShifts: isMultipleShifts,
       excludeLunchBreakFromTimesheet: excludeLunchBreakFromTimesheet ? true : false,
+      sitePost: sitePost,
     };
     setLoading(true);
     DataService.addSites(data)
@@ -268,6 +286,7 @@ const AddSite = ({ setAddSitePopUp }) => {
                 <div className="label_input-inner">
                   <input
                     type="text"
+                    className="form-control form-control-sm"
                     value={siteName}
                     onChange={(e) => setSiteName(e.target.value)}
                   />
@@ -316,8 +335,7 @@ const AddSite = ({ setAddSitePopUp }) => {
               <div className="label_main">
                 <div className="left-side-label">
                   <label>
-                    {" "}
-                    <span className="red-icon">*</span> Enable Multiple Shifts:
+                    <span className="red-icon">*</span> Enable Shift Relief & Auto Clock-Out:
                   </label>
                 </div>
                 <div className="label_input-inner">
@@ -328,6 +346,12 @@ const AddSite = ({ setAddSitePopUp }) => {
                     <option value="true">Yes</option>
                     <option value="false">No</option>
                   </select>
+                  <small
+                    className="d-block mt-1"
+                    style={{ fontSize: "11px", color: "#6c757d", lineHeight: "1.3" }}
+                  >
+                    Shows incoming officer a dropdown of active outgoing officers to automatically clock them out upon check-in.
+                  </small>
                 </div>
               </div>
 
@@ -335,7 +359,7 @@ const AddSite = ({ setAddSitePopUp }) => {
                 <div className="left-side-label">
                   <label>
                     {" "}
-                    Exclude Lunch Break From Timesheet:
+                    <span className="red-icon">*</span> Exclude Lunch Break From Timesheet:
                   </label>
                 </div>
                 <div className="label_input-inner">
@@ -348,6 +372,71 @@ const AddSite = ({ setAddSitePopUp }) => {
                     <option value="false">No</option>
                     <option value="true">Yes</option>
                   </select>
+                </div>
+              </div>
+
+              <div className="label_main">
+                <div className="left-side-label">
+                  <label>Site Posts / Options:</label>
+                </div>
+                <div className="label_input-inner">
+                  <div className="d-flex align-items-center gap-2 mb-2">
+                    <input
+                      type="text"
+                      className="form-control form-control-sm"
+                      placeholder="e.g. Camera Room, Parking"
+                      value={newPostInput}
+                      onChange={(e) => setNewPostInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleAddPost();
+                        }
+                      }}
+                      style={{ height: "30px", borderRadius: "5px" }}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-sm text-white text-nowrap"
+                      onClick={handleAddPost}
+                      style={{
+                        height: "30px",
+                        padding: "0 14px",
+                        backgroundColor: "#084E8A",
+                        borderColor: "#084E8A",
+                        borderRadius: "5px",
+                      }}
+                    >
+                      + Add
+                    </button>
+                  </div>
+                  {sitePost && sitePost.length > 0 && (
+                    <div
+                      className="d-flex flex-wrap gap-1 p-2 bg-light rounded border"
+                      style={{ maxWidth: "100%" }}
+                    >
+                      {sitePost.map((post, idx) => (
+                        <span
+                          key={idx}
+                          className="badge text-white d-inline-flex align-items-center gap-1"
+                          style={{
+                            fontSize: "12px",
+                            padding: "6px 10px",
+                            backgroundColor: "#084E8A",
+                            borderRadius: "15px",
+                          }}
+                        >
+                          {post}
+                          <i
+                            className="fas fa-times text-white ms-1"
+                            style={{ cursor: "pointer", fontSize: "11px" }}
+                            onClick={() => handleRemovePost(idx)}
+                            title="Remove"
+                          ></i>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -938,7 +1027,7 @@ const AddSite = ({ setAddSitePopUp }) => {
                 <button
                   className="filter-button padding-btn-pop"
                   onClick={() => setAddSitePopUp(false)}
-                  // onClick={() => setAddSitePopUp(false)}
+                // onClick={() => setAddSitePopUp(false)}
                 >
                   <i className="far fa-times-circle"></i> Cancel
                 </button>
