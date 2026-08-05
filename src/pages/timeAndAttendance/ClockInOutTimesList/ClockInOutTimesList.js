@@ -262,6 +262,7 @@ const ClockInOutTimesList = () => {
   const [addOfficerId, setAddOfficerId] = useState("");
   const [addSiteId, setAddSiteId] = useState("");
   const [addClientId, setAddClientId] = useState("");
+  const [addPost, setAddPost] = useState("");
   const settingData = (item) => {
     const momentIn = moment.tz(item?.inDateLocal, "America/Los_Angeles");
     const momentOut = moment.tz(item?.outDateLocal, "America/Los_Angeles");
@@ -360,6 +361,13 @@ const ClockInOutTimesList = () => {
       return toast.error("Please select a Site!");
     }
 
+    const selectedSiteObj = sites?.find((s) => s?._id === addSiteId);
+    const sitePosts = selectedSiteObj?.sitePost || selectedSiteObj?.posts || selectedSiteObj?.sitePosts || [];
+
+    if (sitePosts && sitePosts.length > 0 && !addPost) {
+      return toast.error("Please select a Post for this Site!");
+    }
+
     if (!inTime) {
       return toast.error("Please select Start Time!");
     }
@@ -392,6 +400,7 @@ const ClockInOutTimesList = () => {
     let data = {
       userId: addOfficerId,
       clientSiteId: addSiteId,
+      post: addPost || undefined,
       inDateLocal:
         momentIn && momentIn.isValid()
           ? momentIn.format("YYYY-MM-DDTHH:mm:ssZ")
@@ -437,6 +446,7 @@ const ClockInOutTimesList = () => {
     setInType("");
     setOutType("");
     setComments("");
+    setAddPost("");
   };
 
   const exportToExcel = () => {
@@ -455,6 +465,12 @@ const ClockInOutTimesList = () => {
           item?.officerDetails?.firstName || item?.userId?.firstName || "-",
         Site:
           item?.siteDetails?.siteName || item?.clientSiteId?.siteName || "-",
+        Post: item?.post || "-",
+        "Outgoing Officer": item?.outgoingOfficerId
+          ? typeof item.outgoingOfficerId === "object"
+            ? `${item.outgoingOfficerId.firstName || ""} ${item.outgoingOfficerId.lastName || ""}`.trim() || item.outgoingOfficerId.userName || "-"
+            : String(item.outgoingOfficerId)
+          : "-",
         "Time In": item?.inDateLocal
           ? moment.parseZone(item.inDateLocal).format("MMM D, YYYY, h:mm:ss A")
           : "-",
@@ -726,14 +742,15 @@ const ClockInOutTimesList = () => {
               <p>Record Count: {totalCount}</p>
             </div>
             {renderPagination()}
-            <div style={{ height: 600, width: "100%", background: "#fff" }}>
+            <div style={{ width: "100%", background: "#fff" }}>
               <DataGrid
+                autoHeight
                 rows={records}
                 columns={[
                   {
                     field: "sno",
                     headerName: "#",
-                    width: 60,
+                    width: 45,
                     renderCell: (params) => {
                       return page * 15 + (records.indexOf(params.row) + 1);
                     },
@@ -742,7 +759,7 @@ const ClockInOutTimesList = () => {
                     field: "officer",
                     headerName: "Officer",
                     flex: 1,
-                    minWidth: 150,
+                    minWidth: 105,
                     renderCell: (params) => {
                       const officer =
                         params.row?.officerDetails || params.row?.userId || {};
@@ -753,7 +770,7 @@ const ClockInOutTimesList = () => {
                     field: "site",
                     headerName: "Site",
                     flex: 1,
-                    minWidth: 150,
+                    minWidth: 105,
                     renderCell: (params) => {
                       const site =
                         params.row?.siteDetails ||
@@ -765,8 +782,8 @@ const ClockInOutTimesList = () => {
                   {
                     field: "timeIn",
                     headerName: "Time In",
-                    flex: 1.5,
-                    minWidth: 200,
+                    flex: 1.2,
+                    minWidth: 145,
                     renderCell: (params) => (
                       <div className="inOut">
                         <div className="inOutL">
@@ -782,11 +799,11 @@ const ClockInOutTimesList = () => {
                                       : undefined
                               }
                               alt="In Icon"
-                              style={{ width: "20px" }}
+                              style={{ width: "18px" }}
                             />
                           )}
                         </div>
-                        <div className="inOutR">
+                        <div className="inOutR" style={{ fontSize: "12px" }}>
                           {params.row?.inDateLocal &&
                             moment
                               .parseZone(params.row.inDateLocal)
@@ -798,8 +815,8 @@ const ClockInOutTimesList = () => {
                   {
                     field: "timeOut",
                     headerName: "Time Out",
-                    flex: 1.5,
-                    minWidth: 200,
+                    flex: 1.2,
+                    minWidth: 145,
                     renderCell: (params) => (
                       <div className="inOut">
                         <div className="inOutL">
@@ -815,11 +832,11 @@ const ClockInOutTimesList = () => {
                                       : undefined
                               }
                               alt="Out Icon"
-                              style={{ width: "20px" }}
+                              style={{ width: "18px" }}
                             />
                           )}
                         </div>
-                        <div className="inOutR">
+                        <div className="inOutR" style={{ fontSize: "12px" }}>
                           {params.row?.outDateLocal &&
                             moment
                               .parseZone(params.row.outDateLocal)
@@ -829,11 +846,36 @@ const ClockInOutTimesList = () => {
                     ),
                   },
                   {
+                    field: "post",
+                    headerName: "Post",
+                    flex: 0.8,
+                    minWidth: 80,
+                    renderCell: (params) => {
+                      return params.row?.post || "-";
+                    },
+                  },
+                  {
+                    field: "outgoingOfficer",
+                    headerName: "Outgoing Officer",
+                    flex: 1,
+                    minWidth: 105,
+                    renderCell: (params) => {
+                      const outOfficer = params.row?.outgoingOfficerId;
+                      if (!outOfficer) return "-";
+                      if (typeof outOfficer === "object") {
+                        const name = `${outOfficer.firstName || ""} ${outOfficer.lastName || ""}`.trim();
+                        return name || outOfficer.userName || "-";
+                      }
+                      return String(outOfficer);
+                    },
+                  },
+                  {
                     field: "ratingIn",
                     headerName: "Rating In",
-                    width: 120,
+                    flex: 0.8,
+                    minWidth: 85,
                     renderCell: (params) => (
-                      <span>
+                      <span style={{ fontSize: "12px" }}>
                         <span
                           className={`locationIn ${params.row?.locationRatingIn === "Very Good"
                             ? "vg"
@@ -851,9 +893,10 @@ const ClockInOutTimesList = () => {
                   {
                     field: "ratingOut",
                     headerName: "Rating Out",
-                    width: 120,
+                    flex: 0.8,
+                    minWidth: 85,
                     renderCell: (params) => (
-                      <span>
+                      <span style={{ fontSize: "12px" }}>
                         <span
                           className={`locationIn ${params.row?.locationRatingOut === "Very Good"
                             ? "vg"
@@ -871,38 +914,46 @@ const ClockInOutTimesList = () => {
                   {
                     field: "minutes",
                     headerName: "Minutes",
-                    width: 100,
+                    flex: 0.5,
+                    minWidth: 60,
                     renderCell: (params) => params.row?.minutesBetween || 0,
                   },
                   {
                     field: "totalTime",
                     headerName: "Total Time",
-                    width: 120,
+                    flex: 0.7,
+                    minWidth: 70,
                     renderCell: (params) => params.row?.hoursBetween || "0",
                   },
                   {
                     field: "actions",
                     headerName: "Actions",
-                    width: 250,
+                    flex: 1.1,
+                    minWidth: 135,
                     renderCell: (params) => (
-                      <div className="d-flex gap-2">
+                      <div className="d-flex gap-1 align-items-center">
                         <button
-                          className="filter-button table-btn-margin"
+                          className="filter-button px-1 py-0"
+                          style={{ fontSize: "11px" }}
                           onClick={() => settingData(params.row)}
+                          title="Edit"
                         >
                           <i className="fas fa-pencil-alt"></i> Edit
                         </button>
                         <button
-                          className="filter-button table-btn-margin"
+                          className="filter-button px-1 py-0"
+                          style={{ fontSize: "11px" }}
                           onClick={() => {
                             setDeleteId(params.row?._id);
                             setDeleteEntryPop(true);
                           }}
+                          title="Delete"
                         >
                           <i className="far fa-times-circle"></i> Delete
                         </button>
                         <button
-                          className="filter-button table-btn-margin"
+                          className="filter-button px-1 py-0"
+                          style={{ fontSize: "11px" }}
                           onClick={() => {
                             setDetailsPopup(true);
                             setSelectedReport(params.row);
@@ -917,6 +968,7 @@ const ClockInOutTimesList = () => {
                               },
                             });
                           }}
+                          title="Details"
                         >
                           Details
                         </button>
@@ -936,6 +988,14 @@ const ClockInOutTimesList = () => {
                   "& .MuiDataGrid-columnHeaderTitle": {
                     fontWeight: "bold",
                     color: "#000",
+                    fontSize: "12px",
+                  },
+                  "& .MuiDataGrid-cell": {
+                    px: 0.5,
+                    fontSize: "12px",
+                  },
+                  "& .MuiDataGrid-columnHeader": {
+                    px: 0.5,
                   },
                 }}
               />
@@ -1014,6 +1074,32 @@ const ClockInOutTimesList = () => {
                       <p>
                         {selectedReport?.clientSiteId?.siteName ||
                           selectedReport?.siteDetails?.siteName}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Post:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>{selectedReport?.post || "-"}</p>
+                    </div>
+                  </div>
+                  <div className="detFlex">
+                    <div className="detL">
+                      <p>
+                        <strong>Outgoing Officer:</strong>
+                      </p>
+                    </div>
+                    <div className="detR">
+                      <p>
+                        {selectedReport?.outgoingOfficerId
+                          ? typeof selectedReport.outgoingOfficerId === "object"
+                            ? `${selectedReport.outgoingOfficerId.firstName || ""} ${selectedReport.outgoingOfficerId.lastName || ""}`.trim() || selectedReport.outgoingOfficerId.userName || "-"
+                            : String(selectedReport.outgoingOfficerId)
+                          : "-"}
                       </p>
                     </div>
                   </div>
@@ -1373,6 +1459,7 @@ const ClockInOutTimesList = () => {
       </Modal>
       <Modal
         show={addPopup}
+        size="lg"
         onHide={() => {
           setAddPopup(false);
           resetFields();
@@ -1412,48 +1499,99 @@ const ClockInOutTimesList = () => {
                 />
               </div>
 
-              <div className="col-sm-6">
-                <label className="form-label fw-bold">Client*</label>
-                <Autocomplete
-                  options={clients || []}
-                  getOptionLabel={(opt) => opt?.companyName || ""}
-                  value={clients?.find((c) => c?._id === addClientId) || null}
-                  onChange={(e, newValue) => {
-                    setAddClientId(newValue?._id || "");
-                    if (newValue?._id) getSites(newValue._id);
-                  }}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      placeholder="--All Clients--"
-                      size="small"
-                      variant="outlined"
-                    />
-                  )}
-                  sx={{ background: "#fff" }}
-                  isOptionEqualToValue={(o, v) => o?._id === v?._id}
-                />
-              </div>
-              <div className="col-sm-6">
-                <label className="form-label fw-bold">Site*</label>
-                <Autocomplete
-                  options={sites || []}
-                  getOptionLabel={(opt) => opt?.siteName || ""}
-                  value={sites?.find((s) => s?._id === addSiteId) || null}
-                  onChange={(e, newValue) => setAddSiteId(newValue?._id || "")}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      placeholder="--All Sites--"
-                      size="small"
-                      variant="outlined"
-                    />
-                  )}
-                  sx={{ background: "#fff" }}
-                  disabled={sites?.length < 1}
-                  isOptionEqualToValue={(o, v) => o?._id === v?._id}
-                />
-              </div>
+              {/* Client & Site & Post */}
+              {(() => {
+                const selectedSiteObj = sites?.find((s) => s?._id === addSiteId);
+                const hasPosts =
+                  selectedSiteObj &&
+                  ((selectedSiteObj?.sitePost && selectedSiteObj.sitePost.length > 0) ||
+                    (selectedSiteObj?.posts && selectedSiteObj.posts.length > 0));
+
+                const colClass = hasPosts ? "col-sm-4" : "col-sm-6";
+
+                return (
+                  <>
+                    <div className={colClass}>
+                      <label className="form-label fw-bold">Client*</label>
+                      <Autocomplete
+                        options={clients || []}
+                        getOptionLabel={(opt) => opt?.companyName || ""}
+                        value={clients?.find((c) => c?._id === addClientId) || null}
+                        onChange={(e, newValue) => {
+                          setAddClientId(newValue?._id || "");
+                          if (newValue?._id) getSites(newValue._id);
+                        }}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            placeholder="--All Clients--"
+                            size="small"
+                            variant="outlined"
+                          />
+                        )}
+                        sx={{ background: "#fff" }}
+                        isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                      />
+                    </div>
+                    <div className={colClass}>
+                      <label className="form-label fw-bold">Site*</label>
+                      <Autocomplete
+                        options={sites || []}
+                        getOptionLabel={(opt) => opt?.siteName || ""}
+                        value={sites?.find((s) => s?._id === addSiteId) || null}
+                        onChange={(e, newValue) => {
+                          setAddSiteId(newValue?._id || "");
+                          setAddPost("");
+                        }}
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            placeholder="--All Sites--"
+                            size="small"
+                            variant="outlined"
+                          />
+                        )}
+                        sx={{ background: "#fff" }}
+                        disabled={sites?.length < 1}
+                        isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                      />
+                    </div>
+                    {hasPosts && (
+                      <div className={colClass}>
+                        <label className="form-label fw-bold">Post*</label>
+                        <Autocomplete
+                          options={
+                            selectedSiteObj?.sitePost ||
+                            selectedSiteObj?.posts ||
+                            []
+                          }
+                          getOptionLabel={(opt) => (opt ? String(opt.postName || opt.name || opt) : "")}
+                          value={addPost || null}
+                          onChange={(e, newValue) => {
+                            const postVal = newValue
+                              ? typeof newValue === "string"
+                                ? newValue
+                                : newValue.postName || newValue.name || newValue
+                              : "";
+                            setAddPost(postVal);
+                          }}
+                          renderInput={(params) => (
+                            <TextField
+                              {...params}
+                              placeholder="--Select Post--"
+                              size="small"
+                              variant="outlined"
+                              required
+                            />
+                          )}
+                          sx={{ background: "#fff" }}
+                        />
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+
               {/* Clock In */}
               <div className="col-sm-6">
                 <DateTimePicker
