@@ -297,7 +297,6 @@ const ParkingViolationTypeList = () => {
   };
   const handleListDeleteClick = (item) => {
     setSelectedEquipmentList(item);
-    console.log(item);
     setEquipmentListDelete(true);
   };
 
@@ -452,7 +451,6 @@ const ParkingViolationTypeList = () => {
       .then((response) => {
         const assignData = response?.data?.data?.siteIds || [];
         setAssignListData(assignData);
-        console.log(assignData);
       })
       .catch((error) => {
         console.error("Error fetching equipment types:", error);
@@ -465,9 +463,8 @@ const ParkingViolationTypeList = () => {
   return (
     <>
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -537,7 +534,7 @@ const ParkingViolationTypeList = () => {
                       <div className="equipe_inner">
                         <ul>
                           {equipmentListsData &&
-                          equipmentListsData.length > 0 ? (
+                            equipmentListsData.length > 0 ? (
                             equipmentListsData.map((item) => (
                               <li
                                 key={item._id}
@@ -725,9 +722,8 @@ const ParkingViolationTypeList = () => {
                                       return (
                                         <div
                                           key={item._id}
-                                          className={`list-site-assign ${
-                                            isSelected ? "selected-site" : ""
-                                          }`}
+                                          className={`list-site-assign ${isSelected ? "selected-site" : ""
+                                            }`}
                                           onClick={(e) =>
                                             handleSelectSite(item._id, e)
                                           }

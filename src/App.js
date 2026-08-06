@@ -29,7 +29,6 @@ function App() {
 
   useEffect(() => {
     const unsubscribe = onMessageListener((payload) => {
-      console.log("Foreground notification received:", payload);
 
       const audio = new Audio("/officer-apps-notifications.mp3");
       audio.play().catch((err) => console.error("Error playing sound:", err));
@@ -56,8 +55,6 @@ function App() {
           style: { cursor: link ? "pointer" : "default" },
         },
       );
-
-      console.log("Notification permission status:", Notification.permission);
       if (Notification.permission === "granted") {
         navigator.serviceWorker.ready.then((registration) => {
           registration.showNotification(title, {
@@ -67,7 +64,7 @@ function App() {
           });
         });
       } else if (Notification.permission === "default") {
-        console.log("Notification permission is default. Requesting permission...");
+        // console.log("Notification permission is default. Requesting permission...");
       }
     });
 

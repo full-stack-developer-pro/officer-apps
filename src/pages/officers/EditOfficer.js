@@ -468,14 +468,14 @@ const EditOfficer = () => {
         setDocumentDetails(
           officerData?.documentDetails?.length > 0
             ? officerData?.documentDetails?.map((doc) => ({
-                id: uuidv4(),
-                documentName: doc.documentName || "",
-                documentNumber: doc.documentNumber || "",
-                documentFile: null,
-                documentUrl: doc.documentFile?.path || "",
-                startDate: doc.startDate ? dayjs(doc.startDate) : null,
-                expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
-              }))
+              id: uuidv4(),
+              documentName: doc.documentName || "",
+              documentNumber: doc.documentNumber || "",
+              documentFile: null,
+              documentUrl: doc.documentFile?.path || "",
+              startDate: doc.startDate ? dayjs(doc.startDate) : null,
+              expiryDate: doc.expiryDate ? dayjs(doc.expiryDate) : null,
+            }))
             : [],
         );
 
@@ -631,8 +631,7 @@ const EditOfficer = () => {
       .then(() => {
         setTimeout(() => {
           navigate(
-            `/officers/manage-officers?temp=${
-              isTemporary ? "true" : "false"
+            `/officers/manage-officers?temp=${isTemporary ? "true" : "false"
             }&active=true`,
           );
         }, 1000);
@@ -691,9 +690,8 @@ const EditOfficer = () => {
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -707,33 +705,29 @@ const EditOfficer = () => {
             <div className="tabOfficeSec">
               <ul>
                 <li
-                  className={`${
-                    selectedTab === "profile" ? "tabActivated" : ""
-                  }`}
+                  className={`${selectedTab === "profile" ? "tabActivated" : ""
+                    }`}
                   onClick={() => setSelectedTab("profile")}
                 >
                   Officer
                 </li>
                 <li
-                  className={`${
-                    selectedTab === "payroll" ? "tabActivated" : ""
-                  }`}
+                  className={`${selectedTab === "payroll" ? "tabActivated" : ""
+                    }`}
                   onClick={() => setSelectedTab("payroll")}
                 >
                   Payroll Settings
                 </li>
                 <li
-                  className={`${
-                    selectedTab === "appearances" ? "tabActivated" : ""
-                  }`}
+                  className={`${selectedTab === "appearances" ? "tabActivated" : ""
+                    }`}
                   onClick={() => setSelectedTab("appearances")}
                 >
                   Appearances
                 </li>
                 <li
-                  className={`${
-                    selectedTab === "disciplinary_actions" ? "tabActivated" : ""
-                  }`}
+                  className={`${selectedTab === "disciplinary_actions" ? "tabActivated" : ""
+                    }`}
                   onClick={() => setSelectedTab("disciplinary_actions")}
                 >
                   Disciplinary Actions
@@ -1014,7 +1008,6 @@ const EditOfficer = () => {
                             value={isArmed ? "Armed" : "Unarmed"}
                             onChange={(event, newValue) => {
                               setIsArmed(newValue === "Armed" ? true : false);
-                              console.log(isArmed);
                             }}
                             size="small"
                             sx={{ width: "100%", background: "#fff" }}
@@ -1269,7 +1262,7 @@ const EditOfficer = () => {
                                               }
                                             />
                                           }
-                                          // label="Is supervisor*"
+                                        // label="Is supervisor*"
                                         />
                                       </td>
                                       <td>
@@ -1647,8 +1640,8 @@ const EditOfficer = () => {
                                       <p className="tData">
                                         {item.incidentDate
                                           ? moment(item.incidentDate).format(
-                                              "MMM D, YYYY",
-                                            )
+                                            "MMM D, YYYY",
+                                          )
                                           : "-"}
                                       </p>
                                     </td>
@@ -1663,8 +1656,8 @@ const EditOfficer = () => {
                                       <p className="tData">
                                         {item?.createdAt
                                           ? moment
-                                              .utc(item.createdAt)
-                                              .format("MMM D, YYYY")
+                                            .utc(item.createdAt)
+                                            .format("MMM D, YYYY")
                                           : "N/A"}
                                       </p>
                                     </td>
@@ -1767,8 +1760,8 @@ const EditOfficer = () => {
                                     <td className="text-muted">
                                       {item.isSigned && item.createdAt
                                         ? moment(item.createdAt).format(
-                                            "MMM D, YYYY",
-                                          )
+                                          "MMM D, YYYY",
+                                        )
                                         : "-"}
                                     </td>
                                   </tr>

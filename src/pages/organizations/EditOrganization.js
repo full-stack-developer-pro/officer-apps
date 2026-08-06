@@ -92,7 +92,7 @@ const EditOrganization = () => {
         }
       })
       .catch((err) => {
-        console.log("No work order found or error", err);
+        // console.log("No work order found or error", err);
       });
   };
 
@@ -161,9 +161,8 @@ const EditOrganization = () => {
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">

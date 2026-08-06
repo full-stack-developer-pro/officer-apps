@@ -42,7 +42,7 @@ export const AuthProvider = ({ children }) => {
           error.message?.includes("permission") ||
           error.code?.includes("blocked")
         ) {
-          console.log("Showing permission-blocked toast");
+          // console.log("Showing permission-blocked toast");
           toast.error(
             <div
               onClick={() => registerFCM(true)}

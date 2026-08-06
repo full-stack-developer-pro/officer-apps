@@ -13,7 +13,6 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 
 const TimeSheetPDF = forwardRef(({ officerData, timesheetData, startDate, endDate, onEdit }, ref) => {
-  console.log(startDate, endDate);
   const printRef = useRef();
   const [loading, setLoading] = useState(false);
 

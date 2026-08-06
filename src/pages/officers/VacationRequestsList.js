@@ -262,6 +262,54 @@ const VacationRequestsList = () => {
     }
   };
 
+  const generateFallbackAssignments = () => {
+    if (!vacationData?.startDate || !vacationData?.endDate) return [];
+    const start = moment(vacationData.startDate);
+    const end = moment(vacationData.endDate);
+    const assignments = [];
+    let curr = start.clone();
+
+    const officerSite =
+      vacationData?.userId?.clientSiteId ||
+      vacationData?.clientSiteId ||
+      vacationData?.siteId ||
+      sitesData?.[0] ||
+      {};
+
+    const siteId =
+      typeof officerSite === "object"
+        ? officerSite._id || officerSite.id || ""
+        : String(officerSite);
+    const siteName =
+      (typeof officerSite === "object" ? officerSite.siteName : "") ||
+      sitesData?.find((s) => s._id === siteId)?.siteName ||
+      "N/A";
+
+    while (curr.isSameOrBefore(end, "day")) {
+      assignments.push({
+        scheduleId: null,
+        siteId,
+        siteName,
+        postItem: "",
+        instruction: "",
+        date: curr.format("YYYY-MM-DD"),
+        day: curr.format("dddd"),
+        originalStart: "08:00 AM",
+        originalEnd: "05:00 PM",
+        isFallback: true,
+        slots: [
+          {
+            officerId: null,
+            startTime: "08:00",
+            endTime: "17:00",
+          },
+        ],
+      });
+      curr.add(1, "day");
+    }
+    return assignments;
+  };
+
   const fetchFilteredSchedules = async () => {
     if (!vacationData?.userId?._id) {
       toast.error("Original officer info missing.");
@@ -277,16 +325,23 @@ const VacationRequestsList = () => {
       const res = await DataService.filterDates(payload);
       const list = res?.data?.data || [];
       setFilteredSchedules(list);
-      const assignments = buildDateAssignments(list);
-      setDateAssignments(assignments);
+
+      if (list && list.length > 0) {
+        const assignments = buildDateAssignments(list);
+        setDateAssignments(assignments);
+      } else {
+        const fallbackAssignments = generateFallbackAssignments();
+        setDateAssignments(fallbackAssignments);
+        toast.info(
+          "Generative dates loaded for vacation period. Please select Site & Officer.",
+        );
+      }
       setGlobalOfficer(null);
-      if (!list.length)
-        toast.warn("No schedule templates found for these dates.");
     } catch (error) {
       console.error("Error filtering schedules:", error);
-      toast.error("Failed to fetch schedules. Try again.");
-      setFilteredSchedules([]);
-      setDateAssignments([]);
+      const fallbackAssignments = generateFallbackAssignments();
+      setDateAssignments(fallbackAssignments);
+      setGlobalOfficer(null);
     } finally {
       setDataLoading(false);
     }
@@ -370,6 +425,14 @@ const VacationRequestsList = () => {
     }
 
     for (const item of allSlots) {
+      if (!item.dateRow.siteId) {
+        toast.error(
+          `Please select a Site for ${moment
+            .utc(item.dateRow.date)
+            .format("LL")}.`,
+        );
+        return;
+      }
       if (!item.startTime || !item.endTime) {
         toast.error(
           `Please set start and end time for ${moment
@@ -413,12 +476,16 @@ const VacationRequestsList = () => {
         return DataService.Createschedule(payload);
       });
 
+      const primaryRelievingOfficerId =
+        allSlots.find((item) => item.officerId)?.officerId || null;
+
       await Promise.all(createPromises);
       await DataService.updateVacation(selectedEdit, {
         vacationRequestStatus: "Approved",
+        relievingOfficerId: primaryRelievingOfficerId,
       });
       toast.success(
-        `${allSlots.length} schedule(s) assigned and vacation approved.`,
+        `${allSlots.length} schedule(s) assigned and vacation updated.`,
       );
       setShowAssignFlow(false);
       setActionPopup(false);
@@ -526,6 +593,21 @@ const VacationRequestsList = () => {
         );
         return;
       }
+    }
+
+    const isAlreadyApproved = vacationData?.vacationRequestStatus === "Approved";
+
+    if (isAlreadyApproved) {
+      showConfirm({
+        title: "Assign Relieving Officer",
+        message: `This will assign the relieving officer(s) to the selected ${allSlots.length} date(s). Do you want to proceed?`,
+        confirmText: "Assign Officer",
+        cancelText: "Cancel",
+        onConfirm: async () => {
+          await doCreateAndApprove();
+        },
+      });
+      return;
     }
 
     if (!filteredSchedules?.length) {
@@ -1038,28 +1120,59 @@ const VacationRequestsList = () => {
                       }}
                     >
                       <label style={{ fontSize: 13, fontWeight: 600, display: "block", marginBottom: 6, color: "#1976d2" }}>
-                        <i className="fas fa-user-friends me-1" /> Quick Assign Same Officer to All Dates
+                        <i className="fas fa-magic me-1" /> Quick Assign Site / Officer to All Dates
                       </label>
-                      <Autocomplete
-                        options={(officers || []).filter(
-                          (o) => o._id !== vacationData.userId._id,
-                        )}
-                        getOptionLabel={(option) =>
-                          `${option?.firstName || ""} ${option?.lastName || ""}`.trim()
-                        }
-                        value={globalOfficer}
-                        onChange={(event, newValue) => handleGlobalOfficerChange(newValue)}
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            placeholder="Select Officer to assign to all days"
+                      <div className="row g-2">
+                        <div className="col-md-6">
+                          <Autocomplete
+                            options={sitesData || []}
+                            getOptionLabel={(s) => s?.siteName || ""}
+                            onChange={(event, newValue) => {
+                              if (newValue?._id) {
+                                setDateAssignments((prev) =>
+                                  prev.map((dateRow) => ({
+                                    ...dateRow,
+                                    siteId: newValue._id,
+                                    siteName: newValue.siteName,
+                                  })),
+                                );
+                              }
+                            }}
+                            renderInput={(params) => (
+                              <TextField
+                                {...params}
+                                placeholder="Select Site for all days"
+                                size="small"
+                                variant="outlined"
+                              />
+                            )}
+                            isOptionEqualToValue={(o, v) => o?._id === v?._id}
                             size="small"
-                            variant="outlined"
                           />
-                        )}
-                        isOptionEqualToValue={(option, value) => option?._id === value?._id}
-                        size="small"
-                      />
+                        </div>
+                        <div className="col-md-6">
+                          <Autocomplete
+                            options={(officers || []).filter(
+                              (o) => o._id !== vacationData.userId._id,
+                            )}
+                            getOptionLabel={(option) =>
+                              `${option?.firstName || ""} ${option?.lastName || ""}`.trim()
+                            }
+                            value={globalOfficer}
+                            onChange={(event, newValue) => handleGlobalOfficerChange(newValue)}
+                            renderInput={(params) => (
+                              <TextField
+                                {...params}
+                                placeholder="Select Officer for all days"
+                                size="small"
+                                variant="outlined"
+                              />
+                            )}
+                            isOptionEqualToValue={(option, value) => option?._id === value?._id}
+                            size="small"
+                          />
+                        </div>
+                      </div>
                     </div>
                   )}
 
@@ -1077,7 +1190,7 @@ const VacationRequestsList = () => {
                           }}
                         >
                           <div className="d-flex justify-content-between align-items-start mb-2">
-                            <div>
+                            <div className="w-100">
                               <strong style={{ fontSize: 15 }}>
                                 {moment.utc(dateRow.date).format("LL")}
                               </strong>
@@ -1090,25 +1203,48 @@ const VacationRequestsList = () => {
                               >
                                 {dateRow.day}
                               </span>
-                              {dateRow.siteName && (
-                                <div style={{ fontSize: 12, color: "#888" }}>
-                                  Site: {dateRow.siteName}
-                                  {dateRow.postItem
-                                    ? ` | Post: ${dateRow.postItem}`
-                                    : ""}
-                                </div>
-                              )}
+
+                              <div className="mt-2 mb-2">
+                                <label style={{ fontSize: 12, fontWeight: 600, display: "block", marginBottom: 2 }}>
+                                  Site <span style={{ color: "red" }}>*</span>
+                                </label>
+                                <Autocomplete
+                                  options={sitesData || []}
+                                  getOptionLabel={(s) => s?.siteName || ""}
+                                  value={
+                                    sitesData?.find(
+                                      (s) => s._id === dateRow.siteId,
+                                    ) || null
+                                  }
+                                  onChange={(e, newValue) => {
+                                    setDateAssignments((prev) =>
+                                      prev.map((r, i) =>
+                                        i === dateIdx
+                                          ? {
+                                              ...r,
+                                              siteId: newValue?._id || "",
+                                              siteName: newValue?.siteName || "",
+                                            }
+                                          : r,
+                                      ),
+                                    );
+                                  }}
+                                  renderInput={(params) => (
+                                    <TextField
+                                      {...params}
+                                      placeholder="Select Site for this date"
+                                      size="small"
+                                      variant="outlined"
+                                    />
+                                  )}
+                                  sx={{ background: "#fff" }}
+                                  size="small"
+                                  isOptionEqualToValue={(o, v) =>
+                                    o?._id === v?._id
+                                  }
+                                />
+                              </div>
                             </div>
-                            <span
-                              style={{
-                                fontSize: 11,
-                                color: "#999",
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              Original: {dateRow.originalStart} –{" "}
-                              {dateRow.originalEnd}
-                            </span>
                           </div>
 
                           {dateRow.slots.map((slot, slotIdx) => (
@@ -1173,7 +1309,7 @@ const VacationRequestsList = () => {
                                 }
                                 size="small"
                               />
-                              <div className="row">
+                              <div className="row mt-2">
                                 <div className="col-6">
                                   <TextField
                                     label="Start Time"
@@ -1190,7 +1326,11 @@ const VacationRequestsList = () => {
                                       )
                                     }
                                     InputLabelProps={{ shrink: true }}
-                                    InputProps={{ readOnly: true }}
+                                    InputProps={{
+                                      readOnly:
+                                        vacationData?.vacationRequestStatus !==
+                                          "Approved" && !dateRow.isFallback,
+                                    }}
                                   />
                                 </div>
                                 <div className="col-6">
@@ -1209,14 +1349,16 @@ const VacationRequestsList = () => {
                                       )
                                     }
                                     InputLabelProps={{ shrink: true }}
-                                    InputProps={{ readOnly: true }}
+                                    InputProps={{
+                                      readOnly:
+                                        vacationData?.vacationRequestStatus !==
+                                          "Approved" && !dateRow.isFallback,
+                                    }}
                                   />
                                 </div>
                               </div>
                             </div>
                           ))}
-
-
                         </div>
                       ))}
 
@@ -1227,8 +1369,10 @@ const VacationRequestsList = () => {
                           disabled={assignLoading}
                         >
                           {assignLoading
-                            ? "Assigning & Approving..."
-                            : "Create & Approve"}
+                            ? "Assigning..."
+                            : vacationData?.vacationRequestStatus === "Approved"
+                              ? "Save & Assign Officer"
+                              : "Create & Approve"}
                         </button>
                         <button
                           className="action-btn btn-cancel"
@@ -1293,6 +1437,19 @@ const VacationRequestsList = () => {
                           </button>
                         </>
                       )}
+
+                      {vacationData?.vacationRequestStatus === "Approved" &&
+                        !vacationData?.relievingOfficerId &&
+                        assignedSchedules?.length === 0 && (
+                          <button
+                            onClick={openAssignFlow}
+                            className="action-btn btn-approve ms-0"
+                            disabled={loading || dataLoading}
+                          >
+                            <i className="fas fa-user-plus me-1" />
+                            Assign Relieving Officer
+                          </button>
+                        )}
                     </div>
 
                     <div>

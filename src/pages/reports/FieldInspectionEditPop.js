@@ -159,7 +159,6 @@ const FieldInspectionEditPop = ({
     DataService.getOfficers()
       .then((data) => {
         setIncidentTypes(data?.data?.data);
-        console.log(data?.data?.data);
       })
       .catch((error) => {
         console.error("Error fetching observation types:", error);
@@ -230,9 +229,8 @@ const FieldInspectionEditPop = ({
         const officerAttachments = data?.data?.data?.officerAttachments || [];
         const officerFilesFromAPI = officerAttachments.map((attachment) => ({
           file: { type: "image/" }, // Use a placeholder for type
-          url: `https://officer-reports-backend.onrender.com${
-            attachment.url || attachment.path
-          }`, // Keep the base URL for officer images
+          url: `https://officer-reports-backend.onrender.com${attachment.url || attachment.path
+            }`, // Keep the base URL for officer images
         }));
         setFileData(officerFilesFromAPI);
       })

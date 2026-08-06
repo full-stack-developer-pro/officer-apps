@@ -36,7 +36,7 @@ export const requestForToken = async () => {
 
 export const onMessageListener = (callback) => {
   return onMessage(messaging, (payload) => {
-    console.log("On Message Listener: ", payload);
+    // console.log("On Message Listener: ", payload);
     if (callback) callback(payload);
   });
 };
