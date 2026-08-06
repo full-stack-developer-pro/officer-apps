@@ -767,6 +767,10 @@ const updateSchedule = (id, payload) => {
   return axios.put(`${API_URL}api/schedule/update/${id}`, payload);
 };
 
+const editSchedule = (id, payload) => {
+  return axios.put(`${API_URL}api/schedule/edit/${id}`, payload);
+};
+
 const updateScheduleSlots = (payload) => {
   return axios.put(`${API_URL}api/schedule/updateSlots`, payload);
 };
@@ -1235,6 +1239,7 @@ const DataService = {
   createSiteVisitFeedback,
   getTimeSheet,
   updateSchedule,
+  editSchedule,
   updateScheduleSlots,
   deleteSchedule,
   getScheduleById,

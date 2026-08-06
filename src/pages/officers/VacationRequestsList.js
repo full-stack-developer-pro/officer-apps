@@ -28,6 +28,9 @@ const VacationRequestsList = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [globalOfficer, setGlobalOfficer] = useState(null);
   const [assignedSchedules, setAssignedSchedules] = useState([]);
+  const [editingSchedId, setEditingSchedId] = useState(null);
+  const [editOfficerId, setEditOfficerId] = useState(null);
+  const [singleScheduleLoading, setSingleScheduleLoading] = useState(false);
   const [confirmModal, setConfirmModal] = useState({
     open: false,
     title: "",
@@ -111,10 +114,12 @@ const VacationRequestsList = () => {
     setDateAssignments([]);
     setGlobalOfficer(null);
     setAssignedSchedules([]);
+    setEditingSchedId(null);
     const details = await getVacationRequestById(id);
 
     if (details && details.vacationRequestStatus === "Approved") {
       try {
+        if (!officers?.length) getAllOfficers();
         const schedRes = await DataService.getSchedulesByVacationId(id);
         setAssignedSchedules(schedRes?.data?.data || []);
       } catch (err) {
@@ -127,6 +132,31 @@ const VacationRequestsList = () => {
         ...details,
         relievingOfficerId: itemOrId.relievingOfficerId,
       });
+    }
+  };
+
+  const handleUpdateSingleScheduleOfficer = async (schedId, siteId) => {
+    if (!editOfficerId) {
+      toast.error("Please select an officer.");
+      return;
+    }
+    setSingleScheduleLoading(true);
+    try {
+      await DataService.editSchedule(schedId, {
+        officerId: editOfficerId,
+        siteId: siteId || "",
+      });
+      await DataService.updateVacation(selectedEdit, { relievingOfficerId: editOfficerId });
+      toast.success("Relieving officer updated successfully.");
+      setEditingSchedId(null);
+      const schedRes = await DataService.getSchedulesByVacationId(selectedEdit);
+      setAssignedSchedules(schedRes?.data?.data || []);
+      getVacationsList();
+    } catch (err) {
+      console.error("Error updating schedule officer:", err);
+      toast.error(err?.response?.data?.message || "Failed to update schedule officer.");
+    } finally {
+      setSingleScheduleLoading(false);
     }
   };
 
@@ -1037,6 +1067,7 @@ const VacationRequestsList = () => {
                           <div
                             key={idx}
                             style={{
+                              position: "relative",
                               padding: "12px",
                               background: "#f8f9fa",
                               border: "1px solid #e9ecef",
@@ -1044,10 +1075,61 @@ const VacationRequestsList = () => {
                               boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
                             }}
                           >
-                            <div className="d-flex justify-content-between align-items-center mb-2" style={{ borderBottom: "1px solid #eee", paddingBottom: "6px" }}>
+                            <button
+                              type="button"
+                              title="Edit Relieving Officer"
+                              style={{
+                                position: "absolute",
+                                top: "10px",
+                                right: "10px",
+                                background: "#ffffff",
+                                border: "1px solid #cce5ff",
+                                borderRadius: "50%",
+                                width: "28px",
+                                height: "28px",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                cursor: "pointer",
+                                boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+                              }}
+                              onClick={() => {
+                                if (!officers?.length) getAllOfficers();
+                                setEditingSchedId(sched._id);
+                                setEditOfficerId(
+                                  sched.officerId?._id || sched.officerId || "",
+                                );
+                              }}
+                            >
+                              <i
+                                className="fas fa-pencil-alt"
+                                style={{ fontSize: "11px", color: "#084e8a" }}
+                              />
+                            </button>
+
+                            <div
+                              className="d-flex justify-content-between align-items-center mb-2"
+                              style={{
+                                borderBottom: "1px solid #eee",
+                                paddingBottom: "6px",
+                                paddingRight: "30px",
+                              }}
+                            >
                               <div>
-                                <strong style={{ fontSize: "13px", color: "#333" }}>{dateStr}</strong>
-                                <span style={{ fontSize: "12px", color: "#666", marginLeft: "6px" }}>({dayStr})</span>
+                                <strong
+                                  style={{ fontSize: "13px", color: "#333" }}
+                                >
+                                  {dateStr}
+                                </strong>
+                                <span
+                                  style={{
+                                    fontSize: "12px",
+                                    color: "#666",
+                                    marginLeft: "6px",
+                                  }}
+                                >
+                                  ({dayStr})
+                                </span>
                               </div>
                               <span style={{ fontSize: "11px", color: "#888" }}>
                                 {startTimeStr} – {endTimeStr}
@@ -1055,18 +1137,110 @@ const VacationRequestsList = () => {
                             </div>
                             <div className="row" style={{ fontSize: "12px" }}>
                               <div className="col-12 mb-1">
-                                <strong>Site:</strong> {sched.siteId?.siteName || "N/A"}
-                                {sched.postItem ? ` | Post: ${sched.postItem}` : ""}
+                                <strong>Site:</strong>{" "}
+                                {sched.siteId?.siteName || "N/A"}
+                                {sched.postItem
+                                  ? ` | Post: ${sched.postItem}`
+                                  : ""}
                               </div>
-                              <div className="col-md-6 mb-1">
-                                <strong>Officer:</strong> {officerName}
-                              </div>
-                              <div className="col-md-6 mb-1">
-                                <strong>Phone:</strong> {sched.officerId?.phoneNumber || "N/A"}
-                              </div>
-                              <div className="col-12">
-                                <strong>Email:</strong> {sched.officerId?.emailAddress || "N/A"}
-                              </div>
+
+                              {editingSchedId === sched._id ? (
+                                <div
+                                  className="col-12 mt-2 p-2"
+                                  style={{
+                                    background: "#fff",
+                                    border: "1px solid #b3d7ff",
+                                    borderRadius: "6px",
+                                  }}
+                                >
+                                  <label
+                                    style={{
+                                      fontSize: "12px",
+                                      fontWeight: "600",
+                                      color: "#084e8a",
+                                      display: "block",
+                                      marginBottom: "4px",
+                                    }}
+                                  >
+                                    Select New Relieving Officer:
+                                  </label>
+                                  <Autocomplete
+                                    options={(officers || []).filter(
+                                      (o) =>
+                                        o._id !== vacationData?.userId?._id,
+                                    )}
+                                    getOptionLabel={(option) =>
+                                      `${option?.firstName || ""} ${option?.lastName || ""}`.trim()
+                                    }
+                                    value={
+                                      officers?.find(
+                                        (o) => o._id === editOfficerId,
+                                      ) || null
+                                    }
+                                    onChange={(event, newValue) =>
+                                      setEditOfficerId(newValue?._id || null)
+                                    }
+                                    renderInput={(params) => (
+                                      <TextField
+                                        {...params}
+                                        placeholder="Select Officer"
+                                        size="small"
+                                        variant="outlined"
+                                      />
+                                    )}
+                                    isOptionEqualToValue={(option, value) =>
+                                      option?._id === value?._id
+                                    }
+                                    size="small"
+                                    sx={{ background: "#fff", mb: 1 }}
+                                  />
+                                  <div className="d-flex gap-2 mt-1">
+                                    <button
+                                      className="btn btn-sm btn-primary"
+                                      style={{
+                                        fontSize: "12px",
+                                        padding: "3px 12px",
+                                      }}
+                                      disabled={singleScheduleLoading}
+                                      onClick={() =>
+                                        handleUpdateSingleScheduleOfficer(
+                                          sched._id,
+                                          sched.siteId?._id || sched.siteId || "",
+                                        )
+                                      }
+                                    >
+                                      {singleScheduleLoading
+                                        ? "Saving..."
+                                        : "Save"}
+                                    </button>
+                                    <button
+                                      className="btn btn-sm btn-outline-secondary"
+                                      style={{
+                                        fontSize: "12px",
+                                        padding: "3px 12px",
+                                      }}
+                                      disabled={singleScheduleLoading}
+                                      onClick={() => setEditingSchedId(null)}
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <>
+                                  <div className="col-md-6 mb-1">
+                                    <strong>Officer:</strong> {officerName}
+                                  </div>
+                                  <div className="col-md-6 mb-1">
+                                    <strong>Phone:</strong>{" "}
+                                    {sched.officerId?.phoneNumber || "N/A"}
+                                  </div>
+                                  <div className="col-12">
+                                    <strong>Email:</strong>{" "}
+                                    {sched.officerId?.emailAddress || "N/A"}
+                                  </div>
+                                </>
+                              )}
                             </div>
                           </div>
                         );
