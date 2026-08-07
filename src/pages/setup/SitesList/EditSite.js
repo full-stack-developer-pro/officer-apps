@@ -42,6 +42,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
   const [truckCheckInEnabled, setTruckCheckInEnabled] = useState(true);
   const [visitorEnabled, setVisitorEnabled] = useState(true);
   const [tourStopEnabled, setTourStopEnabled] = useState(true);
+  const [hourlyReportEmailEnabled, setHourlyReportEmailEnabled] = useState(true);
   const [isTemporary, setIsTemporary] = useState(false);
   const [isMultipleShifts, setIsMultipleShifts] = useState(false);
   const [excludeLunchBreakFromTimesheet, setExcludeLunchBreakFromTimesheet] = useState(false);
@@ -150,6 +151,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         setTruckCheckInEnabled(siteData?.TLREmailEnabled || false);
         setTemperatureLogEnabled(siteData?.TCREmailEnabled || false);
         setVisitorEnabled(siteData?.VCREmailEnabled || false);
+        setHourlyReportEmailEnabled(siteData?.hourlyReportEmailEnabled || false);
         setIsMultipleShifts(siteData?.isMultipleShifts || false);
         setExcludeLunchBreakFromTimesheet(siteData?.excludeLunchBreakFromTimesheet || false);
         setSitePost(Array.isArray(siteData?.sitePost) ? siteData.sitePost : []);
@@ -199,6 +201,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
       TLREmailEnabled: truckCheckInEnabled,
       TCREmailEnabled: temperatureLogEnabled,
       VCREmailEnabled: visitorEnabled,
+      hourlyReportEmailEnabled: hourlyReportEmailEnabled,
       isTemporary,
       isMultipleShifts: isMultipleShifts,
       excludeLunchBreakFromTimesheet: excludeLunchBreakFromTimesheet ? true : false,
@@ -668,6 +671,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                           "Incident Report",
                           "Maintenance Report",
                           "Daily Activity Report",
+                          "Hourly Report",
                           "Parking Violation Report",
                           "Temperature Log Report",
                           "Truck Check-In Report",
@@ -690,6 +694,10 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                             "Daily Activity Report": [
                               dailyActivityReportEnabled,
                               setDailyActivityReportEnabled,
+                            ],
+                            "Hourly Report": [
+                              hourlyReportEmailEnabled,
+                              setHourlyReportEmailEnabled,
                             ],
                             "Parking Violation Report": [
                               parkingViolationEnabled,

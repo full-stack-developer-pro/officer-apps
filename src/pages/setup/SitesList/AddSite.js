@@ -41,6 +41,7 @@ const AddSite = ({ setAddSitePopUp }) => {
   const [truckCheckInEnabled, setTruckCheckInEnabled] = useState(true);
   const [visitorEnabled, setVisitorEnabled] = useState(true);
   const [tourStopEnabled, setTourStopEnabled] = useState(true);
+  const [hourlyReportEmailEnabled, setHourlyReportEmailEnabled] = useState(true);
   const [isTemporary, setIsTemporary] = useState(false);
   const [isMultipleShifts, setIsMultipleShifts] = useState(false);
   const [excludeLunchBreakFromTimesheet, setExcludeLunchBreakFromTimesheet] = useState(false);
@@ -129,6 +130,7 @@ const AddSite = ({ setAddSitePopUp }) => {
       TLREmailEnabled: truckCheckInEnabled,
       TCREmailEnabled: temperatureLogEnabled,
       VCREmailEnabled: visitorEnabled,
+      hourlyReportEmailEnabled: hourlyReportEmailEnabled,
       isTemporary,
       isMultipleShifts: isMultipleShifts,
       excludeLunchBreakFromTimesheet: excludeLunchBreakFromTimesheet ? true : false,
@@ -592,6 +594,7 @@ const AddSite = ({ setAddSitePopUp }) => {
                           "Incident Report",
                           "Maintenance Report",
                           "Daily Activity Report",
+                          "Hourly Report",
                           "Parking Violation Report",
                           "Temperature Log Report",
                           "Truck Check-In Report",
@@ -614,6 +617,10 @@ const AddSite = ({ setAddSitePopUp }) => {
                             "Daily Activity Report": [
                               dailyActivityReportEnabled,
                               setDailyActivityReportEnabled,
+                            ],
+                            "Hourly Report": [
+                              hourlyReportEmailEnabled,
+                              setHourlyReportEmailEnabled,
                             ],
                             "Parking Violation Report": [
                               parkingViolationEnabled,

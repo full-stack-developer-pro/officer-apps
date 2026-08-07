@@ -82,6 +82,7 @@ const SitesList = () => {
           TLREmailEnabled: "Truck Log Report",
           TCREmailEnabled: "Temperature Check-In Report",
           VCREmailEnabled: "Vehicle Check-In Report",
+          hourlyReportEmailEnabled: "Hourly Report",
         };
 
         const enabledReports =
@@ -374,6 +375,7 @@ const SitesList = () => {
                                 TLREmailEnabled: "Truck Log Report",
                                 TCREmailEnabled: "Temperature Check-In Report",
                                 VCREmailEnabled: "Vehicle Check-In Report",
+                                hourlyReportEmailEnabled: "Hourly Report",
                               };
   
                               const enabledReports = Object.entries(reportLabels)
