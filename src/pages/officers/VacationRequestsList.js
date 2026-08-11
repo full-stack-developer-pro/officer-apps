@@ -47,6 +47,9 @@ const VacationRequestsList = () => {
     userId: "",
     startDate: null,
     endDate: null,
+    leaveType: "fullDay",
+    startTime: "",
+    endTime: "",
     reason: "",
   });
   const [btnLoading, setBtnLoading] = useState(false);
@@ -67,6 +70,23 @@ const VacationRequestsList = () => {
 
 
   const toggleSidebar = () => setIsSidebarOpen((s) => !s);
+
+  const formatTimeAMPM = (timeStr) => {
+    if (!timeStr) return "N/A";
+    if (
+      timeStr.includes("AM") ||
+      timeStr.includes("PM") ||
+      timeStr.includes("am") ||
+      timeStr.includes("pm")
+    ) {
+      return timeStr;
+    }
+    const parsed = moment(timeStr, ["HH:mm", "H:mm", "HH:mm:ss"]);
+    if (parsed.isValid()) {
+      return parsed.format("h:mm A");
+    }
+    return timeStr;
+  };
 
   // Auto-open popup when ?id= is present in URL (e.g. from notification link)
   const location = useLocation();
@@ -188,6 +208,21 @@ const VacationRequestsList = () => {
       const siteId = fs.site?._1d || fs.site?._id || fs.site;
       const siteName = fs.site?.siteName || "";
       for (const d of fs.filteredDates || []) {
+        const slotStart =
+          (vacationData?.isHalfDay || vacationData?.leaveType === "Half Day") &&
+          vacationData?.startTime
+            ? vacationData.startTime
+            : d.startDateTime
+              ? moment.utc(d.startDateTime).format("HH:mm")
+              : "";
+        const slotEnd =
+          (vacationData?.isHalfDay || vacationData?.leaveType === "Half Day") &&
+          vacationData?.endTime
+            ? vacationData.endTime
+            : d.endDateTime
+              ? moment.utc(d.endDateTime).format("HH:mm")
+              : "";
+
         assignments.push({
           scheduleId: fs._id,
           siteId,
@@ -201,12 +236,8 @@ const VacationRequestsList = () => {
           slots: [
             {
               officerId: null,
-              startTime: d.startDateTime
-                ? moment.utc(d.startDateTime).format("HH:mm")
-                : "",
-              endTime: d.endDateTime
-                ? moment.utc(d.endDateTime).format("HH:mm")
-                : "",
+              startTime: slotStart,
+              endTime: slotEnd,
             },
           ],
         });
@@ -270,11 +301,65 @@ const VacationRequestsList = () => {
     }
   };
 
+  const getUniqueOfficers = (excludeUserId) => {
+    if (!officers || !Array.isArray(officers)) return [];
+    const seenNames = new Set();
+    const seenIds = new Set();
+    const result = [];
+
+    for (const o of officers) {
+      const id = o?._id || o?.id;
+      const fullName = `${o?.firstName || ""} ${o?.lastName || ""}`.trim().toLowerCase();
+
+      if (id && id === excludeUserId) continue;
+      if (id && seenIds.has(id)) continue;
+      if (fullName && seenNames.has(fullName)) continue;
+
+      if (id) seenIds.add(id);
+      if (fullName) seenNames.add(fullName);
+      result.push(o);
+    }
+    return result;
+  };
+
+  const filterOfficerOptions = (options, state) => {
+    const query = (state.inputValue || "").trim().toLowerCase();
+    if (!query) return options;
+    return options.filter((option) => {
+      const firstName = (option?.firstName || "").toLowerCase();
+      const lastName = (option?.lastName || "").toLowerCase();
+      const fullName = `${firstName} ${lastName}`.trim();
+      const email = (option?.emailAddress || "").toLowerCase();
+      return (
+        fullName.includes(query) ||
+        firstName.includes(query) ||
+        lastName.includes(query) ||
+        email.includes(query)
+      );
+    });
+  };
+
   const getAllOfficers = async () => {
     setDataLoading(true);
     try {
       const response = await DataService.getOfficers();
-      setOfficers(response?.data?.data || []);
+      const rawList = response?.data?.data || [];
+      const seenNames = new Set();
+      const seenIds = new Set();
+      const result = [];
+
+      for (const o of rawList) {
+        const id = o?._id || o?.id;
+        const fullName = `${o?.firstName || ""} ${o?.lastName || ""}`.trim().toLowerCase();
+
+        if (id && seenIds.has(id)) continue;
+        if (fullName && seenNames.has(fullName)) continue;
+
+        if (id) seenIds.add(id);
+        if (fullName) seenNames.add(fullName);
+        result.push(o);
+      }
+      setOfficers(result);
     } catch (error) {
       console.error("Error fetching officers:", error);
       toast.error("Failed to load officers. Please try again.");
@@ -315,6 +400,9 @@ const VacationRequestsList = () => {
       sitesData?.find((s) => s._id === siteId)?.siteName ||
       "N/A";
 
+    const defaultStartTime = vacationData?.startTime || "08:00";
+    const defaultEndTime = vacationData?.endTime || "17:00";
+
     while (curr.isSameOrBefore(end, "day")) {
       assignments.push({
         scheduleId: null,
@@ -324,14 +412,14 @@ const VacationRequestsList = () => {
         instruction: "",
         date: curr.format("YYYY-MM-DD"),
         day: curr.format("dddd"),
-        originalStart: "08:00 AM",
-        originalEnd: "05:00 PM",
+        originalStart: vacationData?.startTime ? formatTimeAMPM(vacationData.startTime) : "08:00 AM",
+        originalEnd: vacationData?.endTime ? formatTimeAMPM(vacationData.endTime) : "05:00 PM",
         isFallback: true,
         slots: [
           {
             officerId: null,
-            startTime: "08:00",
-            endTime: "17:00",
+            startTime: defaultStartTime,
+            endTime: defaultEndTime,
           },
         ],
       });
@@ -703,10 +791,21 @@ const VacationRequestsList = () => {
 
   const handleAddVacationSubmit = (e) => {
     e.preventDefault();
-    if (!addForm.userId || !addForm.startDate || !addForm.endDate || !addForm.reason) {
+    if (!addForm.userId || !addForm.startDate || !addForm.reason) {
       toast.error("Please fill all required fields.");
       return;
     }
+
+    if (addForm.leaveType === "fullDay" && !addForm.endDate) {
+      toast.error("End date is required for full day leave.");
+      return;
+    }
+
+    if (addForm.leaveType === "halfDay" && (!addForm.startTime || !addForm.endTime)) {
+      toast.error("Start time and End time are required for half day leave.");
+      return;
+    }
+
     setBtnLoading(true);
 
     const selectedOfficer = officers.find((o) => o._id === addForm.userId);
@@ -715,7 +814,13 @@ const VacationRequestsList = () => {
       Phone: selectedOfficer?.phoneNumber || "",
       emailAddress: selectedOfficer?.emailAddress || "",
       startDate: moment(addForm.startDate).format("YYYY-MM-DD"),
-      endDate: moment(addForm.endDate).format("YYYY-MM-DD"),
+      endDate: addForm.leaveType === "halfDay"
+        ? moment(addForm.startDate).format("YYYY-MM-DD")
+        : moment(addForm.endDate).format("YYYY-MM-DD"),
+      leaveType: addForm.leaveType === "halfDay" ? "Half Day" : "Full Day",
+      isHalfDay: addForm.leaveType === "halfDay",
+      startTime: addForm.leaveType === "halfDay" ? addForm.startTime : null,
+      endTime: addForm.leaveType === "halfDay" ? addForm.endTime : null,
       reason: addForm.reason,
       userId: addForm.userId,
     };
@@ -724,7 +829,15 @@ const VacationRequestsList = () => {
       .then(() => {
         toast.success("Vacation request created successfully!");
         setShowAddPopup(false);
-        setAddForm({ userId: "", startDate: null, endDate: null, reason: "" });
+        setAddForm({
+          userId: "",
+          startDate: null,
+          endDate: null,
+          leaveType: "fullDay",
+          startTime: "",
+          endTime: "",
+          reason: "",
+        });
         getVacationsList();
       })
       .catch((err) => {
@@ -880,8 +993,24 @@ const VacationRequestsList = () => {
                       >
                         <td>{moment(item?.createdAt).format("lll")}</td>
                         <td style={{ whiteSpace: "nowrap" }}>
-                          {moment(item?.startDate).format("LL")} -{" "}
-                          {moment(item?.endDate).format("LL")}
+                          {(item?.isHalfDay || item?.leaveType === "Half Day") && (
+                            <span
+                              className="badge bg-warning text-dark me-1"
+                              style={{ fontSize: "10px", padding: "3px 6px" }}
+                            >
+                              Half Day
+                            </span>
+                          )}
+                          {moment(item?.startDate).format("LL")}
+                          {item?.endDate && item.endDate !== item.startDate && (
+                            <> - {moment(item?.endDate).format("LL")}</>
+                          )}
+                          {(item?.startTime || item?.endTime) && (
+                            <div style={{ fontSize: "11px", color: "#084e8a", fontWeight: "600", marginTop: "2px" }}>
+                              <i className="fas fa-clock me-1" />
+                              {formatTimeAMPM(item?.startTime)} - {formatTimeAMPM(item?.endTime)}
+                            </div>
+                          )}
                         </td>
                         <td className="text-center">
                           <span
@@ -1034,11 +1163,29 @@ const VacationRequestsList = () => {
             >
               <h4>
                 {`${vacationData?.userId?.firstName || ""} ${vacationData?.userId?.lastName || ""}`.trim()}
+                {(vacationData?.isHalfDay || vacationData?.leaveType === "Half Day") ? (
+                  <span className="badge bg-warning text-dark ms-2" style={{ fontSize: "12px", verticalAlign: "middle" }}>
+                    Half Day
+                  </span>
+                ) : (
+                  <span className="badge bg-secondary ms-2" style={{ fontSize: "12px", verticalAlign: "middle" }}>
+                    Full Day
+                  </span>
+                )}
               </h4>
               <p className="mb-1">
-                {moment(vacationData?.startDate).format("LL")} –{" "}
-                {moment(vacationData?.endDate).format("LL")}
+                <strong>Date:</strong> {moment(vacationData?.startDate).format("LL")}
+                {vacationData?.endDate && vacationData.endDate !== vacationData.startDate && (
+                  <> – {moment(vacationData?.endDate).format("LL")}</>
+                )}
               </p>
+
+              {(vacationData?.isHalfDay || vacationData?.leaveType === "Half Day" || vacationData?.startTime) && (
+                <p className="mb-1" style={{ color: "#084e8a", fontWeight: 600 }}>
+                  <i className="fas fa-clock me-1" />
+                  <strong>Requested Hours:</strong> {formatTimeAMPM(vacationData?.startTime)} – {formatTimeAMPM(vacationData?.endTime)}
+                </p>
+              )}
 
               {vacationData?.reason && (
                 <div style={{ margin: "5px 0" }}>
@@ -1165,10 +1312,8 @@ const VacationRequestsList = () => {
                                     Select New Relieving Officer:
                                   </label>
                                   <Autocomplete
-                                    options={(officers || []).filter(
-                                      (o) =>
-                                        o._id !== vacationData?.userId?._id,
-                                    )}
+                                    options={getUniqueOfficers(vacationData?.userId?._id)}
+                                    filterOptions={filterOfficerOptions}
                                     getOptionLabel={(option) =>
                                       `${option?.firstName || ""} ${option?.lastName || ""}`.trim()
                                     }
@@ -1268,6 +1413,23 @@ const VacationRequestsList = () => {
 
               {showAssignFlow ? (
                 <div style={{ marginTop: 10 }}>
+                  {(vacationData?.isHalfDay || vacationData?.leaveType === "Half Day" || vacationData?.startTime) && (
+                    <div
+                      style={{
+                        padding: "8px 12px",
+                        background: "#fff8e1",
+                        border: "1px solid #ffe082",
+                        borderRadius: "6px",
+                        marginBottom: "12px",
+                        fontSize: "13px",
+                        color: "#856404",
+                      }}
+                    >
+                      <i className="fas fa-exclamation-circle me-1" />
+                      <strong>Half Day Request:</strong> Relieving shift initialized to officer's requested hours (
+                      <strong>{formatTimeAMPM(vacationData?.startTime)} – {formatTimeAMPM(vacationData?.endTime)}</strong>). You can modify times below if needed.
+                    </div>
+                  )}
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <h5 className="mb-0">Assign schedule by date</h5>
                     <button
@@ -1326,9 +1488,8 @@ const VacationRequestsList = () => {
                         </div>
                         <div className="col-md-6">
                           <Autocomplete
-                            options={(officers || []).filter(
-                              (o) => o._id !== vacationData.userId._id,
-                            )}
+                            options={getUniqueOfficers(vacationData?.userId?._id)}
+                            filterOptions={filterOfficerOptions}
                             getOptionLabel={(option) =>
                               `${option?.firstName || ""} ${option?.lastName || ""}`.trim()
                             }
@@ -1450,9 +1611,8 @@ const VacationRequestsList = () => {
                                 )}
                               </div>
                               <Autocomplete
-                                options={(officers || []).filter(
-                                  (o) => o._id !== vacationData.userId._id,
-                                )}
+                                options={getUniqueOfficers(vacationData?.userId?._id)}
+                                filterOptions={filterOfficerOptions}
                                 getOptionLabel={(option) =>
                                   `${option?.firstName || ""} ${option?.lastName || ""}`.trim()
                                 }
@@ -1698,7 +1858,8 @@ const VacationRequestsList = () => {
                 Select Officer <span style={{ color: "red" }}>*</span>
               </label>
               <Autocomplete
-                options={officers}
+                options={getUniqueOfficers()}
+                filterOptions={filterOfficerOptions}
                 getOptionLabel={(option) =>
                   `${option?.firstName || ""} ${option?.lastName || ""}`.trim()
                 }
@@ -1713,10 +1874,39 @@ const VacationRequestsList = () => {
               />
             </div>
 
+            <div className="mb-3">
+              <label className="form-label" style={{ fontWeight: 500 }}>
+                Leave Type <span style={{ color: "red" }}>*</span>
+              </label>
+              <div className="d-flex align-items-center gap-4">
+                <label className="d-flex align-items-center gap-1" style={{ cursor: "pointer" }}>
+                  <input
+                    type="radio"
+                    name="addLeaveType"
+                    value="fullDay"
+                    checked={addForm.leaveType === "fullDay"}
+                    onChange={() => setAddForm({ ...addForm, leaveType: "fullDay" })}
+                  />
+                  Full Day
+                </label>
+                <label className="d-flex align-items-center gap-1" style={{ cursor: "pointer" }}>
+                  <input
+                    type="radio"
+                    name="addLeaveType"
+                    value="halfDay"
+                    checked={addForm.leaveType === "halfDay"}
+                    onChange={() => setAddForm({ ...addForm, leaveType: "halfDay" })}
+                  />
+                  Half Day / Partial Day
+                </label>
+              </div>
+            </div>
+
             <div className="row mb-3">
-              <div className="col-md-6">
+              <div className={addForm.leaveType === "halfDay" ? "col-12" : "col-md-6"}>
                 <label className="form-label" style={{ fontWeight: 500 }}>
-                  Start Date <span style={{ color: "red" }}>*</span>
+                  {addForm.leaveType === "halfDay" ? "Leave Date" : "Start Date"}{" "}
+                  <span style={{ color: "red" }}>*</span>
                 </label>
                 <input
                   type="date"
@@ -1725,18 +1915,47 @@ const VacationRequestsList = () => {
                   onChange={(e) => setAddForm({ ...addForm, startDate: e.target.value })}
                 />
               </div>
-              <div className="col-md-6">
-                <label className="form-label" style={{ fontWeight: 500 }}>
-                  End Date <span style={{ color: "red" }}>*</span>
-                </label>
-                <input
-                  type="date"
-                  className="form-control"
-                  value={addForm.endDate || ""}
-                  onChange={(e) => setAddForm({ ...addForm, endDate: e.target.value })}
-                />
-              </div>
+              {addForm.leaveType === "fullDay" && (
+                <div className="col-md-6">
+                  <label className="form-label" style={{ fontWeight: 500 }}>
+                    End Date <span style={{ color: "red" }}>*</span>
+                  </label>
+                  <input
+                    type="date"
+                    className="form-control"
+                    value={addForm.endDate || ""}
+                    onChange={(e) => setAddForm({ ...addForm, endDate: e.target.value })}
+                  />
+                </div>
+              )}
             </div>
+
+            {addForm.leaveType === "halfDay" && (
+              <div className="row mb-3">
+                <div className="col-md-6">
+                  <label className="form-label" style={{ fontWeight: 500 }}>
+                    Start Time <span style={{ color: "red" }}>*</span>
+                  </label>
+                  <input
+                    type="time"
+                    className="form-control"
+                    value={addForm.startTime || ""}
+                    onChange={(e) => setAddForm({ ...addForm, startTime: e.target.value })}
+                  />
+                </div>
+                <div className="col-md-6">
+                  <label className="form-label" style={{ fontWeight: 500 }}>
+                    End Time <span style={{ color: "red" }}>*</span>
+                  </label>
+                  <input
+                    type="time"
+                    className="form-control"
+                    value={addForm.endTime || ""}
+                    onChange={(e) => setAddForm({ ...addForm, endTime: e.target.value })}
+                  />
+                </div>
+              </div>
+            )}
 
             <div className="mb-3">
               <label className="form-label" style={{ fontWeight: 500 }}>
