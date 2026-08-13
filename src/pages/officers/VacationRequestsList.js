@@ -867,6 +867,20 @@ const VacationRequestsList = () => {
 
   const upcomingLeaveIds = new Set(upcomingWeekLeaves.map((i) => i._id));
 
+  // Determine the most recently submitted vacation request
+  const latestVacationId = (() => {
+    if (!data || data.length === 0) return null;
+    let latest = data[0];
+    for (const item of data) {
+      const current = moment(item.createdAt || item.updatedAt);
+      const latestMom = moment(latest.createdAt || latest.updatedAt);
+      if (current.isAfter(latestMom)) {
+        latest = item;
+      }
+    }
+    return latest?._id || null;
+  })();
+
 
   return (
     <>
@@ -980,18 +994,40 @@ const VacationRequestsList = () => {
                     const requestType = item?.requestType || (moment(item?.endDate).isBefore(moment(), "day") ? "past" : "upcoming");
                     const isPast = requestType === "past";
                     const isUpcomingLeave = upcomingLeaveIds.has(item._id);
+                    const isLatest = item._id === latestVacationId;
                     return (
                       <tr
                         key={item._id}
                         style={
-                          isUpcomingLeave
-                            ? { backgroundColor: "rgba(8, 78, 138, 0.06)", borderLeft: "4px solid rgb(8, 78, 138)" }
-                            : isPast
-                              ? { opacity: 0.75, backgroundColor: "#f9fafb" }
-                              : {}
+                          isLatest
+                            ? {
+                                backgroundColor: "rgba(16, 185, 129, 0.08)",
+                                borderLeft: "5px solid #10b981",
+                              }
+                            : isUpcomingLeave
+                              ? { backgroundColor: "rgba(8, 78, 138, 0.06)", borderLeft: "4px solid rgb(8, 78, 138)" }
+                              : isPast
+                                ? { opacity: 0.75, backgroundColor: "#f9fafb" }
+                                : {}
                         }
                       >
-                        <td>{moment(item?.createdAt).format("lll")}</td>
+                        <td>
+                          {moment(item?.createdAt).format("lll")}
+                          {isLatest && (
+                            <span
+                              className="badge bg-success text-white ms-2"
+                              style={{
+                                fontSize: "10px",
+                                padding: "3px 7px",
+                                letterSpacing: "0.5px",
+                                fontWeight: "700",
+                                borderRadius: "4px",
+                              }}
+                            >
+                              LATEST
+                            </span>
+                          )}
+                        </td>
                         <td style={{ whiteSpace: "nowrap" }}>
                           {(item?.isHalfDay || item?.leaveType === "Half Day") && (
                             <span

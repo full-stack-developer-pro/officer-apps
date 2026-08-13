@@ -794,8 +794,8 @@ const fireOfficer = (data) => {
 const filterDates = (data) => {
   return axios.post(API_URL + "api/schedule/filter-dates", data);
 };
-const getNotifications = () => {
-  return axios.get(API_URL + "api/admin/get-notifications");
+const getNotifications = (page = 1, limit = 10) => {
+  return axios.get(API_URL + `api/admin/get-notifications?page=${page}&limit=${limit}`);
 };
 const updateNotification = (id) => {
   return axios.put(API_URL + `api/admin/update-notification/${id}`);

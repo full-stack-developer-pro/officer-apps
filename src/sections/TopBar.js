@@ -14,7 +14,29 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
   const [profileOpen, setProfileOpen] = useState(false);
   const [notiOpen, setNotiOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalNotifications, setTotalNotifications] = useState(0);
+  const [loadingNotis, setLoadingNotis] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
   const notiRef = useRef(null);
+  const listInnerRef = useRef(null);
+
+  const notiOpenRef = useRef(notiOpen);
+  notiOpenRef.current = notiOpen;
+
+  const pageRef = useRef(page);
+  pageRef.current = page;
+
+  const loadingNotisRef = useRef(loadingNotis);
+  loadingNotisRef.current = loadingNotis;
+
+  const hasMoreRef = useRef(hasMore);
+  hasMoreRef.current = hasMore;
+
+  const totalPagesRef = useRef(totalPages);
+  totalPagesRef.current = totalPages;
+
   useEffect(() => {
     if ("Notification" in window && Notification.permission === "default") {
       Notification.requestPermission();
@@ -28,48 +50,59 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
     return () => clearInterval(timer);
   }, []);
 
-  const fetchNotifications = () => {
-    DataService.getNotifications()
+  const fetchNotifications = (pageNum = 1, isAppend = false) => {
+    if (loadingNotisRef.current && isAppend) return;
+    setLoadingNotis(true);
+    DataService.getNotifications(pageNum, 10)
       .then((res) => {
-        const all = res?.data?.data || [];
-        const unread = all.filter((x) => x.isRead === false);
+        const newItems = res?.data?.data || [];
+        const pag = res?.data?.pagination || {};
+        const totalP = pag.totalPages || 1;
+        const totalCount = pag.total ?? newItems.length;
+
+        setTotalPages(totalP);
+        setTotalNotifications(totalCount);
+        setHasMore(pageNum < totalP);
+
         setNotifications((prev) => {
-          const lastCount = localStorage.getItem("lastUnreadCount");
-          if (lastCount === null) {
-            localStorage.setItem("lastUnreadCount", unread.length);
-            return unread;
+          if (isAppend) {
+            const existingIds = new Set(prev.map((n) => n._id));
+            const filteredNew = newItems.filter((n) => !existingIds.has(n._id));
+            return [...prev, ...filteredNew];
+          } else {
+            return newItems;
           }
-          const last = Number(lastCount);
-          if (unread.length > last) {
-            // const newItems = unread.slice(last);
-            // const audio = new Audio("/notification.mp3");
-            // audio.play().catch(() => { });
-            // if (
-            //   "Notification" in window &&
-            //   Notification.permission === "granted"
-            // ) {
-            //   newItems.forEach((item) => {
-            //     new Notification(item.title || "New Notification", {
-            //       body: item.message || "",
-            //       icon: "/security-guard.png",
-            //     });
-            //   });
-            // }
-          }
-          localStorage.setItem("lastUnreadCount", unread.length);
-          return unread;
         });
       })
-      .catch(() => {
-        toast.error("Failed to fetch notifications");
+      .catch((err) => {
+        console.error("Failed to fetch notifications", err);
+      })
+      .finally(() => {
+        setLoadingNotis(false);
       });
   };
 
-  // useEffect(() => {
-  //   fetchNotifications();
-  //   const interval = setInterval(fetchNotifications, 7000);
-  //   return () => clearInterval(interval);
-  // }, []);
+  const handleScroll = (e) => {
+    const { scrollTop, scrollHeight, clientHeight } = e.target;
+    if (scrollTop + clientHeight >= scrollHeight - 40) {
+      if (!loadingNotisRef.current && hasMoreRef.current && pageRef.current < totalPagesRef.current) {
+        const nextPage = pageRef.current + 1;
+        setPage(nextPage);
+        fetchNotifications(nextPage, true);
+      }
+    }
+  };
+
+  useEffect(() => {
+    fetchNotifications(1, false);
+    const interval = setInterval(() => {
+      // Only auto-refresh top notifications if the dropdown is closed or on page 1
+      if (!notiOpenRef.current && pageRef.current === 1) {
+        fetchNotifications(1, false);
+      }
+    }, 7000);
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -127,14 +160,36 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
         navigate("/site-visit-feedbacks");
         setNotiOpen(false);
         break;
-      case "vacation_request":
-        navigate("/officers/vacation-request");
+      case "vacation_request": {
+        const vacationId =
+          n.vacationId?._id ||
+          n.vacationId ||
+          n.referenceId ||
+          n.entityId ||
+          n.dataId ||
+          n.id ||
+          n._id;
+        navigate(
+          `/officers/vacation-request${vacationId ? `?id=${vacationId}` : ""}`
+        );
         setNotiOpen(false);
         break;
-      case "incident_report":
-        navigate("/incident-reports");
+      }
+      case "incident_report": {
+        const incidentId =
+          n.incidentId?._id ||
+          n.incidentId ||
+          n.referenceId ||
+          n.entityId ||
+          n.dataId ||
+          n.id ||
+          n._id;
+        navigate(
+          `/incident-reports${incidentId ? `?id=${incidentId}` : ""}`
+        );
         setNotiOpen(false);
         break;
+      }
       case "tool_expiry":
         window.open("https://admin-tools-panel-cdma.vercel.app/", "_blank");
         setNotiOpen(false);
@@ -199,17 +254,29 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                 ref={notiRef}
               >
                 <i className="far fa-bell"></i>
-                <span className="notiBubble">{notifications.length}</span>
+                <span className="notiBubble">{totalNotifications || notifications.length}</span>
 
                 {notiOpen && (
                   <div
                     className="notificationsDropdown"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <h5 className="notiHeading">Notifications</h5>
+                    <h5 className="notiHeading d-flex justify-content-between align-items-center">
+                      <span>Notifications</span>
+                      {totalNotifications > 0 && (
+                        <span style={{ fontSize: "11px", fontWeight: "normal", opacity: 0.8 }}>
+                          Total: {totalNotifications}
+                        </span>
+                      )}
+                    </h5>
 
-                    <div className="notificationsList">
-                      {notifications.length === 0 ? (
+                    <div
+                      className="notificationsList"
+                      ref={listInnerRef}
+                      onScroll={handleScroll}
+                      style={{ maxHeight: "380px", overflowY: "auto" }}
+                    >
+                      {notifications.length === 0 && !loadingNotis ? (
                         <p className="text-center m-2">No notifications</p>
                       ) : (
                         notifications.map((n) => (
@@ -252,6 +319,35 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                             </div>
                           </div>
                         ))
+                      )}
+
+                      {loadingNotis && (
+                        <div className="text-center p-2 text-muted" style={{ fontSize: "12px" }}>
+                          <i className="fas fa-spinner fa-spin me-1"></i> Loading more...
+                        </div>
+                      )}
+
+                      {hasMore && !loadingNotis && notifications.length > 0 && (
+                        <div className="text-center p-2">
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-primary"
+                            style={{ fontSize: "11px", padding: "2px 10px", borderRadius: "12px" }}
+                            onClick={() => {
+                              const nextPage = page + 1;
+                              setPage(nextPage);
+                              fetchNotifications(nextPage, true);
+                            }}
+                          >
+                            Load More
+                          </button>
+                        </div>
+                      )}
+
+                      {!hasMore && notifications.length > 0 && (
+                        <div className="text-center p-2 text-muted" style={{ fontSize: "11px", opacity: 0.6 }}>
+                          All notifications loaded
+                        </div>
                       )}
                     </div>
                   </div>
