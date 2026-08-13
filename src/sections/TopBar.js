@@ -324,9 +324,9 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                     onClick={(e) => e.stopPropagation()}
                   >
                     <h5 className="notiHeading d-flex justify-content-between align-items-center">
-                      <span>Notifications</span>
+                      <span style={{ color: "#fff" }}>Notifications</span>
                       {totalNotifications > 0 && (
-                        <span style={{ fontSize: "11px", fontWeight: "normal", opacity: 0.8 }}>
+                        <span style={{ fontSize: "11px", fontWeight: "normal", opacity: 0.8, color: '#fff' }}>
                           Total: {totalNotifications}
                         </span>
                       )}
