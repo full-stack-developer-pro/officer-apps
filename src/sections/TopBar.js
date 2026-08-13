@@ -50,6 +50,8 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
     return () => clearInterval(timer);
   }, []);
 
+  const readProcessedRef = useRef(new Set());
+
   const fetchNotifications = (pageNum = 1, isAppend = false) => {
     if (loadingNotisRef.current && isAppend) return;
     setLoadingNotis(true);
@@ -82,7 +84,50 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
       });
   };
 
+  const checkAndMarkVisibleRead = () => {
+    if (!notiOpenRef.current || !listInnerRef.current) return;
+    const container = listInnerRef.current;
+    const containerRect = container.getBoundingClientRect();
+    const items = container.querySelectorAll(".notiItem[data-id]");
+
+    items.forEach((el) => {
+      const id = el.getAttribute("data-id");
+      const isRead = el.getAttribute("data-isread") === "true";
+      if (!id || isRead || readProcessedRef.current.has(id)) return;
+
+      const rect = el.getAttribute ? el.getBoundingClientRect() : null;
+      if (!rect) return;
+
+      const isVisible =
+        rect.top < containerRect.bottom - 10 && rect.bottom > containerRect.top + 10;
+
+      if (isVisible) {
+        readProcessedRef.current.add(id);
+
+        // Optimistically update local count & item state immediately!
+        setTotalNotifications((prev) => Math.max(0, prev - 1));
+        setNotifications((prev) =>
+          prev.map((item) =>
+            item._id === id ? { ...item, isRead: true } : item
+          )
+        );
+
+        DataService.updateNotification(id).catch((err) => {
+          console.error("Failed to auto mark notification as read", err);
+          readProcessedRef.current.delete(id);
+          setTotalNotifications((prev) => prev + 1);
+          setNotifications((prev) =>
+            prev.map((item) =>
+              item._id === id ? { ...item, isRead: false } : item
+            )
+          );
+        });
+      }
+    });
+  };
+
   const handleScroll = (e) => {
+    checkAndMarkVisibleRead();
     const { scrollTop, scrollHeight, clientHeight } = e.target;
     if (scrollTop + clientHeight >= scrollHeight - 40) {
       if (!loadingNotisRef.current && hasMoreRef.current && pageRef.current < totalPagesRef.current) {
@@ -92,6 +137,15 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
       }
     }
   };
+
+  useEffect(() => {
+    if (notiOpen) {
+      const timer = setTimeout(() => {
+        checkAndMarkVisibleRead();
+      }, 250);
+      return () => clearTimeout(timer);
+    }
+  }, [notiOpen, notifications]);
 
   useEffect(() => {
     fetchNotifications(1, false);
@@ -116,14 +170,22 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
 
   const getTimeAgo = (date) => moment(date).fromNow();
   const markAsRead = (id) => {
-    DataService.updateNotification(id)
-      .then(() => {
-        // toast.success("Marked as read");
-        setNotifications((prev) => prev.filter((n) => n._id !== id));
-      })
-      .catch(() => {
-        toast.error("Failed to update notification");
-      });
+    if (readProcessedRef.current.has(id)) return;
+    readProcessedRef.current.add(id);
+
+    setTotalNotifications((prev) => Math.max(0, prev - 1));
+    setNotifications((prev) =>
+      prev.map((n) => (n._id === id ? { ...n, isRead: true } : n))
+    );
+
+    DataService.updateNotification(id).catch(() => {
+      toast.error("Failed to update notification");
+      readProcessedRef.current.delete(id);
+      setTotalNotifications((prev) => prev + 1);
+      setNotifications((prev) =>
+        prev.map((n) => (n._id === id ? { ...n, isRead: false } : n))
+      );
+    });
   };
 
   const logMeOut = () => {
@@ -280,7 +342,17 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
                         <p className="text-center m-2">No notifications</p>
                       ) : (
                         notifications.map((n) => (
-                          <div key={n._id} className="notiItem">
+                          <div
+                            key={n._id}
+                            className="notiItem"
+                            data-id={n._id}
+                            data-isread={n.isRead ? "true" : "false"}
+                            style={{
+                              borderLeft: !n.isRead ? "3px solid #084e8a" : "3px solid transparent",
+                              backgroundColor: !n.isRead ? "rgba(8, 78, 138, 0.04)" : "transparent",
+                              transition: "all 0.3s ease",
+                            }}
+                          >
                             <div className="notiContent">
                               <h6 className="notiTitle">{n.title}</h6>
                               <p className="notiMessage">{n.message}</p>
