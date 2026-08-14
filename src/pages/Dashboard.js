@@ -219,8 +219,8 @@ const Dashboard = () => {
   const [editPopup, setEditPopup] = useState(false);
   const [inTime, setInTime] = useState("");
   const [outTime, setOutTime] = useState("");
-  const [inType, setInType] = useState("");
-  const [outType, setOutType] = useState("");
+  const [inType, setInType] = useState(1);
+  const [outType, setOutType] = useState(1);
   const [comments, setComments] = useState("");
   const [selectedReport, setSelectedReport] = useState(null);
   const [preLoader, setPreLoader] = useState(false);
@@ -267,8 +267,8 @@ const Dashboard = () => {
       day:
         momentIn && momentIn.isValid() ? dayNames[momentIn.day()] : undefined,
       comment: comments || undefined,
-      clockInType: inType ? Number(inType) : null,
-      clockOutType: outType ? Number(outType) : null,
+      clockInType: inType ? Number(inType) : 1,
+      clockOutType: 1,
     };
 
     data = Object.fromEntries(
@@ -291,8 +291,8 @@ const Dashboard = () => {
   const resetFields = () => {
     setInTime("");
     setOutTime("");
-    setInType("");
-    setOutType("");
+    setInType(1);
+    setOutType(1);
     setComments("");
     setSelectedReport(null);
   };
@@ -497,16 +497,24 @@ const Dashboard = () => {
                                           .format("YYYY-MM-DDTHH:mm")
                                         : null,
                                     );
-                                    setOutTime(
-                                      item?.clockOutTime
-                                        ? moment
+                                    if (item?.clockOutTime) {
+                                      setOutTime(
+                                        moment
                                           .tz(
                                             item.clockOutTime,
                                             "America/Los_Angeles",
                                           )
-                                          .format("YYYY-MM-DDTHH:mm")
-                                        : null,
-                                    );
+                                          .format("YYYY-MM-DDTHH:mm"),
+                                      );
+                                    } else if (item?.endDateTime) {
+                                      setOutTime(
+                                        moment
+                                          .utc(item.endDateTime)
+                                          .format("YYYY-MM-DDTHH:mm"),
+                                      );
+                                    } else {
+                                      setOutTime(null);
+                                    }
                                     setInType(item?.clockInType || null);
                                     setOutType(item?.clockOutType || null);
                                     setComments(item?.comments || "");
@@ -1139,6 +1147,7 @@ const Dashboard = () => {
           resetFields();
         }}
         centered
+        size="lg"
       >
         <Modal.Header closeButton>
           <Modal.Title>Edit Time Clock Entry</Modal.Title>
@@ -1156,16 +1165,18 @@ const Dashboard = () => {
                   }
                   views={["year", "month", "day", "hours", "minutes"]}
                   timeSteps={{ minutes: 1 }}
+                  readOnly
+                  disabled
                   slotProps={{ textField: { fullWidth: true, size: "small", readOnly: true } }}
                 />
               </div>
 
               <div className="col-sm-6">
-                <FormControl fullWidth size="small">
+                <FormControl fullWidth size="small" disabled>
                   <InputLabel>Clock In Type</InputLabel>
                   <Select
                     value={inType}
-                    // disabled={selectedReport?.clockInType}
+                    disabled
                     label="Clock In Type"
                     onChange={(e) => setInType(e.target.value)}
                   >
@@ -1190,11 +1201,11 @@ const Dashboard = () => {
               </div>
 
               <div className="col-sm-6">
-                <FormControl fullWidth size="small">
+                <FormControl fullWidth size="small" disabled>
                   <InputLabel>Clock Out Type</InputLabel>
                   <Select
-                    value={outType}
-                    // disabled={selectedReport?.clockOutType}
+                    value={outType || 1}
+                    disabled
                     label="Clock Out Type"
                     onChange={(e) => setOutType(e.target.value)}
                   >
