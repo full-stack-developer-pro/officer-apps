@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import DataService from "../../services/data.service";
+import { useOfficerContext } from "../../context/OfficerContext";
 import { toast } from "react-toastify";
 import { Modal } from "react-bootstrap";
 import SignatureCanvas from "react-signature-canvas";
@@ -54,9 +55,10 @@ const DisciplinaryActionPopUp = ({
     });
   }, []);
 
+  const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
+
   useEffect(() => {
-    DataService.getOfficers().then((res) => {
-      const officerList = res?.data?.data || [];
+    const processOfficers = (officerList) => {
       setOfficers(officerList);
 
       if (selectedAction) {
@@ -76,7 +78,7 @@ const DisciplinaryActionPopUp = ({
           const match = officerList.find(
             (o) =>
               `${o.firstName} ${o.lastName}`.toLowerCase() ===
-              selectedAction.employeeName.toLowerCase(),
+              selectedAction.employeeName.toLowerCase()
           );
           if (match) matchedId = match._id;
         }
@@ -114,8 +116,16 @@ const DisciplinaryActionPopUp = ({
               : [],
         });
       }
-    });
-  }, [selectedAction]);
+    };
+
+    if (cachedOfficers && cachedOfficers.length > 0) {
+      processOfficers(cachedOfficers);
+    } else {
+      fetchOfficers().then((officerList) => {
+        processOfficers(officerList || []);
+      });
+    }
+  }, [cachedOfficers, fetchOfficers, selectedAction]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;

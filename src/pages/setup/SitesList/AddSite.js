@@ -47,6 +47,8 @@ const AddSite = ({ setAddSitePopUp }) => {
   const [excludeLunchBreakFromTimesheet, setExcludeLunchBreakFromTimesheet] = useState(false);
   const [sitePost, setSitePost] = useState([]);
   const [newPostInput, setNewPostInput] = useState("");
+  const [equipments, setEquipments] = useState([]);
+  const [newEquipmentInput, setNewEquipmentInput] = useState("");
 
   const handleAddPost = () => {
     const trimmed = newPostInput.trim();
@@ -61,6 +63,21 @@ const AddSite = ({ setAddSitePopUp }) => {
 
   const handleRemovePost = (indexToRemove) => {
     setSitePost(sitePost.filter((_, idx) => idx !== indexToRemove));
+  };
+
+  const handleAddEquipment = () => {
+    const trimmed = newEquipmentInput.trim();
+    if (!trimmed) return;
+    if (equipments.includes(trimmed)) {
+      toast.error("Equipment already added");
+      return;
+    }
+    setEquipments([...equipments, trimmed]);
+    setNewEquipmentInput("");
+  };
+
+  const handleRemoveEquipment = (indexToRemove) => {
+    setEquipments(equipments.filter((_, idx) => idx !== indexToRemove));
   };
 
   const navigate = useNavigate();
@@ -135,6 +152,8 @@ const AddSite = ({ setAddSitePopUp }) => {
       isMultipleShifts: isMultipleShifts,
       excludeLunchBreakFromTimesheet: excludeLunchBreakFromTimesheet ? true : false,
       sitePost: sitePost,
+      equipments: equipments,
+      equipment: equipments,
     };
     setLoading(true);
     DataService.addSites(data)
@@ -433,6 +452,71 @@ const AddSite = ({ setAddSitePopUp }) => {
                             className="fas fa-times text-white ms-1"
                             style={{ cursor: "pointer", fontSize: "11px" }}
                             onClick={() => handleRemovePost(idx)}
+                            title="Remove"
+                          ></i>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="label_main">
+                <div className="left-side-label">
+                  <label>Site Equipments / Options:</label>
+                </div>
+                <div className="label_input-inner">
+                  <div className="d-flex align-items-center gap-2 mb-2">
+                    <input
+                      type="text"
+                      className="form-control form-control-sm"
+                      placeholder="e.g. Torch, Radio, Keys"
+                      value={newEquipmentInput}
+                      onChange={(e) => setNewEquipmentInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleAddEquipment();
+                        }
+                      }}
+                      style={{ height: "30px", borderRadius: "5px" }}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-sm text-white text-nowrap"
+                      onClick={handleAddEquipment}
+                      style={{
+                        height: "30px",
+                        padding: "0 14px",
+                        backgroundColor: "#084E8A",
+                        borderColor: "#084E8A",
+                        borderRadius: "5px",
+                      }}
+                    >
+                      + Add
+                    </button>
+                  </div>
+                  {equipments && equipments.length > 0 && (
+                    <div
+                      className="d-flex flex-wrap gap-1 p-2 bg-light rounded border"
+                      style={{ maxWidth: "100%" }}
+                    >
+                      {equipments.map((item, idx) => (
+                        <span
+                          key={idx}
+                          className="badge text-white d-inline-flex align-items-center gap-1"
+                          style={{
+                            fontSize: "12px",
+                            padding: "6px 10px",
+                            backgroundColor: "#084E8A",
+                            borderRadius: "15px",
+                          }}
+                        >
+                          {item}
+                          <i
+                            className="fas fa-times text-white ms-1"
+                            style={{ cursor: "pointer", fontSize: "11px" }}
+                            onClick={() => handleRemoveEquipment(idx)}
                             title="Remove"
                           ></i>
                         </span>

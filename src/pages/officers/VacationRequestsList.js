@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import moment from "moment";
 import { Autocomplete, TextField } from "@mui/material";
 import DataService from "../../services/data.service";
+import { useOfficerContext } from "../../context/OfficerContext";
 import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
 import Loader from "../../common/Loader";
@@ -339,27 +340,35 @@ const VacationRequestsList = () => {
     });
   };
 
+  const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
+
+  const deduplicateOfficers = (rawList) => {
+    const seenNames = new Set();
+    const seenIds = new Set();
+    const result = [];
+    for (const o of rawList) {
+      const id = o?._id || o?.id;
+      const fullName = `${o?.firstName || ""} ${o?.lastName || ""}`.trim().toLowerCase();
+      if (id && seenIds.has(id)) continue;
+      if (fullName && seenNames.has(fullName)) continue;
+      if (id) seenIds.add(id);
+      if (fullName) seenNames.add(fullName);
+      result.push(o);
+    }
+    return result;
+  };
+
+  useEffect(() => {
+    if (cachedOfficers && cachedOfficers.length > 0) {
+      setOfficers(deduplicateOfficers(cachedOfficers));
+    }
+  }, [cachedOfficers]);
+
   const getAllOfficers = async () => {
     setDataLoading(true);
     try {
-      const response = await DataService.getOfficers();
-      const rawList = response?.data?.data || [];
-      const seenNames = new Set();
-      const seenIds = new Set();
-      const result = [];
-
-      for (const o of rawList) {
-        const id = o?._id || o?.id;
-        const fullName = `${o?.firstName || ""} ${o?.lastName || ""}`.trim().toLowerCase();
-
-        if (id && seenIds.has(id)) continue;
-        if (fullName && seenNames.has(fullName)) continue;
-
-        if (id) seenIds.add(id);
-        if (fullName) seenNames.add(fullName);
-        result.push(o);
-      }
-      setOfficers(result);
+      const rawList = await fetchOfficers();
+      setOfficers(deduplicateOfficers(rawList || []));
     } catch (error) {
       console.error("Error fetching officers:", error);
       toast.error("Failed to load officers. Please try again.");

@@ -23,6 +23,7 @@ import {
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import { useOfficerContext } from "../../../context/OfficerContext";
 import dayjs from "dayjs";
 import DateTimePicker from "../../../components/ResponsiveDateTimePicker";
 import Spinner from "../../../sections/Spinner";
@@ -186,14 +187,20 @@ const ClockInOutTimesList = () => {
         console.error("Failed to fetch client details", error);
       });
   };
+  const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
+
+  useEffect(() => {
+    if (cachedOfficers && cachedOfficers.length > 0) {
+      setOfficerData(cachedOfficers);
+    }
+  }, [cachedOfficers]);
+
   const getOfficers = () => {
-    DataService.getOfficers()
-      .then((data) => {
-        setOfficerData(data?.data?.data);
-      })
-      .catch((error) => {
-        console.error("Failed to fetch client details", error);
-      });
+    fetchOfficers().then((data) => {
+      if (data && data.length > 0) {
+        setOfficerData(data);
+      }
+    });
   };
   const getFilter = (e) => {
     e.preventDefault();
@@ -1103,6 +1110,55 @@ const ClockInOutTimesList = () => {
                       </p>
                     </div>
                   </div>
+                  {(() => {
+                    const eqData = selectedReport?.equipments || selectedReport?.equipment;
+                    if (!eqData) return null;
+                    if (typeof eqData === "object" && !Array.isArray(eqData) && Object.keys(eqData).length > 0) {
+                      return (
+                        <div className="detFlex">
+                          <div className="detL">
+                            <p>
+                              <strong>Equipments:</strong>
+                            </p>
+                          </div>
+                          <div className="detR">
+                            <div className="d-flex flex-wrap gap-1 align-items-center">
+                              {Object.entries(eqData).map(([name, val], idx) => (
+                                <span
+                                  key={idx}
+                                  className={`badge me-1 ${val === true || val === "true" || val === 1 ? "bg-success" : "bg-danger"}`}
+                                  style={{ fontSize: "11px", padding: "4px 8px" }}
+                                >
+                                  {name}: {val === true || val === "true" || val === 1 ? "Yes" : "No"}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+                    if (Array.isArray(eqData) && eqData.length > 0) {
+                      return (
+                        <div className="detFlex">
+                          <div className="detL">
+                            <p>
+                              <strong>Equipments:</strong>
+                            </p>
+                          </div>
+                          <div className="detR">
+                            <div className="d-flex flex-wrap gap-1 align-items-center">
+                              {eqData.map((item, idx) => (
+                                <span key={idx} className="badge bg-secondary me-1" style={{ fontSize: "11px", padding: "4px 8px" }}>
+                                  {item}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+                    return null;
+                  })()}
                   <div className="detFlex">
                     <div className="detL">
                       <p>
@@ -1483,9 +1539,47 @@ const ClockInOutTimesList = () => {
                   value={
                     officerData?.find((o) => o?._id === addOfficerId) || null
                   }
-                  onChange={(e, newValue) =>
-                    setAddOfficerId(newValue?._id || "")
-                  }
+                  onChange={(e, newValue) => {
+                    const oId = newValue?._id || "";
+                    setAddOfficerId(oId);
+                    if (oId) {
+                      DataService.getSiteByOfficerId(oId)
+                        .then((res) => {
+                          const rawData = res?.data?.data || res?.data;
+                          if (!rawData) return;
+
+                          const firstSite = Array.isArray(rawData) ? rawData[0] : rawData;
+                          if (!firstSite) return;
+
+                          const cId =
+                            typeof firstSite?.clientId === "object"
+                              ? firstSite?.clientId?._id
+                              : firstSite?.clientId || "";
+
+                          const sId = firstSite?._id || "";
+
+                          if (cId) {
+                            setAddClientId(cId);
+                            DataService.getSites(cId)
+                              .then((siteRes) => {
+                                const siteList = siteRes?.data?.data || [];
+                                setSites(siteList);
+                                if (sId) {
+                                  setAddSiteId(sId);
+                                }
+                              })
+                              .catch((err) =>
+                                console.error("Failed to fetch sites for client", err)
+                              );
+                          } else if (sId) {
+                            setAddSiteId(sId);
+                          }
+                        })
+                        .catch((err) => {
+                          console.error("Failed to fetch site by officer ID", err);
+                        });
+                    }
+                  }}
                   renderInput={(params) => (
                     <TextField
                       {...params}

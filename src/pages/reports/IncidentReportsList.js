@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import DataService from "../../services/data.service";
+import { useOfficerContext } from "../../context/OfficerContext";
 import moment from "moment";
 import { toast } from "react-toastify";
 import IncidentReportsListPopUp from "./IncidentReportsListPopUp";
@@ -87,14 +88,20 @@ const IncidentReportsList = () => {
 
 
 
+  const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
+
+  useEffect(() => {
+    if (cachedOfficers && cachedOfficers.length > 0) {
+      setOfficerData(cachedOfficers);
+    }
+  }, [cachedOfficers]);
+
   const getOfficers = () => {
-    DataService.getOfficers()
-      .then((data) => {
-        setOfficerData(data?.data?.data);
-      })
-      .catch((error) => {
-        console.error("Failed to fetch client details", error);
-      });
+    fetchOfficers().then((data) => {
+      if (data && data.length > 0) {
+        setOfficerData(data);
+      }
+    });
   };
   const getClients = () => {
     DataService.getClients()

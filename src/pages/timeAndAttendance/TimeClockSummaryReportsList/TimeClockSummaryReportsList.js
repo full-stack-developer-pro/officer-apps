@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import DataService from "../../../services/data.service";
+import { useOfficerContext } from "../../../context/OfficerContext";
 import Loader from "../../../common/Loader";
 import icon from "../../../images/excel.png";
 import { toast } from "react-toastify";
@@ -153,14 +154,20 @@ const TimeClockSummaryReportsList = () => {
         console.error("Failed to fetch client details", error);
       });
   };
+  const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
+
+  useEffect(() => {
+    if (cachedOfficers && cachedOfficers.length > 0) {
+      setOfficerData(cachedOfficers);
+    }
+  }, [cachedOfficers]);
+
   const getOfficers = () => {
-    DataService.getOfficers()
-      .then((data) => {
-        setOfficerData(data?.data?.data);
-      })
-      .catch((error) => {
-        console.error("Failed to fetch client details", error);
-      });
+    fetchOfficers().then((data) => {
+      if (data && data.length > 0) {
+        setOfficerData(data);
+      }
+    });
   };
   const [filterData, setFilterData] = useState([]);
   const getFilter = (e) => {

@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import DataService from "../../services/data.service";
+import { useOfficerContext } from "../../context/OfficerContext";
 import DailyActivityReportPopUp from "./DailyActivityReportPopUp";
 import moment from "moment";
 import { toast } from "react-toastify";
@@ -94,14 +95,20 @@ const DailyActivityReportsList = () => {
     setSelectedObservation(event.target.value);
   };
 
+  const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
+
+  useEffect(() => {
+    if (cachedOfficers && cachedOfficers.length > 0) {
+      setOfficers(cachedOfficers);
+    }
+  }, [cachedOfficers]);
+
   const getOfficers = () => {
-    DataService.getOfficers()
-      .then((data) => {
-        setOfficers(data?.data?.data);
-      })
-      .catch((error) => {
-        console.error("Failed to fetch client details", error);
-      });
+    fetchOfficers().then((data) => {
+      if (data && data.length > 0) {
+        setOfficers(data);
+      }
+    });
   };
   const getFilter = (e) => {
     e.preventDefault();

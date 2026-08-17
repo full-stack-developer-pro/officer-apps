@@ -17,6 +17,7 @@ import {
 } from "@mui/material";
 import { toast } from "react-toastify";
 import DataService from "../../../services/data.service";
+import { useOfficerContext } from "../../../context/OfficerContext";
 import "../../../customCss/Clients.css";
 import NotFound from "../../../images/no-data-found.jpeg";
 import Spinner from "../../../sections/Spinner";
@@ -92,10 +93,20 @@ const AvailabilitySchedules = () => {
 
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
 
+  const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
+
+  useEffect(() => {
+    if (cachedOfficers && cachedOfficers.length > 0) {
+      setOfficerData(cachedOfficers);
+    }
+  }, [cachedOfficers]);
+
   const getOfficers = () => {
-    DataService.getOfficers()
-      .then((data) => setOfficerData(data?.data?.data || []))
-      .catch((error) => console.error("Failed to fetch officers", error));
+    fetchOfficers().then((data) => {
+      if (data && data.length > 0) {
+        setOfficerData(data);
+      }
+    });
   };
 
   const fetchRecords = () => {

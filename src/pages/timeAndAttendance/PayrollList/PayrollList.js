@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import DataService from "../../../services/data.service";
+import { useOfficerContext } from "../../../context/OfficerContext";
 import { toast } from "react-toastify";
 import Loader from "../../../common/Loader";
 import moment from "moment";
@@ -42,17 +43,20 @@ const PayrollList = () => {
   const handleStatusChange = (event) => {
     setSelectedOption(event.target.value);
   };
+  const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
+
+  useEffect(() => {
+    if (cachedOfficers && cachedOfficers.length > 0) {
+      setOfficers(cachedOfficers);
+    }
+  }, [cachedOfficers]);
+
   const getOfficers = () => {
-    setPreLoader(true);
-    DataService.getOfficers()
-      .then((data) => {
-        setOfficers(data?.data?.data);
-        setPreLoader(false);
-      })
-      .catch((error) => {
-        console.error("Failed to fetch client details", error);
-        setPreLoader(false);
-      });
+    fetchOfficers().then((data) => {
+      if (data && data.length > 0) {
+        setOfficers(data);
+      }
+    });
   };
   const handleCheckboxChange = (id) => {
     if (id === "all") {

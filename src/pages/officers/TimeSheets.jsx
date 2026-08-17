@@ -4,6 +4,7 @@ import TopBar from "../../sections/TopBar";
 import Sidebar from "../../sections/Sidebar";
 import "../../customCss/ManageOfficers.css";
 import DataService from "../../services/data.service";
+import { useOfficerContext } from "../../context/OfficerContext";
 import { toast } from "react-toastify";
 import { Modal } from "react-bootstrap";
 import NotFound from "../../images/no-data-found.jpeg";
@@ -11,7 +12,7 @@ import Spinner from "../../sections/Spinner";
 import { TextField } from "@mui/material";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import DatePicker from "../../components/ResponsiveDatePicker";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
@@ -70,21 +71,20 @@ const TimeSheets = () => {
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
+  const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
+
+  useEffect(() => {
+    if (cachedOfficers && cachedOfficers.length > 0) {
+      setAllOfficers(cachedOfficers);
+    }
+  }, [cachedOfficers]);
+
   const getAllOfficers = () => {
-    ref.current.continuousStart();
-    setLoading(true);
-    DataService.getOfficers()
-      .then((data) => {
-        setAllOfficers(data?.data?.data);
-        ref.current.complete();
-        setLoading(false);
-      })
-      .catch((error) => {
-        toast.error("Failed to fetch Officers Details");
-        console.error("Failed to fetch officers details", error);
-        ref.current.complete();
-        setLoading(false);
-      });
+    fetchOfficers().then((data) => {
+      if (data && data.length > 0) {
+        setAllOfficers(data);
+      }
+    });
   };
 
   const handleFetchTimeSheet = () => {

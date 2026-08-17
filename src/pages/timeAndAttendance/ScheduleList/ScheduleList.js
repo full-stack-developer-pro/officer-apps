@@ -15,6 +15,7 @@ import moment from "moment-timezone";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import AddSchedule from "./AddSchedule";
 import DataService from "../../../services/data.service";
+import { useOfficerContext } from "../../../context/OfficerContext";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
 import Loader from "../../../common/Loader";
@@ -286,21 +287,25 @@ const ScheduleList = () => {
     }
   };
 
+  const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
+
+  useEffect(() => {
+    if (cachedOfficers && cachedOfficers.length > 0) {
+      setOfficers(cachedOfficers);
+    }
+  }, [cachedOfficers]);
+
   const getAllOfficers = async () => {
-    setDataLoading(true);
     try {
-      const response = await DataService.getOfficers();
-      if (response?.data?.data) {
-        setOfficers(response.data.data);
-        setDataLoading(false);
+      const data = await fetchOfficers();
+      if (data && data.length > 0) {
+        setOfficers(data);
       } else {
         toast.warn("No Officers Found.");
-        setDataLoading(false);
       }
     } catch (error) {
       console.error("Error fetching officers:", error);
       toast.error("Failed to load officers. Please try again.");
-      setDataLoading(false);
     }
   };
 

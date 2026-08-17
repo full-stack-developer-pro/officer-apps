@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import DataService from "../../../services/data.service";
+import { useOfficerContext } from "../../../context/OfficerContext";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { DatePicker, TimePicker } from "@mui/x-date-pickers";
@@ -118,17 +119,21 @@ const AddSchedule = ({
         });
     }
   };
+  const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
+
+  useEffect(() => {
+    if (cachedOfficers && cachedOfficers.length > 0) {
+      setOfficers(cachedOfficers);
+      fetchWeeklyHours(cachedOfficers);
+    }
+  }, [cachedOfficers]);
+
   const getAllOfficers = () => {
-    DataService.getOfficers()
-      .then((data) => {
-        const list = data?.data?.data || [];
-        setOfficers(list);
-        fetchWeeklyHours(list);
-      })
-      .catch((error) => {
-        toast.error("Failed to fetch Officers Details");
-        console.error("Failed to fetch officers details", error);
-      });
+    fetchOfficers().then((data) => {
+      const list = data || [];
+      setOfficers(list);
+      fetchWeeklyHours(list);
+    });
   };
   const getAllClients = () => {
     DataService.getClients()

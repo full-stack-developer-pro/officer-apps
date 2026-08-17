@@ -222,6 +222,9 @@ const getCcrs = (adminId) => {
 const getOfficersById = (id) => {
   return axios.get(API_URL + "api/officer/get/" + id);
 };
+const getSiteByOfficerId = (officerId) => {
+  return axios.get(API_URL + "api/site/officer/" + officerId);
+};
 const Createschedule = (data) => {
   return axios.post(API_URL + "api/schedule/create", data);
 };
@@ -1300,6 +1303,7 @@ const DataService = {
   getPhotostamps,
   getPhotostampById,
   deletePhotostamp,
+  getSiteByOfficerId,
 };
 
 export default DataService;
