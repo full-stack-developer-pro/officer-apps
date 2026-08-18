@@ -16,7 +16,7 @@ export const OfficerProvider = ({ children }) => {
       return Promise.resolve([]);
     }
 
-    // Return cached data immediately if already fetched and no force refresh requested
+    // Return cached resp immediately if already fetched and no force refresh requested
     if (fetched && !forceRefresh && officers.length > 0) {
       return Promise.resolve(officers);
     }
