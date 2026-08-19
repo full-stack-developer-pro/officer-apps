@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { Modal } from "react-bootstrap";
 import moment from "moment";
 import html2pdf from "html2pdf.js";
 import DataService from "../../../services/data.service";
@@ -28,7 +29,9 @@ const PostOrderList = () => {
   const imgRef = useRef(null);
 
   const [file, setFile] = useState(null);
+  const [filePreviewUrl, setFilePreviewUrl] = useState("");
   const [existingImageUrl, setExistingImageUrl] = useState("");
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [addressOne, setAddressOne] = useState("");
   const [addressTwo, setAddressTwo] = useState("");
   const [city, setCity] = useState("");
@@ -69,15 +72,25 @@ const PostOrderList = () => {
     const selectedFile = e.target.files[0];
     if (!selectedFile) return;
 
+    if (filePreviewUrl && filePreviewUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(filePreviewUrl);
+    }
+
     setFile(selectedFile);
     setExistingImageUrl("");
-    const reader = new FileReader();
-    reader.readAsDataURL(selectedFile);
-    reader.onloadend = function () {
-      if (imgRef.current) {
-        imgRef.current.src = reader.result;
-      }
-    };
+
+    const objUrl = URL.createObjectURL(selectedFile);
+    setFilePreviewUrl(objUrl);
+
+    if (selectedFile.type?.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.readAsDataURL(selectedFile);
+      reader.onloadend = function () {
+        if (imgRef.current) {
+          imgRef.current.src = reader.result;
+        }
+      };
+    }
   };
 
   const triggerFile = (e) => {
@@ -88,7 +101,11 @@ const PostOrderList = () => {
   };
 
   const removeFile = () => {
+    if (filePreviewUrl && filePreviewUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(filePreviewUrl);
+    }
     setFile(null);
+    setFilePreviewUrl("");
     setExistingImageUrl("");
     if (imgRef.current) {
       imgRef.current.src = "";
@@ -96,6 +113,45 @@ const PostOrderList = () => {
     if (inputFileRef.current) {
       inputFileRef.current.value = null;
     }
+  };
+
+  const getAttachmentInfo = () => {
+    let name = "";
+    let type = "other"; // 'image' | 'pdf' | 'doc' | 'other'
+    let url = "";
+
+    if (file) {
+      name = file.name || "Selected File";
+      url = filePreviewUrl;
+      const mime = file.type || "";
+      const lowerName = (file.name || "").toLowerCase();
+
+      if (mime.startsWith("image/") || /\.(jpg|jpeg|png|webp|gif|svg)$/i.test(lowerName)) {
+        type = "image";
+      } else if (mime === "application/pdf" || /\.pdf$/i.test(lowerName)) {
+        type = "pdf";
+      } else if (mime.includes("word") || mime.includes("document") || /\.(doc|docx)$/i.test(lowerName)) {
+        type = "doc";
+      } else {
+        type = "other";
+      }
+    } else if (existingImageUrl) {
+      url = existingImageUrl;
+      name = existingImageUrl.split("/").pop().split("?")[0] || "Attached File";
+      const lowerUrl = existingImageUrl.toLowerCase();
+
+      if (/\.(jpg|jpeg|png|webp|gif|svg)(\?.*)?$/i.test(lowerUrl)) {
+        type = "image";
+      } else if (/\.pdf(\?.*)?$/i.test(lowerUrl)) {
+        type = "pdf";
+      } else if (/\.(doc|docx)(\?.*)?$/i.test(lowerUrl)) {
+        type = "doc";
+      } else {
+        type = "image";
+      }
+    }
+
+    return { name, type, url };
   };
 
   useEffect(() => {
@@ -614,7 +670,7 @@ const PostOrderList = () => {
 
                       <div className="col-md-12">
                         <label className="form-label font-weight-500 text-muted" style={{ fontSize: "13px" }}>
-                          Upload Attachment Image
+                          Upload Attachment (Image, PDF, DOC, DOCX)
                         </label>
                         <div className="d-flex align-items-center gap-3">
                           <button
@@ -635,45 +691,98 @@ const PostOrderList = () => {
                             type="file"
                             ref={inputFileRef}
                             style={{ display: "none" }}
-                            accept="image/*"
+                            accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                             onChange={onFileChangeCapture}
                           />
                         </div>
 
-                        {(file || existingImageUrl) && (
-                          <div className="mt-3 position-relative d-inline-block">
-                            <img
-                              ref={imgRef}
-                              src={file ? undefined : existingImageUrl}
-                              alt="Attachment Preview"
-                              style={{
-                                maxHeight: "150px",
-                                borderRadius: "8px",
-                                border: "1px solid #cbd5e1",
-                                padding: "4px",
-                                display: "block",
-                              }}
-                            />
-                            <button
-                              type="button"
-                              className="btn btn-danger position-absolute d-flex align-items-center justify-content-center rounded-circle border-0 shadow-sm"
-                              onClick={removeFile}
-                              style={{
-                                top: "-8px",
-                                right: "-8px",
-                                width: "26px",
-                                height: "26px",
-                                padding: 0,
-                                cursor: "pointer",
-                                backgroundColor: "#dc2626",
-                                zIndex: 10,
-                              }}
-                              title="Remove File"
-                            >
-                              <i className="fas fa-times text-white" style={{ fontSize: "13px" }}></i>
-                            </button>
-                          </div>
-                        )}
+                        {(file || existingImageUrl) && (() => {
+                          const att = getAttachmentInfo();
+                          return (
+                            <div className="mt-3 p-2 border rounded bg-light d-flex align-items-center justify-content-between gap-3 position-relative" style={{ maxWidth: "450px" }}>
+                              <div className="d-flex align-items-center gap-2 overflow-hidden">
+                                {att.type === "image" && (
+                                  <img
+                                    ref={imgRef}
+                                    src={att.url}
+                                    alt="Preview"
+                                    style={{ width: "45px", height: "45px", objectFit: "cover", borderRadius: "6px", border: "1px solid #cbd5e1" }}
+                                  />
+                                )}
+                                {att.type === "pdf" && (
+                                  <div className="d-flex align-items-center justify-content-center bg-danger text-white rounded" style={{ width: "45px", height: "45px", fontSize: "20px" }}>
+                                    <i className="fas fa-file-pdf"></i>
+                                  </div>
+                                )}
+                                {att.type === "doc" && (
+                                  <div className="d-flex align-items-center justify-content-center bg-primary text-white rounded" style={{ width: "45px", height: "45px", fontSize: "20px" }}>
+                                    <i className="fas fa-file-word"></i>
+                                  </div>
+                                )}
+                                {att.type === "other" && (
+                                  <div className="d-flex align-items-center justify-content-center bg-secondary text-white rounded" style={{ width: "45px", height: "45px", fontSize: "20px" }}>
+                                    <i className="fas fa-file-alt"></i>
+                                  </div>
+                                )}
+
+                                <div className="text-truncate">
+                                  <div className="fw-semibold text-dark text-truncate" style={{ fontSize: "13px" }}>
+                                    {att.name}
+                                  </div>
+                                  <span className="badge bg-secondary text-capitalize" style={{ fontSize: "10px" }}>
+                                    {att.type.toUpperCase()}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="d-flex align-items-center gap-2">
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
+                                  onClick={() => setShowPreviewModal(true)}
+                                  style={{ fontSize: "12px", borderRadius: "6px" }}
+                                >
+                                  <i className="fas fa-eye"></i> Preview
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={removeFile}
+                                  title="Remove File"
+                                  style={{
+                                    width: "28px",
+                                    height: "28px",
+                                    borderRadius: "50%",
+                                    backgroundColor: "#dc2626",
+                                    color: "#ffffff",
+                                    border: "none",
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    cursor: "pointer",
+                                    padding: 0,
+                                    flexShrink: 0,
+                                    boxShadow: "0 1px 3px rgba(0,0,0,0.15)",
+                                  }}
+                                >
+                                  <svg
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    style={{ display: "block" }}
+                                  >
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                  </svg>
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })()}
                       </div>
                     </div>
                   </div>
@@ -717,6 +826,130 @@ const PostOrderList = () => {
           </div>
         </div>
       </div>
+
+      {/* Interactive Multi-Format File Preview Modal */}
+      {showPreviewModal && (
+        <Modal
+          show={showPreviewModal}
+          onHide={() => setShowPreviewModal(false)}
+          size="lg"
+          centered
+        >
+          <Modal.Header closeButton>
+            <Modal.Title style={{ fontSize: "16px", color: THEME_COLOR }}>
+              <i className="fas fa-search me-2"></i> File Preview: {getAttachmentInfo().name}
+            </Modal.Title>
+          </Modal.Header>
+          <Modal.Body style={{ minHeight: "350px", backgroundColor: "#f8fafc" }}>
+            {(() => {
+              const att = getAttachmentInfo();
+              if (att.type === "image") {
+                return (
+                  <div className="text-center p-2">
+                    <img
+                      src={att.url}
+                      alt="Attachment Full Preview"
+                      style={{ maxWidth: "100%", maxHeight: "550px", borderRadius: "8px", objectFit: "contain", border: "1px solid #cbd5e1" }}
+                    />
+                  </div>
+                );
+              }
+              if (att.type === "pdf") {
+                return (
+                  <div>
+                    <iframe
+                      src={att.url}
+                      title="PDF Preview"
+                      width="100%"
+                      height="500px"
+                      style={{ border: "1px solid #cbd5e1", borderRadius: "8px" }}
+                    />
+                    <div className="text-center mt-2">
+                      <a
+                        href={att.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-sm btn-primary"
+                      >
+                        <i className="fas fa-external-link-alt me-1"></i> Open PDF in New Tab
+                      </a>
+                    </div>
+                  </div>
+                );
+              }
+              if (att.type === "doc") {
+                return (
+                  <div className="text-center p-3">
+                    {existingImageUrl ? (
+                      <div>
+                        <iframe
+                          src={`https://docs.google.com/viewer?url=${encodeURIComponent(existingImageUrl)}&embedded=true`}
+                          title="Document Preview"
+                          width="100%"
+                          height="480px"
+                          style={{ border: "1px solid #cbd5e1", borderRadius: "8px" }}
+                        />
+                        <div className="mt-2">
+                          <a
+                            href={existingImageUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-sm btn-primary"
+                            download
+                          >
+                            <i className="fas fa-download me-1"></i> Download Document
+                          </a>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="p-4 border rounded bg-white shadow-sm d-inline-block text-start" style={{ maxWidth: "450px" }}>
+                        <div className="d-flex align-items-center gap-3 mb-3">
+                          <i className="fas fa-file-word text-primary" style={{ fontSize: "40px" }}></i>
+                          <div>
+                            <h6 className="mb-0 text-dark fw-bold">{att.name}</h6>
+                            <small className="text-muted">Microsoft Word Document</small>
+                          </div>
+                        </div>
+                        <p className="text-muted" style={{ fontSize: "13px" }}>
+                          Local document ready for upload. Submit form to commit file to server.
+                        </p>
+                        {att.url && (
+                          <a
+                            href={att.url}
+                            download={att.name}
+                            className="btn btn-sm btn-outline-primary w-100"
+                          >
+                            <i className="fas fa-download me-1"></i> Download Local Copy
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+              return (
+                <div className="text-center p-4">
+                  <p className="text-muted">No inline preview available for this file type.</p>
+                  {att.url && (
+                    <a href={att.url} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-primary">
+                      <i className="fas fa-download me-1"></i> Download / View File
+                    </a>
+                  )}
+                </div>
+              );
+            })()}
+          </Modal.Body>
+          <Modal.Footer>
+            <button
+              type="button"
+              className="btn btn-sm btn-secondary"
+              onClick={() => setShowPreviewModal(false)}
+            >
+              Close
+            </button>
+          </Modal.Footer>
+        </Modal>
+      )}
     </div>
   );
 };
