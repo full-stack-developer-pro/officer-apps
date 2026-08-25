@@ -55,9 +55,8 @@ const LocationAlerts = () => {
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -94,9 +93,9 @@ const LocationAlerts = () => {
                         </td>
                         <td>{item?.siteId?.siteName}</td>
                         <td>
-                          {moment(item?.date).format("MMM D, YYYY, h:mm:ss A")}
+                          {moment(item?.createdAt).format("MMM D, YYYY, h:mm:ss A")}
                         </td>
-                        <td>{item?.message}</td>
+                        <td>{item?.message}</ td>
                         <td>{Math.round(item?.distanceFromSite)}</td>
                       </tr>
                     ))}
