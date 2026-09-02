@@ -98,8 +98,8 @@ const TimeClockSummaryReportsList = () => {
       };
       DataService.trackFilter(filterParams)
         .then((res) => {
-          setRecords(res?.data?.clockInOutData || []);
-          setTotalCount(res?.data?.dataCounts || 0);
+          setRecords(res?.data?.data || res?.data?.clockInOutData || []);
+          setTotalCount(res?.data?.count ?? res?.data?.dataCounts ?? 0);
           setPreLoader(false);
         })
         .catch((error) => {

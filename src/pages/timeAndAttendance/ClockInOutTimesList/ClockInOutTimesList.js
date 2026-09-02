@@ -105,8 +105,8 @@ const ClockInOutTimesList = () => {
       };
       DataService.trackFilter(filterParams)
         .then((res) => {
-          setRecords(res?.data?.clockInOutData || []);
-          setTotalCount(res?.data?.dataCounts || 0);
+          setRecords(res?.data?.data || []);
+          setTotalCount(res?.data?.count || 0);
           setPreLoader(false);
         })
         .catch((error) => {
