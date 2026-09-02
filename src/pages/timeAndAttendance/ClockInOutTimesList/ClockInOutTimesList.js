@@ -266,6 +266,8 @@ const ClockInOutTimesList = () => {
   const [inType, setInType] = useState("");
   const [outType, setOutType] = useState("");
   const [comments, setComments] = useState("");
+  const [editPost, setEditPost] = useState("");
+  const [editAvailablePosts, setEditAvailablePosts] = useState([]);
   const [addOfficerId, setAddOfficerId] = useState("");
   const [addSiteId, setAddSiteId] = useState("");
   const [addClientId, setAddClientId] = useState("");
@@ -282,7 +284,28 @@ const ClockInOutTimesList = () => {
     setInType(item?.clockInType || null);
     setOutType(item?.clockOutType || null);
     setComments(item?.comment);
+    setEditPost(item?.post || "");
     setSelectedReport(item);
+
+    // Populate initial posts from item if available
+    const initialPosts = item?.clientSiteId?.sitePost || [];
+    setEditAvailablePosts(Array.isArray(initialPosts) ? initialPosts : []);
+
+    // Fetch site details by siteId
+    const siteId = item?.clientSiteId?._id;
+    if (siteId) {
+      DataService.getSitesById(siteId)
+        .then((res) => {
+          const posts = res?.data?.data?.sitePost;
+          if (Array.isArray(posts)) {
+            setEditAvailablePosts(posts);
+          }
+        })
+        .catch((err) => {
+          console.error("Error fetching site posts for edit modal:", err);
+        });
+    }
+
     setEditPopup(true);
   };
   const handleUpdate = (e) => {
@@ -331,6 +354,7 @@ const ClockInOutTimesList = () => {
       comment: comments || undefined,
       clockInType: inType ? Number(inType) : undefined,
       clockOutType: outType ? Number(outType) : undefined,
+      post: Number(inType) === 1 ? (editPost || undefined) : undefined,
     };
 
     data = Object.fromEntries(
@@ -453,6 +477,8 @@ const ClockInOutTimesList = () => {
     setInType("");
     setOutType("");
     setComments("");
+    setEditPost("");
+    setEditAvailablePosts([]);
     setAddPost("");
   };
 
@@ -1406,6 +1432,7 @@ const ClockInOutTimesList = () => {
           resetFields();
         }}
         centered
+        size="lg"
       >
         <Modal.Header closeButton>
           <Modal.Title>Edit Time Clock Entry</Modal.Title>
@@ -1414,8 +1441,8 @@ const ClockInOutTimesList = () => {
         <Modal.Body>
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <div className="row g-3">
-              {/* Clock In */}
-              <div className="col-sm-6">
+              {/* Row 1: Clock In Date, Clock In Type & Post */}
+              <div className={Number(inType) === 1 ? "col-md-4" : "col-md-6"}>
                 <DateTimePicker
                   label="Clock In Date"
                   value={inTime ? dayjs(inTime) : null}
@@ -1428,7 +1455,7 @@ const ClockInOutTimesList = () => {
                 />
               </div>
 
-              <div className="col-sm-6">
+              <div className={Number(inType) === 1 ? "col-md-4" : "col-md-6"}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Clock In Type</InputLabel>
                   <Select
@@ -1444,8 +1471,43 @@ const ClockInOutTimesList = () => {
                 </FormControl>
               </div>
 
-              {/* Clock Out */}
-              <div className="col-sm-6">
+              {/* Post Dropdown (Only for Shift Start) */}
+              {Number(inType) === 1 && (
+                <div className="col-md-4">
+                  {(() => {
+                    const postsList = Array.from(new Set([...editAvailablePosts])).filter(Boolean);
+                    if (editPost && !postsList.includes(editPost)) {
+                      postsList.unshift(editPost);
+                    }
+
+                    return (
+                      <FormControl fullWidth size="small">
+                        <InputLabel>Post</InputLabel>
+                        <Select
+                          value={editPost || ""}
+                          label="Post"
+                          onChange={(e) => setEditPost(e.target.value)}
+                        >
+                          {postsList.length > 0 ? (
+                            postsList.map((postName, idx) => (
+                              <MenuItem key={idx} value={postName}>
+                                {postName}
+                              </MenuItem>
+                            ))
+                          ) : (
+                            <MenuItem value="" disabled>
+                              No Posts Available
+                            </MenuItem>
+                          )}
+                        </Select>
+                      </FormControl>
+                    );
+                  })()}
+                </div>
+              )}
+
+              {/* Row 2: Clock Out Date & Clock Out Type */}
+              <div className="col-md-6">
                 <DateTimePicker
                   label="Clock Out Date"
                   value={outTime ? dayjs(outTime) : null}
@@ -1458,7 +1520,7 @@ const ClockInOutTimesList = () => {
                 />
               </div>
 
-              <div className="col-sm-6">
+              <div className="col-md-6">
                 <FormControl fullWidth size="small">
                   <InputLabel>Clock Out Type</InputLabel>
                   <Select
