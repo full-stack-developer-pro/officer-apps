@@ -221,18 +221,51 @@ const ClockInOutTimesList = () => {
     setIsFilterActive(false);
   };
   const [coordinates, setCoordinates] = useState({
-    in: { lat: 37.7749, lng: -122.4194 },
-    out: { lat: 37.7849, lng: -122.4294 },
+    in: { lat: null, lng: null },
+    out: { lat: null, lng: null },
   });
   const containerStyle = {
     width: "100%",
     height: "400px",
   };
 
-  const center = {
-    lat: (coordinates.in.lat + coordinates.out.lat) / 2,
-    lng: (coordinates.in.lng + coordinates.out.lng) / 2,
+  const hasIn = Boolean(
+    coordinates?.in?.lat !== null &&
+      coordinates?.in?.lat !== undefined &&
+      coordinates?.in?.lng !== null &&
+      coordinates?.in?.lng !== undefined &&
+      !isNaN(Number(coordinates?.in?.lat)) &&
+      !isNaN(Number(coordinates?.in?.lng))
+  );
+
+  const hasOut = Boolean(
+    coordinates?.out?.lat !== null &&
+      coordinates?.out?.lat !== undefined &&
+      coordinates?.out?.lng !== null &&
+      coordinates?.out?.lng !== undefined &&
+      !isNaN(Number(coordinates?.out?.lat)) &&
+      !isNaN(Number(coordinates?.out?.lng))
+  );
+
+  const getMapCenter = () => {
+    const inLat = Number(coordinates?.in?.lat);
+    const inLng = Number(coordinates?.in?.lng);
+    const outLat = Number(coordinates?.out?.lat);
+    const outLng = Number(coordinates?.out?.lng);
+
+    if (hasIn && hasOut) {
+      return { lat: (inLat + outLat) / 2, lng: (inLng + outLng) / 2 };
+    }
+    if (hasIn) {
+      return { lat: inLat, lng: inLng };
+    }
+    if (hasOut) {
+      return { lat: outLat, lng: outLng };
+    }
+    return { lat: 34.0522, lng: -118.2437 };
   };
+
+  const center = getMapCenter();
   const handleDeleteEntry = () => {
     if (!deleteId) return;
 
@@ -961,49 +994,75 @@ const ClockInOutTimesList = () => {
                   {
                     field: "actions",
                     headerName: "Actions",
-                    flex: 1.1,
-                    minWidth: 135,
+                    flex: 1.4,
+                    minWidth: 200,
                     renderCell: (params) => (
-                      <div className="d-flex gap-1 align-items-center">
+                      <div className="d-flex gap-1 align-items-center h-100">
                         <button
-                          className="filter-button px-1 py-0"
-                          style={{ fontSize: "11px" }}
+                          type="button"
+                          className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill"
+                          style={{
+                            fontSize: "11px",
+                            fontWeight: "600",
+                            lineHeight: "1",
+                            paddingTop: "4px",
+                            paddingBottom: "4px",
+                          }}
                           onClick={() => settingData(params.row)}
-                          title="Edit"
+                          title="Edit Record"
                         >
-                          <i className="fas fa-pencil-alt"></i> Edit
+                          <i className="fas fa-pencil-alt" style={{ fontSize: "10px" }}></i> Edit
                         </button>
                         <button
-                          className="filter-button px-1 py-0"
-                          style={{ fontSize: "11px" }}
+                          type="button"
+                          className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill"
+                          style={{
+                            fontSize: "11px",
+                            fontWeight: "600",
+                            lineHeight: "1",
+                            paddingTop: "4px",
+                            paddingBottom: "4px",
+                          }}
                           onClick={() => {
                             setDeleteId(params.row?._id);
                             setDeleteEntryPop(true);
                           }}
-                          title="Delete"
+                          title="Delete Record"
                         >
-                          <i className="far fa-times-circle"></i> Delete
+                          <i className="fas fa-trash-alt" style={{ fontSize: "10px" }}></i> Delete
                         </button>
                         <button
-                          className="filter-button px-1 py-0"
-                          style={{ fontSize: "11px" }}
+                          type="button"
+                          className="btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill"
+                          style={{
+                            fontSize: "11px",
+                            fontWeight: "600",
+                            lineHeight: "1",
+                            paddingTop: "4px",
+                            paddingBottom: "4px",
+                          }}
                           onClick={() => {
                             setDetailsPopup(true);
                             setSelectedReport(params.row);
+                            const inLat = params.row?.latitude ? Number(params.row.latitude) : null;
+                            const inLng = params.row?.longitude ? Number(params.row.longitude) : null;
+                            const outLat = params.row?.outLatitude ? Number(params.row.outLatitude) : null;
+                            const outLng = params.row?.outLongitude ? Number(params.row.outLongitude) : null;
+
                             setCoordinates({
                               in: {
-                                lat: params.row?.latitude,
-                                lng: params.row?.longitude,
+                                lat: inLat && !isNaN(inLat) ? inLat : null,
+                                lng: inLng && !isNaN(inLng) ? inLng : null,
                               },
                               out: {
-                                lat: params.row?.outLatitude,
-                                lng: params.row?.outLongitude,
+                                lat: outLat && !isNaN(outLat) ? outLat : null,
+                                lng: outLng && !isNaN(outLng) ? outLng : null,
                               },
                             });
                           }}
-                          title="Details"
+                          title="View Details"
                         >
-                          Details
+                          <i className="fas fa-eye" style={{ fontSize: "10px" }}></i> Details
                         </button>
                       </div>
                     ),
@@ -1039,385 +1098,457 @@ const ClockInOutTimesList = () => {
       </div>
       {detailsPopup && (
         <>
-          <div className="detPopupOuter">
-            <div className="detPopupInner">
-              <div className="detTopBar">
-                <h5>Clock In/Out Details</h5>
-                <i
-                  className="fas fa-times"
+          <div className="detPopupOuter" style={{ padding: "15px", overflowY: "auto" }}>
+            <div
+              className="detPopupInner shadow-lg border-0 my-auto"
+              style={{
+                borderRadius: "16px",
+                maxWidth: "1050px",
+                width: "100%",
+                minWidth: "0",
+                overflow: "hidden",
+                background: "#ffffff",
+              }}
+            >
+              {/* Header */}
+              <div
+                className="d-flex align-items-center justify-content-between px-3 px-md-4 py-3 border-bottom"
+                style={{ backgroundColor: "#f8fafc" }}
+              >
+                <div className="d-flex align-items-center gap-2">
+                  <div
+                    className="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                    style={{
+                      width: "36px",
+                      height: "36px",
+                      backgroundColor: "#084E8A",
+                      color: "#fff",
+                    }}
+                  >
+                    <i className="fas fa-clock" style={{ fontSize: "16px" }}></i>
+                  </div>
+                  <h5 className="m-0 fw-bold" style={{ color: "#0f172a", fontSize: "18px" }}>
+                    Clock In/Out Details
+                  </h5>
+                </div>
+                <button
+                  type="button"
                   onClick={() => {
                     setSelectedReport(null);
                     setDetailsPopup(false);
                   }}
-                />
+                  style={{
+                    width: "32px",
+                    height: "32px",
+                    borderRadius: "50%",
+                    backgroundColor: "#f1f5f9",
+                    color: "#64748b",
+                    border: "none",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                  }}
+                >
+                  <i className="fas fa-times"></i>
+                </button>
               </div>
-              <div className="detInnerFlex">
-                <div className="detInnerFlexL">
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Officer:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>
-                        {selectedReport?.officerDetails?.firstName ||
-                          selectedReport?.userId?.firstName}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="secBar">
-                    <h5>Clock In</h5>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Clock In Date:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>
-                        {selectedReport?.inDateLocal &&
-                          moment(selectedReport?.inDateLocal).format(
-                            "MMM D, YYYY, h:mm:ss A",
-                          )}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Client:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>
-                        {selectedReport?.userId?.clientId?.companyName ||
-                          selectedReport?.clientDetails?.companyName}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Site:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>
-                        {selectedReport?.clientSiteId?.siteName ||
-                          selectedReport?.siteDetails?.siteName}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Post:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>{selectedReport?.post || "-"}</p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Outgoing Officer:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>
-                        {selectedReport?.outgoingOfficerId
-                          ? typeof selectedReport.outgoingOfficerId === "object"
-                            ? `${selectedReport.outgoingOfficerId.firstName || ""} ${selectedReport.outgoingOfficerId.lastName || ""}`.trim() || selectedReport.outgoingOfficerId.userName || "-"
-                            : String(selectedReport.outgoingOfficerId)
-                          : "-"}
-                      </p>
-                    </div>
-                  </div>
-                  {(() => {
-                    const eqData = selectedReport?.equipments || selectedReport?.equipment;
-                    if (!eqData) return null;
-                    if (typeof eqData === "object" && !Array.isArray(eqData) && Object.keys(eqData).length > 0) {
-                      return (
-                        <div className="detFlex">
-                          <div className="detL">
-                            <p>
-                              <strong>Equipments:</strong>
-                            </p>
-                          </div>
-                          <div className="detR">
-                            <div className="d-flex flex-wrap gap-1 align-items-center">
-                              {Object.entries(eqData).map(([name, val], idx) => (
-                                <span
-                                  key={idx}
-                                  className={`badge me-1 ${val === true || val === "true" || val === 1 ? "bg-success" : "bg-danger"}`}
-                                  style={{ fontSize: "11px", padding: "4px 8px" }}
-                                >
-                                  {name}: {val === true || val === "true" || val === 1 ? "Yes" : "No"}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    }
-                    if (Array.isArray(eqData) && eqData.length > 0) {
-                      return (
-                        <div className="detFlex">
-                          <div className="detL">
-                            <p>
-                              <strong>Equipments:</strong>
-                            </p>
-                          </div>
-                          <div className="detR">
-                            <div className="d-flex flex-wrap gap-1 align-items-center">
-                              {eqData.map((item, idx) => (
-                                <span key={idx} className="badge bg-secondary me-1" style={{ fontSize: "11px", padding: "4px 8px" }}>
-                                  {item}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    }
-                    return null;
-                  })()}
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Type:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>
-                        {selectedReport?.clockInType === 1 && (
-                          <>
-                            <img src={ShiftIcon} alt="Shift Icon" /> Site
-                          </>
-                        )}
-                        {selectedReport?.clockInType === 2 && (
-                          <>
-                            <img src={LunchIcon} alt="Lunch Icon" /> Lunch
-                          </>
-                        )}
-                        {selectedReport?.clockInType === 3 && (
-                          <>
-                            <img src={BreakIcon} alt="Break Icon" /> Break
-                          </>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Distance From Site:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>Test</p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Accuracy:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>Test</p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Distance:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>Test</p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Rating:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>
-                        {" "}
-                        <span
-                          className={`locationIn ${selectedReport?.locationRatingIn === "Very Good"
-                            ? "vg"
-                            : selectedReport?.locationRatingIn === "Good"
-                              ? "g"
-                              : selectedReport?.locationRatingIn === "Average"
-                                ? "a"
-                                : ""
-                            }`}
-                        ></span>
-                        {selectedReport?.locationRatingIn}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="secBar">
-                    <h5>Clock Out</h5>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Clock Out Date:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>
-                        {selectedReport?.outDateLocal &&
-                          moment(selectedReport?.outDateLocal).format(
-                            "MMM D, YYYY, h:mm:ss A",
-                          )}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Client:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>
-                        {selectedReport?.userId?.clientId?.companyName ||
-                          selectedReport?.clientDetails?.companyName}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Site:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>
-                        {selectedReport?.clientSiteId?.siteName ||
-                          selectedReport?.siteDetails?.siteName}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Type:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>
-                        {selectedReport?.clockOutType === 1 && (
-                          <>
-                            <img src={ShiftIcon} alt="Shift Icon" /> Site
-                          </>
-                        )}
-                        {selectedReport?.clockOutType === 2 && (
-                          <>
-                            <img src={LunchIcon} alt="Lunch Icon" /> Lunch
-                          </>
-                        )}
-                        {selectedReport?.clockOutType === 3 && (
-                          <>
-                            <img src={BreakIcon} alt="Break Icon" /> Break
-                          </>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Distance from site:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>Test</p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Accuracy:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>Test</p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Distance:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>Test</p>
-                    </div>
-                  </div>
-                  <div className="detFlex">
-                    <div className="detL">
-                      <p>
-                        <strong>Rating:</strong>
-                      </p>
-                    </div>
-                    <div className="detR">
-                      <p>
-                        {" "}
-                        <span
-                          className={`locationIn ${selectedReport?.locationRatingOut === "Very Good"
-                            ? "vg"
-                            : selectedReport?.locationRatingOut === "Good"
-                              ? "g"
-                              : selectedReport?.locationRatingOut ===
-                                "Average"
-                                ? "a"
-                                : ""
-                            }`}
-                        ></span>
-                        {selectedReport?.locationRatingOut}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div className="detInnerFlexR">
-                  <GoogleMap
-                    mapContainerStyle={containerStyle}
-                    center={center}
-                    zoom={15}
-                    mapTypeId="satellite"
-                  >
-                    {/* Marker for 'In' */}
-                    <Marker
-                      position={coordinates.in}
-                      label={{
-                        text: "In",
-                        color: "white",
-                        fontSize: "12px",
-                        fontWeight: "bold",
-                      }}
-                    />
 
-                    {/* Marker for 'Out' */}
-                    <Marker
-                      position={coordinates.out}
-                      label={{
-                        text: "Out",
-                        color: "white",
-                        fontSize: "12px",
-                        fontWeight: "bold",
+              {/* Main Content Body */}
+              <div className="p-3 p-md-4" style={{ maxHeight: "80vh", overflowY: "auto" }}>
+                {/* Officer Profile Summary Banner */}
+                <div
+                  className="p-3 mb-4 rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2 border"
+                  style={{
+                    backgroundColor: "#f0f4f8",
+                    borderColor: "#cbd5e1",
+                  }}
+                >
+                  <div className="d-flex align-items-center gap-3">
+                    <div
+                      className="d-flex align-items-center justify-content-center rounded-circle text-white fw-bold shadow-sm flex-shrink-0"
+                      style={{
+                        width: "44px",
+                        height: "44px",
+                        backgroundColor: "#084E8A",
+                        fontSize: "18px",
                       }}
-                    />
-                  </GoogleMap>
+                    >
+                      <i className="fas fa-user-shield"></i>
+                    </div>
+                    <div>
+                      <small className="text-uppercase fw-bold text-muted" style={{ fontSize: "11px", letterSpacing: "0.5px" }}>
+                        Assigned Officer
+                      </small>
+                      <h6 className="m-0 fw-bold text-dark" style={{ fontSize: "16px" }}>
+                        {selectedReport?.officerDetails?.firstName || selectedReport?.userId?.firstName || "-"}{" "}
+                        {selectedReport?.officerDetails?.lastName || selectedReport?.userId?.lastName || ""}
+                      </h6>
+                    </div>
+                  </div>
+
+                  <span
+                    className="badge rounded-pill px-3 py-2 text-capitalize"
+                    style={{ backgroundColor: "#084E8A", color: "#fff", fontSize: "12px", fontWeight: "600" }}
+                  >
+                    <i className="fas fa-calendar-check me-1"></i> Time Record Details
+                  </span>
+                </div>
+
+                <div className="row g-4">
+                  {/* Left Column: Details Cards */}
+                  <div className="col-12 col-lg-7">
+                    {/* Clock In Card */}
+                    <div
+                      className="card border-0 shadow-sm mb-4"
+                      style={{ borderRadius: "12px", overflow: "hidden", border: "1px solid #e2e8f0" }}
+                    >
+                      <div
+                        className="card-header py-2 px-3 d-flex align-items-center gap-2 border-bottom"
+                        style={{ backgroundColor: "#f0fdf4", borderBottomColor: "#bbf7d0" }}
+                      >
+                        <i className="fas fa-sign-in-alt text-success" style={{ fontSize: "16px" }}></i>
+                        <h6 className="m-0 fw-bold text-success" style={{ fontSize: "14px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                          Clock In
+                        </h6>
+                      </div>
+                      <div className="card-body p-3 bg-white" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                        <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                          <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>
+                            <i className="far fa-clock me-1 text-secondary"></i> Clock In Date:
+                          </span>
+                          <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>
+                            {selectedReport?.inDateLocal
+                              ? moment(selectedReport?.inDateLocal).format("MMM D, YYYY, h:mm:ss A")
+                              : "-"}
+                          </span>
+                        </div>
+
+                        {/* Client */}
+                        {(() => {
+                          const clientName =
+                            selectedReport?.clientDetails?.companyName ||
+                            selectedReport?.clientId?.companyName ||
+                            (typeof selectedReport?.clientId === "object" ? selectedReport?.clientId?.companyName : null) ||
+                            selectedReport?.clientSiteId?.clientId?.companyName ||
+                            selectedReport?.userId?.clientId?.companyName ||
+                            selectedReport?.clientName;
+
+                          if (!clientName) return null;
+
+                          return (
+                            <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                              <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>
+                                <i className="far fa-building me-1 text-secondary"></i> Client:
+                              </span>
+                              <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>{clientName}</span>
+                            </div>
+                          );
+                        })()}
+
+                        {/* Site */}
+                        <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                          <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>
+                            <i className="fas fa-map-marker-alt me-1 text-secondary"></i> Site:
+                          </span>
+                          <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>
+                            {selectedReport?.clientSiteId?.siteName || selectedReport?.siteDetails?.siteName || "-"}
+                          </span>
+                        </div>
+
+                        {/* Post */}
+                        <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                          <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>
+                            <i className="fas fa-id-badge me-1 text-secondary"></i> Post:
+                          </span>
+                          <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>{selectedReport?.post || "-"}</span>
+                        </div>
+
+                        {/* Outgoing Officer */}
+                        <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                          <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>
+                            <i className="fas fa-user-friends me-1 text-secondary"></i> Outgoing Officer:
+                          </span>
+                          <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>
+                            {selectedReport?.outgoingOfficerId
+                              ? typeof selectedReport.outgoingOfficerId === "object"
+                                ? `${selectedReport.outgoingOfficerId.firstName || ""} ${selectedReport.outgoingOfficerId.lastName || ""}`.trim() || selectedReport.outgoingOfficerId.userName || "-"
+                                : String(selectedReport.outgoingOfficerId)
+                              : "-"}
+                          </span>
+                        </div>
+
+                        {/* Equipments */}
+                        {(() => {
+                          const eqData = selectedReport?.equipments || selectedReport?.equipment;
+                          if (!eqData) return null;
+
+                          let itemsToRender = [];
+                          if (typeof eqData === "object" && !Array.isArray(eqData) && Object.keys(eqData).length > 0) {
+                            itemsToRender = Object.entries(eqData).map(([name, val]) => ({
+                              name,
+                              passed: val === true || val === "true" || val === 1,
+                            }));
+                          } else if (Array.isArray(eqData) && eqData.length > 0) {
+                            itemsToRender = eqData.map((item) => ({ name: item, passed: true }));
+                          }
+
+                          if (itemsToRender.length === 0) return null;
+
+                          return (
+                            <div className="d-flex align-items-start justify-content-between gap-2 pb-2 border-bottom">
+                              <span className="text-muted fw-semibold flex-shrink-0" style={{ fontSize: "13px" }}>
+                                <i className="fas fa-toolbox me-1 text-secondary"></i> Equipments:
+                              </span>
+                              <div className="d-flex flex-wrap gap-1 align-items-center justify-content-end">
+                                {itemsToRender.map((eq, idx) => (
+                                  <span
+                                    key={idx}
+                                    className={`badge px-2 py-1 ${eq.passed ? "bg-success text-white" : "bg-danger text-white"}`}
+                                    style={{ fontSize: "11px", borderRadius: "12px" }}
+                                  >
+                                    <i className={`fas ${eq.passed ? "fa-check-circle" : "fa-times-circle"} me-1`}></i>
+                                    {eq.name}: {eq.passed ? "Yes" : "No"}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })()}
+
+                        {/* Type */}
+                        <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                          <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>
+                            <i className="fas fa-tag me-1 text-secondary"></i> Type:
+                          </span>
+                          <span className="fw-bold text-dark d-inline-flex align-items-center gap-1" style={{ fontSize: "13px" }}>
+                            {selectedReport?.clockInType === 1 && (
+                              <>
+                                <img src={ShiftIcon} alt="Shift" style={{ width: "16px", height: "16px" }} /> Site
+                              </>
+                            )}
+                            {selectedReport?.clockInType === 2 && (
+                              <>
+                                <img src={LunchIcon} alt="Lunch" style={{ width: "16px", height: "16px" }} /> Lunch
+                              </>
+                            )}
+                            {selectedReport?.clockInType === 3 && (
+                              <>
+                                <img src={BreakIcon} alt="Break" style={{ width: "16px", height: "16px" }} /> Break
+                              </>
+                            )}
+                          </span>
+                        </div>
+
+                        {/* Dynamic Distances if present */}
+                        {selectedReport?.distanceFromSiteIn && (
+                          <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                            <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>Distance From Site:</span>
+                            <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>{selectedReport?.distanceFromSiteIn}</span>
+                          </div>
+                        )}
+                        {selectedReport?.accuracyIn && (
+                          <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                            <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>Accuracy:</span>
+                            <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>{selectedReport?.accuracyIn}</span>
+                          </div>
+                        )}
+                        {selectedReport?.distanceIn && (
+                          <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                            <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>Distance:</span>
+                            <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>{selectedReport?.distanceIn}</span>
+                          </div>
+                        )}
+
+                        {/* Rating */}
+                        <div className="d-flex flex-wrap align-items-center justify-content-between gap-1">
+                          <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>
+                            <i className="fas fa-star me-1 text-secondary"></i> Rating:
+                          </span>
+                          <span className="fw-bold text-dark d-flex align-items-center gap-1" style={{ fontSize: "13px" }}>
+                            <span
+                              className={`locationIn ${
+                                selectedReport?.locationRatingIn === "Very Good"
+                                  ? "vg"
+                                  : selectedReport?.locationRatingIn === "Good"
+                                  ? "g"
+                                  : selectedReport?.locationRatingIn === "Average"
+                                  ? "a"
+                                  : ""
+                              }`}
+                            ></span>
+                            {selectedReport?.locationRatingIn || "-"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Clock Out Card */}
+                    <div
+                      className="card border-0 shadow-sm"
+                      style={{ borderRadius: "12px", overflow: "hidden", border: "1px solid #e2e8f0" }}
+                    >
+                      <div
+                        className="card-header py-2 px-3 d-flex align-items-center gap-2 border-bottom"
+                        style={{ backgroundColor: "#fff7ed", borderBottomColor: "#fed7aa" }}
+                      >
+                        <i className="fas fa-sign-out-alt text-danger" style={{ fontSize: "16px" }}></i>
+                        <h6 className="m-0 fw-bold text-danger" style={{ fontSize: "14px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                          Clock Out
+                        </h6>
+                      </div>
+                      <div className="card-body p-3 bg-white" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                        <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                          <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>
+                            <i className="far fa-clock me-1 text-secondary"></i> Clock Out Date:
+                          </span>
+                          <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>
+                            {selectedReport?.outDateLocal
+                              ? moment(selectedReport?.outDateLocal).format("MMM D, YYYY, h:mm:ss A")
+                              : "-"}
+                          </span>
+                        </div>
+
+                        {/* Client */}
+                        {(() => {
+                          const clientName =
+                            selectedReport?.clientDetails?.companyName ||
+                            selectedReport?.clientId?.companyName ||
+                            (typeof selectedReport?.clientId === "object" ? selectedReport?.clientId?.companyName : null) ||
+                            selectedReport?.clientSiteId?.clientId?.companyName ||
+                            selectedReport?.userId?.clientId?.companyName ||
+                            selectedReport?.clientName;
+
+                          if (!clientName) return null;
+
+                          return (
+                            <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                              <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>
+                                <i className="far fa-building me-1 text-secondary"></i> Client:
+                              </span>
+                              <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>{clientName}</span>
+                            </div>
+                          );
+                        })()}
+
+                        {/* Site */}
+                        <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                          <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>
+                            <i className="fas fa-map-marker-alt me-1 text-secondary"></i> Site:
+                          </span>
+                          <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>
+                            {selectedReport?.clientSiteId?.siteName || selectedReport?.siteDetails?.siteName || "-"}
+                          </span>
+                        </div>
+
+                        {/* Type */}
+                        <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                          <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>
+                            <i className="fas fa-tag me-1 text-secondary"></i> Type:
+                          </span>
+                          <span className="fw-bold text-dark d-inline-flex align-items-center gap-1" style={{ fontSize: "13px" }}>
+                            {selectedReport?.clockOutType === 1 && (
+                              <>
+                                <img src={ShiftIcon} alt="Shift" style={{ width: "16px", height: "16px" }} /> Site
+                              </>
+                            )}
+                            {selectedReport?.clockOutType === 2 && (
+                              <>
+                                <img src={LunchIcon} alt="Lunch" style={{ width: "16px", height: "16px" }} /> Lunch
+                              </>
+                            )}
+                            {selectedReport?.clockOutType === 3 && (
+                              <>
+                                <img src={BreakIcon} alt="Break" style={{ width: "16px", height: "16px" }} /> Break
+                              </>
+                            )}
+                          </span>
+                        </div>
+
+                        {/* Dynamic Distances if present */}
+                        {selectedReport?.distanceFromSiteOut && (
+                          <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                            <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>Distance from site:</span>
+                            <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>{selectedReport?.distanceFromSiteOut}</span>
+                          </div>
+                        )}
+                        {selectedReport?.accuracyOut && (
+                          <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                            <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>Accuracy:</span>
+                            <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>{selectedReport?.accuracyOut}</span>
+                          </div>
+                        )}
+                        {selectedReport?.distanceOut && (
+                          <div className="d-flex flex-wrap align-items-center justify-content-between gap-1 pb-2 border-bottom">
+                            <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>Distance:</span>
+                            <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>{selectedReport?.distanceOut}</span>
+                          </div>
+                        )}
+
+                        {/* Rating */}
+                        <div className="d-flex flex-wrap align-items-center justify-content-between gap-1">
+                          <span className="text-muted fw-semibold" style={{ fontSize: "13px" }}>
+                            <i className="fas fa-star me-1 text-secondary"></i> Rating:
+                          </span>
+                          <span className="fw-bold text-dark d-flex align-items-center gap-1" style={{ fontSize: "13px" }}>
+                            <span
+                              className={`locationIn ${
+                                selectedReport?.locationRatingOut === "Very Good"
+                                  ? "vg"
+                                  : selectedReport?.locationRatingOut === "Good"
+                                  ? "g"
+                                  : selectedReport?.locationRatingOut === "Average"
+                                  ? "a"
+                                  : ""
+                              }`}
+                            ></span>
+                            {selectedReport?.locationRatingOut || "-"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Column: Google Map */}
+                  <div className="col-12 col-lg-5">
+                    <div
+                      className="shadow-sm overflow-hidden"
+                      style={{ borderRadius: "12px", border: "1px solid #cbd5e1", height: "100%", minHeight: "350px" }}
+                    >
+                      <GoogleMap
+                        mapContainerStyle={{ width: "100%", height: "100%", minHeight: "350px" }}
+                        center={center}
+                        zoom={15}
+                        mapTypeId="satellite"
+                      >
+                        {/* Marker for 'In' */}
+                        {hasIn && (
+                          <Marker
+                            position={{ lat: Number(coordinates.in.lat), lng: Number(coordinates.in.lng) }}
+                            label={{
+                              text: "In",
+                              color: "white",
+                              fontSize: "12px",
+                              fontWeight: "bold",
+                            }}
+                          />
+                        )}
+
+                        {/* Marker for 'Out' */}
+                        {hasOut && (
+                          <Marker
+                            position={{ lat: Number(coordinates.out.lat), lng: Number(coordinates.out.lng) }}
+                            label={{
+                              text: "Out",
+                              color: "white",
+                              fontSize: "12px",
+                              fontWeight: "bold",
+                            }}
+                          />
+                        )}
+                      </GoogleMap>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
