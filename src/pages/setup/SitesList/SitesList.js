@@ -29,6 +29,13 @@ const SitesList = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [updatingSiteId, setUpdatingSiteId] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [activeDropdownId, setActiveDropdownId] = useState(null);
+
+  useEffect(() => {
+    const handleClickOutside = () => setActiveDropdownId(null);
+    window.addEventListener("click", handleClickOutside);
+    return () => window.removeEventListener("click", handleClickOutside);
+  }, []);
   const searchParams = new URLSearchParams(location.search);
 
   const tempParam = searchParams.get("temp");
@@ -403,70 +410,10 @@ const SitesList = () => {
                             )}
                           </td>
   
-                          <td>
-                            <div className="d-flex gap-1 mb-2">
-                              <button
-                                className="filter-button site-btn-padding site-margin-btn w-50"
-                                onClick={() => handleEditClick(item?._id)}
-                              >
-                                <i className="far fa-clock"></i> Edit
-                              </button>
-  
-                              <button
-                                className="filter-button w-50"
-                                onClick={() => handleOptionClick(item)}
-                              >
-                                Option
-                              </button>
-                            </div>
-  
-                            <Link
-                              to={`/sites/${item?._id}/memo`}
-                              style={{
-                                color: "#515967",
-                                textDecoration: "none",
-                              }}
-                            >
-                              <button className="filter-button site-btn-padding site-margin-btn w-100">
-                                {item.memoContent ? (
-                                  <>
-                                    <i className="far fa-edit me-1"></i>
-                                    <span className="shrink-0">Edit Memo</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <IoMdAdd />
-                                    <span className="shrink-0">Memo</span>
-                                  </>
-                                )}
-                              </button>
-                            </Link>
-
-                            {item?.isTemporary && (
-                              <Link
-                                to={`/sites/${item?._id}/photostamps`}
-                                style={{
-                                  color: "#515967",
-                                  textDecoration: "none",
-                                }}
-                              >
-                                <button className="filter-button site-btn-padding site-margin-btn w-100 mt-2">
-                                  <i className="far fa-images me-1"></i>
-                                  <span className="shrink-0">Photostamps</span>
-                                </button>
-                              </Link>
-                            )}
-  
-                            <button
-                              className="filter-button site-btn-padding site-margin-btn w-100 mt-2"
-                              onClick={() => handleDeleteId(item)}
-                            >
-                              Remove
-                            </button>
-                          </td>
-                          <td>
+                          {/* Status Cell */}
+                          <td style={{ minWidth: "110px", verticalAlign: "middle" }}>
                             <div
-                              className="d-flex align-items-center"
+                              className="d-flex align-items-center justify-content-center"
                               onClick={(event) => event.stopPropagation()}
                             >
                               <Switch
@@ -497,15 +444,101 @@ const SitesList = () => {
                               />
                               <span
                                 style={{
-                                  fontSize: "0.8rem",
-                                  fontWeight: 500,
                                   color: item?.isActive ? "#2e7d32" : "#d32f2f",
-                                  marginLeft: "2px",
+                                  fontSize: "13px",
+                                  fontWeight: "500",
                                 }}
                               >
                                 {item?.isActive ? "Active" : "Inactive"}
                               </span>
                             </div>
+                          </td>
+
+                          {/* Actions Cell */}
+                          <td style={{ minWidth: "150px" }}>
+                            <div className="d-flex gap-1 mb-1">
+                              <button
+                                className="filter-button site-btn-padding site-margin-btn w-50"
+                                onClick={() => handleEditClick(item?._id)}
+                              >
+                                <i className="far fa-edit me-1"></i> Edit
+                              </button>
+
+                              <div className="position-relative w-50">
+                                <button
+                                  className="filter-button w-100"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setActiveDropdownId(
+                                      activeDropdownId === item?._id ? null : item?._id
+                                    );
+                                  }}
+                                >
+                                  Option <i className="fas fa-caret-down ms-1"></i>
+                                </button>
+
+                                {activeDropdownId === item?._id && (
+                                  <div
+                                    className="position-absolute end-0 mt-1 bg-white border rounded shadow-lg py-1 siteOptionMenu"
+                                    style={{ zIndex: 1050, minWidth: "150px", right: 0 }}
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    <Link
+                                      to={`/post-order/${item?._id}`}
+                                      className="dropdown-item d-flex align-items-center gap-2 px-3 py-2"
+                                      style={{ fontSize: "13px", color: "#333", textDecoration: "none" }}
+                                    >
+                                      <i className="fas fa-clipboard-list text-primary"></i> Post Orders
+                                    </Link>
+                                    <Link
+                                      to={`/site-tour-stops/${item?._id}`}
+                                      className="dropdown-item d-flex align-items-center gap-2 px-3 py-2"
+                                      style={{ fontSize: "13px", color: "#333", textDecoration: "none" }}
+                                    >
+                                      <i className="fas fa-map-marker-alt text-danger"></i> Tour Stops
+                                    </Link>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            <Link
+                              to={`/sites/${item?._id}/memo`}
+                              style={{ color: "#515967", textDecoration: "none" }}
+                            >
+                              <button className="filter-button site-btn-padding site-margin-btn w-100 mt-1">
+                                {item.memoContent ? (
+                                  <>
+                                    <i className="far fa-edit me-1"></i>
+                                    <span className="shrink-0">Edit Memo</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <IoMdAdd />
+                                    <span className="shrink-0">Memo</span>
+                                  </>
+                                )}
+                              </button>
+                            </Link>
+
+                            {item?.isTemporary && (
+                              <Link
+                                to={`/sites/${item?._id}/photostamps`}
+                                style={{ color: "#515967", textDecoration: "none" }}
+                              >
+                                <button className="filter-button site-btn-padding site-margin-btn w-100 mt-1">
+                                  <i className="far fa-images me-1"></i>
+                                  <span className="shrink-0">Photostamps</span>
+                                </button>
+                              </Link>
+                            )}
+
+                            <button
+                              className="filter-button site-btn-padding site-margin-btn w-100 mt-1"
+                              onClick={() => handleDeleteId(item)}
+                            >
+                              Remove
+                            </button>
                           </td>
                         </tr>
                       );
@@ -531,42 +564,7 @@ const SitesList = () => {
           selectedSiteId={selectedSiteId}
         />
       )}
-      {/* ####################################################################### */}
 
-      {optionSitePop && (
-        <div className="main-sec-popup ">
-          <div
-            className="inner-sec-popup add-user-pop-width"
-            data-aos="zoom-in"
-          >
-            <div className="top-bar-sec-pop-up top-bar-flex">
-              <h4>Edit Site</h4>
-              <i
-                className="fas fa-times"
-                onClick={() => setOptionSitePop(false)}
-              ></i>
-            </div>
-            <div className="pop-up-label-sec site-btn-edit-sec">
-              <Link to={"/check-in-out-codes/" + selectedItemId}>
-                <button className="site-edit-btn"> Check In/Out Codes</button>
-              </Link>
-
-              <Link to={"/incident-checklist/" + selectedItemId}>
-                <button className="site-edit-btn">Incident Checklist</button>
-              </Link>
-              <Link to={"/post-order/" + selectedItemId}>
-                <button className="site-edit-btn"> Post Orders</button>
-              </Link>
-              <Link to={"/site-tour-stops/" + selectedItemId}>
-                <button className="site-edit-btn"> Tour Stops</button>
-              </Link>
-              <Link to={"/site-users/" + selectedItemId}>
-                <button className="site-edit-btn"> Users</button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
       {/* ###################### Reset password user pop up ############################################## */}
 
       {removeSitePop && (

@@ -14,6 +14,24 @@ body {
   font-family: "Merriweather Sans", sans-serif !important;
 }
 
+.siteOptionMenu .dropdown-item:hover {
+  background-color: #f1f5f9;
+}
+
+[data-theme="dark"] .siteOptionMenu {
+  background-color: #151c2c !important;
+  border-color: #334155 !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-theme="dark"] .siteOptionMenu .dropdown-item {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .siteOptionMenu .dropdown-item:hover {
+  background-color: #1e293b !important;
+}
+
 h1,
 h2,
 h3,
