@@ -497,6 +497,13 @@ const SitesList = () => {
                                     >
                                       <i className="fas fa-map-marker-alt text-danger"></i> Tour Stops
                                     </Link>
+                                    <Link
+                                      to={`/sites/${item?._id}/memos`}
+                                      className="dropdown-item d-flex align-items-center gap-2 px-3 py-2"
+                                      style={{ fontSize: "13px", color: "#333", textDecoration: "none" }}
+                                    >
+                                      <i className="fas fa-sticky-note text-warning"></i> Site Memos
+                                    </Link>
                                   </div>
                                 )}
                               </div>

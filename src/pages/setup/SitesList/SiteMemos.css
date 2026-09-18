@@ -1,0 +1,398 @@
+/* ============================================================
+   Site Memos – Professional & Modern Styles
+   ============================================================ */
+
+/* ── Memo Cards ───────────────────────────────────────────── */
+.site-memo-card {
+  border-radius: 14px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  box-shadow: 0 3px 12px rgba(8, 78, 138, 0.06) !important;
+  overflow: hidden !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-memo-card:hover {
+  box-shadow: 0 6px 18px rgba(8, 78, 138, 0.1) !important;
+}
+
+.site-memo-card__header {
+  background: #f8fafc !important;
+  border-bottom: 1px solid #edf2f7 !important;
+  padding: 14px 18px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+}
+
+.site-memo-card__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #e8f0fe;
+  color: #084e8a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.site-memo-card__body {
+  padding: 16px 18px !important;
+  flex: 1;
+}
+
+.site-memo-card__snippet {
+  background: #f8fafc;
+  border: 1px solid #edf2f7;
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.55;
+  min-height: 85px;
+  max-height: 110px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.site-memo-card__footer {
+  background: #ffffff !important;
+  border-top: 1px solid #f1f5f9 !important;
+  padding: 12px 18px !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+
+/* ── Signatures Pill Badge ────────────────────────────────── */
+.site-memo-sig-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  line-height: 1.4;
+}
+
+.site-memo-sig-badge:hover {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.site-memo-sig-badge.signed {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.site-memo-sig-badge.signed:hover {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+/* ── Unified Professional Buttons ─────────────────────────── */
+/* Base button styles to ensure equal size, perfect alignment, and white labels */
+.site-memo-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 34px !important;
+  padding: 0 16px !important;
+  border-radius: 6px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  border: 1px solid transparent !important;
+  cursor: pointer !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.1s ease !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+  color: #ffffff !important;
+}
+
+.site-memo-btn span,
+.site-memo-btn i {
+  color: #ffffff !important;
+}
+
+.site-memo-btn:hover,
+.site-memo-btn:focus,
+.site-memo-btn:active {
+  color: #ffffff !important;
+  text-decoration: none !important;
+}
+
+.site-memo-btn:hover span,
+.site-memo-btn:hover i,
+.site-memo-btn:focus span,
+.site-memo-btn:focus i {
+  color: #ffffff !important;
+}
+
+/* Primary / Add Memo (Signature Orange) */
+.site-memo-btn-primary {
+  background-color: #ef671a !important;
+  border-color: #ef671a !important;
+  color: #ffffff !important;
+}
+.site-memo-btn-primary:hover,
+.site-memo-btn-primary:focus {
+  background-color: #d45710 !important;
+  border-color: #d45710 !important;
+  color: #ffffff !important;
+}
+
+/* Edit button (Brand Navy) */
+.site-memo-btn-edit {
+  background-color: #084e8a !important;
+  border-color: #084e8a !important;
+  color: #ffffff !important;
+}
+.site-memo-btn-edit:hover,
+.site-memo-btn-edit:focus {
+  background-color: #063d6b !important;
+  border-color: #063d6b !important;
+  color: #ffffff !important;
+}
+
+/* PDF button (Modern Slate) */
+.site-memo-btn-pdf {
+  background-color: #475569 !important;
+  border-color: #475569 !important;
+  color: #ffffff !important;
+}
+.site-memo-btn-pdf:hover,
+.site-memo-btn-pdf:focus {
+  background-color: #334155 !important;
+  border-color: #334155 !important;
+  color: #ffffff !important;
+}
+
+/* Delete button (Clean Red) */
+.site-memo-btn-delete {
+  background-color: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+}
+.site-memo-btn-delete:hover,
+.site-memo-btn-delete:focus {
+  background-color: #b91c1c !important;
+  border-color: #b91c1c !important;
+  color: #ffffff !important;
+}
+
+/* Secondary / Cancel / Back button (Muted Slate) */
+.site-memo-btn-secondary {
+  background-color: #64748b !important;
+  border-color: #64748b !important;
+  color: #ffffff !important;
+}
+.site-memo-btn-secondary:hover,
+.site-memo-btn-secondary:focus {
+  background-color: #475569 !important;
+  border-color: #475569 !important;
+  color: #ffffff !important;
+}
+
+/* ── Responsive Header Layouts ────────────────────────────── */
+.site-memo-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+  width: 100%;
+}
+
+.site-memo-editor-header__title-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.site-memo-editor-header__title {
+  margin: 0 !important;
+  line-height: 1.25 !important;
+  font-size: 24px;
+  color: #084e8a;
+}
+
+.site-memo-editor-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.site-memo-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+  width: 100%;
+}
+
+.site-memo-list-header__title-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.site-memo-list-header__title {
+  margin: 0 !important;
+  line-height: 1.25 !important;
+  font-size: 24px;
+  color: #084e8a;
+}
+
+/* ── Editor Canvas Styles ─────────────────────────────────── */
+.site-memo-editor-card {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  padding: 24px;
+}
+
+.site-memo-toolbar {
+  border: 1px solid #dee2e6;
+  padding: 8px;
+  background: #f8fafc;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.site-memo-editor-sheet {
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  width: 8.5in;
+  max-width: 100%;
+  min-height: 11in;
+  padding: 0.5in;
+  box-sizing: border-box;
+}
+
+/* ── Mobile Responsive Overrides (max-width: 767px) ──────── */
+@media (max-width: 767px) {
+  /* Editor Header */
+  .site-memo-editor-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .site-memo-editor-header__title-area {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .site-memo-editor-header__title {
+    font-size: 19px !important;
+  }
+
+  .site-memo-editor-header__actions {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+  }
+
+  .site-memo-editor-header__actions .site-memo-btn {
+    flex: 1 !important;
+    justify-content: center !important;
+  }
+
+  /* List Header */
+  .site-memo-list-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .site-memo-list-header__title-area {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .site-memo-list-header__title {
+    font-size: 19px !important;
+  }
+
+  .site-memo-list-header .site-memo-btn-primary {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  /* Editor Canvas & Container */
+  .site-memo-editor-card {
+    padding: 10px !important;
+    border-radius: 8px !important;
+  }
+
+  .tiptap-content-wrapper {
+    padding: 6px !important;
+    background: #f8fafc !important;
+  }
+
+  .site-memo-editor-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 420px !important;
+    padding: 14px !important;
+  }
+
+  /* Toolbar horizontal scroll on mobile */
+  .site-memo-toolbar {
+    padding: 6px;
+    gap: 4px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .site-memo-toolbar::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .site-memo-toolbar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+
+  /* ProseMirror mobile cleanup */
+  .ProseMirror {
+    min-height: 380px !important;
+    outline: none !important;
+    background-image: none !important;
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+  }
+}
+

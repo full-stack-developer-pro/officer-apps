@@ -306,6 +306,7 @@ const Sidebar = ({ isSidebarOpen }) => {
         { title: "Time Sheets", link: "/officers/time-sheets" },
         { title: "TimeSheets PDF", link: "/officers/time-sheet-pdf" },
         { title: "All Memos", link: "/officers/memo-reports" },
+        { title: "Site Memos Report", link: "/officers/site-memo-reports" },
       ],
     },
 

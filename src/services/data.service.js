@@ -963,6 +963,27 @@ const getMemoBySiteId = (siteId, isSigned) => {
   return axios.get(url);
 };
 
+/* ── Site Memo Content (Multiple Memos per Site) ── */
+const createSiteMemoContent = (data) =>
+  axios.post(API_URL + "api/site-memo-content/create", data);
+
+const getSiteMemoContentBySite = (siteId) =>
+  axios.get(API_URL + `api/site-memo-content/get/${siteId}`);
+
+const getAllSiteMemoContent = () =>
+  axios.get(API_URL + "api/site-memo-content/getAll");
+
+const updateSiteMemoContent = (memoId, data) =>
+  axios.put(API_URL + `api/site-memo-content/update/${memoId}`, data);
+
+const deleteSiteMemoContent = (memoId) =>
+  axios.delete(API_URL + `api/site-memo-content/delete/${memoId}`);
+
+const getOfficersWithMemoContent = (paramsObj) =>
+  axios.get(API_URL + "api/site-memo-content/getAllWithStatus", {
+    params: paramsObj,
+  });
+
 const sendOfficerEmail = (formData) => {
   return axios.post(API_URL + "api/email/send", formData, {
     headers: { "Content-Type": "multipart/form-data" },
@@ -1328,6 +1349,13 @@ const DataService = {
   getAdminsList,
   getAdminNotes,
   addAdminNote,
+  /* ── Site Memo Content (Multiple Memos) ── */
+  createSiteMemoContent,
+  getSiteMemoContentBySite,
+  getAllSiteMemoContent,
+  updateSiteMemoContent,
+  deleteSiteMemoContent,
+  getOfficersWithMemoContent,
 };
 
 export default DataService;

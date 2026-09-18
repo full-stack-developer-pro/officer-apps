@@ -9,6 +9,7 @@ import ManageOfficers from "./pages/officers/ManageOfficers";
 import AddOfficer from "./pages/officers/AddOfficer";
 import EditOfficer from "./pages/officers/EditOfficer";
 import MemoReport from "./pages/officers/MemoReport";
+import SiteMemosReport from "./pages/officers/SiteMemosReport";
 import VacationRequestsList from "./pages/officers/VacationRequestsList";
 import ManageEmailThreads from "./pages/officers/ManageEmailThreads";
 import EquipmentTypes from "./pages/setup/listTypes/EquipmentTypes";
@@ -71,6 +72,8 @@ import ManageAutomatedEmails from "./pages/officers/ManageAutomatedEmails";
 import ManageAutomatedEmailLogs from "./pages/officers/ManageAutomatedEmailLogs";
 import Photostamps from "./pages/setup/SitesList/Photostamps";
 import AdminNotes from "./pages/adminNotes/AdminNotes";
+import SiteMemosList from "./pages/setup/SitesList/SiteMemosList";
+import SiteMemoEditor from "./pages/setup/SitesList/SiteMemoEditor";
 
 const App = () => {
   return (
@@ -253,6 +256,11 @@ const App = () => {
           />
           <Route
             exact
+            path="/officers/site-memo-reports"
+            element={<SiteMemosReport />}
+          />
+          <Route
+            exact
             path="/time-clock-summary-reports"
             element={<TimeClockSummaryReportsList />}
           />
@@ -304,6 +312,9 @@ const App = () => {
             element={<HourlyReportsList />}
           />
           <Route exact path="/sites/:siteId/memo" element={<Memo />} />
+          <Route exact path="/sites/:siteId/memos" element={<SiteMemosList />} />
+          <Route exact path="/sites/:siteId/memos/new" element={<SiteMemoEditor />} />
+          <Route exact path="/sites/:siteId/memos/:memoId/edit" element={<SiteMemoEditor />} />
           <Route exact path="/sites/:siteId/photostamps" element={<Photostamps />} />
           <Route
             exact
