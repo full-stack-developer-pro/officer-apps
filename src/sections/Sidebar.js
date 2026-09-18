@@ -379,6 +379,12 @@ const Sidebar = ({ isSidebarOpen }) => {
       submenu: [],
     },
     {
+      title: "Admin Notes",
+      icon: AutomatedEmailIcon,
+      link: "/admin-notes",
+      submenu: [],
+    },
+    {
       title: "Guards List for Portal",
       icon: GuardsListIcon,
       link: "https://docs.google.com/spreadsheets/d/1Z21oRFtOKtdz8C4M9CIYl7sPIbUPioQk/edit?gid=1929838260#gid=1929838260",

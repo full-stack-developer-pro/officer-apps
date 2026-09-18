@@ -1032,6 +1032,26 @@ const deletePhotostamp = (id) => {
   return axios.delete(API_URL + `api/photostamps/delete/${id}`);
 };
 
+/* ══════════════════════════════════════════════════════════════
+   Admin Notes
+══════════════════════════════════════════════════════════════ */
+
+// GET /api/admin/get-admins  →  all admins except self (role: admin | leadAdmin)
+const getAdminsList = () => {
+  return axios.get(API_URL + "api/admin/get-admins");
+};
+
+// GET /api/admin-note/get  →  all notes for current admin (sent + received)
+// Each note has noteType: "sent" | "received"
+const getAdminNotes = () => {
+  return axios.get(API_URL + "api/admin-note/get");
+};
+
+// POST /api/admin-note/send  →  body: { adminId, content }
+const addAdminNote = (data) => {
+  return axios.post(API_URL + "api/admin-note/send", data);
+};
+
 const DataService = {
   createWorkOrderV2,
   getWorkOrdersV2ByOrgId,
@@ -1304,6 +1324,10 @@ const DataService = {
   getPhotostampById,
   deletePhotostamp,
   getSiteByOfficerId,
+  /* ── Admin Notes ── */
+  getAdminsList,
+  getAdminNotes,
+  addAdminNote,
 };
 
 export default DataService;

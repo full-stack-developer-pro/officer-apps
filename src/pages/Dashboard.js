@@ -15,6 +15,7 @@ import VacationReq from "../images/vacationReq.png";
 import IncidentReport from "../images/incidentReq.svg";
 import DailyReport from "../images/dar.png";
 import OpenShifts from "../images/site.svg";
+import AdminNotesIcon from "../images/adminNotes.svg";
 import { GoogleMap, Marker, InfoWindow } from "@react-google-maps/api";
 import Icon from "../images/green-icon.png";
 import NoData from "../images/no-data-found.jpeg";
@@ -53,7 +54,9 @@ const Dashboard = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [refreshingIndex, setRefreshingIndex] = useState(null);
   const [statsLoading, setStatsLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState("onDuty");
+  const [activeTab, setActiveTab] = useState("adminNotes");
+  const [receivedNotes, setReceivedNotes] = useState([]);
+  const [notesLoading, setNotesLoading] = useState(false);
 
   const [statisticsData, setStatisticsData] = useState({
     onDutyOfficers: [],
@@ -73,6 +76,7 @@ const Dashboard = () => {
     document.title = "Dashboard || Officer Apps";
     getSites();
     getStatistics();
+    getAdminNotes();
     window.scrollTo(0, 0);
   }, []);
 
@@ -93,6 +97,24 @@ const Dashboard = () => {
     setIsSidebarOpen((prev) => !prev);
   };
 
+  const getAdminNotes = () => {
+    setNotesLoading(true);
+    DataService.getAdminNotes()
+      .then((res) => {
+        if (res?.data?.success) {
+          const notes = res?.data?.data || [];
+          const received = notes.filter((item) => item.noteType === "received");
+          setReceivedNotes(received);
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to fetch received admin notes", error);
+      })
+      .finally(() => {
+        setNotesLoading(false);
+      });
+  };
+
   const getSites = () => {
     DataService.getSites()
       .then((data) => {
@@ -106,6 +128,7 @@ const Dashboard = () => {
   const getStatistics = () => {
     ref.current.continuousStart();
     setStatsLoading(true);
+    getAdminNotes();
     DataService.getStatistics()
       .then((res) => {
         if (res?.data?.success) {
@@ -148,6 +171,12 @@ const Dashboard = () => {
   };
 
   const countSec = [
+    {
+      key: "adminNotes",
+      title: "Admin Notes",
+      count: receivedNotes?.length || 0,
+      img: AdminNotesIcon,
+    },
     {
       key: "onDuty",
       title: "Officers on Duty",
@@ -402,7 +431,9 @@ const Dashboard = () => {
                                     ? "Officer Attendance"
                                     : activeTab === "tourMissed"
                                       ? "Tour Missed"
-                                      : "Details"}
+                                      : activeTab === "adminNotes"
+                                        ? "Received Admin Notes"
+                                        : "Details"}
                 </h5>
                 {activeTab === "vacationRequest" && (
                   <Button
@@ -421,6 +452,25 @@ const Dashboard = () => {
                     onClick={() => navigate("/officers/vacation-request")}
                   >
                     View All Vacation Requests
+                  </Button>
+                )}
+                {activeTab === "adminNotes" && (
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    sx={{
+                      fontSize: "12px",
+                      textTransform: "none",
+                      borderColor: "#084e8a",
+                      color: "#084e8a",
+                      "&:hover": {
+                        borderColor: "#063b68",
+                        backgroundColor: "rgba(8, 78, 138, 0.04)",
+                      },
+                    }}
+                    onClick={() => navigate("/admin-notes")}
+                  >
+                    View All Admin Notes
                   </Button>
                 )}
               </div>
@@ -554,34 +604,76 @@ const Dashboard = () => {
                     statisticsData.vacationOfficerList
                       .slice()
                       .reverse()
-                      .map((item, idx) => (
-                        <div
-                          key={idx}
-                          className="officerCard p-3 mb-2 border rounded"
-                        >
-                          <h6 className="mb-1">
-                            {item?.firstName} {item?.lastName}
-                          </h6>
+                      .map((item, idx) => {
+                        const relievingName = item?.relievingOfficer?.firstName
+                          ? `${item.relievingOfficer.firstName || ""} ${item.relievingOfficer.lastName || ""}`.trim()
+                          : null;
 
-                          <p className="small mb-1">
-                            📅{" "}
-                            {moment(item?.startDate).format(
-                              "MMM D, YYYY, h:mm A",
-                            )}{" "}
-                            →{" "}
-                            {moment(item?.endDate).format(
-                              "MMM D, YYYY, h:mm A",
+                        return (
+                          <div
+                            key={idx}
+                            className="officerCard p-3 mb-2 border rounded"
+                          >
+                            <div className="d-flex justify-content-between align-items-center mb-1">
+                              <h6 className="m-0">
+                                {item?.firstName} {item?.lastName}
+                                {relievingName && (
+                                  <span className="small text-muted" style={{ fontWeight: "normal" }}>
+                                    {" "}(Covering / Call Off: {relievingName})
+                                  </span>
+                                )}
+                              </h6>
+                              {relievingName && (
+                                <span
+                                  className="badge px-2 py-1"
+                                  style={{
+                                    backgroundColor: "#1565c0",
+                                    color: "#fff",
+                                    fontSize: "12px",
+                                    borderRadius: "4px",
+                                  }}
+                                >
+                                  Call Off
+                                </span>
+                              )}
+                            </div>
+
+                            <p className="small mb-1">
+                              📅{" "}
+                              {moment(item?.startDate).format(
+                                "MMM D, YYYY, h:mm A",
+                              )}{" "}
+                              →{" "}
+                              {moment(item?.endDate).format(
+                                "MMM D, YYYY, h:mm A",
+                              )}
+                            </p>
+
+                            {relievingName && (
+                              <p className="small mb-1 text-primary">
+                                👮 Call Off / Relieving Officer: <strong>{relievingName}</strong>
+                                {item?.relievingOfficer?.phoneNumber && (
+                                  <span className="text-muted ms-2">
+                                    | 📞 {item.relievingOfficer.phoneNumber}
+                                  </span>
+                                )}
+                                {item?.relievingOfficer?.emailAddress && (
+                                  <span className="text-muted ms-2">
+                                    | ✉️ {item.relievingOfficer.emailAddress}
+                                  </span>
+                                )}
+                              </p>
                             )}
-                          </p>
 
-                          <p className="m-0 small text-end">
-                            📞 {item?.phoneNumber}
-                          </p>
-                          <p className="m-0 small text-end">
-                            ✉️ {item?.emailAddress}
-                          </p>
-                        </div>
-                      ))
+                            <p className="m-0 small text-end">
+                              📞 {item?.phoneNumber}
+                            </p>
+                            <p className="m-0 small text-end">
+                              ✉️ {item?.emailAddress}
+                            </p>
+                          </div>
+                        );
+                      })
                   ) : (
                     <NoDataComp />
                   ))}
@@ -1094,6 +1186,65 @@ const Dashboard = () => {
                           </p>
                         </div>
                       ))
+                  ) : (
+                    <NoDataComp />
+                  ))}
+                {activeTab === "adminNotes" &&
+                  (notesLoading ? (
+                    <div className="text-center py-4">
+                      <Spinner />
+                    </div>
+                  ) : receivedNotes?.length > 0 ? (
+                    receivedNotes.map((item, idx) => {
+                      const senderName = item?.senderId
+                        ? `${item.senderId.firstName || ""} ${item.senderId.lastName || ""}`.trim()
+                        : "Unknown Admin";
+
+                      return (
+                        <div
+                          key={idx}
+                          className="officerCard p-3 mb-2 border rounded"
+                        >
+                          <div className="d-flex justify-content-between align-items-center mb-1">
+                            <h6 className="mb-0">
+                              From: <strong>{senderName}</strong>
+                            </h6>
+                            <span
+                              className="badge px-2 py-1"
+                              style={{
+                                backgroundColor: !item?.isRead ? "#c62828" : "#757575",
+                                color: "#fff",
+                                fontSize: "12px",
+                                borderRadius: "4px",
+                              }}
+                            >
+                              {!item?.isRead ? "New" : "Read"}
+                            </span>
+                          </div>
+
+                          <p
+                            className="my-2"
+                            style={{
+                              fontSize: "14px",
+                              whiteSpace: "pre-wrap",
+                              wordBreak: "break-word",
+                              color: "#333",
+                            }}
+                          >
+                            {item?.content || "—"}
+                          </p>
+
+                          <p className="m-0 small text-end text-muted">
+                            🕒{" "}
+                            {item?.createdAt
+                              ? moment(item.createdAt)
+                                .tz("America/Los_Angeles")
+                                .format("MMM D, YYYY, h:mm A")
+                              : "N/A"}
+                          </p>
+                        </div>
+                      );
+                    })
                   ) : (
                     <NoDataComp />
                   ))}

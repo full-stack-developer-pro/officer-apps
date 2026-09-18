@@ -70,6 +70,7 @@ import Memo from "./pages/Memo";
 import ManageAutomatedEmails from "./pages/officers/ManageAutomatedEmails";
 import ManageAutomatedEmailLogs from "./pages/officers/ManageAutomatedEmailLogs";
 import Photostamps from "./pages/setup/SitesList/Photostamps";
+import AdminNotes from "./pages/adminNotes/AdminNotes";
 
 const App = () => {
   return (
@@ -313,6 +314,11 @@ const App = () => {
             exact
             path="/officers/automated-email-logs"
             element={<ManageAutomatedEmailLogs />}
+          />
+          <Route
+            exact
+            path="/admin-notes"
+            element={<AdminNotes />}
           />
         </Route>
       </Routes>

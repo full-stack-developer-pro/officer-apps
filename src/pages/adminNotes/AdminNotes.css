@@ -1,0 +1,403 @@
+/* ============================================================
+   Admin Notes – Page Styles
+   ============================================================ */
+
+/* ── Container & Header ───────────────────────────────────── */
+.admin-notes-container {
+  padding: 15px 0 25px 0;
+  width: 100%;
+}
+
+.admin-notes-topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 20px !important;
+  padding: 0;
+  width: 100%;
+  flex-wrap: nowrap !important;
+  flex-direction: row !important;
+}
+
+.admin-notes-topbar h3 {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.2 !important;
+  display: flex;
+  align-items: center;
+  font-size: 26px;
+  color: #084e8a;
+}
+
+@media (max-width: 576px) {
+  .admin-notes-topbar h3 {
+    font-size: 22px;
+  }
+}
+
+/* ── Add button ───────────────────────────────────────────── */
+.admin-notes-add-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+  background-color: #ef671a !important;
+  padding: 0 18px !important;
+  height: 38px !important;
+  width: auto !important;
+  border: none !important;
+  border-radius: 6px !important;
+  color: #fff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: background 0.18s ease;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+}
+.admin-notes-add-btn:hover {
+  background-color: #d45710 !important;
+}
+
+/* ── Two-panel grid ───────────────────────────────────────── */
+.admin-notes-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding: 0;
+  margin: 0 0 20px;
+  width: 100%;
+}
+@media (max-width: 900px) {
+  .admin-notes-panels {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    gap: 16px;
+    padding: 0 !important;
+    margin: 0 0 20px !important;
+    width: 100% !important;
+  }
+}
+
+/* ── Panel card ───────────────────────────────────────────── */
+.admin-notes-panel {
+  background: #fff;
+  border: 1px solid #dbdbde;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* Panel header */
+.admin-notes-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #f3f5f8;
+  border-bottom: 1px solid #e0e3e8;
+}
+.admin-notes-panel__header h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #2b3648;
+  flex: 1;
+}
+.admin-notes-panel__icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+.admin-notes-panel__icon.sent {
+  background: #fde8d8;
+  color: #d45710;
+}
+.admin-notes-panel__icon.received {
+  background: #d6eaff;
+  color: #1a6bbf;
+}
+.admin-notes-panel__count {
+  font-size: 11px;
+  color: #6b7789;
+  background: #e9ecf0;
+  border-radius: 20px;
+  padding: 2px 8px;
+  font-weight: 600;
+}
+
+/* Panel body (scrollable) */
+.admin-notes-panel__body {
+  flex: 1;
+  padding: 12px;
+  min-height: 240px;
+  max-height: 520px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.admin-notes-panel__body::-webkit-scrollbar {
+  width: 4px;
+}
+.admin-notes-panel__body::-webkit-scrollbar-thumb {
+  background: #c0c8d4;
+  border-radius: 4px;
+}
+
+/* Panel footer */
+.admin-notes-panel__footer {
+  padding: 6px 12px;
+  border-top: 1px solid #e8eaee;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* ── Individual note card ─────────────────────────────────── */
+.admin-note-card {
+  border: 1px solid #e2e6ed;
+  border-radius: 7px;
+  background: #fafbfc;
+  overflow: hidden;
+  transition: box-shadow 0.15s ease;
+}
+.admin-note-card:hover {
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.09);
+}
+
+.admin-note-card__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #f0f3f7;
+  border-bottom: 1px solid #e2e6ed;
+}
+.admin-note-card__avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #c9d8eb;
+  color: #2b5080;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.admin-note-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.admin-note-card__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #7a8898;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  flex-shrink: 0;
+}
+.admin-note-card__name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2b3648;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.admin-note-card__date {
+  font-size: 10px;
+  color: #9aa5b4;
+  white-space: nowrap;
+  margin-left: auto;
+}
+.admin-note-card__delete {
+  background: none;
+  border: none;
+  color: #c94040;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  transition: background 0.14s ease;
+}
+.admin-note-card__delete:hover {
+  background: #fde8e8;
+}
+
+/* ── Read / Unread badge ──────────────────────────────────── */
+.admin-note-card__read-badge {
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 20px;
+  padding: 2px 7px;
+  flex-shrink: 0;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.admin-note-card__read-badge.unread {
+  background: #fde8d8;
+  color: #c85000;
+  border: 1px solid #f9c4a0;
+}
+.admin-note-card__read-badge.read {
+  background: #e6f4ea;
+  color: #2e7d32;
+  border: 1px solid #b8dfbe;
+}
+
+.admin-note-card__body {
+  padding: 10px 12px;
+}
+.admin-note-card__body p {
+  margin: 0;
+  font-size: 13px;
+  color: #3a4558;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ── Empty state ──────────────────────────────────────────── */
+.admin-notes-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: 30px 20px;
+  color: #9aa5b4;
+  gap: 10px;
+}
+.admin-notes-empty__icon {
+  font-size: 32px;
+  opacity: 0.35;
+}
+.admin-notes-empty p {
+  margin: 0;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ── Loading dots spinner ─────────────────────────────────── */
+.admin-notes-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 40px 0;
+}
+.admin-notes-spinner__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #83b1d9;
+  animation: admin-notes-bounce 1.1s infinite ease-in-out both;
+}
+.admin-notes-spinner__dot:nth-child(1) { animation-delay: -0.32s; }
+.admin-notes-spinner__dot:nth-child(2) { animation-delay: -0.16s; }
+.admin-notes-spinner__dot:nth-child(3) { animation-delay: 0s; }
+@keyframes admin-notes-bounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+  40%           { transform: scale(1);   opacity: 1; }
+}
+
+/* ── Add Note modal form ──────────────────────────────────── */
+.admin-notes-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.admin-notes-form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.admin-notes-form__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #3a4558;
+}
+.required-star {
+  color: #c0392b;
+}
+.admin-notes-form__textarea {
+  border: 1px solid #c8d0db;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: #2b3648;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s ease;
+  font-family: inherit;
+  line-height: 1.5;
+}
+.admin-notes-form__textarea:focus {
+  border-color: #83b1d9;
+  box-shadow: 0 0 0 2px rgba(131, 177, 217, 0.2);
+}
+.admin-notes-form__char-count {
+  font-size: 11px;
+  color: #9aa5b4;
+  text-align: right;
+}
+
+/* ── Modal shared overrides ───────────────────────────────── */
+.modal-title-custom {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2b3648;
+  margin: 0;
+  display: flex;
+  align-items: center;
+}
+.modal-close-icon {
+  cursor: pointer;
+  color: #9aa5b4;
+  font-size: 14px;
+  transition: color 0.14s ease;
+}
+.modal-close-icon:hover {
+  color: #2b3648;
+}
+
+/* ── Modal Footer Buttons ─────────────────────────────────── */
+.admin-notes-modal-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 38px !important;
+  min-width: 105px !important;
+  padding: 8px 16px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  border-radius: 6px !important;
+  box-sizing: border-box !important;
+  gap: 6px !important;
+}
+
+.admin-notes-submit-btn {
+  gap: 6px;
+}
+
+/* ── Delete confirm message ───────────────────────────────── */
+.admin-notes-delete-msg {
+  font-size: 13px;
+  color: #3a4558;
+  margin: 0;
+  line-height: 1.55;
+}

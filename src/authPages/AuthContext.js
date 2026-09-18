@@ -37,10 +37,13 @@ export const AuthProvider = ({ children }) => {
       } catch (error) {
         console.error("Error registering FCM token:", error);
 
+        const errCode = String(error?.code || "");
+        const errMessage = String(error?.message || "");
+
         if (
-          error.code?.includes("permission") ||
-          error.message?.includes("permission") ||
-          error.code?.includes("blocked")
+          errCode.includes("permission") ||
+          errMessage.includes("permission") ||
+          errCode.includes("blocked")
         ) {
           // console.log("Showing permission-blocked toast");
           toast.error(
