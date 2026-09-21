@@ -301,10 +301,13 @@ const ClockInOutTimesList = () => {
   const [comments, setComments] = useState("");
   const [editPost, setEditPost] = useState("");
   const [editAvailablePosts, setEditAvailablePosts] = useState([]);
+  const [loadingEditPosts, setLoadingEditPosts] = useState(false);
   const [addOfficerId, setAddOfficerId] = useState("");
   const [addSiteId, setAddSiteId] = useState("");
   const [addClientId, setAddClientId] = useState("");
   const [addPost, setAddPost] = useState("");
+  const [addAvailablePosts, setAddAvailablePosts] = useState([]);
+  const [loadingAddPosts, setLoadingAddPosts] = useState(false);
   const settingData = (item) => {
     const momentIn = moment.tz(item?.inDateLocal, "America/Los_Angeles");
     const momentOut = moment.tz(item?.outDateLocal, "America/Los_Angeles");
@@ -324,23 +327,70 @@ const ClockInOutTimesList = () => {
     const initialPosts = item?.clientSiteId?.sitePost || [];
     setEditAvailablePosts(Array.isArray(initialPosts) ? initialPosts : []);
 
-    // Fetch site details by siteId
+    // Fetch available site posts by siteId
     const siteId = item?.clientSiteId?._id;
     if (siteId) {
-      DataService.getSitesById(siteId)
+      setLoadingEditPosts(true);
+      DataService.getAvailableSitePosts(siteId, 30)
         .then((res) => {
-          const posts = res?.data?.data?.sitePost;
+          let posts = res?.data?.data;
           if (Array.isArray(posts)) {
+            if (item?.post && !posts.includes(item.post)) {
+              posts = [item.post, ...posts];
+            }
             setEditAvailablePosts(posts);
           }
         })
         .catch((err) => {
-          console.error("Error fetching site posts for edit modal:", err);
+          console.error("Error fetching available site posts for edit modal:", err);
+          DataService.getSitesById(siteId)
+            .then((res) => {
+              const posts = res?.data?.data?.sitePost;
+              if (Array.isArray(posts)) {
+                setEditAvailablePosts(posts);
+              }
+            })
+            .catch(() => {});
+        })
+        .finally(() => {
+          setLoadingEditPosts(false);
         });
     }
 
     setEditPopup(true);
   };
+
+  useEffect(() => {
+    if (addSiteId) {
+      setLoadingAddPosts(true);
+      setAddPost("");
+      DataService.getAvailableSitePosts(addSiteId, 30)
+        .then((res) => {
+          if (res?.data?.success && Array.isArray(res.data.data)) {
+            setAddAvailablePosts(res.data.data);
+          } else {
+            setAddAvailablePosts([]);
+          }
+        })
+        .catch((err) => {
+          console.error("Error fetching available site posts:", err);
+          const selectedSiteObj = sites?.find((s) => s?._id === addSiteId);
+          const fallback =
+            selectedSiteObj?.sitePost ||
+            selectedSiteObj?.posts ||
+            selectedSiteObj?.sitePosts ||
+            [];
+          setAddAvailablePosts(Array.isArray(fallback) ? fallback : []);
+        })
+        .finally(() => {
+          setLoadingAddPosts(false);
+        });
+    } else {
+      setAddAvailablePosts([]);
+      setAddPost("");
+    }
+  }, [addSiteId]);
+
   const handleUpdate = (e) => {
     e.preventDefault();
     if (!inTime) {
@@ -407,11 +457,35 @@ const ClockInOutTimesList = () => {
       .catch((error) => {
         setLoading(false);
         setPreLoader(false);
-        toast.error(
+        const errorMsg =
           error?.response?.data?.message ||
           error.message ||
-          "Something went wrong",
-        );
+          "Something went wrong";
+        toast.error(errorMsg);
+
+        const lowerMsg = String(errorMsg).toLowerCase();
+        if (
+          lowerMsg.includes("already clocked in") ||
+          lowerMsg.includes("post")
+        ) {
+          const siteId = selectedReport?.clientSiteId?._id;
+          if (siteId) {
+            setLoadingEditPosts(true);
+            DataService.getAvailableSitePosts(siteId, 30)
+              .then((res) => {
+                let posts = res?.data?.data;
+                if (Array.isArray(posts)) {
+                  setEditAvailablePosts(posts);
+                }
+              })
+              .catch((err) => {
+                console.error("Error refreshing available posts for edit modal:", err);
+              })
+              .finally(() => {
+                setLoadingEditPosts(false);
+              });
+          }
+        }
       });
   };
 
@@ -426,9 +500,16 @@ const ClockInOutTimesList = () => {
     }
 
     const selectedSiteObj = sites?.find((s) => s?._id === addSiteId);
-    const sitePosts = selectedSiteObj?.sitePost || selectedSiteObj?.posts || selectedSiteObj?.sitePosts || [];
+    const hasSitePosts =
+      (addAvailablePosts && addAvailablePosts.length > 0) ||
+      (selectedSiteObj?.sitePost && selectedSiteObj.sitePost.length > 0) ||
+      (selectedSiteObj?.posts && selectedSiteObj.posts.length > 0) ||
+      (selectedSiteObj?.sitePosts && selectedSiteObj.sitePosts.length > 0);
 
-    if (sitePosts && sitePosts.length > 0 && !addPost) {
+    if (hasSitePosts && !addPost) {
+      if (addAvailablePosts.length === 0 && !loadingAddPosts) {
+        return toast.error("No available posts for this site. All posts are currently occupied!");
+      }
       return toast.error("Please select a Post for this Site!");
     }
 
@@ -496,11 +577,36 @@ const ClockInOutTimesList = () => {
       .catch((error) => {
         setLoading(false);
         setPreLoader(false);
-        toast.error(
+        const errorMsg =
           error?.response?.data?.message ||
           error.message ||
-          "Something went wrong",
-        );
+          "Something went wrong";
+        toast.error(errorMsg);
+
+        const lowerMsg = String(errorMsg).toLowerCase();
+        if (
+          lowerMsg.includes("already clocked in") ||
+          lowerMsg.includes("post")
+        ) {
+          setAddPost("");
+          if (addSiteId) {
+            setLoadingAddPosts(true);
+            DataService.getAvailableSitePosts(addSiteId, 30)
+              .then((res) => {
+                if (res?.data?.success && Array.isArray(res.data.data)) {
+                  setAddAvailablePosts(res.data.data);
+                } else {
+                  setAddAvailablePosts([]);
+                }
+              })
+              .catch((err) => {
+                console.error("Error refreshing available posts:", err);
+              })
+              .finally(() => {
+                setLoadingAddPosts(false);
+              });
+          }
+        }
       });
   };
 
@@ -513,6 +619,10 @@ const ClockInOutTimesList = () => {
     setEditPost("");
     setEditAvailablePosts([]);
     setAddPost("");
+    setAddAvailablePosts([]);
+    setAddSiteId("");
+    setAddClientId("");
+    setAddOfficerId("");
   };
 
   const exportToExcel = () => {
@@ -1792,7 +1902,10 @@ const ClockInOutTimesList = () => {
                 const hasPosts =
                   selectedSiteObj &&
                   ((selectedSiteObj?.sitePost && selectedSiteObj.sitePost.length > 0) ||
-                    (selectedSiteObj?.posts && selectedSiteObj.posts.length > 0));
+                    (selectedSiteObj?.posts && selectedSiteObj.posts.length > 0) ||
+                    (selectedSiteObj?.sitePosts && selectedSiteObj.sitePosts.length > 0) ||
+                    (addAvailablePosts && addAvailablePosts.length > 0) ||
+                    loadingAddPosts);
 
                 const colClass = hasPosts ? "col-sm-4" : "col-sm-6";
 
@@ -1828,7 +1941,6 @@ const ClockInOutTimesList = () => {
                         value={sites?.find((s) => s?._id === addSiteId) || null}
                         onChange={(e, newValue) => {
                           setAddSiteId(newValue?._id || "");
-                          setAddPost("");
                         }}
                         renderInput={(params) => (
                           <TextField
@@ -1847,12 +1959,16 @@ const ClockInOutTimesList = () => {
                       <div className={colClass}>
                         <label className="form-label fw-bold">Post*</label>
                         <Autocomplete
-                          options={
-                            selectedSiteObj?.sitePost ||
-                            selectedSiteObj?.posts ||
-                            []
+                          options={addAvailablePosts}
+                          loading={loadingAddPosts}
+                          noOptionsText={
+                            loadingAddPosts
+                              ? "Loading available posts..."
+                              : "No available posts (all occupied)"
                           }
-                          getOptionLabel={(opt) => (opt ? String(opt.postName || opt.name || opt) : "")}
+                          getOptionLabel={(opt) =>
+                            opt ? String(opt.postName || opt.name || opt) : ""
+                          }
                           value={addPost || null}
                           onChange={(e, newValue) => {
                             const postVal = newValue
@@ -1865,7 +1981,11 @@ const ClockInOutTimesList = () => {
                           renderInput={(params) => (
                             <TextField
                               {...params}
-                              placeholder="--Select Post--"
+                              placeholder={
+                                loadingAddPosts
+                                  ? "Loading posts..."
+                                  : "--Select Post--"
+                              }
                               size="small"
                               variant="outlined"
                               required

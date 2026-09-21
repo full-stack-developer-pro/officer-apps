@@ -144,6 +144,12 @@ const getSites = (filters = {}) => {
 const getSitesById = (id) => {
   return axios.get(API_URL + "api/site/get/" + id);
 };
+
+const getAvailableSitePosts = (siteId, nearMinutes = 30) => {
+  return axios.get(`${API_URL}api/site/posts/${siteId}`, {
+    params: { nearMinutes },
+  });
+};
 const updateSitesById = (id, data) => {
   return axios.put(API_URL + "api/site/update/" + id, data);
 };
@@ -1356,6 +1362,7 @@ const DataService = {
   updateSiteMemoContent,
   deleteSiteMemoContent,
   getOfficersWithMemoContent,
+  getAvailableSitePosts,
 };
 
 export default DataService;
