@@ -360,31 +360,57 @@ const ClockInOutTimesList = () => {
     setEditPopup(true);
   };
 
+  const fetchAddAvailablePosts = (targetSiteId) => {
+    const siteIdToFetch = targetSiteId || addSiteId;
+    if (!siteIdToFetch) return;
+    setLoadingAddPosts(true);
+    DataService.getAvailableSitePosts(siteIdToFetch, 30)
+      .then((res) => {
+        if (res?.data?.success && Array.isArray(res.data.data)) {
+          const freshPosts = res.data.data;
+          setAddAvailablePosts(freshPosts);
+          setAddPost((prevSelected) => {
+            if (!prevSelected) return "";
+            const prevStr =
+              typeof prevSelected === "string"
+                ? prevSelected
+                : prevSelected.postName || prevSelected.name || prevSelected;
+            const stillAvailable = freshPosts.some(
+              (p) =>
+                String(p).trim().toLowerCase() ===
+                String(prevStr).trim().toLowerCase(),
+            );
+            if (!stillAvailable) {
+              toast.warning(
+                `Post "${prevStr}" is no longer available. Please select another post.`,
+              );
+              return "";
+            }
+            return prevSelected;
+          });
+        } else {
+          setAddAvailablePosts([]);
+        }
+      })
+      .catch((err) => {
+        console.error("Error fetching available site posts:", err);
+        const selectedSiteObj = sites?.find((s) => s?._id === siteIdToFetch);
+        const fallback =
+          selectedSiteObj?.sitePost ||
+          selectedSiteObj?.posts ||
+          selectedSiteObj?.sitePosts ||
+          [];
+        setAddAvailablePosts(Array.isArray(fallback) ? fallback : []);
+      })
+      .finally(() => {
+        setLoadingAddPosts(false);
+      });
+  };
+
   useEffect(() => {
     if (addSiteId) {
-      setLoadingAddPosts(true);
       setAddPost("");
-      DataService.getAvailableSitePosts(addSiteId, 30)
-        .then((res) => {
-          if (res?.data?.success && Array.isArray(res.data.data)) {
-            setAddAvailablePosts(res.data.data);
-          } else {
-            setAddAvailablePosts([]);
-          }
-        })
-        .catch((err) => {
-          console.error("Error fetching available site posts:", err);
-          const selectedSiteObj = sites?.find((s) => s?._id === addSiteId);
-          const fallback =
-            selectedSiteObj?.sitePost ||
-            selectedSiteObj?.posts ||
-            selectedSiteObj?.sitePosts ||
-            [];
-          setAddAvailablePosts(Array.isArray(fallback) ? fallback : []);
-        })
-        .finally(() => {
-          setLoadingAddPosts(false);
-        });
+      fetchAddAvailablePosts(addSiteId);
     } else {
       setAddAvailablePosts([]);
       setAddPost("");
@@ -1727,6 +1753,28 @@ const ClockInOutTimesList = () => {
                         <Select
                           value={editPost || ""}
                           label="Post"
+                          onOpen={() => {
+                            const siteId = selectedReport?.clientSiteId?._id;
+                            if (siteId) {
+                              setLoadingEditPosts(true);
+                              DataService.getAvailableSitePosts(siteId, 30)
+                                .then((res) => {
+                                  let posts = res?.data?.data;
+                                  if (Array.isArray(posts)) {
+                                    if (editPost && !posts.includes(editPost)) {
+                                      posts = [editPost, ...posts];
+                                    }
+                                    setEditAvailablePosts(posts);
+                                  }
+                                })
+                                .catch((err) => {
+                                  console.error("Error refreshing posts for edit modal:", err);
+                                })
+                                .finally(() => {
+                                  setLoadingEditPosts(false);
+                                });
+                            }
+                          }}
                           onChange={(e) => setEditPost(e.target.value)}
                         >
                           {postsList.length > 0 ? (
@@ -1961,6 +2009,7 @@ const ClockInOutTimesList = () => {
                         <Autocomplete
                           options={addAvailablePosts}
                           loading={loadingAddPosts}
+                          onOpen={() => fetchAddAvailablePosts()}
                           noOptionsText={
                             loadingAddPosts
                               ? "Loading available posts..."
