@@ -14,7 +14,9 @@ import * as XLSX from "xlsx";
 import { Modal } from "react-bootstrap";
 import {
   Autocomplete,
+  Checkbox,
   FormControl,
+  FormControlLabel,
   InputLabel,
   MenuItem,
   Select,
@@ -39,6 +41,8 @@ const ClockInOutTimesList = () => {
   const [deleteEntryPop, setDeleteEntryPop] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [isPastDateEntry, setIsPastDateEntry] = useState(false);
+  const [isPastEditEntry, setIsPastEditEntry] = useState(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -410,12 +414,23 @@ const ClockInOutTimesList = () => {
   useEffect(() => {
     if (addSiteId) {
       setAddPost("");
-      fetchAddAvailablePosts(addSiteId);
+      if (!isPastDateEntry) {
+        fetchAddAvailablePosts(addSiteId);
+      } else {
+        // Past date mode: populate from site's sitePost array
+        const siteObj = sites?.find((s) => s?._id === addSiteId);
+        const allPosts =
+          siteObj?.sitePost ||
+          siteObj?.posts ||
+          siteObj?.sitePosts ||
+          [];
+        setAddAvailablePosts(Array.isArray(allPosts) ? allPosts : []);
+      }
     } else {
       setAddAvailablePosts([]);
       setAddPost("");
     }
-  }, [addSiteId]);
+  }, [addSiteId, isPastDateEntry]);
 
   const handleUpdate = (e) => {
     e.preventDefault();
@@ -526,14 +541,19 @@ const ClockInOutTimesList = () => {
     }
 
     const selectedSiteObj = sites?.find((s) => s?._id === addSiteId);
+    const allSitePosts =
+      selectedSiteObj?.sitePost ||
+      selectedSiteObj?.posts ||
+      selectedSiteObj?.sitePosts ||
+      [];
     const hasSitePosts =
-      (addAvailablePosts && addAvailablePosts.length > 0) ||
-      (selectedSiteObj?.sitePost && selectedSiteObj.sitePost.length > 0) ||
-      (selectedSiteObj?.posts && selectedSiteObj.posts.length > 0) ||
-      (selectedSiteObj?.sitePosts && selectedSiteObj.sitePosts.length > 0);
+      (isPastDateEntry
+        ? allSitePosts.length > 0
+        : (addAvailablePosts && addAvailablePosts.length > 0) ||
+          allSitePosts.length > 0);
 
     if (hasSitePosts && !addPost) {
-      if (addAvailablePosts.length === 0 && !loadingAddPosts) {
+      if (!isPastDateEntry && addAvailablePosts.length === 0 && !loadingAddPosts) {
         return toast.error("No available posts for this site. All posts are currently occupied!");
       }
       return toast.error("Please select a Post for this Site!");
@@ -648,6 +668,8 @@ const ClockInOutTimesList = () => {
     setAddAvailablePosts([]);
     setAddSiteId("");
     setAddClientId("");
+    setIsPastDateEntry(false);
+    setIsPastEditEntry(false);
     setAddOfficerId("");
   };
 
@@ -1708,7 +1730,70 @@ const ClockInOutTimesList = () => {
         <Modal.Body>
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <div className="row g-3">
-              {/* Row 1: Clock In Date, Clock In Type & Post */}
+              {/* Past Date Entry checkbox — col-sm-12 FIRST so grid rows: checkbox | Clock In Date + Clock In Type + Post | Clock Out Date + Clock Out Type */}
+              {Number(inType) === 1 && (editAvailablePosts.length > 0 || isPastEditEntry) && (
+                <div className="col-sm-12">
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={isPastEditEntry}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setIsPastEditEntry(checked);
+                          setEditPost("");
+                          if (checked) {
+                            // Fetch full site details to get sitePost array
+                            const siteId = selectedReport?.clientSiteId?._id;
+                            if (siteId) {
+                              setLoadingEditPosts(true);
+                              DataService.getSitesById(siteId)
+                                .then((res) => {
+                                  const siteData = res?.data?.data;
+                                  const allPosts =
+                                    siteData?.sitePost ||
+                                    siteData?.posts ||
+                                    siteData?.sitePosts ||
+                                    [];
+                                  setEditAvailablePosts(Array.isArray(allPosts) ? allPosts : []);
+                                })
+                                .catch(() => {})
+                                .finally(() => setLoadingEditPosts(false));
+                            }
+                          } else {
+                            // Reload dynamic available posts
+                            const siteId = selectedReport?.clientSiteId?._id;
+                            if (siteId) {
+                              setLoadingEditPosts(true);
+                              DataService.getAvailableSitePosts(siteId, 30)
+                                .then((res) => {
+                                  let posts = res?.data?.data;
+                                  if (Array.isArray(posts)) {
+                                    setEditAvailablePosts(posts);
+                                  }
+                                })
+                                .catch(() => {})
+                                .finally(() => setLoadingEditPosts(false));
+                            }
+                          }
+                        }}
+                        size="small"
+                        color="warning"
+                      />
+                    }
+                    label={
+                      <span style={{ fontSize: "0.82rem", color: "#856404", fontWeight: 600 }}>
+                        Past Date Entry{" "}
+                        <span style={{ fontWeight: 400, color: "#6c757d", fontSize: "0.75rem" }}>
+                          (Show all site posts including occupied ones)
+                        </span>
+                      </span>
+                    }
+                    sx={{ margin: 0 }}
+                  />
+                </div>
+              )}
+
+              {/* Clock In Date */}
               <div className={Number(inType) === 1 ? "col-md-4" : "col-md-6"}>
                 <DateTimePicker
                   label="Clock In Date"
@@ -1722,6 +1807,7 @@ const ClockInOutTimesList = () => {
                 />
               </div>
 
+              {/* Clock In Type */}
               <div className={Number(inType) === 1 ? "col-md-4" : "col-md-6"}>
                 <FormControl fullWidth size="small">
                   <InputLabel>Clock In Type</InputLabel>
@@ -1738,7 +1824,7 @@ const ClockInOutTimesList = () => {
                 </FormControl>
               </div>
 
-              {/* Post Dropdown (Only for Shift Start) */}
+              {/* Post Dropdown (Only for Shift Start) — col-md-4 completes the 3-column row */}
               {Number(inType) === 1 && (
                 <div className="col-md-4">
                   {(() => {
@@ -1754,6 +1840,7 @@ const ClockInOutTimesList = () => {
                           value={editPost || ""}
                           label="Post"
                           onOpen={() => {
+                            if (isPastEditEntry) return; // skip API in past date mode
                             const siteId = selectedReport?.clientSiteId?._id;
                             if (siteId) {
                               setLoadingEditPosts(true);
@@ -1776,6 +1863,9 @@ const ClockInOutTimesList = () => {
                             }
                           }}
                           onChange={(e) => setEditPost(e.target.value)}
+                          sx={{
+                            background: isPastEditEntry ? "#fff8e1" : undefined,
+                          }}
                         >
                           {postsList.length > 0 ? (
                             postsList.map((postName, idx) => (
@@ -1785,7 +1875,7 @@ const ClockInOutTimesList = () => {
                             ))
                           ) : (
                             <MenuItem value="" disabled>
-                              No Posts Available
+                              {loadingEditPosts ? "Loading posts..." : "No Posts Available"}
                             </MenuItem>
                           )}
                         </Select>
@@ -1947,11 +2037,17 @@ const ClockInOutTimesList = () => {
               {/* Client & Site & Post */}
               {(() => {
                 const selectedSiteObj = sites?.find((s) => s?._id === addSiteId);
+                const allSitePostsForDisplay =
+                  selectedSiteObj?.sitePost ||
+                  selectedSiteObj?.posts ||
+                  selectedSiteObj?.sitePosts ||
+                  [];
+                const postOptions = isPastDateEntry
+                  ? allSitePostsForDisplay
+                  : addAvailablePosts;
                 const hasPosts =
                   selectedSiteObj &&
-                  ((selectedSiteObj?.sitePost && selectedSiteObj.sitePost.length > 0) ||
-                    (selectedSiteObj?.posts && selectedSiteObj.posts.length > 0) ||
-                    (selectedSiteObj?.sitePosts && selectedSiteObj.sitePosts.length > 0) ||
+                  ((allSitePostsForDisplay && allSitePostsForDisplay.length > 0) ||
                     (addAvailablePosts && addAvailablePosts.length > 0) ||
                     loadingAddPosts);
 
@@ -1959,6 +2055,35 @@ const ClockInOutTimesList = () => {
 
                 return (
                   <>
+                    {/* Past Date Entry checkbox — shown only when site has posts, full-width FIRST so grid rows stay aligned */}
+                    {hasPosts && (
+                      <div className="col-sm-12">
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={isPastDateEntry}
+                              onChange={(e) => {
+                                setIsPastDateEntry(e.target.checked);
+                                setAddPost("");
+                              }}
+                              size="small"
+                              color="warning"
+                            />
+                          }
+                          label={
+                            <span style={{ fontSize: "0.82rem", color: "#856404", fontWeight: 600 }}>
+                              Past Date Entry{" "}
+                              <span style={{ fontWeight: 400, color: "#6c757d", fontSize: "0.75rem" }}>
+                                (Show all site posts including occupied ones)
+                              </span>
+                            </span>
+                          }
+                          sx={{ margin: 0 }}
+                        />
+                      </div>
+                    )}
+
+                    {/* Client */}
                     <div className={colClass}>
                       <label className="form-label fw-bold">Client*</label>
                       <Autocomplete
@@ -1981,6 +2106,8 @@ const ClockInOutTimesList = () => {
                         isOptionEqualToValue={(o, v) => o?._id === v?._id}
                       />
                     </div>
+
+                    {/* Site */}
                     <div className={colClass}>
                       <label className="form-label fw-bold">Site*</label>
                       <Autocomplete
@@ -2003,16 +2130,22 @@ const ClockInOutTimesList = () => {
                         isOptionEqualToValue={(o, v) => o?._id === v?._id}
                       />
                     </div>
+
+                    {/* Post */}
                     {hasPosts && (
                       <div className={colClass}>
                         <label className="form-label fw-bold">Post*</label>
                         <Autocomplete
-                          options={addAvailablePosts}
-                          loading={loadingAddPosts}
-                          onOpen={() => fetchAddAvailablePosts()}
+                          options={postOptions}
+                          loading={!isPastDateEntry && loadingAddPosts}
+                          onOpen={() => {
+                            if (!isPastDateEntry) fetchAddAvailablePosts();
+                          }}
                           noOptionsText={
-                            loadingAddPosts
+                            !isPastDateEntry && loadingAddPosts
                               ? "Loading available posts..."
+                              : isPastDateEntry
+                              ? "No posts configured for this site"
                               : "No available posts (all occupied)"
                           }
                           getOptionLabel={(opt) =>
@@ -2031,16 +2164,21 @@ const ClockInOutTimesList = () => {
                             <TextField
                               {...params}
                               placeholder={
-                                loadingAddPosts
+                                !isPastDateEntry && loadingAddPosts
                                   ? "Loading posts..."
-                                  : "--Select Post--"
+                                  : isPastDateEntry
+                                  ? "--All Site Posts--"
+                                  : "--Available Posts--"
                               }
                               size="small"
                               variant="outlined"
                               required
                             />
                           )}
-                          sx={{ background: "#fff" }}
+                          sx={{
+                            background: isPastDateEntry ? "#fff8e1" : "#fff",
+                            borderRadius: 1,
+                          }}
                         />
                       </div>
                     )}
