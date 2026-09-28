@@ -9,6 +9,7 @@ import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
 import Loader from "../../common/Loader";
 import icon from "../../images/excel.png";
+import "../../customCss/Sites.css";
 
 const VacationRequestsList = () => {
   const popupRef = useRef(null);
@@ -901,38 +902,41 @@ const VacationRequestsList = () => {
         <div className="innerRight">
           <TopBar title="Vacation Requests" toggleSidebar={toggleSidebar} />
           {preLoader && <Loader />}
-          <div className="main-sec-allpage">
-            <div className="top-bar-sec-flex">
-              <h1>Vacation Requests</h1>
+          <div className="sites-container px-3">
+            {/* Header */}
+            <div className="sites-header">
+              <div className="sites-title">
+                <h1>Vacation Requests</h1>
+                <p>Manage officer time off requests, shift relieving assignments, and approval status</p>
+              </div>
             </div>
-          </div>
 
-          <div className="middle-sec-home">
-            <div className="inner-sec-middle-home">
-              {/* <button className="filter-button" onClick={DownloadReports}>
-                <img src={icon} alt="icon" className="me-1" />
-                Export
-              </button> */}
+            {/* Toolbar */}
+            <div className="sites-toolbar">
+              <div className="sites-toolbar-left">
+                <button
+                  type="button"
+                  className="sites-add-btn"
+                  onClick={() => {
+                    if (!officers.length) getAllOfficers();
+                    setAddForm({
+                      userId: "",
+                      startDate: null,
+                      endDate: null,
+                      reason: "",
+                    });
+                    setShowAddPopup(true);
+                  }}
+                >
+                  <i className="fas fa-plus-circle"></i>
+                  <span>Add Vacation</span>
+                </button>
 
-              <button
-                className="filter-button"
-                onClick={() => {
-                  if (!officers.length) getAllOfficers();
-                  setAddForm({
-                    userId: "",
-                    startDate: null,
-                    endDate: null,
-                    reason: "",
-                  });
-                  setShowAddPopup(true);
-                }}
-              >
-                <i className="fas fa-plus me-1"></i> Add Vacation
-              </button>
-
-              <button className="filter-button">
-                Record Count: {filteredData.length}
-              </button>
+                <div className="sites-count-badge">
+                  <i className="fas fa-calendar-check text-primary"></i>
+                  <span>Record Count: {filteredData.length}</span>
+                </div>
+              </div>
             </div>
 
             {/* ── Upcoming / Current Week Leave Banner ── */}
@@ -943,11 +947,10 @@ const VacationRequestsList = () => {
                   border: "1.5px solid rgba(8, 78, 138, 0.3)",
                   borderRadius: "10px",
                   padding: "12px 18px",
-                  marginBottom: "14px",
+                  marginBottom: "16px",
                   display: "flex",
                   alignItems: "flex-start",
                   gap: "12px",
-                  marginTop: "14px",
                 }}
               >
                 <i
@@ -983,181 +986,208 @@ const VacationRequestsList = () => {
               </div>
             )}
 
-            <table className="table table-bordered table-margin">
-              <thead>
-                <tr className="background-color-row">
-                  <th style={{ minWidth: "140px" }}>Date Entered</th>
-                  <th style={{ minWidth: "180px" }}>Vacation Date</th>
-                  <th className="text-center" style={{ minWidth: "90px" }}>Timeline</th>
-                  <th style={{ minWidth: "120px" }}>Officer</th>
-                  <th style={{ width: "30%", minWidth: "250px" }}>Info</th>
-                  <th className="text-center" style={{ minWidth: "90px" }}>Status</th>
-                  <th className="text-center" style={{ width: "20%", minWidth: "180px" }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredData.length > 0 ? (
-                  filteredData.map((item) => {
-                    const isDisabled =
-                      item?.vacationRequestStatus === "Approved";
-                    const requestType = item?.requestType || (moment(item?.endDate).isBefore(moment(), "day") ? "past" : "upcoming");
-                    const isPast = requestType === "past";
-                    const isUpcomingLeave = upcomingLeaveIds.has(item._id);
-                    const isLatest = item._id === latestVacationId;
-                    return (
-                      <tr
-                        key={item._id}
-                        style={
-                          isLatest
-                            ? {
-                                backgroundColor: "rgba(16, 185, 129, 0.08)",
-                                borderLeft: "5px solid #10b981",
-                              }
-                            : isUpcomingLeave
-                              ? { backgroundColor: "rgba(8, 78, 138, 0.06)", borderLeft: "4px solid rgb(8, 78, 138)" }
-                              : isPast
-                                ? { opacity: 0.75, backgroundColor: "#f9fafb" }
-                                : {}
-                        }
-                      >
-                        <td>
-                          {moment(item?.createdAt).format("lll")}
-                          {isLatest && (
-                            <span
-                              className="badge bg-success text-white ms-2"
-                              style={{
-                                fontSize: "10px",
-                                padding: "3px 7px",
-                                letterSpacing: "0.5px",
-                                fontWeight: "700",
-                                borderRadius: "4px",
-                              }}
-                            >
-                              LATEST
-                            </span>
-                          )}
-                        </td>
-                        <td style={{ whiteSpace: "nowrap" }}>
-                          {(item?.isHalfDay || item?.leaveType === "Half Day") && (
-                            <span
-                              className="badge bg-warning text-dark me-1"
-                              style={{ fontSize: "10px", padding: "3px 6px" }}
-                            >
-                              Half Day
-                            </span>
-                          )}
-                          {moment(item?.startDate).format("LL")}
-                          {item?.endDate && item.endDate !== item.startDate && (
-                            <> - {moment(item?.endDate).format("LL")}</>
-                          )}
-                          {(item?.startTime || item?.endTime) && (
-                            <div style={{ fontSize: "11px", color: "#084e8a", fontWeight: "600", marginTop: "2px" }}>
-                              <i className="fas fa-clock me-1" />
-                              {formatTimeAMPM(item?.startTime)} - {formatTimeAMPM(item?.endTime)}
-                            </div>
-                          )}
-                        </td>
-                        <td className="text-center">
-                          <span
-                            className="badge text-white"
-                            style={{
-                              fontSize: "10px",
-                              padding: "3px 6px",
-                              textTransform: "uppercase",
-                              letterSpacing: "0.5px",
-                              fontWeight: "700",
-                              backgroundColor: isPast ? "#6c757d" : "#084e8a",
-                            }}
+            {/* Table Card */}
+            <div className="sites-card">
+              <div className="sites-table-wrapper">
+                <table className="sites-table">
+                  <thead>
+                    <tr>
+                      <th style={{ minWidth: "150px" }}>Date Entered</th>
+                      <th style={{ minWidth: "190px" }}>Vacation Date</th>
+                      <th style={{ width: "110px", textAlign: "center" }}>Timeline</th>
+                      <th style={{ minWidth: "140px" }}>Officer</th>
+                      <th style={{ minWidth: "260px" }}>Info</th>
+                      <th style={{ width: "110px", textAlign: "center" }}>Status</th>
+                      <th style={{ width: "200px", textAlign: "center" }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredData.length > 0 ? (
+                      filteredData.map((item) => {
+                        const requestType =
+                          item?.requestType ||
+                          (moment(item?.endDate).isBefore(moment(), "day") ? "past" : "upcoming");
+                        const isPast = requestType === "past";
+                        const isUpcomingLeave = upcomingLeaveIds.has(item._id);
+                        const isLatest = item._id === latestVacationId;
+
+                        return (
+                          <tr
+                            key={item._id}
+                            style={
+                              isLatest
+                                ? {
+                                    backgroundColor: "rgba(16, 185, 129, 0.08)",
+                                    borderLeft: "5px solid #10b981",
+                                  }
+                                : isUpcomingLeave
+                                  ? { backgroundColor: "rgba(8, 78, 138, 0.06)", borderLeft: "4px solid rgb(8, 78, 138)" }
+                                  : isPast
+                                    ? { opacity: 0.8, backgroundColor: "#f9fafb" }
+                                    : {}
+                            }
                           >
-                            {requestType}
-                          </span>
-                        </td>
-                        <td>
-                          {`${item?.userId?.firstName || ""} ${item?.userId?.lastName || ""}`.trim()}
-                        </td>
-                        <td style={{ wordBreak: "break-word" }}>{item?.reason}</td>
-                        <td className="text-center">
-                          <span
-                            className={`vacBadge ${item?.vacationRequestStatus === "Approved"
-                              ? "vac-approved"
-                              : item?.vacationRequestStatus === "Rejected"
-                                ? "vac-rejected"
-                                : item?.vacationRequestStatus === "Pending"
-                                  ? "vac-pending"
-                                  : "vac-default"
-                              }`}
-                          >
-                            {item?.vacationRequestStatus}
-                          </span>
-                        </td>
-                        <td className="text-center">
-                          <div className="d-flex align-items-center justify-content-center gap-2 flex-nowrap">
-                            {item?.vacationRequestStatus === "Pending" && (
-                              <button
-                                className="btn btn-sm btn-primary"
-                                style={{
-                                  fontSize: "11px",
-                                  padding: "3px 8px",
-                                  backgroundColor: "#084e8a",
-                                  borderColor: "#084e8a",
-                                  width: "150px",
-                                }}
-                                onClick={() => handleActionClick(item)}
+                            <td>
+                              <div style={{ fontSize: "12.5px", color: "#334155", display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                                <span>{moment(item?.createdAt).format("lll")}</span>
+                                {isLatest && (
+                                  <span
+                                    style={{
+                                      background: "#f0fdf4",
+                                      color: "#166534",
+                                      border: "1px solid #bbf7d0",
+                                      fontSize: "10px",
+                                      padding: "1px 6px",
+                                      letterSpacing: "0.5px",
+                                      fontWeight: "700",
+                                      borderRadius: "10px",
+                                    }}
+                                  >
+                                    LATEST
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                            <td>
+                              <div>
+                                {(item?.isHalfDay || item?.leaveType === "Half Day") && (
+                                  <span
+                                    style={{
+                                      background: "#fef3c7",
+                                      color: "#b45309",
+                                      border: "1px solid #fde68a",
+                                      fontSize: "10px",
+                                      padding: "1px 6px",
+                                      borderRadius: "10px",
+                                      fontWeight: "700",
+                                      marginRight: "6px",
+                                    }}
+                                  >
+                                    Half Day
+                                  </span>
+                                )}
+                                <span style={{ fontWeight: 600, color: "#1e293b", fontSize: "12.5px" }}>
+                                  {moment(item?.startDate).format("LL")}
+                                  {item?.endDate && item.endDate !== item.startDate && (
+                                    <> – {moment(item?.endDate).format("LL")}</>
+                                  )}
+                                </span>
+                                {(item?.startTime || item?.endTime) && (
+                                  <div style={{ fontSize: "11.5px", color: "#084e8a", fontWeight: "600", marginTop: "2px" }}>
+                                    <i className="fas fa-clock me-1" />
+                                    {formatTimeAMPM(item?.startTime)} – {formatTimeAMPM(item?.endTime)}
+                                  </div>
+                                )}
+                              </div>
+                            </td>
+                            <td style={{ textAlign: "center" }}>
+                              {isPast ? (
+                                <span
+                                  style={{
+                                    background: "#f1f5f9",
+                                    color: "#64748b",
+                                    border: "1px solid #cbd5e1",
+                                    padding: "2px 8px",
+                                    borderRadius: "12px",
+                                    fontSize: "10.5px",
+                                    fontWeight: "700",
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "4px",
+                                  }}
+                                >
+                                  <i className="fas fa-history" style={{ fontSize: "9px" }}></i>
+                                  <span>PAST</span>
+                                </span>
+                              ) : (
+                                <span className="tourstop-type-badge">
+                                  <i className="fas fa-calendar-alt" style={{ fontSize: "9px" }}></i>
+                                  <span>UPCOMING</span>
+                                </span>
+                              )}
+                            </td>
+                            <td>
+                              <div style={{ fontWeight: 700, color: "#0f172a", fontSize: "13px" }}>
+                                {`${item?.userId?.firstName || ""} ${item?.userId?.lastName || ""}`.trim() || "—"}
+                              </div>
+                            </td>
+                            <td>
+                              <div style={{ color: "#334155", fontSize: "12.5px", lineHeight: 1.45, wordBreak: "break-word" }}>
+                                {item?.reason || "—"}
+                              </div>
+                            </td>
+                            <td style={{ textAlign: "center" }}>
+                              <span
+                                className={
+                                  item?.vacationRequestStatus === "Approved"
+                                    ? "vac-badge-approved"
+                                    : item?.vacationRequestStatus === "Rejected"
+                                      ? "vac-badge-rejected"
+                                      : "vac-badge-pending"
+                                }
                               >
-                                Review Request
-                              </button>
-                            )}
-                            {item?.vacationRequestStatus === "Approved" && (
-                              <button
-                                className={`btn btn-sm ${item?.relievingOfficerId ? "btn-sbg-outline" : "btn-secondary-outline-custom"}`}
-                                style={{
-                                  fontSize: "11px",
-                                  padding: "3px 8px",
-                                  width: "150px",
-                                }}
-                                onClick={() => handleActionClick(item)}
-                              >
-                                {item?.relievingOfficerId ? "View Assigned Officer" : "No Officer Assigned"}
-                              </button>
-                            )}
-                            {item?.vacationRequestStatus === "Rejected" && (
-                              <button
-                                className="btn btn-sm btn-secondary-outline-custom"
-                                style={{
-                                  fontSize: "11px",
-                                  padding: "3px 8px",
-                                  width: "150px",
-                                }}
-                                onClick={() => handleActionClick(item)}
-                              >
-                                View Reason
-                              </button>
-                            )}
-                            <i
-                              className="fas fa-trash-alt"
-                              title="Delete Request"
-                              style={{
-                                cursor: "pointer",
-                                color: "#d32f2f",
-                                fontSize: "15px",
-                                marginLeft: "4px",
-                              }}
-                              onClick={() => handleDeleteClick(item)}
-                            />
+                                {item?.vacationRequestStatus || "Pending"}
+                              </span>
+                            </td>
+                            <td style={{ textAlign: "center" }}>
+                              <div className="d-flex align-items-center justify-content-center gap-2 flex-nowrap">
+                                {item?.vacationRequestStatus === "Pending" && (
+                                  <button
+                                    type="button"
+                                    className="vac-btn-review"
+                                    onClick={() => handleActionClick(item)}
+                                  >
+                                    <i className="far fa-edit"></i>
+                                    <span>Review Request</span>
+                                  </button>
+                                )}
+                                {item?.vacationRequestStatus === "Approved" && (
+                                  <button
+                                    type="button"
+                                    className="vac-btn-view"
+                                    onClick={() => handleActionClick(item)}
+                                  >
+                                    <i className="far fa-user"></i>
+                                    <span>{item?.relievingOfficerId ? "View Assigned Officer" : "No Officer Assigned"}</span>
+                                  </button>
+                                )}
+                                {item?.vacationRequestStatus === "Rejected" && (
+                                  <button
+                                    type="button"
+                                    className="vac-btn-view"
+                                    onClick={() => handleActionClick(item)}
+                                  >
+                                    <i className="far fa-eye"></i>
+                                    <span>View Reason</span>
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  className="vac-btn-trash"
+                                  onClick={() => handleDeleteClick(item)}
+                                  title="Delete Request"
+                                >
+                                  <i className="far fa-trash-alt"></i>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr>
+                        <td colSpan={7}>
+                          <div className="sites-empty-state">
+                            <i className="fas fa-calendar-times"></i>
+                            <p className="mb-0">No vacation requests found</p>
                           </div>
                         </td>
                       </tr>
-                    );
-                  })
-                ) : (
-                  <tr>
-                    <td colSpan={7} className="text-center">
-                      No data found.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1183,20 +1213,13 @@ const VacationRequestsList = () => {
                 top: 0,
                 background: "#fff",
                 zIndex: 2,
-                borderBottom: "1px solid #eee",
-                paddingBottom: 12,
               }}
             >
               <i
                 className="fas fa-times hideMe"
                 onClick={() => setActionPopup(false)}
               />
-              <h3 style={{ margin: 0 }}>Vacation Request</h3>
-              <p className="mb-0" style={{ color: "#666", fontSize: 14 }}>
-                {vacationData?.vacationRequestStatus === "Pending"
-                  ? "You can change status of this vacation request here."
-                  : "View the details of this vacation request."}
-              </p>
+              <h3>Vacation Request</h3>
             </div>
 
             <div

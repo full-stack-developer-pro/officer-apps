@@ -6,15 +6,16 @@ import jsPDF from "jspdf";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
 import Loader from "../../../common/Loader";
+import "../../../customCss/Sites.css";
 
 const SiteTourStopsList = () => {
   const params = useParams();
   const [addClientPop, setAddClientPop] = useState(false);
   const [editClientPop, setEditClientPop] = useState(false);
   const [siteDetails, setSiteDetails] = useState({});
-  const [loading, setLoading] = useState(false); // general loader
-  const [btnLoading, setBtnLoading] = useState(false); // button loader
-  const [preLoader, setPreLoader] = useState(false); // table data loader
+  const [loading, setLoading] = useState(false);
+  const [btnLoading, setBtnLoading] = useState(false);
+  const [preLoader, setPreLoader] = useState(false);
   const [incidentData, setIncidentData] = useState([]);
   const [checkListId, setCheckListId] = useState(null);
   const [stopName, setStopName] = useState("");
@@ -78,6 +79,10 @@ const SiteTourStopsList = () => {
   // Add Tour Stop
   const handleAddTourStop = (e) => {
     e.preventDefault();
+    if (!stopName.trim()) {
+      toast.error("Please enter a tour stop name");
+      return;
+    }
     setBtnLoading(true);
     setLoading(true);
 
@@ -129,6 +134,10 @@ const SiteTourStopsList = () => {
 
   const handleUpdateTourStop = (e) => {
     e.preventDefault();
+    if (!stopName.trim()) {
+      toast.error("Please enter a tour stop name");
+      return;
+    }
     setBtnLoading(true);
     setLoading(true);
 
@@ -197,7 +206,7 @@ const SiteTourStopsList = () => {
     if (!selectedQRCode) return;
     const link = document.createElement("a");
     link.href = selectedQRCode;
-    link.download = "QRCode.png";
+    link.download = `${selectedCodeName || "TourStop"}_QRCode.png`;
     link.click();
   };
 
@@ -250,8 +259,9 @@ const SiteTourStopsList = () => {
   return (
     <>
       <div
-        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-          }`}
+        className={`main_layout ${
+          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+        }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -259,322 +269,451 @@ const SiteTourStopsList = () => {
 
           {(preLoader || loading) && <Loader />}
 
-          <div className="main-sec-allpage">
-            <div className="top-bar-sec-flex">
-              <h1>{siteDetails?.siteName || "Site"} - Officer Tour Stops</h1>
-              <div className="right-sec-topbar-qr">
+          <div className="sites-container px-3">
+            {/* Page Header */}
+            <div className="sites-header">
+              <div className="sites-title">
+                <h1>{siteDetails?.siteName || "Site"} — Officer Tour Stops</h1>
+                <p>Manage physical checkpoint tour stops, QR code tokens, and officer patrol instructions</p>
+              </div>
+            </div>
+
+            {/* Toolbar */}
+            <div className="sites-toolbar">
+              <div className="sites-toolbar-left">
                 <button
-                  className="filter-button"
+                  type="button"
+                  className="sites-add-btn"
+                  onClick={() => {
+                    resetForm();
+                    setAddClientPop(true);
+                  }}
+                >
+                  <i className="fas fa-plus-circle"></i>
+                  <span>Add Tour Stop</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="sites-export-btn"
                   onClick={handleDownloadPdf}
                   disabled={btnLoading}
                 >
-                  {btnLoading ? "Please Wait..." : "Download All QR Codes"}
+                  <i className={btnLoading ? "fas fa-spinner fa-spin" : "fas fa-qrcode"}></i>
+                  <span>{btnLoading ? "Generating..." : "Download All QR Codes"}</span>
                 </button>
+
+                <div className="sites-count-badge">
+                  <i className="fas fa-map-marker-alt text-primary"></i>
+                  <span>Record Count: {incidentData?.length || 0}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Table Card */}
+            <div className="sites-card">
+              <div className="sites-table-wrapper">
+                <table className="sites-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: "60px", textAlign: "center" }}>#</th>
+                      <th style={{ minWidth: "180px" }}>Tour Stop Name</th>
+                      <th style={{ minWidth: "220px" }}>Message to Officer</th>
+                      <th style={{ minWidth: "240px" }}>Placement Instructions</th>
+                      <th style={{ width: "130px", textAlign: "center" }}>Type</th>
+                      <th style={{ width: "190px", textAlign: "center" }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {incidentData.length > 0 ? (
+                      incidentData.map((item, idx) => (
+                        <tr key={item._id || idx}>
+                          <td style={{ textAlign: "center", color: "#64748b", fontWeight: 600 }}>
+                            {idx + 1}
+                          </td>
+                          <td>
+                            <div style={{ fontWeight: 700, color: "#0f172a", fontSize: "13px" }}>
+                              {item?.tourStopName || "—"}
+                            </div>
+                          </td>
+                          <td>
+                            <div style={{ color: "#334155", fontSize: "12.5px", lineHeight: 1.4 }}>
+                              {item?.officerMessage || "—"}
+                            </div>
+                          </td>
+                          <td>
+                            <div style={{ color: "#475569", fontSize: "12px", lineHeight: 1.4 }}>
+                              {item?.placementInstructions || "—"}
+                            </div>
+                          </td>
+                          <td style={{ textAlign: "center" }}>
+                            <span className="tourstop-type-badge">
+                              <i className="fas fa-qrcode"></i>
+                              <span>{item?.typeName || "QRCode"}</span>
+                            </span>
+                          </td>
+                          <td>
+                            <div className="d-flex align-items-center justify-content-center gap-1">
+                              <button
+                                type="button"
+                                className="sites-btn-edit"
+                                onClick={() => handleEditTourStop(item._id)}
+                                title="Edit Tour Stop"
+                              >
+                                <i className="far fa-edit"></i>
+                                <span>Edit</span>
+                              </button>
+                              {item?.qrCode && (
+                                <button
+                                  type="button"
+                                  className="sites-btn-qr"
+                                  onClick={() =>
+                                    handleShowQRCode(item.qrCode, item.tourStopName)
+                                  }
+                                  title="View QR Code"
+                                >
+                                  <i className="fas fa-qrcode"></i>
+                                  <span>QR</span>
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className="sites-btn-remove"
+                                onClick={() =>
+                                  confirmDelete(item._id, item.tourStopName)
+                                }
+                                title="Delete Tour Stop"
+                              >
+                                <i className="far fa-trash-alt"></i>
+                                <span>Delete</span>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="6">
+                          <div className="sites-empty-state">
+                            <i className="fas fa-map-marked-alt"></i>
+                            <p className="mb-0">No tour stops configured for this site yet</p>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
 
-          <div className="inner-sec-middle-home">
-            <button
-              className="filter-button"
-              onClick={() => setAddClientPop(true)}
-            >
-              <i className="fas fa-plus-circle client-add-icon"></i> Add Tour
-              Stop
-            </button>
-          </div>
-
-          <table className="table table-bordered table-margin">
-            <thead>
-              <tr>
-                <th>Id</th>
-                <th>Tour Stop Name</th>
-                <th>Message</th>
-                <th>Placement</th>
-                <th>Type</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {incidentData.length > 0 ? (
-                incidentData.map((item, idx) => (
-                  <tr key={item._id}>
-                    <td>{idx + 1}</td>
-                    <td>{item?.tourStopName}</td>
-                    <td>{item?.officerMessage}</td>
-                    <td>{item?.placementInstructions}</td>
-                    <td>{item?.typeName}</td>
-                    <td>
-                      <button
-                        className="filter-button table-btn-margin"
-                        onClick={() => handleEditTourStop(item._id)}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        className="filter-button table-btn-margin"
-                        onClick={() =>
-                          confirmDelete(item._id, item.tourStopName)
-                        }
-                      >
-                        Delete
-                      </button>
-                      {item?.qrCode && (
-                        <button
-                          className="filter-button table-btn-margin"
-                          onClick={() =>
-                            handleShowQRCode(item.qrCode, item.tourStopName)
-                          }
-                        >
-                          QR Code
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="6">No data available</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-
-          {/* QR Code Popup */}
+          {/* QR Code Popup Modal */}
           {selectedQRCode && (
-            <div className="main-sec-popup">
-              <div className="inner-sec-popup qr-code-pop-up">
-                <div className="top-bar-sec-pop-up top-bar-flex bottom-style-pop">
-                  <h4> Check In/Out QR Code</h4>
-                  <i
-                    className="fas fa-times"
+            <div className="site-modal-overlay">
+              <div className="site-modal-dialog tourstop-qr-modal-dialog">
+                <div className="site-modal-header">
+                  <h3>
+                    <i className="fas fa-qrcode"></i>
+                    <span>Tour Stop QR Code</span>
+                  </h3>
+                  <button
+                    type="button"
+                    className="site-modal-close"
                     onClick={() => setSelectedQRCode(null)}
-                  ></i>
+                  >
+                    <i className="fas fa-times"></i>
+                  </button>
                 </div>
-                <p className="qr-code-pop-heading text-center fs-5 mt-3 mb-0">
-                  {selectedCodeName}
-                </p>
-                <div className="qr-code-container">
-                  <img src={selectedQRCode} alt="QR Code" />
+
+                <div className="site-modal-body">
+                  <div className="tourstop-qr-box">
+                    <div className="tourstop-qr-name">{selectedCodeName}</div>
+                    <div className="tourstop-qr-frame">
+                      <img src={selectedQRCode} alt="Tour Stop QR Code" />
+                    </div>
+                    <button
+                      type="button"
+                      className="tourstop-qr-download-btn"
+                      onClick={handleDownloadQRCode}
+                    >
+                      <i className="fas fa-download"></i>
+                      <span>Download QR Code</span>
+                    </button>
+                  </div>
                 </div>
-                <p
-                  className="download-qr-sec qr-code-pop-heading text-center fs-5 mt-0 mb-2"
-                  onClick={handleDownloadQRCode}
-                >
-                  Download
-                </p>
               </div>
             </div>
           )}
 
-          {/* Add/Edit/Delete Popups */}
+          {/* Add Tour Stop Modal */}
           {addClientPop && (
-            <div className="main-sec-popup">
-              <div className="inner-sec-popup">
-                <div className="top-bar-sec-pop-up top-bar-flex">
-                  <h4>Add Tour Stop</h4>
-                  <i
-                    className="fas fa-times"
+            <div className="site-modal-overlay">
+              <div className="site-modal-dialog" style={{ maxWidth: "620px" }}>
+                <div className="site-modal-header">
+                  <h3>
+                    <i className="fas fa-plus-circle"></i>
+                    <span>Add Tour Stop</span>
+                  </h3>
+                  <button
+                    type="button"
+                    className="site-modal-close"
                     onClick={() => setAddClientPop(false)}
-                  ></i>
+                  >
+                    <i className="fas fa-times"></i>
+                  </button>
                 </div>
-                <div className="pop-up-label-sec">
-                  <div className="label-pop-width add-user-pop">
-                    <div className="inner-sec-pop-label">
-                      <div className="left-side-pop-inner text-end">
-                        <label>Tour Stop Type</label>
+
+                <form onSubmit={handleAddTourStop}>
+                  <div className="site-modal-body">
+                    <div className="site-form-grid" style={{ gridTemplateColumns: "1fr" }}>
+                      <div className="site-form-group">
+                        <label className="site-form-label">Tour Stop Type:</label>
+                        <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "2px" }}>
+                          <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer", fontSize: "13px", color: "#1e293b", fontWeight: 500 }}>
+                            <input
+                              type="radio"
+                              name="addStopType"
+                              value="QRCode"
+                              checked={stopType === "QRCode"}
+                              readOnly
+                            />
+                            <span>QR Code</span>
+                          </label>
+                        </div>
                       </div>
-                      <div className="right-side-pop-inner-site-tour">
-                        <label>
-                          <input
-                            type="radio"
-                            name="stopType"
-                            value="QRCode"
-                            checked={stopType === "QRCode"}
-                            readOnly
-                          />{" "}
-                          QR Code
+
+                      <div className="site-form-group">
+                        <label className="site-form-label">
+                          <span className="site-form-required">*</span> Tour Stop Name:
                         </label>
-                      </div>
-                    </div>
-                    <div className="inner-sec-pop-label">
-                      <div className="left-side-pop-inner text-end">
-                        <label>Tour Stop Name</label>
-                      </div>
-                      <div className="right-side-pop-inner">
                         <input
                           type="text"
+                          className="site-form-input"
+                          placeholder="e.g. Back Entrance Gate B"
                           value={stopName}
                           onChange={(e) => setStopName(e.target.value)}
+                          required
                         />
                       </div>
-                    </div>
-                    <div className="inner-sec-pop-label">
-                      <div className="left-side-pop-inner text-end">
-                        <label>Message to Officer</label>
-                      </div>
-                      <div className="right-side-pop-inner">
+
+                      <div className="site-form-group">
+                        <label className="site-form-label">Message to Officer:</label>
                         <textarea
+                          className="site-form-input"
+                          style={{ minHeight: "75px", resize: "vertical" }}
+                          placeholder="Special instructions or prompts when scanned..."
                           value={officerMessage}
-                          className="w-100 p-2"
                           onChange={(e) => setOfficerMessage(e.target.value)}
                         />
                       </div>
-                    </div>
-                    <div className="inner-sec-pop-label">
-                      <div className="left-side-pop-inner text-end">
-                        <label>Placement Instructions / Description</label>
-                      </div>
-                      <div className="right-side-pop-inner">
+
+                      <div className="site-form-group">
+                        <label className="site-form-label">Placement Instructions / Description:</label>
                         <textarea
-                          className="w-100 p-2"
+                          className="site-form-input"
+                          style={{ minHeight: "75px", resize: "vertical" }}
+                          placeholder="Specific location details where QR code is affixed..."
                           value={description}
                           onChange={(e) => setDescription(e.target.value)}
                         />
                       </div>
                     </div>
                   </div>
-                  <div className="bottom-sec-pop-btn">
+
+                  <div className="site-modal-footer">
                     <button
-                      className="filter-button padding-btn-pop"
-                      onClick={handleAddTourStop}
-                      disabled={btnLoading}
-                    >
-                      {btnLoading ? (
-                        <span className="spinner-border spinner-border-sm"></span>
-                      ) : (
-                        <>
-                          <i className="far fa-check-circle"></i> Submit
-                        </>
-                      )}
-                    </button>
-                    <button
-                      className="filter-button padding-btn-pop"
+                      type="button"
+                      className="site-modal-cancel-btn"
                       onClick={() => setAddClientPop(false)}
+                      disabled={btnLoading}
                     >
                       Cancel
                     </button>
+                    <button
+                      type="submit"
+                      className="site-modal-submit-btn"
+                      disabled={btnLoading}
+                    >
+                      {btnLoading ? (
+                        <>
+                          <i className="fas fa-spinner fa-spin"></i>
+                          <span>Submitting...</span>
+                        </>
+                      ) : (
+                        <>
+                          <i className="fas fa-check"></i>
+                          <span>Submit Tour Stop</span>
+                        </>
+                      )}
+                    </button>
                   </div>
-                </div>
+                </form>
               </div>
             </div>
           )}
 
+          {/* Edit Tour Stop Modal */}
           {editClientPop && (
-            <div className="main-sec-popup">
-              <div className="inner-sec-popup">
-                <div className="top-bar-sec-pop-up top-bar-flex">
-                  <h4>Edit Tour Stop</h4>
-                  <i
-                    className="fas fa-times"
+            <div className="site-modal-overlay">
+              <div className="site-modal-dialog" style={{ maxWidth: "620px" }}>
+                <div className="site-modal-header">
+                  <h3>
+                    <i className="far fa-edit"></i>
+                    <span>Edit Tour Stop</span>
+                  </h3>
+                  <button
+                    type="button"
+                    className="site-modal-close"
                     onClick={() => setEditClientPop(false)}
-                  ></i>
+                  >
+                    <i className="fas fa-times"></i>
+                  </button>
                 </div>
-                <div className="pop-up-label-sec">
-                  <div className="label-pop-width add-user-pop">
-                    <div className="inner-sec-pop-label">
-                      <div className="left-side-pop-inner text-end">
-                        <label>Tour Stop Type</label>
+
+                <form onSubmit={handleUpdateTourStop}>
+                  <div className="site-modal-body">
+                    <div className="site-form-grid" style={{ gridTemplateColumns: "1fr" }}>
+                      <div className="site-form-group">
+                        <label className="site-form-label">Tour Stop Type:</label>
+                        <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "2px" }}>
+                          <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer", fontSize: "13px", color: "#1e293b", fontWeight: 500 }}>
+                            <input
+                              type="radio"
+                              name="editStopType"
+                              value="QRCode"
+                              checked={stopType === "QRCode"}
+                              readOnly
+                            />
+                            <span>QR Code</span>
+                          </label>
+                        </div>
                       </div>
-                      <div className="right-side-pop-inner-site-tour">
-                        <label>
-                          <input
-                            type="radio"
-                            name="stopType"
-                            value="QRCode"
-                            checked={stopType === "QRCode"}
-                            readOnly
-                          />{" "}
-                          QR Code
+
+                      <div className="site-form-group">
+                        <label className="site-form-label">
+                          <span className="site-form-required">*</span> Tour Stop Name:
                         </label>
-                      </div>
-                    </div>
-                    <div className="inner-sec-pop-label">
-                      <div className="left-side-pop-inner text-end">
-                        <label>Tour Stop Name</label>
-                      </div>
-                      <div className="right-side-pop-inner">
                         <input
                           type="text"
+                          className="site-form-input"
+                          placeholder="e.g. Back Entrance Gate B"
                           value={stopName}
                           onChange={(e) => setStopName(e.target.value)}
+                          required
                         />
                       </div>
-                    </div>
-                    <div className="inner-sec-pop-label">
-                      <div className="left-side-pop-inner text-end">
-                        <label>Message to Officer</label>
-                      </div>
-                      <div className="right-side-pop-inner">
+
+                      <div className="site-form-group">
+                        <label className="site-form-label">Message to Officer:</label>
                         <textarea
+                          className="site-form-input"
+                          style={{ minHeight: "75px", resize: "vertical" }}
+                          placeholder="Special instructions or prompts when scanned..."
                           value={officerMessage}
-                          className="w-100 p-2"
                           onChange={(e) => setOfficerMessage(e.target.value)}
                         />
                       </div>
-                    </div>
-                    <div className="inner-sec-pop-label">
-                      <div className="left-side-pop-inner text-end">
-                        <label>Placement Instructions / Description</label>
-                      </div>
-                      <div className="right-side-pop-inner">
+
+                      <div className="site-form-group">
+                        <label className="site-form-label">Placement Instructions / Description:</label>
                         <textarea
+                          className="site-form-input"
+                          style={{ minHeight: "75px", resize: "vertical" }}
+                          placeholder="Specific location details where QR code is affixed..."
                           value={description}
-                          className="w-100 p-2"
                           onChange={(e) => setDescription(e.target.value)}
                         />
                       </div>
                     </div>
                   </div>
-                  <div className="bottom-sec-pop-btn">
+
+                  <div className="site-modal-footer">
                     <button
-                      className="filter-button padding-btn-pop"
-                      onClick={handleUpdateTourStop}
-                      disabled={btnLoading}
-                    >
-                      {btnLoading ? (
-                        <span className="spinner-border spinner-border-sm"></span>
-                      ) : (
-                        <>
-                          <i className="far fa-check-circle"></i> Update
-                        </>
-                      )}
-                    </button>
-                    <button
-                      className="filter-button padding-btn-pop"
+                      type="button"
+                      className="site-modal-cancel-btn"
                       onClick={() => setEditClientPop(false)}
+                      disabled={btnLoading}
                     >
                       Cancel
                     </button>
+                    <button
+                      type="submit"
+                      className="site-modal-submit-btn"
+                      disabled={btnLoading}
+                    >
+                      {btnLoading ? (
+                        <>
+                          <i className="fas fa-spinner fa-spin"></i>
+                          <span>Updating...</span>
+                        </>
+                      ) : (
+                        <>
+                          <i className="fas fa-check"></i>
+                          <span>Update Tour Stop</span>
+                        </>
+                      )}
+                    </button>
                   </div>
-                </div>
+                </form>
               </div>
             </div>
           )}
 
-          {/* Delete Confirmation */}
+          {/* Delete Confirmation Modal */}
           {deleteUser && (
-            <div className="main_email_outer">
-              <div className="delete_div_a">
-                <div className="delete_div">
-                  <i className="fas fa-exclamation-triangle"></i>
-                  <h3>Are you sure?</h3>
-                  <p>
-                    This action will delete all details about the Tour Stops,
-                    <br />
-                    You won’t be able to revert this!
-                  </p>
-                  <div className="button_div">
-                    <button onClick={executeDelete} className="btn btn-danger">
-                      Yes, delete it
-                    </button>
-                    <button
-                      onClick={cancelDelete}
-                      className="btn btn-outline-danger"
-                    >
-                      Cancel
-                    </button>
+            <div className="site-modal-overlay">
+              <div className="site-modal-dialog site-delete-modal-dialog">
+                <div className="site-modal-header">
+                  <h3>
+                    <i className="fas fa-trash-alt"></i>
+                    <span>Delete Tour Stop</span>
+                  </h3>
+                  <button
+                    type="button"
+                    className="site-modal-close"
+                    onClick={() => setDeleteUser(null)}
+                  >
+                    <i className="fas fa-times"></i>
+                  </button>
+                </div>
+
+                <div className="site-modal-body">
+                  <div className="site-delete-warning-box">
+                    <i className="fas fa-exclamation-triangle"></i>
+                    <div>
+                      <strong>Warning:</strong> Are you sure you want to delete{" "}
+                      <strong>{deleteUser?.username}</strong>? This action will remove all tour stop scan configurations and cannot be reverted.
+                    </div>
                   </div>
+                </div>
+
+                <div className="site-modal-footer">
+                  <button
+                    type="button"
+                    className="site-modal-cancel-btn"
+                    onClick={() => setDeleteUser(null)}
+                    disabled={btnLoading}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="site-delete-confirm-btn"
+                    onClick={executeDelete}
+                    disabled={btnLoading}
+                  >
+                    {btnLoading ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin"></i>
+                        <span>Deleting...</span>
+                      </>
+                    ) : (
+                      <>
+                        <i className="far fa-trash-alt"></i>
+                        <span>Confirm Delete</span>
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
             </div>

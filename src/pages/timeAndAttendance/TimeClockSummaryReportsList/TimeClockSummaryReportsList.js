@@ -349,27 +349,41 @@ const TimeClockSummaryReportsList = () => {
               <div className="left-side-filter-sec">
                 <div className="left-side-inner-filter">
                   <button className="filter-button" onClick={getFilter}>
-                    {" "}
-                    Apply Filter
+                    <i className="fas fa-filter me-1"></i> Apply Filter
                   </button>
                 </div>
               </div>
             </div>
             <div className="middle-sec-time-clock">
               <div className="top-sec-middle-time-clock flex-sec">
-                <button className="filter-button" onClick={officerHandle}>
+                <button
+                  className={`filter-button ${officer ? "active" : ""}`}
+                  onClick={officerHandle}
+                >
                   Officer Summary
                 </button>
-                <button className="filter-button" onClick={clientHandle}>
+                <button
+                  className={`filter-button ${clientSummary ? "active" : ""}`}
+                  onClick={clientHandle}
+                >
                   Client Summary
                 </button>
-                <button className="filter-button" onClick={siteHandle}>
+                <button
+                  className={`filter-button ${siteSummary ? "active" : ""}`}
+                  onClick={siteHandle}
+                >
                   Site Summary
                 </button>
-                <button className="filter-button" onClick={siteOfficerHandle}>
+                <button
+                  className={`filter-button ${officerSummary ? "active" : ""}`}
+                  onClick={siteOfficerHandle}
+                >
                   Site / Officer Summary
                 </button>
-                <button className="filter-button" onClick={siteDetailHandle}>
+                <button
+                  className={`filter-button ${officerDetail ? "active" : ""}`}
+                  onClick={siteDetailHandle}
+                >
                   Site / Officer Detail
                 </button>
               </div>

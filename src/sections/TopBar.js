@@ -88,18 +88,21 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
     if (!notiOpenRef.current || !listInnerRef.current) return;
     const container = listInnerRef.current;
     const containerRect = container.getBoundingClientRect();
+    if (!containerRect || containerRect.height === 0) return;
+
     const items = container.querySelectorAll(".notiItem[data-id]");
 
     items.forEach((el) => {
       const id = el.getAttribute("data-id");
-      const isRead = el.getAttribute("data-isread") === "true";
+      const isReadStr = el.getAttribute("data-isread");
+      const isRead = isReadStr === "true";
       if (!id || isRead || readProcessedRef.current.has(id)) return;
 
-      const rect = el.getAttribute ? el.getBoundingClientRect() : null;
-      if (!rect) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect || rect.height === 0) return;
 
       const isVisible =
-        rect.top < containerRect.bottom - 10 && rect.bottom > containerRect.top + 10;
+        rect.top < containerRect.bottom + 15 && rect.bottom > containerRect.top - 15;
 
       if (isVisible) {
         readProcessedRef.current.add(id);
@@ -140,10 +143,14 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
 
   useEffect(() => {
     if (notiOpen) {
-      const timer = setTimeout(() => {
-        checkAndMarkVisibleRead();
-      }, 250);
-      return () => clearTimeout(timer);
+      const t1 = setTimeout(() => checkAndMarkVisibleRead(), 100);
+      const t2 = setTimeout(() => checkAndMarkVisibleRead(), 350);
+      const t3 = setTimeout(() => checkAndMarkVisibleRead(), 800);
+      return () => {
+        clearTimeout(t1);
+        clearTimeout(t2);
+        clearTimeout(t3);
+      };
     }
   }, [notiOpen, notifications]);
 

@@ -56,65 +56,101 @@ const Login = () => {
   return (
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
-      <div className="bg_sec">
-        <div className="container logSecContainer">
-          <div className="row logSecRow align-items-center">
-            <div className="col-sm-7"></div>
-            <div className="col-sm-5">
-              <div className="loginOuter">
-                <img src={Logo} className="main_logo mb-3" alt="main_logo" />
-                <h2 className="mb-3">SBG Staff Login</h2>
-                <hr />
-                <form className="mt-4" onSubmit={handleLogin}>
-                  <div className="mb-4">
-                    <TextField
-                      label="Username*"
-                      variant="outlined"
-                      fullWidth
-                      value={userName}
-                      onChange={(e) => setUserName(e.target.value)}
-                    />
-                  </div>
-                  <div className="mb-4 position-relative">
-                    <TextField
-                      label="Password*"
-                      variant="outlined"
-                      type={showPassword ? "text" : "password"}
-                      fullWidth
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
+      <div className="login-split-container">
+        {/* --- Left Side: Image Only with subtle branding --- */}
+        <div className="login-image-side">
+          <div className="login-image-overlay"></div>
+          <div className="login-image-content">
+            <span className="login-image-badge">
+              <i className="fas fa-shield-alt"></i> Security Base Group
+            </span>
+            <h2>Security Guard Management & Patrol Portal</h2>
+            <p>
+              Streamlined operations, officer tracking, attendance, and live incident management in one centralized platform.
+            </p>
+          </div>
+        </div>
+
+        {/* --- Right Side: Clean White Form --- */}
+        <div className="login-form-side">
+          <div></div>
+          <div className="login-form-wrapper">
+            <div className="login-logo-wrap text-center">
+              <img src={Logo} alt="Security Base Group" />
+            </div>
+
+            <div className="login-heading-area text-start">
+              <h3>SBG Staff Login</h3>
+              <p>Please enter your credentials to access the admin portal.</p>
+            </div>
+
+            <form onSubmit={handleLogin}>
+              <div className="login-field-group text-start">
+                <label className="login-field-label">Username</label>
+                <div className="login-input-wrapper">
+                  <i className="far fa-user login-field-icon"></i>
+                  <input
+                    type="text"
+                    className="login-field-control"
+                    placeholder="Enter your username"
+                    value={userName}
+                    onChange={(e) => setUserName(e.target.value)}
+                    autoComplete="username"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="login-field-group text-start">
+                <label className="login-field-label">Password</label>
+                <div className="login-input-wrapper">
+                  <i className="fas fa-lock login-field-icon"></i>
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    className="login-field-control"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="login-eye-toggle"
+                    onClick={() => setShowPassword(!showPassword)}
+                    tabIndex={-1}
+                    title={showPassword ? "Hide password" : "Show password"}
+                  >
                     <i
                       className={`fa ${
                         showPassword ? "fa-eye-slash" : "fa-eye"
                       }`}
-                      onClick={() => setShowPassword(!showPassword)}
-                      style={{
-                        position: "absolute",
-                        fontSize: "20px",
-                        right: 20,
-                        top: "50%",
-                        transform: "translateY(-50%)",
-                        cursor: "pointer",
-                        color: "#333",
-                      }}
                     />
-                  </div>
-
-                  <div className="row">
-                    <div className="col-sm-12">
-                      <button
-                        className="btn btn-primary"
-                        onClick={handleLogin}
-                        disabled={loading}
-                      >
-                        {loading ? <Spinner /> : "Sign In"}
-                      </button>
-                    </div>
-                  </div>
-                </form>
+                  </button>
+                </div>
               </div>
-            </div>
+
+              <div className="mt-2">
+                <button
+                  type="submit"
+                  className="login-action-btn"
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <Spinner />
+                  ) : (
+                    <>
+                      <span>Sign In</span>
+                      <i className="fas fa-arrow-right ms-1"></i>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div className="login-footer">
+            <p>© {new Date().getFullYear()} Security Base Group. All rights reserved.</p>
           </div>
         </div>
       </div>

@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import DataService from "../../../services/data.service";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
-import moment from "moment-timezone";
 
 const EditOfficer = ({ setEditSitePopUp, officerId }) => {
   const userID = JSON.parse(localStorage.getItem("userId"));
@@ -24,288 +23,255 @@ const EditOfficer = ({ setEditSitePopUp, officerId }) => {
   useEffect(() => {
     getOfficersById();
   }, []);
+
+  const getErrorMessage = (error) => {
+    return (
+      (error.response &&
+        error.response.data &&
+        (error.response.data.message ||
+          error.response.data.msg ||
+          error.response.data.error ||
+          (typeof error.response.data === "string" ? error.response.data : null))) ||
+      error.message ||
+      error.toString()
+    );
+  };
+
   const getOfficersById = () => {
     DataService.getOfficersById(officerId)
       .then((data) => {
-        setFirstName(data?.data?.data?.firstName);
-        setLastName(data?.data?.data?.lastName);
-        setEmailAddress(data?.data?.data?.emailAddress);
-        setEmployeeNumber(data?.data?.data?.employeeNumber)
-        setPhoneNumber(data?.data?.data?.phoneNumber);
-        setAddressOne(data?.data?.data?.address1);
-        setAddressTwo(data?.data?.data?.address2);
-        setCity(data?.data?.data?.city);
-        setState(data?.data?.data?.state);
-        setPostalCode(data?.data?.data?.postalCode);
-        setCountry(data?.data?.data?.country);
+        setFirstName(data?.data?.data?.firstName || "");
+        setLastName(data?.data?.data?.lastName || "");
+        setEmailAddress(data?.data?.data?.emailAddress || "");
+        setEmployeeNumber(data?.data?.data?.employeeNumber || "");
+        setPhoneNumber(data?.data?.data?.phoneNumber || "");
+        setAddressOne(data?.data?.data?.address1 || "");
+        setAddressTwo(data?.data?.data?.address2 || "");
+        setCity(data?.data?.data?.city || "");
+        setState(data?.data?.data?.state || "");
+        setPostalCode(data?.data?.data?.postalCode || "");
+        setCountry(data?.data?.data?.country || "");
       })
       .catch((error) => {
-        console.error("Error fetching Sites:", error);
+        console.error("Error fetching representative details:", error);
       });
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setLoading(true);
-    setBtnloading(true);
     if (!firstName) {
       toast.error("First Name is required.");
-      setBtnloading(false);
       return;
     }
     if (!lastName) {
       toast.error("Last Name is required.");
-      setBtnloading(false);
       return;
     }
 
+    setLoading(true);
+    setBtnloading(true);
+
     const data = {
-      firstName: firstName,
-      lastName: lastName,
-      employeeNumber: employeeNumber,
-      emailAddress: emailAddress,
-      phoneNumber: phoneNumber,
+      firstName,
+      lastName,
+      employeeNumber,
+      emailAddress,
+      phoneNumber,
       address1: addressOne,
       address2: addressTwo,
-      city: city,
-      state: state,
-      postalCode: postalCode,
-      country: country,
+      city,
+      state,
+      postalCode,
+      country,
       clientId: userID,
       role: "CCR",
     };
 
     DataService.updateOfficerById(officerId, data)
       .then(() => {
+        toast.success("Call Center Representative updated successfully!");
+        setLoading(false);
+        setBtnloading(false);
         setTimeout(() => {
           navigate("/call-center-reps");
           window.location.reload();
           setEditSitePopUp(false);
-        }, 2000);
-        toast.success("Customer Care Respresentative Updated successfully!");
-        setLoading(false);
-        setBtnloading(false);
+        }, 1200);
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
         setBtnloading(false);
-        toast.error(resMessage);
+        toast.error(getErrorMessage(error));
       });
   };
 
   return (
-    <>
-      <div className="main-sec-popup ">
-        <div className="inner-sec-popup " data-aos="zoom-in">
-          <div className="top-bar-sec-pop-up top-bar-flex">
-            <h4>Edit CCR</h4>
-            <i
-              className="fas fa-times"
-              onClick={() => setEditSitePopUp(false)}
-            ></i>
-          </div>
-          <form onSubmit={handleSubmit}>
-            <div className="pop-up-label-sec">
-              <div className="add-ccr-sec">
-                <div className="inner-sec-add-ccr mb-2">
-                  <div className="left-side-ccr-add">
-                    <label>
-                      <span className="red-icon" style={{ lineHeight: "5px" }}>
-                        *
-                      </span>{" "}
-                      First Name
-                    </label>
-                  </div>
-                  <div className="right-side-ccr-add">
-                    <input
-                      type="text"
-                      name="userName"
-                      className="main-section"
-                      value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="inner-sec-add-ccr mb-2">
-                  <div className="left-side-ccr-add">
-                    <label>
-                      {" "}
-                      <span className="red-icon" style={{ lineHeight: "5px" }}>
-                        *
-                      </span>{" "}
-                      Last Name
-                    </label>
-                  </div>
-                  <div className="right-side-ccr-add">
-                    <input
-                      type="text"
-                      className="main-section"
-                      name="lastName"
-                      value={lastName}
-                      onChange={(e) => setLastName(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="inner-sec-add-ccr mb-2">
-                  <div className="left-side-ccr-add">
-                    <label>Employee Number</label>
-                  </div>
-                  <div className="right-side-ccr-add">
-                    <input
-                      type="text"
-                      className="main-section"
-                      value={employeeNumber}
-                      onChange={(e) => setEmployeeNumber(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="inner-sec-add-ccr mb-2">
-                  <div className="left-side-ccr-add">
-                    <label>Email Address</label>
-                  </div>
-                  <div className="right-side-ccr-add">
-                    <input
-                      type="email"
-                      className="main-section"
-                      name="emailAddress"
-                      value={emailAddress}
-                      onChange={(e) => setEmailAddress(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="inner-sec-add-ccr mb-2">
-                  <div className="left-side-ccr-add">
-                    <label>Phone Number</label>
-                  </div>
-                  <div className="right-side-ccr-add">
-                    <input
-                      type="tel"
-                      className="main-section"
-                      name="phoneNumber"
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="inner-sec-add-ccr mb-2">
-                  <div className="left-side-ccr-add">
-                    <label>Address 1</label>
-                  </div>
-                  <div className="right-side-ccr-add">
-                    <input
-                      type="text"
-                      className="main-section"
-                      name="address1"
-                      value={addressOne}
-                      onChange={(e) => setAddressOne(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="inner-sec-add-ccr mb-2">
-                  <div className="left-side-ccr-add">
-                    <label>Address 2</label>
-                  </div>
-                  <div className="right-side-ccr-add">
-                    <input
-                      type="text"
-                      className="main-section"
-                      name="address2"
-                      value={addressTwo}
-                      onChange={(e) => setAddressTwo(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="inner-sec-add-ccr mb-2">
-                  <div className="left-side-ccr-add">
-                    <label>City</label>
-                  </div>
-                  <div className="right-side-ccr-add">
-                    <input
-                      type="text"
-                      className="main-section"
-                      name="city"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="inner-sec-add-ccr mb-2">
-                  <div className="left-side-ccr-add">
-                    <label>State</label>
-                  </div>
-                  <div className="right-side-ccr-add">
-                    <input
-                      type="text"
-                      className="main-section"
-                      name="state"
-                      value={state}
-                      onChange={(e) => setState(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="inner-sec-add-ccr mb-2">
-                  <div className="left-side-ccr-add">
-                    <label>Postal Code</label>
-                  </div>
-                  <div className="right-side-ccr-add">
-                    <input
-                      type="text"
-                      className="main-section"
-                      name="postalCode"
-                      value={postalCode}
-                      onChange={(e) => setPostalCode(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <div className="inner-sec-add-ccr mb-2">
-                  <div className="left-side-ccr-add">
-                    <label>County</label>
-                  </div>
-                  <div className="right-side-ccr-add">
-                    <input
-                      type="text"
-                      className="main-section"
-                      name="country"
-                      value={country}
-                      onChange={(e) => setCountry(e.target.value)}
-                    />
-                  </div>
-                </div>
+    <div className="main-sec-popup">
+      <div className="ccr-modal-card" data-aos="zoom-in">
+        <div className="ccr-modal-header">
+          <h4>Edit Call Center Representative</h4>
+          <i
+            className="fas fa-times close-icon"
+            onClick={() => setEditSitePopUp({ isOpen: false, officerId: null })}
+          ></i>
+        </div>
+        <form onSubmit={handleSubmit}>
+          <div className="ccr-modal-body">
+            <div className="ccr-form-grid-2">
+              <div className="ccr-form-group">
+                <label className="ccr-label">
+                  <span className="ccr-req-star">*</span> First Name
+                </label>
+                <input
+                  type="text"
+                  className="ccr-input"
+                  placeholder="First Name"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                />
               </div>
-              <div className="bottom-sec-pop-btn">
-                <div className="btn-sec-pop-up">
-                  <button
-                    className="filter-button padding-btn-pop"
-                    type="submit"
-                    disabled={btnloading}
-                  >
-                    {btnloading ? (
-                      <span className="spinner-border spinner-border-sm"></span>
-                    ) : (
-                      <>
-                        <i className="far fa-check-circle"></i> Submit
-                      </>
-                    )}
-                  </button>
-                  <button
-                    className="filter-button padding-btn-pop"
-                    onClick={() => setEditSitePopUp(false)}
-                  >
-                    <i className="far fa-times-circle"></i> Cancel
-                  </button>
-                </div>
+
+              <div className="ccr-form-group">
+                <label className="ccr-label">
+                  <span className="ccr-req-star">*</span> Last Name
+                </label>
+                <input
+                  type="text"
+                  className="ccr-input"
+                  placeholder="Last Name"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                />
+              </div>
+
+              <div className="ccr-form-group">
+                <label className="ccr-label">Employee Number</label>
+                <input
+                  type="text"
+                  className="ccr-input"
+                  placeholder="Employee Number"
+                  value={employeeNumber}
+                  onChange={(e) => setEmployeeNumber(e.target.value)}
+                />
+              </div>
+
+              <div className="ccr-form-group">
+                <label className="ccr-label">Email Address</label>
+                <input
+                  type="email"
+                  className="ccr-input"
+                  placeholder="name@example.com"
+                  value={emailAddress}
+                  onChange={(e) => setEmailAddress(e.target.value)}
+                />
+              </div>
+
+              <div className="ccr-form-group">
+                <label className="ccr-label">Phone Number</label>
+                <input
+                  type="tel"
+                  className="ccr-input"
+                  placeholder="Phone Number"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                />
+              </div>
+
+              <div className="ccr-form-group">
+                <label className="ccr-label">Address 1</label>
+                <input
+                  type="text"
+                  className="ccr-input"
+                  placeholder="Street Address"
+                  value={addressOne}
+                  onChange={(e) => setAddressOne(e.target.value)}
+                />
+              </div>
+
+              <div className="ccr-form-group">
+                <label className="ccr-label">Address 2</label>
+                <input
+                  type="text"
+                  className="ccr-input"
+                  placeholder="Apt, Suite, Bldg"
+                  value={addressTwo}
+                  onChange={(e) => setAddressTwo(e.target.value)}
+                />
+              </div>
+
+              <div className="ccr-form-group">
+                <label className="ccr-label">City</label>
+                <input
+                  type="text"
+                  className="ccr-input"
+                  placeholder="City"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                />
+              </div>
+
+              <div className="ccr-form-group">
+                <label className="ccr-label">State</label>
+                <input
+                  type="text"
+                  className="ccr-input"
+                  placeholder="State"
+                  value={state}
+                  onChange={(e) => setState(e.target.value)}
+                />
+              </div>
+
+              <div className="ccr-form-group">
+                <label className="ccr-label">Postal Code</label>
+                <input
+                  type="text"
+                  className="ccr-input"
+                  placeholder="Postal Code"
+                  value={postalCode}
+                  onChange={(e) => setPostalCode(e.target.value)}
+                />
+              </div>
+
+              <div className="ccr-form-group full-width">
+                <label className="ccr-label">Country</label>
+                <input
+                  type="text"
+                  className="ccr-input"
+                  placeholder="Country"
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                />
               </div>
             </div>
-          </form>
-        </div>
+          </div>
+
+          <div className="ccr-modal-footer">
+            <button
+              type="submit"
+              className="ccr-btn-submit"
+              disabled={btnloading || loading}
+            >
+              {btnloading || loading ? (
+                <>
+                  <i className="fas fa-spinner fa-spin me-1"></i> Updating...
+                </>
+              ) : (
+                <>
+                  <i className="fas fa-check-circle"></i> Update
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              className="ccr-btn-cancel"
+              onClick={() => setEditSitePopUp({ isOpen: false, officerId: null })}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
       </div>
-    </>
+    </div>
   );
 };
 

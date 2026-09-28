@@ -338,48 +338,49 @@ const Dashboard = () => {
         <div className="innerRight">
           <TopBar title="Dashboard" toggleSidebar={toggleSidebar} />
 
-          {/* --- Filters --- */}
-          <div className="row align-items-center py-4 gy-2">
-            <div className="col-12 col-sm-3">
-              <h4 className="colorHeadFour m-0">Dashboard</h4>
+          {/* --- Filters & Header --- */}
+          <div className="dashboard-header-container">
+            <div className="dashboard-title-wrap">
+              <h4>Dashboard</h4>
             </div>
-            <div className="col-12 col-sm-6 text-center">
-              <div
-                className="d-inline-block alert alert-info py-2 px-3 mb-0 text-center w-100"
-                style={{ fontSize: "15px" }}
-              >
-                <strong>Note:</strong> The statistics shown below reflect data
-                for today — {moment().tz("America/Los_Angeles").format("MMM D, YYYY")}
+            <div className="text-center">
+              <div className="dashboard-notice-pill">
+                <i className="far fa-calendar-alt"></i>
+                <span>
+                  <strong>Today's Statistics:</strong>{" "}
+                  {moment().tz("America/Los_Angeles").format("MMM D, YYYY")}
+                </span>
               </div>
             </div>
-            <div className="col-12 col-sm-3 text-end mt-2 mt-sm-0">
+            <div className="text-end">
               <button
-                className="btn btn-primary"
+                className="btn dashboard-refresh-btn"
                 disabled={statsLoading}
                 onClick={getStatistics}
               >
                 <i
-                  className={`fas fa-redo-alt me-2 ${statsLoading ? "fa-spin" : "cursor-pointer"
-                    }`}
+                  className={`fas fa-redo-alt ${
+                    statsLoading ? "fa-spin" : ""
+                  }`}
                 />
                 Refresh
               </button>
             </div>
           </div>
 
-          <div className="row align-items-stretch g-2 g-md-4 row-cols-2 row-cols-md-3 row-cols-lg-5">
+          {/* --- Stat Cards Grid --- */}
+          <div className="row align-items-stretch g-3 row-cols-2 row-cols-md-3 row-cols-lg-5 mb-4">
             {countSec.map((countInner, index) => (
               <div className="col" key={index}>
                 <div
-                  className={`dashCountSec h-100 d-flex flex-column justify-content-between ${activeTab === countInner.key ? "activeBox" : ""
-                    }`}
+                  className={`dashCountSec h-100 d-flex flex-column justify-content-between ${
+                    activeTab === countInner.key ? "activeBox" : ""
+                  }`}
                   onClick={() => setActiveTab(countInner.key)}
                 >
-                  <div className="row align-items-center justify-content-between mb-2 mb-md-3">
-                    <div className="col-6">
-                      <h2 className="countText">{countInner.count}</h2>
-                    </div>
-                    <div className="col-6 text-end">
+                  <div className="d-flex align-items-center justify-content-between mb-3">
+                    <h2 className="countText">{countInner.count}</h2>
+                    <div className="count-icon-badge">
                       <img
                         src={countInner.img}
                         alt="countIcon"
@@ -387,30 +388,35 @@ const Dashboard = () => {
                       />
                     </div>
                   </div>
-                  <div className="row align-items-center justify-content-between">
-                    <div className="col-9">
-                      <h5 className="colorHeadFive m-0" style={{ fontSize: "14px", fontWeight: "bold" }}>{countInner.title}</h5>
-                    </div>
-                    <div className="col-3 text-end">
+                  <div className="d-flex align-items-center justify-content-between">
+                    <h5 className="dash-card-title">{countInner.title}</h5>
+                    <span
+                      className="dash-refresh-icon-btn"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleBoxRefresh(index);
+                      }}
+                      title="Refresh"
+                    >
                       <i
-                        className={`fas fa-redo-alt ${refreshingIndex === index
-                          ? "fa-spin"
-                          : "cursor-pointer"
-                          }`}
-                        style={{ cursor: "pointer" }}
-                        onClick={() => handleBoxRefresh(index)}
+                        className={`fas fa-redo-alt ${
+                          refreshingIndex === index
+                            ? "fa-spin"
+                            : "cursor-pointer"
+                        }`}
+                        style={{ fontSize: "11px" }}
                       />
-                    </div>
+                    </span>
                   </div>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="row mt-5">
-            <div className="col-sm-8">
-              <div className="d-flex justify-content-between align-items-center mb-3">
-                <h5 className="m-0 colorHeadFive">
+          <div className="row g-4 mt-2">
+            <div className="col-12 col-lg-8">
+              <div className="dash-section-header">
+                <h5 className="dash-section-title">
                   {activeTab === "onDuty"
                     ? "Officers on Duty"
                     : activeTab === "vacation"
@@ -1250,41 +1256,61 @@ const Dashboard = () => {
                   ))}
               </div>
             </div>
-            <div className="col-sm-4 pt-4">
-              <GoogleMap
-                mapContainerStyle={mapStyles}
-                zoom={8}
-                center={defaultCenter}
-                mapTypeId="hybrid"
-              >
-                {sitesData &&
-                  sitesData.map((site, index) => (
-                    <Marker
-                      key={index}
-                      position={{
-                        lat: site?.geofenceCenter
-                          ? site?.geofenceCenter?.latitude
-                          : 0,
-                        lng: site?.geofenceCenter
-                          ? site?.geofenceCenter?.longitude
-                          : 0,
-                      }}
-                      icon={{
-                        url: Icon,
-                        scaledSize:
-                          window.google?.maps?.Size &&
-                          new window.google.maps.Size(32, 32),
-                      }}
-                      onClick={() => handleMarkerClick(index)}
-                    >
-                      {activeMarker === index && (
-                        <InfoWindow onCloseClick={handleCloseClick}>
-                          <div>{site?.siteName}</div>
-                        </InfoWindow>
-                      )}
-                    </Marker>
-                  ))}
-              </GoogleMap>
+            <div className="col-12 col-lg-4">
+              <div className="dash-map-container">
+                <div className="dash-map-header">
+                  <h6 className="dash-map-title">
+                    <i className="fas fa-map-marker-alt" style={{ color: "#084e8a" }}></i>
+                    <span>Live Site Locations</span>
+                  </h6>
+                  <span
+                    className="badge"
+                    style={{
+                      backgroundColor: "#e0f2fe",
+                      color: "#0369a1",
+                      fontSize: "12px",
+                      borderRadius: "20px",
+                      padding: "4px 10px",
+                    }}
+                  >
+                    {sitesData?.length || 0} Sites
+                  </span>
+                </div>
+                <GoogleMap
+                  mapContainerStyle={mapStyles}
+                  zoom={8}
+                  center={defaultCenter}
+                  mapTypeId="hybrid"
+                >
+                  {sitesData &&
+                    sitesData.map((site, index) => (
+                      <Marker
+                        key={index}
+                        position={{
+                          lat: site?.geofenceCenter
+                            ? site?.geofenceCenter?.latitude
+                            : 0,
+                          lng: site?.geofenceCenter
+                            ? site?.geofenceCenter?.longitude
+                            : 0,
+                        }}
+                        icon={{
+                          url: Icon,
+                          scaledSize:
+                            window.google?.maps?.Size &&
+                            new window.google.maps.Size(32, 32),
+                        }}
+                        onClick={() => handleMarkerClick(index)}
+                      >
+                        {activeMarker === index && (
+                          <InfoWindow onCloseClick={handleCloseClick}>
+                            <div>{site?.siteName}</div>
+                          </InfoWindow>
+                        )}
+                      </Marker>
+                    ))}
+                </GoogleMap>
+              </div>
             </div>
           </div>
         </div>

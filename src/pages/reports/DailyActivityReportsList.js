@@ -596,7 +596,7 @@ const DailyActivityReportsList = () => {
                       ))
                   ) : (
                     <tr>
-                      <td colSpan={4} style={{ textAlign: "center" }}>
+                      <td colSpan={5} style={{ textAlign: "center" }}>
                         No data found.
                       </td>
                     </tr>

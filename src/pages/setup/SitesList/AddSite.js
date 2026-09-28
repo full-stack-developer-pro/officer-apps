@@ -1,8 +1,9 @@
-import { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { GoogleMap, Marker, Circle } from "@react-google-maps/api";
 import DataService from "../../../services/data.service";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import "../../../customCss/Sites.css";
 
 const AddSite = ({ setAddSitePopUp }) => {
   const [activeTab, setActiveTab] = useState("Site Location");
@@ -32,10 +33,8 @@ const AddSite = ({ setAddSitePopUp }) => {
   const [btnloading, setBtnloading] = useState(false);
   const [fieldInspectionEnabled, setFieldInspectionEnabled] = useState(true);
   const [incidentReportEnabled, setIncidentReportEnabled] = useState(true);
-  const [maintenanceReportEnabled, setMaintenanceReportEnabled] =
-    useState(true);
-  const [dailyActivityReportEnabled, setDailyActivityReportEnabled] =
-    useState(true);
+  const [maintenanceReportEnabled, setMaintenanceReportEnabled] = useState(true);
+  const [dailyActivityReportEnabled, setDailyActivityReportEnabled] = useState(true);
   const [parkingViolationEnabled, setParkingViolationEnabled] = useState(true);
   const [temperatureLogEnabled, setTemperatureLogEnabled] = useState(true);
   const [truckCheckInEnabled, setTruckCheckInEnabled] = useState(true);
@@ -49,6 +48,16 @@ const AddSite = ({ setAddSitePopUp }) => {
   const [newPostInput, setNewPostInput] = useState("");
   const [equipments, setEquipments] = useState([]);
   const [newEquipmentInput, setNewEquipmentInput] = useState("");
+
+  const [center, setCenter] = useState({
+    lat: 32.715736,
+    lng: -117.161087,
+  });
+  const [geofence, setGeofence] = useState({ center: null, radius: 0 });
+  const inputRef = useRef(null);
+  const [isMapVisible, setIsMapVisible] = useState(false);
+
+  const navigate = useNavigate();
 
   const handleAddPost = () => {
     const trimmed = newPostInput.trim();
@@ -80,41 +89,49 @@ const AddSite = ({ setAddSitePopUp }) => {
     setEquipments(equipments.filter((_, idx) => idx !== indexToRemove));
   };
 
-  const navigate = useNavigate();
-
   const handleChange = (event) => {
     setSelectedClientId(event.target.value);
   };
 
   const getAllClients = () => {
     DataService.getClients().then((data) => {
-      setClients(data?.data?.data);
+      setClients(data?.data?.data || []);
     });
   };
+
+  const getSupervisorOfficer = () => {
+    DataService.getSupervisorOfficer()
+      .then((data) => {
+        setSupervisorData(data?.data?.data || []);
+      })
+      .catch((error) => {
+        console.error("Error fetching supervisors:", error);
+      });
+  };
+
   useEffect(() => {
     getAllClients();
     getSupervisorOfficer();
   }, []);
 
-  const getSupervisorOfficer = () => {
-    DataService.getSupervisorOfficer()
-      .then((data) => {
-        setSupervisorData(data?.data?.data);
-      })
-      .catch((error) => {
-        console.error("Error fetching equipment types:", error);
-      });
-  };
-
   const handleAddSites = (e) => {
     e.preventDefault();
+    if (!selectedClientId || selectedClientId === "--Select Client--") {
+      toast.error("Please select a Client");
+      return;
+    }
+    if (!siteName.trim()) {
+      toast.error("Please enter a Site Name");
+      return;
+    }
+
     setBtnloading(true);
     const latitude = geofence.center?.lat;
     const longitude = geofence.center?.lng;
 
     const data = {
       clientId: selectedClientId,
-      siteName: siteName,
+      siteName: siteName.trim(),
       HIPAACompliant: true,
       checkForClockIn: checkForClockIn ? true : false,
       clockInWindowAfter: Number(afterStartTime),
@@ -155,59 +172,52 @@ const AddSite = ({ setAddSitePopUp }) => {
       equipments: equipments,
       equipment: equipments,
     };
+
     setLoading(true);
     DataService.addSites(data)
       .then(() => {
+        toast.success("Site Added Successfully!");
         setTimeout(() => {
           navigate("/sites");
           window.location.reload();
           setAddSitePopUp(false);
-        }, 3000);
-        toast.success("Site Added Successfully!");
-        setLoading(false);
-        setBtnloading(false);
+        }, 1500);
       })
       .catch((error) => {
-        setLoading(false);
         const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+          error?.response?.data?.message ||
+          error?.response?.data?.msg ||
+          error?.response?.data?.error ||
+          error?.message ||
+          "Failed to add site";
+        toast.error(resMessage);
+      })
+      .finally(() => {
+        setLoading(false);
         setBtnloading(false);
       });
   };
 
-  const [center, setCenter] = useState({
-    lat: 32.715736,
-    lng: -117.161087,
-  });
-  const [geofence, setGeofence] = useState({ center: null, radius: 0 });
-  const inputRef = useRef(null);
-  const [isMapVisible, setIsMapVisible] = useState(false);
-
   const handleSearchLocation = () => {
-    const address = inputRef.current.value;
-    geocodeAddress(address);
+    const address = inputRef.current?.value;
+    if (address) {
+      geocodeAddress(address);
+    }
   };
 
   const geocodeAddress = (address) => {
+    if (!window.google || !window.google.maps) return;
     const geocoder = new window.google.maps.Geocoder();
     geocoder.geocode({ address }, (results, status) => {
-      if (status === window.google.maps.GeocoderStatus.OK) {
+      if (status === window.google.maps.GeocoderStatus.OK && results[0]) {
         const location = results[0].geometry.location;
         setCenter({ lat: location.lat(), lng: location.lng() });
         setGeofence({
           center: { lat: location.lat(), lng: location.lng() },
           radius: 500,
-          // radius: 402.336,
         });
       } else {
-        console.error(
-          "Geocode was not successful for the following reason: " + status,
-        );
+        toast.error("Could not find location on map. Please try a different address.");
       }
     });
   };
@@ -220,11 +230,7 @@ const AddSite = ({ setAddSitePopUp }) => {
   };
 
   useEffect(() => {
-    if (activeTab === "Site Location") {
-      setIsMapVisible(true);
-    } else {
-      setIsMapVisible(false);
-    }
+    setIsMapVisible(activeTab === "Site Location");
   }, [activeTab]);
 
   const handleCancelPopUp = () => {
@@ -262,872 +268,635 @@ const AddSite = ({ setAddSitePopUp }) => {
       setSelectAll(false);
     }
   }, [selectedIds, supervisorData]);
+
+  const reportItems = [
+    { label: "Field Inspection Report", val: fieldInspectionEnabled, setVal: setFieldInspectionEnabled },
+    { label: "Incident Report", val: incidentReportEnabled, setVal: setIncidentReportEnabled },
+    { label: "Maintenance Report", val: maintenanceReportEnabled, setVal: setMaintenanceReportEnabled },
+    { label: "Daily Activity Report", val: dailyActivityReportEnabled, setVal: setDailyActivityReportEnabled },
+    { label: "Hourly Report", val: hourlyReportEmailEnabled, setVal: setHourlyReportEmailEnabled },
+    { label: "Parking Violation Report", val: parkingViolationEnabled, setVal: setParkingViolationEnabled },
+    { label: "Temperature Log Report", val: temperatureLogEnabled, setVal: setTemperatureLogEnabled },
+    { label: "Truck Check-In Report", val: truckCheckInEnabled, setVal: setTruckCheckInEnabled },
+    { label: "Visitor Log Report", val: visitorEnabled, setVal: setVisitorEnabled },
+    { label: "Tour Stop Report", val: tourStopEnabled, setVal: setTourStopEnabled },
+  ];
+
   return (
-    <>
-      <div className="main-sec-popup ">
-        <div className="inner-sec-popup add-site-pop-width" data-aos="zoom-in">
-          <div className="top-bar-sec-pop-up top-bar-flex">
-            <h4>Add Site</h4>
-            <i className="fas fa-times" onClick={handleCancelPopUp}></i>
-          </div>
-          <div className="main_inner_sec">
-            <div className="Site_first_inner">
-              <div className="label_main">
-                <div className="left-side-label">
-                  <label>
-                    <span className="red-icon">*</span> Client:
-                  </label>
-                </div>
-                <div className="label_input-inner">
-                  <select onChange={handleChange}>
-                    <option>--Select Client--</option>
-                    {clients?.length > 0 ? (
-                      clients?.map((item) => {
-                        return (
-                          <>
-                            <option key={item._id} value={item._id}>
-                              {item.companyName}
-                            </option>
-                          </>
-                        );
-                      })
-                    ) : (
-                      <option>--No Client Found--</option>
-                    )}
-                  </select>
-                </div>
-              </div>
-              <div className="label_main">
-                <div className="left-side-label">
-                  <label>
-                    {" "}
-                    <span className="red-icon">*</span> Site Name:
-                  </label>
-                </div>
-                <div className="label_input-inner">
-                  <input
-                    type="text"
-                    className="form-control form-control-sm"
-                    value={siteName}
-                    onChange={(e) => setSiteName(e.target.value)}
-                  />
-                </div>
-              </div>
-              <div className="label_main">
-                <div className="left-side-label">
-                  <label>
-                    {" "}
-                    <span className="red-icon">*</span> Reports Email Duration:
-                  </label>
-                </div>
-                <div className="label_input-inner">
-                  <select
-                    value={reportDuration}
-                    onChange={(e) => setReportDuration(e.target.value)}
-                  >
-                    <option>--Select Report Email Time--</option>
-                    <option value="8_hours">8 Hours</option>
-                    <option value="1_day">1 Day</option>
-                    <option value="1_week">1 Week</option>
-                    <option value="1_month">1 Month</option>
-                  </select>
-                </div>
-              </div>
-              <div className="label_main">
-                <div className="left-side-label">
-                  <label>
-                    {" "}
-                    <span className="red-icon">*</span> Site Type:
-                  </label>
-                </div>
-                <div className="label_input-inner">
-                  <select
-                    value={isTemporary ? "Temporary" : "Permanent"}
-                    onChange={(e) =>
-                      setIsTemporary(e.target.value === "Temporary")
+    <div className="site-modal-overlay">
+      <div className="site-modal-dialog">
+        {/* Header */}
+        <div className="site-modal-header">
+          <h3>
+            <i className="fas fa-building"></i>
+            <span>Add New Site</span>
+          </h3>
+          <button
+            type="button"
+            className="site-modal-close"
+            onClick={handleCancelPopUp}
+          >
+            <i className="fas fa-times"></i>
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="site-modal-body">
+          {/* Main Form Fields */}
+          <div className="site-form-grid">
+            <div className="site-form-group">
+              <label className="site-form-label">
+                <span className="site-form-required">*</span> Client:
+              </label>
+              <select
+                className="site-form-select"
+                value={selectedClientId}
+                onChange={handleChange}
+              >
+                <option value="">-- Select Client --</option>
+                {clients?.map((item) => (
+                  <option key={item._id} value={item._id}>
+                    {item.companyName}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="site-form-group">
+              <label className="site-form-label">
+                <span className="site-form-required">*</span> Site Name:
+              </label>
+              <input
+                type="text"
+                className="site-form-input"
+                placeholder="Enter Site Name"
+                value={siteName}
+                onChange={(e) => setSiteName(e.target.value)}
+              />
+            </div>
+
+            <div className="site-form-group">
+              <label className="site-form-label">
+                <span className="site-form-required">*</span> Reports Email Duration:
+              </label>
+              <select
+                className="site-form-select"
+                value={reportDuration}
+                onChange={(e) => setReportDuration(e.target.value)}
+              >
+                <option value="8_hours">8 Hours</option>
+                <option value="1_day">1 Day</option>
+                <option value="1_week">1 Week</option>
+                <option value="1_month">1 Month</option>
+              </select>
+            </div>
+
+            <div className="site-form-group">
+              <label className="site-form-label">
+                <span className="site-form-required">*</span> Site Type:
+              </label>
+              <select
+                className="site-form-select"
+                value={isTemporary ? "Temporary" : "Permanent"}
+                onChange={(e) => setIsTemporary(e.target.value === "Temporary")}
+              >
+                <option value="Permanent">Permanent</option>
+                <option value="Temporary">Temporary</option>
+              </select>
+            </div>
+
+            <div className="site-form-group">
+              <label className="site-form-label">
+                <span className="site-form-required">*</span> Enable Shift Relief & Auto Clock-Out:
+              </label>
+              <select
+                className="site-form-select"
+                value={String(isMultipleShifts)}
+                onChange={(e) => setIsMultipleShifts(e.target.value === "true")}
+              >
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+              </select>
+              <span className="site-form-help-text">
+                Shows incoming officer a dropdown of active outgoing officers to automatically clock them out upon check-in.
+              </span>
+            </div>
+
+            <div className="site-form-group">
+              <label className="site-form-label">
+                <span className="site-form-required">*</span> Exclude Lunch Break From Timesheet:
+              </label>
+              <select
+                className="site-form-select"
+                value={String(excludeLunchBreakFromTimesheet)}
+                onChange={(e) =>
+                  setExcludeLunchBreakFromTimesheet(e.target.value === "true")
+                }
+              >
+                <option value="false">No</option>
+                <option value="true">Yes</option>
+              </select>
+            </div>
+
+            {/* Site Posts */}
+            <div className="site-form-group full-width">
+              <label className="site-form-label">Site Posts / Options:</label>
+              <div className="site-tag-adder">
+                <input
+                  type="text"
+                  className="site-form-input"
+                  placeholder="e.g. Camera Room, Gate A, Lobby"
+                  value={newPostInput}
+                  onChange={(e) => setNewPostInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleAddPost();
                     }
-                  >
-                    <option value="Permanent">Permanent</option>
-                    <option value="Temporary">Temporary</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="label_main">
-                <div className="left-side-label">
-                  <label>
-                    <span className="red-icon">*</span> Enable Shift Relief & Auto Clock-Out:
-                  </label>
-                </div>
-                <div className="label_input-inner">
-                  <select
-                    value={isMultipleShifts}
-                    onChange={(e) => setIsMultipleShifts(e.target.value === "true")}
-                  >
-                    <option value="true">Yes</option>
-                    <option value="false">No</option>
-                  </select>
-                  <small
-                    className="d-block mt-1"
-                    style={{ fontSize: "11px", color: "#6c757d", lineHeight: "1.3" }}
-                  >
-                    Shows incoming officer a dropdown of active outgoing officers to automatically clock them out upon check-in.
-                  </small>
-                </div>
-              </div>
-
-              <div className="label_main">
-                <div className="left-side-label">
-                  <label>
-                    {" "}
-                    <span className="red-icon">*</span> Exclude Lunch Break From Timesheet:
-                  </label>
-                </div>
-                <div className="label_input-inner">
-                  <select
-                    value={excludeLunchBreakFromTimesheet}
-                    onChange={(e) =>
-                      setExcludeLunchBreakFromTimesheet(e.target.value === "true")
-                    }
-                  >
-                    <option value="false">No</option>
-                    <option value="true">Yes</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="label_main">
-                <div className="left-side-label">
-                  <label>Site Posts / Options:</label>
-                </div>
-                <div className="label_input-inner">
-                  <div className="d-flex align-items-center gap-2 mb-2">
-                    <input
-                      type="text"
-                      className="form-control form-control-sm"
-                      placeholder="e.g. Camera Room, Parking"
-                      value={newPostInput}
-                      onChange={(e) => setNewPostInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          handleAddPost();
-                        }
-                      }}
-                      style={{ height: "30px", borderRadius: "5px" }}
-                    />
-                    <button
-                      type="button"
-                      className="btn btn-sm text-white text-nowrap"
-                      onClick={handleAddPost}
-                      style={{
-                        height: "30px",
-                        padding: "0 14px",
-                        backgroundColor: "#084E8A",
-                        borderColor: "#084E8A",
-                        borderRadius: "5px",
-                      }}
-                    >
-                      + Add
-                    </button>
-                  </div>
-                  {sitePost && sitePost.length > 0 && (
-                    <div
-                      className="d-flex flex-wrap gap-1 p-2 bg-light rounded border"
-                      style={{ maxWidth: "100%" }}
-                    >
-                      {sitePost.map((post, idx) => (
-                        <span
-                          key={idx}
-                          className="badge text-white d-inline-flex align-items-center gap-1"
-                          style={{
-                            fontSize: "12px",
-                            padding: "6px 10px",
-                            backgroundColor: "#084E8A",
-                            borderRadius: "15px",
-                          }}
-                        >
-                          {post}
-                          <i
-                            className="fas fa-times text-white ms-1"
-                            style={{ cursor: "pointer", fontSize: "11px" }}
-                            onClick={() => handleRemovePost(idx)}
-                            title="Remove"
-                          ></i>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="label_main">
-                <div className="left-side-label">
-                  <label>Site Equipments / Options:</label>
-                </div>
-                <div className="label_input-inner">
-                  <div className="d-flex align-items-center gap-2 mb-2">
-                    <input
-                      type="text"
-                      className="form-control form-control-sm"
-                      placeholder="e.g. Torch, Radio, Keys"
-                      value={newEquipmentInput}
-                      onChange={(e) => setNewEquipmentInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          handleAddEquipment();
-                        }
-                      }}
-                      style={{ height: "30px", borderRadius: "5px" }}
-                    />
-                    <button
-                      type="button"
-                      className="btn btn-sm text-white text-nowrap"
-                      onClick={handleAddEquipment}
-                      style={{
-                        height: "30px",
-                        padding: "0 14px",
-                        backgroundColor: "#084E8A",
-                        borderColor: "#084E8A",
-                        borderRadius: "5px",
-                      }}
-                    >
-                      + Add
-                    </button>
-                  </div>
-                  {equipments && equipments.length > 0 && (
-                    <div
-                      className="d-flex flex-wrap gap-1 p-2 bg-light rounded border"
-                      style={{ maxWidth: "100%" }}
-                    >
-                      {equipments.map((item, idx) => (
-                        <span
-                          key={idx}
-                          className="badge text-white d-inline-flex align-items-center gap-1"
-                          style={{
-                            fontSize: "12px",
-                            padding: "6px 10px",
-                            backgroundColor: "#084E8A",
-                            borderRadius: "15px",
-                          }}
-                        >
-                          {item}
-                          <i
-                            className="fas fa-times text-white ms-1"
-                            style={{ cursor: "pointer", fontSize: "11px" }}
-                            onClick={() => handleRemoveEquipment(idx)}
-                            title="Remove"
-                          ></i>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-            <div className="Site_second_inner">
-              {/* <div className="label_main">
-                <div className="left-side-label">
-                  <label>Reporting Enabled</label>
-                </div>
-                <div className="label_input-inner">
-                  <input
-                    type="checkbox"
-                    onChange={(e) => setReportingEnable(e.target.value)}
-                  />
-                </div>
-              </div>
-              <div className="label_main">
-                <div className="left-side-label">
-                  <label>Tour Tracking Enabled</label>
-                </div>
-                <div className="label_input-inner">
-                  <input
-                    type="checkbox"
-                    onChange={(e) => setTourTracking(e.target.value)}
-                  />
-                </div>
-              </div> */}
-            </div>
-            <div className="Site_third_inner">
-              {/* <div className="label_main">
-                <div className="left-side-label">
-                  <label>HIPAA Compliant</label>
-                </div>
-                <div className="label_input-inner">
-                  <input
-                    type="checkbox"
-                    onChange={(e) => setHipaaComplaint(e.target.value)}
-                  />
-                </div>
-              </div> */}
-            </div>
-          </div>
-
-          <div className="main_tabs_area">
-            <div className="all_tabs_maps">
-              <div className="tab-buttons">
+                  }}
+                />
                 <button
-                  className={activeTab === "Site Location" ? "active" : ""}
-                  onClick={() => setActiveTab("Site Location")}
+                  type="button"
+                  className="site-tag-btn"
+                  onClick={handleAddPost}
                 >
-                  Site Location
-                </button>
-                <button
-                  className={activeTab === "Report Options" ? "active" : ""}
-                  onClick={() => setActiveTab("Report Options")}
-                >
-                  Report Options
-                </button>
-                <button
-                  className={
-                    activeTab === "Supervisor Assignment" ? "active" : ""
-                  }
-                  onClick={() => setActiveTab("Supervisor Assignment")}
-                >
-                  Supervisor Assignment
-                </button>
-                <button
-                  className={
-                    activeTab === "Smart Feature Settings" ? "active" : ""
-                  }
-                  onClick={() => setActiveTab("Smart Feature Settings")}
-                >
-                  Smart Feature Settings
+                  + Add Post
                 </button>
               </div>
-            </div>
-
-            <div className="tab-content">
-              {activeTab === "Site Location" && (
-                <div className="main_tabs_maps">
-                  <div className="address-input-wrapper">
-                    <label>
-                      Address of Site:
-                    </label>
-                    <div className="address-input-flex">
-                      <input
-                        type="text"
-                        placeholder="Enter a location"
-                        ref={inputRef}
+              {sitePost && sitePost.length > 0 && (
+                <div className="site-tags-wrap">
+                  {sitePost.map((post, idx) => (
+                    <span key={idx} className="site-tag-badge">
+                      <span>{post}</span>
+                      <i
+                        className="fas fa-times"
+                        onClick={() => handleRemovePost(idx)}
+                        title="Remove Post"
                       />
-                      <button
-                        onClick={handleSearchLocation}
-                      >
-                        Go
-                      </button>
-                    </div>
-                  </div>
-                  <div className="text_area_map">
-                    <p>
-                      To get started, enter the full address of the Site below,
-                      click "GO". Geofence Instructions: Drag the circle until
-                      it is centered over the approximate center point of the
-                      Site. Then drag the edge of the circle to size the
-                      geofence. VERY IMPORTANT: Make the geofence larger than
-                      the actual Site to allow for device location inaccuracies.
-                      We recommend a 1/4 mile cushion. Otherwise, officers may
-                      not be able to sign into the Site or perform Tour Stop
-                      scans. More information..
-                    </p>
-                  </div>
-                  {isMapVisible && (
-                    <GoogleMap
-                      key={isMapVisible ? "mapVisible" : "mapHidden"} // Change the key to force re-render
-                      mapContainerStyle={{ height: "500px", width: "100%" }}
-                      zoom={16}
-                      center={center}
-                      onLoad={handleMapLoad}
-                    >
-                      {geofence.center && (
-                        <>
-                          <Marker position={geofence.center} />
-                          <Circle
-                            center={geofence.center}
-                            radius={geofence.radius}
-                            options={{
-                              fillColor: "blue",
-                              fillOpacity: 0.1,
-                              strokeColor: "blue",
-                              strokeOpacity: 0.4,
-                              strokeWeight: 2,
-                              draggable: true,
-                              editable: true,
-                            }}
-                          />
-                        </>
-                      )}
-                    </GoogleMap>
-                  )}
+                    </span>
+                  ))}
                 </div>
               )}
-              {activeTab === "Report Options" && (
-                <div>
-                  <div className="report-settings">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Send Report Email to Client?</th>
-                          <th>Enabled</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {[
-                          "Field Inspection Report",
-                          "Incident Report",
-                          "Maintenance Report",
-                          "Daily Activity Report",
-                          "Hourly Report",
-                          "Parking Violation Report",
-                          "Temperature Log Report",
-                          "Truck Check-In Report",
-                          "Visitor Log Report",
-                          "Tour Stop Report",
-                        ].map((report) => {
-                          const stateMap = {
-                            "Field Inspection Report": [
-                              fieldInspectionEnabled,
-                              setFieldInspectionEnabled,
-                            ],
-                            "Incident Report": [
-                              incidentReportEnabled,
-                              setIncidentReportEnabled,
-                            ],
-                            "Maintenance Report": [
-                              maintenanceReportEnabled,
-                              setMaintenanceReportEnabled,
-                            ],
-                            "Daily Activity Report": [
-                              dailyActivityReportEnabled,
-                              setDailyActivityReportEnabled,
-                            ],
-                            "Hourly Report": [
-                              hourlyReportEmailEnabled,
-                              setHourlyReportEmailEnabled,
-                            ],
-                            "Parking Violation Report": [
-                              parkingViolationEnabled,
-                              setParkingViolationEnabled,
-                            ],
-                            "Temperature Log Report": [
-                              temperatureLogEnabled,
-                              setTemperatureLogEnabled,
-                            ],
-                            "Truck Check-In Report": [
-                              truckCheckInEnabled,
-                              setTruckCheckInEnabled,
-                            ],
-                            "Visitor Log Report": [
-                              visitorEnabled,
-                              setVisitorEnabled,
-                            ],
-                            "Tour Stop Report": [
-                              tourStopEnabled,
-                              setTourStopEnabled,
-                            ],
-                          };
+            </div>
 
-                          const [value, setValue] = stateMap[report];
-
-                          return (
-                            <tr key={report}>
-                              <td>{report}</td>
-                              <td>
-                                <select
-                                  value={value}
-                                  className="w-100"
-                                  onChange={(e) =>
-                                    setValue(e.target.value === "true")
-                                  }
-                                >
-                                  <option value="true">Yes</option>
-                                  <option value="false">No</option>
-                                </select>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+            {/* Site Equipments */}
+            <div className="site-form-group full-width">
+              <label className="site-form-label">Site Equipments / Options:</label>
+              <div className="site-tag-adder">
+                <input
+                  type="text"
+                  className="site-form-input"
+                  placeholder="e.g. Torch, Radio, Master Key, Patrol Vehicle"
+                  value={newEquipmentInput}
+                  onChange={(e) => setNewEquipmentInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleAddEquipment();
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  className="site-tag-btn"
+                  onClick={handleAddEquipment}
+                >
+                  + Add Equipment
+                </button>
+              </div>
+              {equipments && equipments.length > 0 && (
+                <div className="site-tags-wrap">
+                  {equipments.map((item, idx) => (
+                    <span key={idx} className="site-tag-badge">
+                      <span>{item}</span>
+                      <i
+                        className="fas fa-times"
+                        onClick={() => handleRemoveEquipment(idx)}
+                        title="Remove Equipment"
+                      />
+                    </span>
+                  ))}
                 </div>
               )}
+            </div>
+          </div>
 
-              {activeTab === "Supervisor Assignment" && (
-                <div>
-                  <div className="assignment_main">
-                    <div className="assignment_table">
-                      <table>
-                        <thead>
-                          <tr>
-                            <th>
-                              <input
-                                type="checkbox"
-                                checked={selectAll} // Controls the state of the select all checkbox
-                                onChange={handleSelectAll} // Select/deselect all checkboxes
-                              />
-                              <label>Assigned</label>
-                            </th>
-                            <th>Supervisor</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {supervisorData?.length > 0 ? (
-                            supervisorData?.map((supervisor) => (
-                              <tr key={supervisor?._id}>
-                                <td className="td-supervisior-list">
-                                  <input
-                                    type="checkbox"
-                                    checked={selectedIds.includes(
-                                      supervisor?._id,
-                                    )} // Controls the state of each individual checkbox
-                                    onChange={() =>
-                                      handleCheckboxChange(supervisor?._id)
-                                    } // Pass the id when checkbox changes
-                                  />
-                                </td>
-                                <td className="td-supervisior-list">
-                                  {supervisor?.userName}
-                                </td>
-                              </tr>
-                            ))
-                          ) : (
-                            <tr>
-                              <td colSpan="2">No supervisors found.</td>
-                            </tr>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
+          {/* Nav Tabs */}
+          <div className="site-tabs-nav">
+            <button
+              type="button"
+              className={`site-tab-btn ${activeTab === "Site Location" ? "active" : ""}`}
+              onClick={() => setActiveTab("Site Location")}
+            >
+              <i className="fas fa-map-marker-alt me-1"></i> Site Location & Map
+            </button>
+            <button
+              type="button"
+              className={`site-tab-btn ${activeTab === "Report Options" ? "active" : ""}`}
+              onClick={() => setActiveTab("Report Options")}
+            >
+              <i className="fas fa-file-alt me-1"></i> Report Options
+            </button>
+            <button
+              type="button"
+              className={`site-tab-btn ${activeTab === "Supervisor Assignment" ? "active" : ""}`}
+              onClick={() => setActiveTab("Supervisor Assignment")}
+            >
+              <i className="fas fa-user-shield me-1"></i> Supervisor Assignment
+            </button>
+            <button
+              type="button"
+              className={`site-tab-btn ${activeTab === "Smart Feature Settings" ? "active" : ""}`}
+              onClick={() => setActiveTab("Smart Feature Settings")}
+            >
+              <i className="fas fa-sliders-h me-1"></i> Smart Features
+            </button>
+          </div>
+
+          {/* Tab 1: Site Location */}
+          {activeTab === "Site Location" && (
+            <div>
+              <div className="site-location-search">
+                <input
+                  type="text"
+                  placeholder="Enter full address of the Site and click Go..."
+                  ref={inputRef}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleSearchLocation();
+                    }
+                  }}
+                />
+                <button type="button" onClick={handleSearchLocation}>
+                  <i className="fas fa-search me-1"></i> Go
+                </button>
+              </div>
+
+              <div className="site-location-hint">
+                <i className="fas fa-info-circle me-1"></i>
+                <strong>Geofence Instructions:</strong> Enter the site address and click <strong>Go</strong>. Drag the circle until centered over the site. Drag the edge to adjust the geofence radius. (A ~1/4 mile cushion is recommended).
+              </div>
+
+              {isMapVisible && (
+                <div className="site-map-frame">
+                  <GoogleMap
+                    key={isMapVisible ? "mapVisible" : "mapHidden"}
+                    mapContainerStyle={{ height: "380px", width: "100%" }}
+                    zoom={16}
+                    center={center}
+                    onLoad={handleMapLoad}
+                  >
+                    {geofence.center && (
+                      <>
+                        <Marker position={geofence.center} />
+                        <Circle
+                          center={geofence.center}
+                          radius={geofence.radius}
+                          options={{
+                            fillColor: "#084e8a",
+                            fillOpacity: 0.15,
+                            strokeColor: "#084e8a",
+                            strokeOpacity: 0.6,
+                            strokeWeight: 2,
+                            draggable: true,
+                            editable: true,
+                          }}
+                        />
+                      </>
+                    )}
+                  </GoogleMap>
                 </div>
               )}
-              {activeTab === "Smart Feature Settings" && (
-                <div className="main_feature_area">
-                  <div className="first_feature">
-                    <h2>Clock In / Out By Phone</h2>
-                    <div className="feature_item">
-                      <div className="feature_label">
-                        <label>Landline Only:</label>
-                      </div>
-                      <div className="feature_input">
+            </div>
+          )}
+
+          {/* Tab 2: Report Options */}
+          {activeTab === "Report Options" && (
+            <div className="site-sub-table-card">
+              <table className="site-sub-table">
+                <thead>
+                  <tr>
+                    <th>Report Name</th>
+                    <th style={{ width: "160px", textAlign: "center" }}>Send Email to Client?</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reportItems.map((item) => (
+                    <tr key={item.label}>
+                      <td>
+                        <strong>{item.label}</strong>
+                      </td>
+                      <td style={{ textAlign: "center" }}>
+                        <select
+                          className="site-form-select"
+                          style={{ width: "100px", margin: "0 auto", padding: "4px 8px" }}
+                          value={String(item.val)}
+                          onChange={(e) => item.setVal(e.target.value === "true")}
+                        >
+                          <option value="true">Yes</option>
+                          <option value="false">No</option>
+                        </select>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Tab 3: Supervisor Assignment */}
+          {activeTab === "Supervisor Assignment" && (
+            <div className="site-sub-table-card">
+              <table className="site-sub-table">
+                <thead>
+                  <tr>
+                    <th style={{ width: "120px", textAlign: "center" }}>
+                      <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer", margin: 0 }}>
                         <input
                           type="checkbox"
-                          name="landlineOnly"
-                          checked={landlineOnly}
-                          onChange={() => setLandlineOnly((prev) => !prev)}
+                          checked={selectAll}
+                          onChange={handleSelectAll}
                         />
-                      </div>
-                    </div>
-                    <div className="feature_item">
-                      <div className="feature_label">
-                        <label>
-                          {landlineOnly && <span className="red-icon">*</span>}
-                          Phone Line 1:
-                        </label>
-                      </div>
-                      <div className="feature_input">
-                        <input
-                          type="text"
-                          value={phoneLandLineOne}
-                          onChange={(e) => setPhoneLandLineOne(e.target.value)}
-                        />
-                      </div>
-                    </div>
-                    <div className="feature_item">
-                      <div className="feature_label">
-                        <label>
-                          {" "}
-                          {landlineOnly && (
-                            <span className="red-icon">*</span>
-                          )}{" "}
-                          Phone Line 2:
-                        </label>
-                      </div>
-                      <div className="feature_input">
-                        <input
-                          type="text"
-                          value={phoneLandLineTwo}
-                          onChange={(e) => setPhoneLandLineTwo(e.target.value)}
-                        />
-                      </div>
-                    </div>
+                        <span>Assign All</span>
+                      </label>
+                    </th>
+                    <th>Supervisor Name</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {supervisorData?.length > 0 ? (
+                    supervisorData.map((supervisor) => (
+                      <tr key={supervisor?._id}>
+                        <td style={{ textAlign: "center" }}>
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.includes(supervisor?._id)}
+                            onChange={() => handleCheckboxChange(supervisor?._id)}
+                          />
+                        </td>
+                        <td>
+                          <span style={{ fontWeight: 600, color: "#1e293b" }}>
+                            {supervisor?.userName}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="2" className="text-center py-3 text-muted">
+                        No supervisors found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Tab 4: Smart Feature Settings */}
+          {activeTab === "Smart Feature Settings" && (
+            <div>
+              {/* Section 1: Phone */}
+              <div className="site-smart-section">
+                <h4>
+                  <i className="fas fa-phone-alt"></i>
+                  <span>Clock In / Out By Phone</span>
+                </h4>
+                <div className="site-smart-row">
+                  <div className="site-smart-item">
+                    <label style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                      <input
+                        type="checkbox"
+                        checked={landlineOnly}
+                        onChange={() => setLandlineOnly((prev) => !prev)}
+                      />
+                      <span>Landline Only</span>
+                    </label>
                   </div>
-                  <div className="second_feature">
-                    <h2>
-                      Officer Shift Checks - Site Defaults (can be overriden at
-                      the Shift level)
-                    </h2>
-                    <div className="second_feature_innner">
-                      <div className="feature_item">
-                        <div className="feature_label">
-                          <label>Check Tour Tracker Scan Activity:</label>
-                        </div>
-                        <div className="feature_input">
-                          <input
-                            type="checkbox"
-                            name="tourTrackerScan"
-                            checked={tourTrackerScan}
-                            onChange={() => setTourTrackerScan((prev) => !prev)}
-                          />
-                        </div>
-                      </div>
-                      <div className="feature_item">
-                        <div className="feature_label">
-                          <label>
-                            {tourTrackerScan && (
-                              <sapn className="red-icon">*</sapn>
-                            )}
-                            Minutes Between Checks:
-                          </label>
-                        </div>
-                        <div className="feature_input show-arrows">
-                          <input
-                            type="number"
-                            className="paid-weekly-field"
-                            value={minuteChecks}
-                            min="30"
-                            max=""
-                            onChange={(e) => setMinuteChecks(e.target.value)}
-                          />
-                        </div>
-                      </div>
-                      <div className="feature_item">
-                        <div className="feature_label">
-                          <label>
-                            {tourTrackerScan && (
-                              <sapn className="red-icon">*</sapn>
-                            )}
-                            Minimum Total Scans:
-                          </label>
-                        </div>
-                        <div className="feature_input show-arrows">
-                          <input
-                            type="number"
-                            className="paid-weekly-field"
-                            value={minimumTotalScans}
-                            min="1"
-                            max=""
-                            onChange={(e) =>
-                              setMinimumTotalScans(Number(e.target.value))
-                            }
-                          />
-                        </div>
-                      </div>
-                      <div className="feature_item">
-                        <div className="feature_label">
-                          <label>
-                            {tourTrackerScan && (
-                              <sapn className="red-icon">*</sapn>
-                            )}
-                            Minimum Unique Stops Scanned:
-                          </label>
-                        </div>
-                        <div className="feature_input show-arrows">
-                          <input
-                            type="number"
-                            className="paid-weekly-field"
-                            value={minimumStopScans}
-                            min="1"
-                            max=""
-                            onChange={(e) =>
-                              setMinimumStopScans(Number(e.target.value))
-                            }
-                          />
-                        </div>
-                      </div>
-                    </div>
+                  <div className="site-form-group">
+                    <label className="site-form-label">Phone Line 1:</label>
+                    <input
+                      type="text"
+                      className="site-form-input"
+                      placeholder="e.g. +1 555-0199"
+                      value={phoneLandLineOne}
+                      onChange={(e) => setPhoneLandLineOne(e.target.value)}
+                    />
                   </div>
-                  <div className="second_feature">
-                    <div className="second_feature_innner">
-                      <div className="feature_item">
-                        <div className="feature_label">
-                          <label>Check for Clock In:</label>
-                        </div>
-                        <div className="feature_input">
-                          <input
-                            type="checkbox"
-                            name="checkForClockIn"
-                            checked={checkForClockIn}
-                            onChange={() => setCheckForClockIn((prev) => !prev)}
-                          />
-                        </div>
-                      </div>
-                      <div className="feature_item">
-                        <div className="feature_label">
-                          <label>
-                            {checkForClockIn && (
-                              <sapn className="red-icon">*</sapn>
-                            )}
-                            Minutes Before Start Time:
-                          </label>
-                        </div>
-                        <div className="feature_input show-arrows">
-                          <input
-                            type="number"
-                            className="paid-weekly-field"
-                            value={beforeStartTime}
-                            min="0"
-                            max=""
-                            onChange={(e) =>
-                              setBeforeStartTime(Number(e.target.value))
-                            }
-                          />
-                        </div>
-                      </div>
-                      <div className="feature_item">
-                        <div className="feature_label">
-                          <label>
-                            {checkForClockIn && (
-                              <sapn className="red-icon">*</sapn>
-                            )}
-                            Minutes After Start Time:
-                          </label>
-                        </div>
-                        <div className="feature_input show-arrows">
-                          <input
-                            type="number"
-                            className="paid-weekly-field"
-                            value={afterStartTime}
-                            min="0"
-                            max=""
-                            onChange={(e) =>
-                              setAfterStartTime(Number(e.target.value))
-                            }
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="second_feature">
-                    <div className="second_feature_innner">
-                      <div className="feature_item">
-                        <div className="feature_label">
-                          <label>Check for Clock Out:</label>
-                        </div>
-                        <div className="feature_input">
-                          <input
-                            type="checkbox"
-                            name="checkForClockOut"
-                            checked={checkForClockOut}
-                            onChange={() =>
-                              setCheckForClockOut((prev) => !prev)
-                            }
-                          />
-                        </div>
-                      </div>
-                      <div className="feature_item">
-                        <div className="feature_label">
-                          <label>
-                            {" "}
-                            {checkForClockOut && (
-                              <sapn className="red-icon">*</sapn>
-                            )}
-                            Minutes Before End Time:
-                          </label>
-                        </div>
-                        <div className="feature_input show-arrows">
-                          <input
-                            type="number"
-                            min="0"
-                            max=""
-                            value={minuteEndTime}
-                            onChange={(e) =>
-                              setMinuteEndTime(Number(e.target.value))
-                            }
-                          />
-                        </div>
-                      </div>
-                      <div className="feature_item">
-                        <div className="feature_label">
-                          <label>
-                            {checkForClockOut && (
-                              <sapn className="red-icon">*</sapn>
-                            )}
-                            Minutes After End Time:
-                          </label>
-                        </div>
-                        <div className="feature_input show-arrows">
-                          <input
-                            type="number"
-                            min="0"
-                            max=""
-                            value={afterEndTime}
-                            onChange={(e) =>
-                              setAfterEndTime(Number(e.target.value))
-                            }
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="second_feature">
-                    <div className="second_feature_innner">
-                      <div className="feature_item">
-                        <div className="feature_label">
-                          <label>Send SMS Notification to Supervisor:</label>
-                        </div>
-                        <div className="feature_input">
-                          <input
-                            type="checkbox"
-                            name="notificationSupervisor"
-                            checked={notificationSupervisor}
-                            onChange={() =>
-                              setNotificationSupervisor((prev) => !prev)
-                            }
-                          />
-                        </div>
-                      </div>
-                      <div className="feature_item">
-                        <div className="feature_label">
-                          <label>Send Geofence Alert:</label>
-                        </div>
-                        <div className="feature_input">
-                          <input
-                            type="checkbox"
-                            name="geofenceAlert"
-                            checked={geofenceAlert}
-                            onChange={() => setGeofenceAlert((prev) => !prev)}
-                          />
-                        </div>
-                      </div>
-                    </div>
+                  <div className="site-form-group">
+                    <label className="site-form-label">Phone Line 2:</label>
+                    <input
+                      type="text"
+                      className="site-form-input"
+                      placeholder="e.g. +1 555-0198"
+                      value={phoneLandLineTwo}
+                      onChange={(e) => setPhoneLandLineTwo(e.target.value)}
+                    />
                   </div>
                 </div>
-              )}
-            </div>
-          </div>
+              </div>
 
-          <div className="pop-up-label-sec">
-            <div className="bottom-sec-pop-btn">
-              <div className="btn-sec-pop-up">
-                <button
-                  className="filter-button padding-btn-pop"
-                  onClick={handleAddSites}
-                  disabled={btnloading}
-                >
-                  {btnloading ? (
-                    <span className="spinner-border spinner-border-sm"></span>
-                  ) : (
-                    <>
-                      <i className="far fa-check-circle"></i> Submit
-                    </>
-                  )}
-                </button>
-                <button
-                  className="filter-button padding-btn-pop"
-                  onClick={() => setAddSitePopUp(false)}
-                // onClick={() => setAddSitePopUp(false)}
-                >
-                  <i className="far fa-times-circle"></i> Cancel
-                </button>
+              {/* Section 2: Shift Checks */}
+              <div className="site-smart-section">
+                <h4>
+                  <i className="fas fa-qrcode"></i>
+                  <span>Officer Shift Checks & Tour Tracking</span>
+                </h4>
+                <div className="mb-2">
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                    <input
+                      type="checkbox"
+                      checked={tourTrackerScan}
+                      onChange={() => setTourTrackerScan((prev) => !prev)}
+                    />
+                    <span style={{ fontWeight: 600, color: "#1e293b", fontSize: "13px" }}>
+                      Check Tour Tracker Scan Activity
+                    </span>
+                  </label>
+                </div>
+                <div className="site-smart-row">
+                  <div className="site-form-group">
+                    <label className="site-form-label">Minutes Between Checks:</label>
+                    <input
+                      type="number"
+                      className="site-form-input"
+                      value={minuteChecks}
+                      min="30"
+                      onChange={(e) => setMinuteChecks(e.target.value)}
+                    />
+                  </div>
+                  <div className="site-form-group">
+                    <label className="site-form-label">Minimum Total Scans:</label>
+                    <input
+                      type="number"
+                      className="site-form-input"
+                      value={minimumTotalScans}
+                      min="1"
+                      onChange={(e) => setMinimumTotalScans(Number(e.target.value))}
+                    />
+                  </div>
+                  <div className="site-form-group">
+                    <label className="site-form-label">Minimum Unique Stops Scanned:</label>
+                    <input
+                      type="number"
+                      className="site-form-input"
+                      value={minimumStopScans}
+                      min="1"
+                      onChange={(e) => setMinimumStopScans(Number(e.target.value))}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 3: Clock In Window */}
+              <div className="site-smart-section">
+                <h4>
+                  <i className="fas fa-sign-in-alt"></i>
+                  <span>Clock In Window Controls</span>
+                </h4>
+                <div className="mb-2">
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(checkForClockIn)}
+                      onChange={() => setCheckForClockIn((prev) => !prev)}
+                    />
+                    <span style={{ fontWeight: 600, color: "#1e293b", fontSize: "13px" }}>
+                      Check For Clock In
+                    </span>
+                  </label>
+                </div>
+                <div className="site-smart-row">
+                  <div className="site-form-group">
+                    <label className="site-form-label">Minutes Before Start Time:</label>
+                    <input
+                      type="number"
+                      className="site-form-input"
+                      value={beforeStartTime}
+                      min="0"
+                      onChange={(e) => setBeforeStartTime(Number(e.target.value))}
+                    />
+                  </div>
+                  <div className="site-form-group">
+                    <label className="site-form-label">Minutes After Start Time:</label>
+                    <input
+                      type="number"
+                      className="site-form-input"
+                      value={afterStartTime}
+                      min="0"
+                      onChange={(e) => setAfterStartTime(Number(e.target.value))}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 4: Clock Out Window */}
+              <div className="site-smart-section">
+                <h4>
+                  <i className="fas fa-sign-out-alt"></i>
+                  <span>Clock Out Window Controls</span>
+                </h4>
+                <div className="mb-2">
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                    <input
+                      type="checkbox"
+                      checked={checkForClockOut}
+                      onChange={() => setCheckForClockOut((prev) => !prev)}
+                    />
+                    <span style={{ fontWeight: 600, color: "#1e293b", fontSize: "13px" }}>
+                      Check For Clock Out
+                    </span>
+                  </label>
+                </div>
+                <div className="site-smart-row">
+                  <div className="site-form-group">
+                    <label className="site-form-label">Minutes Before End Time:</label>
+                    <input
+                      type="number"
+                      className="site-form-input"
+                      value={minuteEndTime}
+                      min="0"
+                      onChange={(e) => setMinuteEndTime(Number(e.target.value))}
+                    />
+                  </div>
+                  <div className="site-form-group">
+                    <label className="site-form-label">Minutes After End Time:</label>
+                    <input
+                      type="number"
+                      className="site-form-input"
+                      value={afterEndTime}
+                      min="0"
+                      onChange={(e) => setAfterEndTime(Number(e.target.value))}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 5: Supervisor Alerts */}
+              <div className="site-smart-section">
+                <h4>
+                  <i className="fas fa-bell"></i>
+                  <span>Alerts & SMS Notifications</span>
+                </h4>
+                <div className="site-smart-row">
+                  <div className="site-smart-item">
+                    <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                      <input
+                        type="checkbox"
+                        checked={notificationSupervisor}
+                        onChange={() => setNotificationSupervisor((prev) => !prev)}
+                      />
+                      <span>Send SMS Notification to Supervisor</span>
+                    </label>
+                  </div>
+                  <div className="site-smart-item">
+                    <label style={{ display: "inline-flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                      <input
+                        type="checkbox"
+                        checked={geofenceAlert}
+                        onChange={() => setGeofenceAlert((prev) => !prev)}
+                      />
+                      <span>Send Geofence Alert</span>
+                    </label>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="site-modal-footer">
+          <button
+            type="button"
+            className="site-modal-cancel-btn"
+            onClick={handleCancelPopUp}
+            disabled={btnloading}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="site-modal-submit-btn"
+            onClick={handleAddSites}
+            disabled={btnloading}
+          >
+            {btnloading ? (
+              <>
+                <i className="fas fa-spinner fa-spin"></i>
+                <span>Submitting...</span>
+              </>
+            ) : (
+              <>
+                <i className="fas fa-check"></i>
+                <span>Submit Site</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

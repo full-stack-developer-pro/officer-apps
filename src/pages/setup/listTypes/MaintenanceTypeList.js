@@ -149,6 +149,19 @@ const MaintenanceTypeList = () => {
     setEquipmentTypesEdit(true);
   };
 
+  const getErrorMessage = (error) => {
+    return (
+      (error.response &&
+        error.response.data &&
+        (error.response.data.message ||
+          error.response.data.msg ||
+          error.response.data.error ||
+          (typeof error.response.data === "string" ? error.response.data : null))) ||
+      error.message ||
+      error.toString()
+    );
+  };
+
   const handleAddEquipmentType = (e) => {
     e.preventDefault();
     const data = {
@@ -169,13 +182,7 @@ const MaintenanceTypeList = () => {
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       });
   };
   const updateEquipmentType = (e) => {
@@ -194,13 +201,7 @@ const MaintenanceTypeList = () => {
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       });
   };
   const handleDeleteClick = (item) => {
@@ -217,12 +218,8 @@ const MaintenanceTypeList = () => {
         setLoading(false);
       },
       (error) => {
-        const resMessage =
-          (error.response && error.response.data && error.response.data.msg) ||
-          error.message ||
-          error.toString();
         setLoading(false);
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       }
     );
   };
@@ -255,13 +252,7 @@ const MaintenanceTypeList = () => {
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       });
   };
 
@@ -315,13 +306,7 @@ const MaintenanceTypeList = () => {
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       });
   };
   const deleteEquipmentList = (id) => {
@@ -334,12 +319,8 @@ const MaintenanceTypeList = () => {
         setLoading(false);
       },
       (error) => {
-        const resMessage =
-          (error.response && error.response.data && error.response.data.msg) ||
-          error.message ||
-          error.toString();
         setLoading(false);
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       }
     );
   };
@@ -367,13 +348,7 @@ const MaintenanceTypeList = () => {
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       });
   };
 
@@ -435,13 +410,7 @@ const MaintenanceTypeList = () => {
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       });
   };
 
@@ -538,28 +507,36 @@ const MaintenanceTypeList = () => {
                                 style={{
                                   backgroundColor:
                                     selectedId === item._id
-                                      ? "#d3d3d3"
+                                      ? "#e0f2fe"
                                       : "transparent",
                                   cursor: "pointer",
                                 }}
                               >
                                 <p>{item.listName}</p>
                                 <div className="d-flex align-items-center justify-content-end">
-                                  <span className="asterick">*</span>
-                                  <i
-                                    className="fas fa-pencil-alt"
+                                  {item.isDefault && (
+                                    <span className="asterick" title="Default List">
+                                      <i className="fas fa-asterisk"></i>
+                                    </span>
+                                  )}
+                                  <div
+                                    className="equipment-color-icon"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       handleListEditClick(item._id);
                                     }}
-                                  ></i>
-                                  <i
-                                    className="fas fa-times"
+                                  >
+                                    <i className="fas fa-pencil-alt"></i>
+                                  </div>
+                                  <div
+                                    className="equipment-color-icon"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       handleListDeleteClick(item);
                                     }}
-                                  ></i>
+                                  >
+                                    <i className="fas fa-times"></i>
+                                  </div>
                                 </div>
                               </li>
                             ))
@@ -571,7 +548,10 @@ const MaintenanceTypeList = () => {
                         </ul>
                       </div>
                       <p className="b_label">
-                        <span className="asterick">*</span> - Default List
+                        <span className="asterick">
+                          <i className="fas fa-asterisk"></i>
+                        </span>{" "}
+                        - Default List
                       </p>
                     </div>
                     <div className="equipe_innerFlexR">
@@ -581,14 +561,14 @@ const MaintenanceTypeList = () => {
                       >
                         <div className="d-flex align-items-center justify-content-start">
                           <button
-                            className="tab_button "
+                            className={`tab_button ${typeAssignment ? "activated" : ""}`}
                             onClick={handleTypeAssignmentClick}
                           >
                             Type Assignment
                           </button>
 
                           <button
-                            className="tab_button"
+                            className={`tab_button ${siteAssignment ? "activated" : ""}`}
                             onClick={handleSiteAssignmentClick}
                           >
                             Site Assignment
@@ -668,7 +648,7 @@ const MaintenanceTypeList = () => {
                               <div className="top-bar-site-assign">
                                 <p className="mt-1 mb-2">
                                   <strong>
-                                    Sites Currently AssignedAssign Sites
+                                    Sites Currently Assigned
                                   </strong>
                                 </p>
                                 <button
@@ -747,8 +727,15 @@ const MaintenanceTypeList = () => {
                                     <button
                                       className="filter-button padding-btn-pop me-2"
                                       onClick={handleAddAssignSites}
+                                      disabled={loading}
                                     >
-                                      Submit
+                                      {loading ? (
+                                        <>
+                                          <i className="fas fa-spinner fa-spin me-1"></i> Submitting...
+                                        </>
+                                      ) : (
+                                        "Submit"
+                                      )}
                                     </button>
                                     <button
                                       className="filter-button padding-btn-pop"
@@ -764,8 +751,14 @@ const MaintenanceTypeList = () => {
                         )}
                         {typeAssignment && (
                           <div className="btn-assignment-sec">
-                            <button onClick={handleSaveChanges}>
-                              Save Changes
+                            <button onClick={handleSaveChanges} disabled={loading}>
+                              {loading ? (
+                                <>
+                                  <i className="fas fa-spinner fa-spin me-2"></i> Saving...
+                                </>
+                              ) : (
+                                "Save Changes"
+                              )}
                             </button>
                           </div>
                         )}
@@ -826,8 +819,15 @@ const MaintenanceTypeList = () => {
                   <button
                     className="filter-button padding-btn-pop me-2"
                     onClick={handleAddEquipmentType}
+                    disabled={loading}
                   >
-                    Submit
+                    {loading ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin me-1"></i> Submitting...
+                      </>
+                    ) : (
+                      "Submit"
+                    )}
                   </button>
                   <button
                     className="filter-button padding-btn-pop"
@@ -888,8 +888,15 @@ const MaintenanceTypeList = () => {
                   <button
                     className="filter-button padding-btn-pop me-2"
                     onClick={updateEquipmentType}
+                    disabled={loading}
                   >
-                    Submit
+                    {loading ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin me-1"></i> Submitting...
+                      </>
+                    ) : (
+                      "Submit"
+                    )}
                   </button>
                   <button
                     className="filter-button padding-btn-pop"
@@ -925,10 +932,16 @@ const MaintenanceTypeList = () => {
                     className="filter-button padding-btn-pop me-2"
                     onClick={() => {
                       deleteEquipmentType(selectedEquipmentType._id);
-                      setEquipmentTypesDelete(false);
                     }}
+                    disabled={loading}
                   >
-                    Yes
+                    {loading ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin me-1"></i> Deleting...
+                      </>
+                    ) : (
+                      "Yes"
+                    )}
                   </button>
                   <button
                     className="filter-button padding-btn-pop"
@@ -967,7 +980,7 @@ const MaintenanceTypeList = () => {
                   />
                 </div>
               </div>
-              <div className="equipment_inputs">
+              <div className="equipment_inputs checkbox_row">
                 <div className="equipment_label">
                   <label>
                     <span className="span_color">*</span> Is Default List :
@@ -989,8 +1002,15 @@ const MaintenanceTypeList = () => {
                   <button
                     className="filter-button padding-btn-pop me-2"
                     onClick={handleAddEquipmentLists}
+                    disabled={loading}
                   >
-                    Submit
+                    {loading ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin me-1"></i> Submitting...
+                      </>
+                    ) : (
+                      "Submit"
+                    )}
                   </button>
                   <button
                     className="filter-button padding-btn-pop"
@@ -1027,7 +1047,7 @@ const MaintenanceTypeList = () => {
                   />
                 </div>
               </div>
-              <div className="equipment_inputs">
+              <div className="equipment_inputs checkbox_row">
                 <div className="equipment_label">
                   <label>
                     <span className="span_color">*</span> Is Default List :
@@ -1049,8 +1069,15 @@ const MaintenanceTypeList = () => {
                   <button
                     className="filter-button padding-btn-pop me-2"
                     onClick={updateEquipmentList}
+                    disabled={loading}
                   >
-                    Submit
+                    {loading ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin me-1"></i> Submitting...
+                      </>
+                    ) : (
+                      "Submit"
+                    )}
                   </button>
                   <button
                     className="filter-button padding-btn-pop"
@@ -1086,10 +1113,16 @@ const MaintenanceTypeList = () => {
                     className="filter-button padding-btn-pop me-2"
                     onClick={() => {
                       deleteEquipmentList(selectedEquipmentList._id);
-                      setEquipmentListDelete(false);
                     }}
+                    disabled={loading}
                   >
-                    Yes
+                    {loading ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin me-1"></i> Deleting...
+                      </>
+                    ) : (
+                      "Yes"
+                    )}
                   </button>
                   <button
                     className="filter-button padding-btn-pop"

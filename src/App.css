@@ -1934,16 +1934,8 @@ label.label-3 {
   margin-right: 10px;
 }
 .add-image-des-sec {
-  width: 25% !important;
-}
-.desc-add-image-sec {
-  padding: 3px 5px;
-  border: 1px solid lightgrey;
-  outline: none;
-  border-radius: 5px;
-  font-size: 13px;
-  height: 130px;
-  width: 100%;
+  width: 92% !important;
+  max-width: 520px !important;
 }
 .main-sec-request-training-list {
   display: flex;
@@ -2045,7 +2037,7 @@ label.label-3 {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1001;
+  z-index: 9999999 !important;
   backdrop-filter: blur(3px);
 }
 .popupInner {

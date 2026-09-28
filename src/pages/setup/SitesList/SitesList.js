@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AddSite from "./AddSite";
 import DataService from "../../../services/data.service";
@@ -9,9 +9,10 @@ import Loader from "../../../common/Loader";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
 import { useLocation } from "react-router-dom";
-import { Switch, TextField } from "@mui/material";
+import { Switch } from "@mui/material";
 import * as XLSX from "xlsx";
 import { IoMdAdd } from "react-icons/io";
+import "../../../customCss/Sites.css";
 
 const SitesList = () => {
   const location = useLocation();
@@ -22,7 +23,7 @@ const SitesList = () => {
   const [sites, setSites] = useState([]);
   const [filterSites, setFilterSites] = useState([]);
   const [siteToDelete, setSiteToDelete] = useState(null);
-  const [siteLength, setSiteLength] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [selectedSiteId, setSelectedSiteId] = useState(null);
   const [preLoader, setPreLoader] = useState(false);
@@ -30,14 +31,15 @@ const SitesList = () => {
   const [updatingSiteId, setUpdatingSiteId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   useEffect(() => {
     const handleClickOutside = () => setActiveDropdownId(null);
     window.addEventListener("click", handleClickOutside);
     return () => window.removeEventListener("click", handleClickOutside);
   }, []);
-  const searchParams = new URLSearchParams(location.search);
 
+  const searchParams = new URLSearchParams(location.search);
   const tempParam = searchParams.get("temp");
   const activeParam = searchParams.get("active");
 
@@ -58,9 +60,11 @@ const SitesList = () => {
 
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
+
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const siteId = params.get("siteId");
@@ -69,6 +73,16 @@ const SitesList = () => {
       setEditSitePopUp(true);
     }
   }, [location.search]);
+
+  const getErrorMessage = (error) => {
+    return (
+      error?.response?.data?.message ||
+      error?.response?.data?.msg ||
+      error?.response?.data?.error ||
+      error?.message ||
+      "An unexpected error occurred"
+    );
+  };
 
   const exportSitesToExcel = () => {
     if (!sites || sites.length === 0) {
@@ -139,53 +153,50 @@ const SitesList = () => {
     const apiCall = DataService.getSites(filters);
     apiCall
       .then((data) => {
-        setSites(data?.data?.data);
-        setFilterSites(data?.data?.data);
-        setSiteLength(data?.data?.data?.length || 0);
+        const list = data?.data?.data || [];
+        setSites(list);
+        setFilterSites(list);
         setPreLoader(false);
       })
-      .catch(() => setPreLoader(false));
+      .catch((err) => {
+        setPreLoader(false);
+        toast.error(getErrorMessage(err));
+      });
   };
 
   useEffect(() => {
     getAllSites();
-  }, [isTemp]);
+  }, [isTemp, isActive]);
 
   const handleDeleteId = (item) => {
-    setRemoveSitePop(true);
     setSiteToDelete(item._id);
+    setRemoveSitePop(true);
   };
 
   const handleDelete = () => {
     if (siteToDelete) {
-      setPreLoader(true);
+      setDeleteLoading(true);
       DataService.deleteSites(siteToDelete)
         .then(() => {
           toast.success("Site deleted successfully");
           setRemoveSitePop(false);
+          setSiteToDelete(null);
           getAllSites();
-          setPreLoader(false);
         })
         .catch((error) => {
-          const resMessage =
-            (error.response &&
-              error.response.data &&
-              error.response.data.message) ||
-            error.message ||
-            error.toString();
-          setPreLoader(false);
-          toast.error(resMessage);
+          toast.error(getErrorMessage(error));
+        })
+        .finally(() => {
+          setDeleteLoading(false);
         });
     }
   };
-  const handleOptionClick = (item) => {
-    setSelectedItemId(item?._id);
-    setOptionSitePop(true);
-  };
+
   const handleEditClick = (id) => {
     setSelectedSiteId(id);
     setEditSitePopUp(true);
   };
+
   const handleStatusToggle = async (siteId, newStatus) => {
     setUpdatingSiteId(siteId);
     try {
@@ -195,23 +206,43 @@ const SitesList = () => {
       );
       getAllSites();
     } catch (error) {
-      const resMessage =
-        error?.response?.data?.message || "Failed to update status";
-      toast.error(resMessage);
+      toast.error(getErrorMessage(error));
     } finally {
       setUpdatingSiteId(null);
     }
   };
-  const filterData = (e) => {
-    const searchTerm = e?.toLowerCase().trim();
-    if (!searchTerm) {
+
+  const handleSearch = (e) => {
+    const val = e.target.value;
+    setSearchTerm(val);
+    const term = val?.toLowerCase().trim();
+    if (!term) {
       setFilterSites(sites);
       return;
     }
-    const results = sites?.filter((siteInner) =>
-      siteInner?.siteName?.toLowerCase().includes(searchTerm),
+    const results = sites?.filter(
+      (siteInner) =>
+        siteInner?.siteName?.toLowerCase().includes(term) ||
+        siteInner?.clientId?.companyName?.toLowerCase().includes(term) ||
+        siteInner?.city?.toLowerCase().includes(term)
     );
     setFilterSites(results);
+  };
+
+  const getPageTitle = () => {
+    if (isTemp === null) {
+      if (isActive === true) return "Active Sites";
+      if (isActive === false) return "Inactive Sites";
+      return "All Sites";
+    }
+    if (isTemp) {
+      if (isActive === true) return "Active Temporary Sites";
+      if (isActive === false) return "Inactive Temporary Sites";
+      return "Temporary Sites";
+    }
+    if (isActive === true) return "Active Permanent Sites";
+    if (isActive === false) return "Inactive Permanent Sites";
+    return "Permanent Sites";
   };
 
   return (
@@ -225,346 +256,328 @@ const SitesList = () => {
         <div className="innerRight">
           <TopBar title="Sites" toggleSidebar={toggleSidebar} />
           {preLoader && <Loader />}
-          <div className="main-sec-allpage px-0">
-            <div className="top-bar-sec-flex mt-3">
-              <h3 className="colorHeadThree mb-0">
-                {isTemp === null
-                  ? isActive === true
-                    ? "Active Sites"
-                    : isActive === false
-                      ? "Inactive Sites"
-                      : "All Sites"
-                  : isTemp
-                    ? isActive === true
-                      ? "Active Temporary Sites"
-                      : isActive === false
-                        ? "Inactive Temporary Sites"
-                        : "Temporary Sites"
-                    : isActive === true
-                      ? "Active Permanent Sites"
-                      : isActive === false
-                        ? "Inactive Permanent Sites"
-                        : "Permanent Sites"}
-              </h3>
-            </div>
-            <div className="row mt-3 mb-3 mx-0">
-              <div className="col-sm-3 ps-0">
-                <TextField
-                  label="Search site by name"
-                  variant="outlined"
-                  fullWidth
-                  size="small"
-                  sx={{ background: "#fff" }}
-                  type="search"
-                  onChange={(e) => filterData(e.target.value)}
-                />
+
+          <div className="sites-container px-3">
+            {/* Page Header */}
+            <div className="sites-header">
+              <div className="sites-title">
+                <h1>{getPageTitle()}</h1>
+                <p>Manage client patrol sites, post assignments, reports, and real-time status</p>
               </div>
-              <div className="col-sm-9 "></div>
             </div>
-          </div>
-          <div className="inner-sec-middle-home">
-            <button
-              className="filter-button"
-              onClick={() => setAddSitePopUp(true)}
-            >
-              <i className="fas fa-plus-circle client-add-icon"></i> Add Site
-            </button>
-            <button
-              className="filter-button"
-              onClick={exportSitesToExcel}
-              disabled={loading}
-            >
-              {loading ? "Please wait" : "Download Sheet"}{" "}
-              <i className="far fa-file-excel ms-1" />
-            </button>
-            <span style={{ marginLeft: "10px" }}>
-              Record Count: {filterSites?.length || 0}
-            </span>
-          </div>
 
-          <div className="tableScroller">
-            <table className="table table-bordered table-margin">
-              <thead>
-                <tr className="client-table-border">
-                  <th className="site-col-tabel-1" scope="col">
-                    Client
-                  </th>
-                  <th className="site-col-tabel-1" scope="col">
-                    Site
-                  </th>
-                  <th className="site-col-tabel-1" scope="col">
-                    Site Address
-                  </th>
-                  <th className="site-col-tabel-1" scope="col">
-                    Enabled Email Reports
-                  </th>
-                  <th className="site-col-tabel-1" scope="col">
-                    Created At
-                  </th>
-                  <th className="site-col-tabel-1" scope="col">
-                    Status
-                  </th>
-                  <th className="site-col-tabel-2" scope="col">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {preLoader ? (
-                  <tr>
-                    <td>
-                      <Loader />
-                    </td>
-                  </tr>
-                ) : filterSites && filterSites?.length > 0 ? (
-                  filterSites
-                    ?.slice()
-                    .reverse()
-                    .map((item, i) => {
-                      return (
-                        <tr className="padding-client-table" key={i}>
-                          <td>{item?.clientId?.companyName}</td>
-                          <td
-                            className="siteVisitTd"
-                            style={{ position: "relative" }}
-                          >
-                            {item?.siteName}
-                            {!item?.siteVisited && (
-                              <span className="siteVisitLabel">Not Visited</span>
-                            )}
-                          </td>
-                          <td className="td_item_center text-start">
-                            <p
-                              className="py-1 px-2 mb-0 d-flex"
-                              title="View Address on Map"
-                              style={{ cursor: "pointer" }}
-                              onClick={() => {
-                                const address = [
-                                  item?.address1,
-                                  item?.city,
-                                  item?.state,
-                                  item?.postalCode,
-                                ]
-                                  .filter(Boolean)
-                                  .join(", ");
-                                const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                                  address,
-                                )}`;
-                                window.open(mapUrl, "_blank");
-                              }}
-                            >
-                              <i
-                                className="fas fa-map-marker-alt me-1 mt-1"
-                                style={{ color: "#E74D47" }}
-                              />
-                              {[
-                                item?.address1,
-                                item?.city,
-                                item?.state,
-                                item?.postalCode,
-                              ]
-                                .filter(Boolean)
-                                .join(", ")}
-                            </p>
-                          </td>
-                          <td
-                            className="td_item_center text-start"
-                            style={{ minWidth: "400px" }}
-                          >
-                            {(() => {
-                              const reportLabels = {
-                                IREmailEnabled: "Incident Report",
-                                DAREmailEnabled: "Daily Activity Report",
-                                FIREmailEnabled: "Field Inspection Report",
-                                MREmailEnabled: "Maintenance Report",
-                                TSREmailEnabled: "Tour Stop Report",
-                                PVREmailEnabled: "Parking Violation Report",
-                                TLREmailEnabled: "Truck Log Report",
-                                TCREmailEnabled: "Temperature Check-In Report",
-                                VCREmailEnabled: "Vehicle Check-In Report",
-                                hourlyReportEmailEnabled: "Hourly Report",
-                              };
-  
-                              const enabledReports = Object.entries(reportLabels)
-                                .filter(([key]) => item[key])
-                                .map(([_, label]) => label);
-  
-                              return enabledReports.length > 0 ? (
-                                <ul className="ps-1 enabledReports">
-                                  {enabledReports?.map((label) => (
-                                    <li key={label}>
-                                      <i className="fas fa-check" />
-                                      {label}
-                                    </li>
-                                  ))}
-                                </ul>
-                              ) : (
-                                <p className="text-center mb-0">None</p>
-                              );
-                            })()}
-                          </td>
-  
-                          <td>
-                            {moment(item.createdAt).format(
-                              "MMM D, YYYY, h:mm:ss A",
-                            )}
-                          </td>
-  
-                          {/* Status Cell */}
-                          <td style={{ minWidth: "110px", verticalAlign: "middle" }}>
-                            <div
-                              className="d-flex align-items-center justify-content-center"
-                              onClick={(event) => event.stopPropagation()}
-                            >
-                              <Switch
-                                checked={item?.isActive}
-                                onChange={() =>
-                                  handleStatusToggle(item?._id, !item?.isActive)
-                                }
-                                disabled={updatingSiteId === item?._id}
-                                size="small"
-                                sx={{
-                                  "& .MuiSwitch-switchBase.Mui-checked": {
-                                    color: "#2e7d32",
-                                  },
-                                  "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                                    {
-                                      backgroundColor: "#2e7d32",
-                                    },
-                                  "& .MuiSwitch-track": {
-                                    backgroundColor: "#d32f2f",
-                                  },
-                                  "& .MuiSwitch-thumb": {
-                                    color: item?.isActive ? "#2e7d32" : "#d32f2f",
-                                  },
-                                  transform: "scale(1)",
-                                  marginRight: "0px",
-                                  marginLeft: "-4px",
-                                }}
-                              />
-                              <span
-                                style={{
-                                  color: item?.isActive ? "#2e7d32" : "#d32f2f",
-                                  fontSize: "13px",
-                                  fontWeight: "500",
-                                }}
-                              >
-                                {item?.isActive ? "Active" : "Inactive"}
-                              </span>
-                            </div>
-                          </td>
+            {/* Toolbar */}
+            <div className="sites-toolbar">
+              <div className="sites-toolbar-left">
+                <button
+                  type="button"
+                  className="sites-add-btn"
+                  onClick={() => setAddSitePopUp(true)}
+                >
+                  <i className="fas fa-plus-circle"></i>
+                  <span>Add Site</span>
+                </button>
 
-                          {/* Actions Cell */}
-                          <td style={{ minWidth: "150px" }}>
-                            <div className="d-flex gap-1 mb-1">
-                              <button
-                                className="filter-button site-btn-padding site-margin-btn w-50"
-                                onClick={() => handleEditClick(item?._id)}
-                              >
-                                <i className="far fa-edit me-1"></i> Edit
-                              </button>
+                <button
+                  type="button"
+                  className="sites-export-btn"
+                  onClick={exportSitesToExcel}
+                  disabled={loading}
+                >
+                  <i className={loading ? "fas fa-spinner fa-spin" : "far fa-file-excel"}></i>
+                  <span>{loading ? "Exporting..." : "Download Sheet"}</span>
+                </button>
 
-                              <div className="position-relative w-50">
-                                <button
-                                  className="filter-button w-100"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setActiveDropdownId(
-                                      activeDropdownId === item?._id ? null : item?._id
-                                    );
-                                  }}
-                                >
-                                  Option <i className="fas fa-caret-down ms-1"></i>
-                                </button>
+                <div className="sites-count-badge">
+                  <i className="fas fa-building text-primary"></i>
+                  <span>Record Count: {filterSites?.length || 0}</span>
+                </div>
+              </div>
 
-                                {activeDropdownId === item?._id && (
+              <div className="sites-toolbar-right">
+                <div className="sites-search-box">
+                  <i className="fas fa-search"></i>
+                  <input
+                    type="search"
+                    placeholder="Search by site or client..."
+                    value={searchTerm}
+                    onChange={handleSearch}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Sites Table Card */}
+            <div className="sites-card">
+              <div className="sites-table-wrapper">
+                <table className="sites-table">
+                  <thead>
+                    <tr>
+                      <th style={{ minWidth: "160px" }}>Client</th>
+                      <th style={{ minWidth: "180px" }}>Site</th>
+                      <th style={{ minWidth: "220px" }}>Site Address</th>
+                      <th style={{ minWidth: "320px" }}>Enabled Email Reports</th>
+                      <th style={{ minWidth: "160px" }}>Created At</th>
+                      <th style={{ minWidth: "120px", textAlign: "center" }}>Status</th>
+                      <th style={{ minWidth: "150px", textAlign: "center" }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filterSites && filterSites.length > 0 ? (
+                      filterSites
+                        .slice()
+                        .reverse()
+                        .map((item, i) => {
+                          const address = [
+                            item?.address1,
+                            item?.city,
+                            item?.state,
+                            item?.postalCode,
+                          ]
+                            .filter(Boolean)
+                            .join(", ");
+
+                          const reportLabels = {
+                            IREmailEnabled: "Incident Report",
+                            DAREmailEnabled: "Daily Activity Report",
+                            FIREmailEnabled: "Field Inspection Report",
+                            MREmailEnabled: "Maintenance Report",
+                            TSREmailEnabled: "Tour Stop Report",
+                            PVREmailEnabled: "Parking Violation Report",
+                            TLREmailEnabled: "Truck Log Report",
+                            TCREmailEnabled: "Temperature Check-In",
+                            VCREmailEnabled: "Vehicle Check-In",
+                            hourlyReportEmailEnabled: "Hourly Report",
+                          };
+
+                          const enabledReports = Object.entries(reportLabels)
+                            .filter(([key]) => item[key])
+                            .map(([_, label]) => label);
+
+                          return (
+                            <tr key={item?._id || i}>
+                              <td>
+                                <div className="sites-client-name">
+                                  {item?.clientId?.companyName || "—"}
+                                </div>
+                              </td>
+
+                              <td>
+                                <div className="sites-name-cell">
+                                  <span className="sites-name-title">
+                                    {item?.siteName || "—"}
+                                  </span>
+                                  {item?.siteVisited ? (
+                                    <span className="sites-visited-badge-yes">Visited</span>
+                                  ) : (
+                                    <span className="sites-visited-badge-not">Not Visited</span>
+                                  )}
+                                </div>
+                              </td>
+
+                              <td>
+                                {address ? (
                                   <div
-                                    className="position-absolute end-0 mt-1 bg-white border rounded shadow-lg py-1 siteOptionMenu"
-                                    style={{ zIndex: 1050, minWidth: "150px", right: 0 }}
-                                    onClick={(e) => e.stopPropagation()}
+                                    className="sites-address-link"
+                                    title="Click to view on Google Maps"
+                                    onClick={() => {
+                                      const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                                        address,
+                                      )}`;
+                                      window.open(mapUrl, "_blank");
+                                    }}
                                   >
-                                    <Link
-                                      to={`/post-order/${item?._id}`}
-                                      className="dropdown-item d-flex align-items-center gap-2 px-3 py-2"
-                                      style={{ fontSize: "13px", color: "#333", textDecoration: "none" }}
-                                    >
-                                      <i className="fas fa-clipboard-list text-primary"></i> Post Orders
-                                    </Link>
-                                    <Link
-                                      to={`/site-tour-stops/${item?._id}`}
-                                      className="dropdown-item d-flex align-items-center gap-2 px-3 py-2"
-                                      style={{ fontSize: "13px", color: "#333", textDecoration: "none" }}
-                                    >
-                                      <i className="fas fa-map-marker-alt text-danger"></i> Tour Stops
-                                    </Link>
-                                    <Link
-                                      to={`/sites/${item?._id}/memos`}
-                                      className="dropdown-item d-flex align-items-center gap-2 px-3 py-2"
-                                      style={{ fontSize: "13px", color: "#333", textDecoration: "none" }}
-                                    >
-                                      <i className="fas fa-sticky-note text-warning"></i> Site Memos
-                                    </Link>
+                                    <i className="fas fa-map-marker-alt"></i>
+                                    <span>{address}</span>
                                   </div>
-                                )}
-                              </div>
-                            </div>
-
-                            <Link
-                              to={`/sites/${item?._id}/memo`}
-                              style={{ color: "#515967", textDecoration: "none" }}
-                            >
-                              <button className="filter-button site-btn-padding site-margin-btn w-100 mt-1">
-                                {item.memoContent ? (
-                                  <>
-                                    <i className="far fa-edit me-1"></i>
-                                    <span className="shrink-0">Edit Memo</span>
-                                  </>
                                 ) : (
-                                  <>
-                                    <IoMdAdd />
-                                    <span className="shrink-0">Memo</span>
-                                  </>
+                                  <span className="text-muted">—</span>
                                 )}
-                              </button>
-                            </Link>
+                              </td>
 
-                            {item?.isTemporary && (
-                              <Link
-                                to={`/sites/${item?._id}/photostamps`}
-                                style={{ color: "#515967", textDecoration: "none" }}
-                              >
-                                <button className="filter-button site-btn-padding site-margin-btn w-100 mt-1">
-                                  <i className="far fa-images me-1"></i>
-                                  <span className="shrink-0">Photostamps</span>
-                                </button>
-                              </Link>
-                            )}
+                              <td>
+                                {enabledReports.length > 0 ? (
+                                  <ul className="sites-reports-list">
+                                    {enabledReports.map((label) => (
+                                      <li key={label} className="sites-report-chip">
+                                        <i className="fas fa-check"></i>
+                                        <span>{label}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                ) : (
+                                  <span className="text-muted" style={{ fontSize: "12px" }}>None</span>
+                                )}
+                              </td>
 
-                            <button
-                              className="filter-button site-btn-padding site-margin-btn w-100 mt-1"
-                              onClick={() => handleDeleteId(item)}
-                            >
-                              Remove
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })
-                ) : (
-                  <tr className="not_data_found">
-                    <td>No data found</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                              <td>
+                                <div style={{ fontSize: "12.5px", color: "#64748b" }}>
+                                  {item?.createdAt
+                                    ? moment(item.createdAt).format("MMM D, YYYY, h:mm A")
+                                    : "—"}
+                                </div>
+                              </td>
+
+                              <td style={{ textAlign: "center" }}>
+                                <div
+                                  className="d-flex align-items-center justify-content-center gap-1"
+                                  onClick={(event) => event.stopPropagation()}
+                                >
+                                  <Switch
+                                    checked={Boolean(item?.isActive)}
+                                    onChange={() =>
+                                      handleStatusToggle(item?._id, !item?.isActive)
+                                    }
+                                    disabled={updatingSiteId === item?._id}
+                                    size="small"
+                                    sx={{
+                                      "& .MuiSwitch-switchBase.Mui-checked": {
+                                        color: "#16a34a",
+                                      },
+                                      "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
+                                        backgroundColor: "#16a34a",
+                                      },
+                                      "& .MuiSwitch-track": {
+                                        backgroundColor: "#dc2626",
+                                      },
+                                      "& .MuiSwitch-thumb": {
+                                        color: item?.isActive ? "#16a34a" : "#dc2626",
+                                      },
+                                    }}
+                                  />
+                                  <span
+                                    style={{
+                                      color: item?.isActive ? "#16a34a" : "#dc2626",
+                                      fontSize: "12px",
+                                      fontWeight: "600",
+                                      minWidth: "48px",
+                                    }}
+                                  >
+                                    {item?.isActive ? "Active" : "Inactive"}
+                                  </span>
+                                </div>
+                              </td>
+
+                              <td>
+                                <div className="sites-actions-container">
+                                  <div className="sites-actions-row">
+                                    <button
+                                      type="button"
+                                      className="sites-btn-edit"
+                                      onClick={() => handleEditClick(item?._id)}
+                                    >
+                                      <i className="far fa-edit"></i>
+                                      <span>Edit</span>
+                                    </button>
+
+                                    <div className="position-relative" style={{ flex: 1 }}>
+                                      <button
+                                        type="button"
+                                        className="sites-btn-option w-100"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setActiveDropdownId(
+                                            activeDropdownId === item?._id ? null : item?._id,
+                                          );
+                                        }}
+                                      >
+                                        <span>Option</span>
+                                        <i className="fas fa-caret-down"></i>
+                                      </button>
+
+                                      {activeDropdownId === item?._id && (
+                                        <div
+                                          className="sites-option-dropdown-menu"
+                                          onClick={(e) => e.stopPropagation()}
+                                        >
+                                          <Link
+                                            to={`/post-order/${item?._id}`}
+                                            className="sites-option-dropdown-item"
+                                          >
+                                            <i className="fas fa-clipboard-list text-primary"></i>
+                                            <span>Post Orders</span>
+                                          </Link>
+                                          <Link
+                                            to={`/site-tour-stops/${item?._id}`}
+                                            className="sites-option-dropdown-item"
+                                          >
+                                            <i className="fas fa-map-marker-alt text-danger"></i>
+                                            <span>Tour Stops</span>
+                                          </Link>
+                                          <Link
+                                            to={`/sites/${item?._id}/memos`}
+                                            className="sites-option-dropdown-item"
+                                          >
+                                            <i className="fas fa-sticky-note text-warning"></i>
+                                            <span>Site Memos</span>
+                                          </Link>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  <Link
+                                    to={`/sites/${item?._id}/memo`}
+                                    className="sites-btn-sub-action"
+                                  >
+                                    {item.memoContent ? (
+                                      <>
+                                        <i className="far fa-edit"></i>
+                                        <span>Edit Memo</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <IoMdAdd />
+                                        <span>Memo</span>
+                                      </>
+                                    )}
+                                  </Link>
+
+                                  {item?.isTemporary && (
+                                    <Link
+                                      to={`/sites/${item?._id}/photostamps`}
+                                      className="sites-btn-sub-action"
+                                    >
+                                      <i className="far fa-images"></i>
+                                      <span>Photostamps</span>
+                                    </Link>
+                                  )}
+
+                                  <button
+                                    type="button"
+                                    className="sites-btn-remove"
+                                    onClick={() => handleDeleteId(item)}
+                                  >
+                                    <i className="far fa-trash-alt"></i>
+                                    <span>Remove</span>
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })
+                    ) : (
+                      <tr>
+                        <td colSpan="7">
+                          <div className="sites-empty-state">
+                            <i className="fas fa-building"></i>
+                            <p className="mb-0">No sites found matching your criteria</p>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* ###################### add client pop up ############################################## */}
-
+      {/* Add Site Modal */}
       {addSitePopUp && <AddSite setAddSitePopUp={setAddSitePopUp} />}
-      {/* ###################### edit Site pop up ############################################## */}
+
+      {/* Edit Site Modal */}
       {editSitePopUp && (
         <EditSite
           setEditSitePopUp={setEditSitePopUp}
@@ -572,45 +585,60 @@ const SitesList = () => {
         />
       )}
 
-      {/* ###################### Reset password user pop up ############################################## */}
-
+      {/* Delete / Remove Site Modal */}
       {removeSitePop && (
-        <div className="main-sec-popup ">
-          <div
-            className="inner-sec-popup Remove-site-pop-width"
-            data-aos="zoom-in"
-          >
-            <div className="top-bar-sec-pop-up top-bar-flex">
-              <h4>Reset Site</h4>
-              <i
-                className="fas fa-times"
+        <div className="site-modal-overlay">
+          <div className="site-modal-dialog site-delete-modal-dialog">
+            <div className="site-modal-header">
+              <h3>
+                <i className="fas fa-trash-alt"></i>
+                <span>Reset / Remove Site</span>
+              </h3>
+              <button
+                type="button"
+                className="site-modal-close"
                 onClick={() => setRemoveSitePop(false)}
-              ></i>
+              >
+                <i className="fas fa-times"></i>
+              </button>
             </div>
-            <div className="pop-up-label-sec">
-              <div className="label-pop-width Remove-site-pop para-pop-up">
-                <p>
-                  Please confirm that you would like to remove this Site.It can
-                  take up to 24 hours for this request to be processed.
-                </p>
-              </div>
 
-              <div className="bottom-sec-pop-btn">
-                <div className="btn-sec-remove-site-pop-up">
-                  <button
-                    className="filter-button padding-btn-pop"
-                    onClick={handleDelete}
-                  >
-                    <i className="far fa-check-circle"></i> ok
-                  </button>
-                  <button
-                    className="filter-button padding-btn-pop"
-                    onClick={() => setRemoveSitePop(false)}
-                  >
-                    <i className="far fa-times-circle"></i> Cancel
-                  </button>
+            <div className="site-modal-body">
+              <div className="site-delete-warning-box">
+                <i className="fas fa-exclamation-triangle"></i>
+                <div>
+                  <strong>Warning:</strong> Please confirm that you would like to remove this Site. It can take up to 24 hours for this request to be fully processed across all patrol systems.
                 </div>
               </div>
+            </div>
+
+            <div className="site-modal-footer">
+              <button
+                type="button"
+                className="site-modal-cancel-btn"
+                onClick={() => setRemoveSitePop(false)}
+                disabled={deleteLoading}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="site-delete-confirm-btn"
+                onClick={handleDelete}
+                disabled={deleteLoading}
+              >
+                {deleteLoading ? (
+                  <>
+                    <i className="fas fa-spinner fa-spin"></i>
+                    <span>Removing...</span>
+                  </>
+                ) : (
+                  <>
+                    <i className="far fa-trash-alt"></i>
+                    <span>Confirm Remove</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </div>
@@ -620,3 +648,4 @@ const SitesList = () => {
 };
 
 export default SitesList;
+

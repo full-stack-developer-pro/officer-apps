@@ -187,7 +187,7 @@ const HourlyReportsList = () => {
             display: "flex",
             justifyContent: "center",
             alignItems: "center",
-            zIndex: 1000,
+            zIndex: 9999999,
             cursor: "zoom-out",
           }}
           onClick={() => setSelectedImage(null)}

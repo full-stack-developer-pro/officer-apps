@@ -1,5 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
 import DataService from "../../../services/data.service";
 import AddOfficer from "./AddOfficer";
 import EditOfficer from "./EditOfficer";
@@ -7,25 +6,25 @@ import { toast } from "react-toastify";
 import Loader from "../../../common/Loader";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
+import "../../../customCss/CallCenterReps.css";
+
 const CallCenterRepsList = () => {
   const userID = JSON.parse(localStorage.getItem("userId"));
   const [addSitePopUp, setAddSitePopUp] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [optionSitePop, setOptionSitePop] = useState(false);
   const [removeSitePop, setRemoveSitePop] = useState(false);
-  const [editSitePopUp, setEditSitePopUp] = useState(false);
+  const [editSitePopUp, setEditSitePopUp] = useState({ isOpen: false, officerId: null });
   const [officerId, setOfficerId] = useState(null);
   const [officerName, setOfficerName] = useState("");
   const [ccrs, setCcrs] = useState([]);
-  const [ccrId, setCcrId] = useState(null);
-  const [ccrName, setCcrName] = useState("");
-  const [ccrCount, setCcrCount] = useState("");
   const [deleteUser, setDeleteUser] = useState(null);
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [preLoader, setPreLoader] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
@@ -38,28 +37,55 @@ const CallCenterRepsList = () => {
 
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
+
+  const getErrorMessage = (error) => {
+    return (
+      (error.response &&
+        error.response.data &&
+        (error.response.data.message ||
+          error.response.data.msg ||
+          error.response.data.error ||
+          (typeof error.response.data === "string" ? error.response.data : null))) ||
+      error.message ||
+      error.toString()
+    );
+  };
+
   const getCcrs = () => {
     setPreLoader(true);
-    DataService.getCcrs(userID).then((data) => {
-      setCcrs(data?.data?.data);
-      setCcrCount(data?.data?.data?.length);
-      setPreLoader(false);
-    });
+    DataService.getCcrs(userID)
+      .then((data) => {
+        setCcrs(data?.data?.data || []);
+        setPreLoader(false);
+      })
+      .catch((error) => {
+        setPreLoader(false);
+        console.error("Error fetching CCRs:", error);
+      });
   };
+
   useEffect(() => {
+    document.title = "Call Center Representatives";
     getCcrs();
   }, []);
+
   const handleChangePass = (item) => {
     setRemoveSitePop(true);
     setOfficerId(item._id);
     setOfficerName(item.userName);
+    setOldPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
   };
+
   const confirmDelete = (userId, username) => {
     setDeleteUser({ userId, username });
   };
+
   const cancelDelete = () => {
     setDeleteUser(null);
   };
@@ -70,56 +96,78 @@ const CallCenterRepsList = () => {
       setDeleteUser(null);
     }
   };
+
   const handleDeleteUser = (userId, username) => {
     setLoading(true);
     setPreLoader(true);
-    DataService.deleteClientUser(userId).then(
-      () => {
+    DataService.deleteClientUser(userId)
+      .then(() => {
         toast.success(`${username} deleted successfully`);
         getCcrs();
         setLoading(false);
         setPreLoader(false);
-      },
-      (error) => {
-        const resMessage =
-          (error.response && error.response.data && error.response.data.msg) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+      })
+      .catch((error) => {
+        toast.error(getErrorMessage(error));
         setLoading(false);
         setPreLoader(false);
-      }
-    );
+      });
   };
+
   const handleChange = (e) => {
     e.preventDefault();
-    setLoading(true);
-    if (newPassword === confirmPassword) {
-      const data = {};
-      data.oldPassword = oldPassword;
-      data.newPassword = newPassword;
-      data.confirmPassword = confirmPassword;
-      DataService.ChangeOfficerPass(officerId, data)
-        .then(() => {
-          getCcrs();
-          setRemoveSitePop(false);
-          toast.success("Password changed successfully!");
-          setLoading(false);
-        })
-        .catch((error) => {
-          setLoading(false);
-          const resMessage =
-            (error.response &&
-              error.response.data &&
-              error.response.data.message) ||
-            error.message ||
-            error.toString();
-          toast.error(resMessage);
-        });
-    } else {
-      toast.error("New password does not match with confirm password");
+    if (!oldPassword) {
+      toast.error("Old password is required");
+      return;
     }
+    if (!newPassword) {
+      toast.error("New password is required");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("New password does not match with confirm password");
+      return;
+    }
+
+    setLoading(true);
+    const data = {
+      oldPassword,
+      newPassword,
+      confirmPassword,
+    };
+
+    DataService.ChangeOfficerPass(officerId, data)
+      .then(() => {
+        getCcrs();
+        setRemoveSitePop(false);
+        toast.success("Password changed successfully!");
+        setLoading(false);
+      })
+      .catch((error) => {
+        setLoading(false);
+        toast.error(getErrorMessage(error));
+      });
   };
+
+  const filteredCcrs = (ccrs || []).filter((item) => {
+    if (!searchTerm) return true;
+    const term = searchTerm.toLowerCase();
+    const uName = item?.userName?.toLowerCase() || "";
+    const fName = item?.firstName?.toLowerCase() || "";
+    const lName = item?.lastName?.toLowerCase() || "";
+    const city = item?.city?.toLowerCase() || "";
+    const state = item?.state?.toLowerCase() || "";
+    const country = item?.country?.toLowerCase() || "";
+    return (
+      uName.includes(term) ||
+      fName.includes(term) ||
+      lName.includes(term) ||
+      city.includes(term) ||
+      state.includes(term) ||
+      country.includes(term)
+    );
+  });
+
   return (
     <>
       <div
@@ -133,105 +181,142 @@ const CallCenterRepsList = () => {
             title="Call Center Representatives"
             toggleSidebar={toggleSidebar}
           />
-          <div className="main-sec-allpage">
-            <div className="top-bar-sec-flex">
-              <h1>Call Center Representatives</h1>
+
+          <div className="ccr-container">
+            {/* Header & Page Title */}
+            <div className="ccr-header">
+              <div className="ccr-title">
+                <h1>Call Center Representatives</h1>
+                <p>Manage customer support and call center representative accounts</p>
+              </div>
             </div>
-          </div>
-          <div className="inner-sec-middle-home">
-            <button
-              className="filter-button"
-              onClick={() => setAddSitePopUp(true)}
-            >
-              <i className="fas fa-plus-circle client-add-icon"></i> Add Client
-              Center Rep
-            </button>
-            <span style={{ marginLeft: "10px" }}>Record Count: {ccrCount}</span>
-          </div>
 
-          <table className="table table-bordered table-margin">
-            <thead>
-              <tr className="client-table-border">
-                <th className="site-col-tabel-1" scope="col">
-                  User Name
-                </th>
-                <th className="site-col-tabel-1" scope="col">
-                  First Name
-                </th>
-                <th className="site-col-tabel-1" scope="col">
-                  Last Name
-                </th>
-                <th className="site-col-tabel-1" scope="col">
-                  City
-                </th>
-                <th className="site-col-tabel-1" scope="col">
-                  State
-                </th>
-                <th className="site-col-tabel-1" scope="col">
-                  Postat Code
-                </th>
-                <th className="site-col-tabel-1" scope="col">
-                  Country
-                </th>
-                <th className="site-col-tabel-2" scope="col"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {preLoader ? (
-                <Loader />
-              ) : ccrs && ccrs?.length > 0 ? (
-                ccrs?.map((item, ccrIndex) => {
-                  return (
-                    <>
-                      <tr className="padding-client-table">
-                        <td>{item?.userName}</td>
-                        <td>{item?.firstName}</td>
-                        <td>{item?.lastName}</td>
-                        <td>{item?.city}</td>
-                        <td>{item?.state}</td>
-                        <td>{item?.postalCode}</td>
-                        <td>{item?.country}</td>
-                        <td>
-                          <button
-                            className="filter-button site-btn-padding site-margin-btn"
-                            onClick={() =>
-                              setEditSitePopUp({
-                                isOpen: true,
-                                officerId: item._id,
-                              })
-                            }
-                          >
-                            <i className="far fa-clock"></i> Edit
-                          </button>
+            {/* Toolbar: Add button, Record Count, Search Filter */}
+            <div className="ccr-toolbar">
+              <div className="ccr-toolbar-left">
+                <button
+                  className="ccr-add-btn"
+                  onClick={() => setAddSitePopUp(true)}
+                >
+                  <i className="fas fa-plus-circle"></i> Add Call Center Rep
+                </button>
+                <div className="ccr-count-badge">
+                  <i className="fas fa-headset"></i> Record Count: {ccrs?.length || 0}
+                </div>
+              </div>
 
-                          <button
-                            className="filter-button"
-                            onClick={() =>
-                              confirmDelete(item?._id, item?.userName)
-                            }
-                          >
-                            <i className="far fa-times-circle"></i> Delete
-                          </button>
-                          <button
-                            className="filter-button site-btn-padding site-margin-btn"
-                            onClick={() => handleChangePass(item)}
-                          >
-                            Reset Password
-                          </button>
+              <div className="ccr-toolbar-right">
+                <div className="ccr-search-box">
+                  <i className="fas fa-search"></i>
+                  <input
+                    type="text"
+                    placeholder="Search representatives..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Main Table Card */}
+            <div className="ccr-card">
+              <div className="ccr-table-wrapper">
+                <table className="ccr-table">
+                  <thead>
+                    <tr>
+                      <th>User Name</th>
+                      <th>First Name</th>
+                      <th>Last Name</th>
+                      <th>City</th>
+                      <th>State</th>
+                      <th>Postal Code</th>
+                      <th>Country</th>
+                      <th style={{ textAlign: "right", paddingRight: "24px" }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {preLoader ? (
+                      <tr>
+                        <td colSpan="8" style={{ padding: "40px 0" }}>
+                          <Loader />
                         </td>
                       </tr>
-                    </>
-                  );
-                })
-              ) : (
-                <p>No data found...</p>
-              )}
-            </tbody>
-          </table>
+                    ) : filteredCcrs && filteredCcrs.length > 0 ? (
+                      filteredCcrs.map((item) => (
+                        <tr key={item?._id}>
+                          <td>
+                            <div className="ccr-user-cell">
+                              <div className="ccr-avatar-badge">
+                                {(item?.firstName?.[0] || item?.userName?.[0] || "C").toUpperCase()}
+                              </div>
+                              <span className="ccr-username-text">{item?.userName || "N/A"}</span>
+                            </div>
+                          </td>
+                          <td>{item?.firstName || "-"}</td>
+                          <td>{item?.lastName || "-"}</td>
+                          <td>{item?.city || "-"}</td>
+                          <td>{item?.state || "-"}</td>
+                          <td>{item?.postalCode || "-"}</td>
+                          <td>{item?.country || "-"}</td>
+                          <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                            <div className="ccr-actions-group">
+                              <button
+                                className="ccr-btn-edit"
+                                onClick={() =>
+                                  setEditSitePopUp({
+                                    isOpen: true,
+                                    officerId: item._id,
+                                  })
+                                }
+                              >
+                                <i className="fas fa-edit"></i> Edit
+                              </button>
+
+                              <button
+                                className="ccr-btn-reset"
+                                onClick={() => handleChangePass(item)}
+                              >
+                                <i className="fas fa-key"></i> Reset Password
+                              </button>
+
+                              <button
+                                className="ccr-btn-delete"
+                                onClick={() =>
+                                  confirmDelete(item?._id, item?.userName)
+                                }
+                              >
+                                <i className="fas fa-trash-alt"></i> Delete
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="8">
+                          <div className="ccr-empty-state">
+                            <i className="fas fa-users-slash"></i>
+                            <p className="m-0 font-medium">
+                              {searchTerm
+                                ? "No call center representatives matching your search"
+                                : "No call center representatives found"}
+                            </p>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+
+      {/* ###################### Add CCR pop up ############################################## */}
       {addSitePopUp && <AddOfficer setAddSitePopUp={setAddSitePopUp} />}
-      {/* ###################### edit Site pop up ############################################## */}
+
+      {/* ###################### Edit CCR pop up ############################################## */}
       {editSitePopUp.isOpen && (
         <EditOfficer
           officerId={editSitePopUp.officerId}
@@ -239,148 +324,137 @@ const CallCenterRepsList = () => {
         />
       )}
 
-      {/* ###################### add client pop up ############################################## */}
-
-      {/* ###################### edit Site pop up ############################################## */}
-
-      {optionSitePop && (
-        <div className="main-sec-popup ">
-          <div
-            className="inner-sec-popup add-user-pop-width"
-            data-aos="zoom-in"
-          >
-            <div className="top-bar-sec-pop-up top-bar-flex">
-              <h4>Site Options: Oxnard</h4>
+      {/* ###################### Reset Password pop up ############################################## */}
+      {removeSitePop && (
+        <div className="main-sec-popup">
+          <div className="ccr-modal-card" style={{ maxWidth: "480px" }} data-aos="zoom-in">
+            <div className="ccr-modal-header">
+              <h4>Reset Password</h4>
               <i
-                className="fas fa-times"
-                onClick={() => setOptionSitePop(false)}
+                className="fas fa-times close-icon"
+                onClick={() => setRemoveSitePop(false)}
               ></i>
             </div>
-            <div className="pop-up-label-sec site-btn-edit-sec">
-              <button className="site-edit-btn"> Check In/Out Codes</button>
-              <button className="site-edit-btn">Incident Checklist</button>
-              <button className="site-edit-btn"> Post Orders</button>
-              <button className="site-edit-btn"> Tour Stops</button>
-              <button className="site-edit-btn">Users</button>
-            </div>
-          </div>
-        </div>
-      )}
-      {/* ###################### Reset password user pop up ############################################## */}
-
-      {removeSitePop && (
-        <form onSubmit={handleChange}>
-          <div className="main-sec-popup ">
-            <div
-              className="inner-sec-popup add-user-pop-width"
-              data-aos="zoom-in"
-            >
-              <div className="top-bar-sec-pop-up top-bar-flex">
-                <h4>Reset Password</h4>
-                <i
-                  className="fas fa-times"
-                  onClick={() => setRemoveSitePop(false)}
-                ></i>
-              </div>
-              <div className="pop-up-label-sec">
-                <div className="label-pop-width add-user-pop para-pop-up">
-                  <p>
+            <form onSubmit={handleChange}>
+              <div className="ccr-modal-body">
+                <div style={{ marginBottom: "16px", background: "#f8fafc", padding: "12px 14px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
+                  <p style={{ margin: "0 0 4px 0", fontSize: "13px", color: "#334155" }}>
                     <b>Password reset for:</b> {officerName}
                   </p>
-                  <p>
-                    <b>User Name:</b> {officerName}
+                  <p style={{ margin: 0, fontSize: "12.5px", color: "#64748b" }}>
+                    Enter the old and new passwords below to update credentials.
                   </p>
-                  <div className="pop-up-label-reset">
-                    <p>Enter the new password below.</p>
-                    <div>
-                      <label>Old Password</label>
-                    </div>
-                    <div>
-                      <input
-                        type="password"
-                        className="input-design"
-                        value={oldPassword}
-                        onChange={(e) => setOldPassword(e.target.value)}
-                      />
-                    </div>
-                    <div>
-                      <label>New Password</label>
-                    </div>
-                    <div>
-                      <input
-                        type="password"
-                        className="input-design"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                      />
-                    </div>
-                    <div className="pop-up-label-reset">
-                      <div>
-                        <label>Confirm New Password</label>
-                      </div>
-                      <div>
-                        <input
-                          type="password"
-                          className="input-design"
-                          value={confirmPassword}
-                          onChange={(e) => setConfirmPassword(e.target.value)}
-                        />
-                      </div>
-                    </div>
-                  </div>
                 </div>
 
-                <div className="bottom-sec-pop-btn">
-                  <div className="btn-sec-pop-up">
-                    <button
-                      className="filter-button padding-btn-pop"
-                      type="submit"
-                    >
-                      <i className="far fa-check-circle"></i> Submit
-                    </button>
-                    <button
-                      className="filter-button padding-btn-pop"
-                      onClick={() => setRemoveSitePop(false)}
-                    >
-                      <i className="far fa-times-circle"></i> Cancel
-                    </button>
+                <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                  <div className="ccr-form-group">
+                    <label className="ccr-label">
+                      <span className="ccr-req-star">*</span> Old Password
+                    </label>
+                    <input
+                      type="password"
+                      className="ccr-input"
+                      placeholder="Enter old password..."
+                      value={oldPassword}
+                      onChange={(e) => setOldPassword(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="ccr-form-group">
+                    <label className="ccr-label">
+                      <span className="ccr-req-star">*</span> New Password
+                    </label>
+                    <input
+                      type="password"
+                      className="ccr-input"
+                      placeholder="Enter new password..."
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="ccr-form-group">
+                    <label className="ccr-label">
+                      <span className="ccr-req-star">*</span> Confirm New Password
+                    </label>
+                    <input
+                      type="password"
+                      className="ccr-input"
+                      placeholder="Confirm new password..."
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                    />
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </form>
-      )}
-      {deleteUser && (
-        <div className="main_email_outer">
-          <div className="delete_div_a">
-            <div className="delete_div">
-              <i
-                id="exclamation_sign"
-                className="fas fa-exclamation-triangle"
-              ></i>
-              <h3>Are you sure?</h3>
-              <p>
-                This action will delete all details about the Officer,
-                <br />
-                You won’t be able to revert this!
-              </p>
-              <div className="button_div">
+
+              <div className="ccr-modal-footer">
                 <button
-                  onClick={executeDelete}
-                  type="button"
-                  className="btn btn-danger"
+                  type="submit"
+                  className="ccr-btn-submit"
+                  disabled={loading}
                 >
-                  Yes, delete it
+                  {loading ? (
+                    <>
+                      <i className="fas fa-spinner fa-spin me-1"></i> Saving...
+                    </>
+                  ) : (
+                    <>
+                      <i className="fas fa-check-circle"></i> Save Password
+                    </>
+                  )}
                 </button>
                 <button
-                  onClick={cancelDelete}
                   type="button"
-                  className="btn btn-outline-danger"
+                  className="ccr-btn-cancel"
+                  onClick={() => setRemoveSitePop(false)}
                 >
                   Cancel
                 </button>
               </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ###################### Delete Confirmation pop up ############################################## */}
+      {deleteUser && (
+        <div className="main-sec-popup">
+          <div className="policy-delete-card" data-aos="zoom-in">
+            <div className="policy-delete-icon-circle">
+              <i className="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3>Delete Representative?</h3>
+            <p>
+              Are you sure you want to delete <strong>"{deleteUser.username}"</strong>?
+              <br />
+              This will remove all permissions and access for this account.
+            </p>
+            <div className="policy-delete-actions">
+              <button
+                type="button"
+                className="policy-btn-danger-confirm"
+                onClick={executeDelete}
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <i className="fas fa-spinner fa-spin me-1"></i> Deleting...
+                  </>
+                ) : (
+                  <>
+                    <i className="fas fa-trash-alt"></i> Yes, Delete
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                className="policy-btn-cancel"
+                onClick={cancelDelete}
+                disabled={loading}
+              >
+                Cancel
+              </button>
             </div>
           </div>
         </div>

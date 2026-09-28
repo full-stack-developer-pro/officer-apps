@@ -1,0 +1,1403 @@
+/* ==========================================================================
+   Sites Management - Executive Modern Styles
+   ========================================================================== */
+
+/* ── Global Toastify z-index so alerts are always visible above popups ── */
+.Toastify__toast-container,
+.Toastify,
+.Toastify__toast {
+  z-index: 99999999 !important;
+}
+
+.sites-container {
+  padding: 10px 0 30px;
+}
+
+.sites-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.sites-title h1 {
+  font-size: 22px;
+  font-weight: 800;
+  color: #084e8a;
+  margin: 0;
+  letter-spacing: -0.4px;
+}
+
+.sites-title p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 3px 0 0 0;
+}
+
+/* ── Executive Toolbar (White Buttons Style) ── */
+.sites-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.sites-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sites-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sites-add-btn {
+  background: #ffffff !important;
+  color: #084e8a !important;
+  border: 1.5px solid #084e8a !important;
+  padding: 7px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  text-decoration: none;
+}
+
+.sites-add-btn span,
+.sites-add-btn i {
+  color: #084e8a !important;
+  transition: color 0.2s ease;
+}
+
+.sites-add-btn:hover,
+.sites-add-btn:hover span,
+.sites-add-btn:hover i {
+  background: #084e8a !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(8, 78, 138, 0.25);
+}
+
+.sites-export-btn {
+  background: #ffffff !important;
+  color: #166534 !important;
+  border: 1.5px solid #86efac !important;
+  padding: 7px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  text-decoration: none;
+}
+
+.sites-export-btn span,
+.sites-export-btn i {
+  color: #166534 !important;
+  transition: color 0.2s ease;
+}
+
+.sites-export-btn:hover,
+.sites-export-btn:hover span,
+.sites-export-btn:hover i {
+  background: #f0fdf4 !important;
+  color: #15803d !important;
+  border-color: #22c55e !important;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(34, 197, 94, 0.15);
+}
+
+.sites-export-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.sites-count-badge {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  padding: 6px 13px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.sites-search-box {
+  position: relative;
+  min-width: 260px;
+}
+
+.sites-search-box input {
+  width: 100%;
+  padding: 7px 12px 7px 34px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #1e293b;
+  background: #ffffff;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.sites-search-box input:focus {
+  border-color: #084e8a;
+  box-shadow: 0 0 0 3px rgba(8, 78, 138, 0.12);
+}
+
+.sites-search-box i {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* ── Table Card & Strict Cell Borders ── */
+.sites-card {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  overflow: visible;
+}
+
+.sites-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+}
+
+.sites-table {
+  width: 100%;
+  border-collapse: collapse !important;
+  text-align: left;
+  margin: 0;
+}
+
+.sites-table thead th {
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1 !important;
+  white-space: nowrap;
+}
+
+.sites-table tbody td {
+  padding: 10px 12px;
+  vertical-align: middle;
+  border: 1px solid #cbd5e1 !important;
+  font-size: 12.5px;
+  color: #334155;
+  background: #ffffff;
+  transition: background 0.15s ease;
+}
+
+.sites-table tbody tr:hover td {
+  background: #f8fafc;
+}
+
+/* ── Cell Elements ── */
+.sites-client-name {
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.sites-name-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sites-name-title {
+  font-weight: 600;
+  color: #1e293b;
+  font-size: 13px;
+}
+
+.sites-visited-badge-not {
+  align-self: flex-start;
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.sites-visited-badge-yes {
+  align-self: flex-start;
+  background: #f0fdf4;
+  color: #16a34a;
+  border: 1px solid #bbf7d0;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.sites-address-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #475569;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s ease;
+  line-height: 1.35;
+  font-size: 12px;
+  max-width: 240px;
+}
+
+.sites-address-link:hover {
+  color: #084e8a;
+}
+
+.sites-address-link i {
+  color: #ef4444;
+  margin-top: 2px;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+/* ── Enabled Reports Sleek Pill Badges ── */
+.sites-reports-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 400px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.sites-report-chip {
+  background: #f0fdf4 !important;
+  color: #166534 !important;
+  border: 1px solid #bbf7d0 !important;
+  padding: 3px 10px !important;
+  border-radius: 20px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  line-height: 1.3 !important;
+  box-shadow: 0 1px 2px rgba(22, 101, 52, 0.04) !important;
+  letter-spacing: 0.1px;
+}
+
+.sites-report-chip i,
+.sites-report-chip i.fas,
+.sites-report-chip i.fa-check,
+.sites-report-chip i.fas.fa-check {
+  color: #16a34a !important;
+  font-size: 8.5px !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  transform: translateY(-0.5px);
+}
+
+/* ── Actions Column Buttons (Clean White Theme) ── */
+.sites-actions-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 140px;
+}
+
+.sites-actions-row {
+  display: flex;
+  gap: 4px;
+  position: relative;
+}
+
+.sites-btn-edit {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #084e8a !important;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  transition: all 0.15s ease;
+}
+
+.sites-btn-edit span,
+.sites-btn-edit i {
+  color: #084e8a !important;
+}
+
+.sites-btn-edit:hover,
+.sites-btn-edit:hover span,
+.sites-btn-edit:hover i {
+  background: #084e8a !important;
+  color: #ffffff !important;
+  border-color: #084e8a !important;
+}
+
+.sites-btn-option {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #475569 !important;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  transition: all 0.15s ease;
+}
+
+.sites-btn-option span,
+.sites-btn-option i {
+  color: #475569 !important;
+}
+
+.sites-btn-option:hover,
+.sites-btn-option:hover span,
+.sites-btn-option:hover i {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+.sites-option-dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 4px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+  padding: 5px;
+  z-index: 1050;
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sites-option-dropdown-item {
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #334155;
+  text-decoration: none !important;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  transition: background 0.15s ease;
+}
+
+.sites-option-dropdown-item:hover {
+  background: #f1f5f9;
+  color: #084e8a;
+}
+
+.sites-btn-sub-action {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #475569 !important;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  text-decoration: none !important;
+  transition: all 0.15s ease;
+  box-sizing: border-box;
+}
+
+.sites-btn-sub-action span,
+.sites-btn-sub-action i,
+.sites-btn-sub-action svg {
+  color: #475569 !important;
+}
+
+.sites-btn-sub-action:hover,
+.sites-btn-sub-action:hover span,
+.sites-btn-sub-action:hover i,
+.sites-btn-sub-action:hover svg {
+  background: #f8fafc !important;
+  color: #084e8a !important;
+  border-color: #084e8a !important;
+}
+
+.sites-btn-remove {
+  background: #ffffff;
+  border: 1px solid #fecaca;
+  color: #dc2626 !important;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  transition: all 0.15s ease;
+}
+
+.sites-btn-remove span,
+.sites-btn-remove i {
+  color: #dc2626 !important;
+}
+
+.sites-btn-remove:hover,
+.sites-btn-remove:hover span,
+.sites-btn-remove:hover i {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+}
+
+/* ── Empty State ── */
+.sites-empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #64748b;
+}
+
+.sites-empty-state i {
+  font-size: 38px;
+  color: #cbd5e1;
+  margin-bottom: 10px;
+  display: block;
+}
+
+/* ==========================================================================
+   Add / Edit Site Modern Modal Dialog Styles
+   ========================================================================== */
+
+.site-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 9999999 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.site-modal-dialog {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+  border: 1px solid #e2e8f0;
+  width: 100%;
+  max-width: 880px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalFadeIn 0.25s ease-out;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.site-modal-header {
+  background: linear-gradient(135deg, #084e8a 0%, #0a5ea6 100%) !important;
+  color: #ffffff !important;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.site-modal-header h3,
+.site-modal-header h3 span,
+.site-modal-header h3 i,
+.site-modal-header h4,
+.site-modal-header h4 span,
+.site-modal-header h4 i {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff !important;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Clean white close icon in modal header */
+.site-modal-close,
+.site-modal-close i,
+.site-modal-close i.fas,
+.site-modal-close i.fa-times,
+.site-modal-close i.fas.fa-times,
+.site-modal-header i.fa-times,
+.site-modal-header i.fas.fa-times {
+  background: transparent !important;
+  border: none !important;
+  color: #ffffff !important;
+  font-size: 16px !important;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  line-height: 1;
+  transition: all 0.15s ease;
+}
+
+.site-modal-close:hover,
+.site-modal-close:hover i,
+.site-modal-close:hover i.fas.fa-times,
+.site-modal-header i.fa-times:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+}
+
+.site-modal-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* ── Modal Form Controls ── */
+.site-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px 18px;
+}
+
+@media (max-width: 640px) {
+  .site-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.site-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.site-form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.site-form-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+.site-form-required {
+  color: #ef4444;
+  font-weight: 700;
+}
+
+.site-form-input,
+.site-form-select {
+  width: 100%;
+  padding: 7px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #1e293b;
+  background: #ffffff;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.site-form-input:focus,
+.site-form-select:focus {
+  border-color: #084e8a;
+  box-shadow: 0 0 0 3px rgba(8, 78, 138, 0.12);
+}
+
+.site-form-help-text {
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+/* ── Tag / Item Adder (Posts & Equipments) ── */
+.site-tag-adder {
+  display: flex;
+  gap: 8px;
+}
+
+.site-tag-btn {
+  background: #ffffff;
+  color: #084e8a;
+  border: 1px solid #084e8a;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.site-tag-btn:hover {
+  background: #084e8a;
+  color: #ffffff;
+}
+
+.site-tags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin-top: 6px;
+  min-height: 38px;
+}
+
+/* Subtle, sleek chip with small cross icon */
+.site-tag-badge {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.site-tag-badge span {
+  font-size: 11.5px;
+  color: #334155;
+}
+
+.site-tag-badge i,
+.site-tag-badge i.fas,
+.site-tag-badge i.fa-times,
+.site-tag-badge i.fas.fa-times {
+  cursor: pointer;
+  font-size: 9px !important;
+  color: #64748b !important;
+  margin-left: 3px;
+  line-height: 1;
+  transition: all 0.15s ease;
+}
+
+.site-tag-badge i:hover,
+.site-tag-badge i.fas.fa-times:hover {
+  color: #dc2626 !important;
+  transform: scale(1.2);
+}
+
+/* ── Modern Tabs in Modal ── */
+.site-tabs-nav {
+  display: flex;
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 5px;
+  border-radius: 10px;
+  margin-top: 20px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.site-tab-btn {
+  flex: 1;
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.site-tab-btn:hover {
+  color: #084e8a;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.site-tab-btn.active {
+  background: #ffffff;
+  color: #084e8a;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+/* ── Tab Content: Site Location ── */
+.site-location-search {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.site-location-search input {
+  flex: 1;
+  padding: 8px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #1e293b;
+  outline: none;
+  height: 38px;
+  box-sizing: border-box;
+}
+
+.site-location-search input:focus {
+  border-color: #084e8a;
+  box-shadow: 0 0 0 3px rgba(8, 78, 138, 0.12);
+}
+
+/* Pristine, modern Go button with seamless icon */
+.site-location-search button {
+  background: #084e8a !important;
+  color: #ffffff !important;
+  border: 1px solid #084e8a !important;
+  padding: 0 20px !important;
+  height: 38px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  box-shadow: 0 2px 4px rgba(8, 78, 138, 0.2) !important;
+  box-sizing: border-box !important;
+  text-decoration: none !important;
+}
+
+.site-location-search button i {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+}
+
+.site-location-search button span {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #ffffff !important;
+}
+
+.site-location-search button:hover {
+  background: #063d6d !important;
+  border-color: #063d6d !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(8, 78, 138, 0.3) !important;
+}
+
+.site-location-hint {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #166534;
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+
+.site-map-frame {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
+
+/* ── Tab Content: Report Options & Supervisor ── */
+.site-sub-table-card {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.site-sub-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.site-sub-table thead th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 10px 14px;
+  border-bottom: 1px solid #cbd5e1;
+  border-right: 1px solid #cbd5e1;
+}
+
+.site-sub-table thead th:last-child {
+  border-right: none;
+}
+
+.site-sub-table tbody td {
+  padding: 9px 14px;
+  border-bottom: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+  font-size: 12.5px;
+  color: #334155;
+  vertical-align: middle;
+}
+
+.site-sub-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.site-sub-table tbody td:last-child {
+  border-right: none;
+}
+
+/* ── Tab Content: Smart Feature Settings ── */
+.site-smart-section {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+
+.site-smart-section h4 {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #084e8a;
+  margin: 0 0 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.site-smart-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px 14px;
+}
+
+.site-smart-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.site-smart-item label {
+  font-size: 12.5px;
+  color: #334155;
+  font-weight: 500;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* ── Modal Footer (Balanced, Clean Button Proportions) ── */
+.site-modal-footer {
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.site-modal-cancel-btn {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+  padding: 7px 18px !important;
+  border-radius: 7px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  height: 36px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+  box-sizing: border-box !important;
+}
+
+.site-modal-cancel-btn span {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: inherit !important;
+}
+
+.site-modal-cancel-btn:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+
+.site-modal-submit-btn {
+  background: linear-gradient(135deg, #084e8a 0%, #0d6efd 100%) !important;
+  border: none !important;
+  color: #ffffff !important;
+  padding: 7px 22px !important;
+  border-radius: 7px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  transition: all 0.2s ease !important;
+  box-shadow: 0 2px 6px rgba(8, 78, 138, 0.28) !important;
+  height: 36px !important;
+  box-sizing: border-box !important;
+}
+
+.site-modal-submit-btn span {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+.site-modal-submit-btn i {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+}
+
+.site-modal-submit-btn:hover {
+  background: linear-gradient(135deg, #063d6d 0%, #0a58ca 100%) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(8, 78, 138, 0.38) !important;
+}
+
+.site-modal-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Delete Modal Styles (Executive & Easy on Eyes) ── */
+.site-delete-modal-dialog {
+  max-width: 480px;
+}
+
+.site-delete-warning-box {
+  background: #fef2f2;
+  border: 1px solid #fee2e2;
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: #991b1b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.site-delete-warning-box i {
+  color: #dc2626;
+  font-size: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.site-delete-confirm-btn {
+  background: #dc2626 !important;
+  border: 1px solid #dc2626 !important;
+  color: #ffffff !important;
+  padding: 7px 20px !important;
+  border-radius: 7px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  transition: all 0.2s ease !important;
+  height: 36px !important;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25) !important;
+  box-sizing: border-box !important;
+}
+
+.site-delete-confirm-btn span {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #ffffff !important;
+}
+
+.site-delete-confirm-btn i {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+}
+
+.site-delete-confirm-btn:hover {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(185, 28, 28, 0.35) !important;
+}
+
+.site-delete-confirm-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Tour Stops Specific Enhancements ── */
+.tourstop-type-badge {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tourstop-qr-modal-dialog {
+  max-width: 420px;
+}
+
+.tourstop-qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 10px;
+  text-align: center;
+}
+
+.tourstop-qr-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 16px;
+}
+
+.tourstop-qr-frame {
+  background: #ffffff;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tourstop-qr-frame img {
+  width: 200px;
+  height: 200px;
+  object-fit: contain;
+  display: block;
+}
+
+.tourstop-qr-download-btn {
+  background: #084e8a !important;
+  color: #ffffff !important;
+  border: 1px solid #084e8a !important;
+  padding: 8px 22px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  transition: all 0.2s ease !important;
+  box-shadow: 0 2px 6px rgba(8, 78, 138, 0.25) !important;
+  text-decoration: none !important;
+}
+
+.tourstop-qr-download-btn:hover {
+  background: #063d6d !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(8, 78, 138, 0.35) !important;
+}
+
+.sites-btn-qr {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #084e8a !important;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  transition: all 0.15s ease;
+}
+
+.sites-btn-qr span,
+.sites-btn-qr i {
+  color: #084e8a !important;
+}
+
+.sites-btn-qr:hover,
+.sites-btn-qr:hover span,
+.sites-btn-qr:hover i {
+  background: #084e8a !important;
+  color: #ffffff !important;
+  border-color: #084e8a !important;
+}
+
+/* ── Vacation Requests Enhancements ── */
+.vac-badge-pending {
+  background: #fef3c7 !important;
+  color: #b45309 !important;
+  border: 1px solid #fde68a !important;
+  border-radius: 14px !important;
+  font-weight: 600 !important;
+  padding: 3px 10px !important;
+  font-size: 11.5px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  letter-spacing: 0.2px;
+}
+
+.vac-badge-approved {
+  background: #f0fdf4 !important;
+  color: #166534 !important;
+  border: 1px solid #bbf7d0 !important;
+  border-radius: 14px !important;
+  font-weight: 600 !important;
+  padding: 3px 10px !important;
+  font-size: 11.5px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  letter-spacing: 0.2px;
+}
+
+.vac-badge-rejected {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+  border: 1px solid #fecaca !important;
+  border-radius: 14px !important;
+  font-weight: 600 !important;
+  padding: 3px 10px !important;
+  font-size: 11.5px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  letter-spacing: 0.2px;
+}
+
+.vac-btn-review {
+  background: #ffffff !important;
+  color: #084e8a !important;
+  border: 1.5px solid #084e8a !important;
+  padding: 5px 12px !important;
+  border-radius: 6px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  transition: all 0.15s ease !important;
+  white-space: nowrap !important;
+  min-width: 140px !important;
+}
+
+.vac-btn-review span,
+.vac-btn-review i {
+  color: #084e8a !important;
+  transition: color 0.15s ease !important;
+}
+
+.vac-btn-review:hover,
+.vac-btn-review:hover span,
+.vac-btn-review:hover i,
+.vac-btn-review:hover * {
+  background: #084e8a !important;
+  color: #ffffff !important;
+  border-color: #084e8a !important;
+}
+
+.vac-btn-review:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(8, 78, 138, 0.25) !important;
+}
+
+.vac-btn-view {
+  background: #ffffff !important;
+  color: #475569 !important;
+  border: 1px solid #cbd5e1 !important;
+  padding: 5px 12px !important;
+  border-radius: 6px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  transition: all 0.15s ease !important;
+  white-space: nowrap !important;
+  min-width: 140px !important;
+}
+
+.vac-btn-view span,
+.vac-btn-view i {
+  color: #475569 !important;
+  transition: color 0.15s ease !important;
+}
+
+.vac-btn-view:hover,
+.vac-btn-view:hover span,
+.vac-btn-view:hover i,
+.vac-btn-view:hover * {
+  background: #084e8a !important;
+  color: #ffffff !important;
+  border-color: #084e8a !important;
+}
+
+.vac-btn-view:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(8, 78, 138, 0.25) !important;
+}
+
+.vac-btn-trash {
+  background: #ffffff !important;
+  border: 1px solid #fecaca !important;
+  color: #dc2626 !important;
+  padding: 5px 9px !important;
+  border-radius: 6px !important;
+  font-size: 12px !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.15s ease !important;
+  line-height: 1 !important;
+}
+
+.vac-btn-trash i {
+  color: #dc2626 !important;
+  transition: color 0.15s ease !important;
+}
+
+.vac-btn-trash:hover,
+.vac-btn-trash:hover i,
+.vac-btn-trash:hover * {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+}
+
+/* Ensure global popup overlays are always on top of the TopBar */
+.popupOuter,
+.main-sec-popup,
+.site-modal-overlay {
+  z-index: 9999999 !important;
+}
+
+

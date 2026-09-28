@@ -150,6 +150,19 @@ const IncidentTypeList = () => {
     setEquipmentTypesEdit(true);
   };
 
+  const getErrorMessage = (error) => {
+    return (
+      (error.response &&
+        error.response.data &&
+        (error.response.data.message ||
+          error.response.data.msg ||
+          error.response.data.error ||
+          (typeof error.response.data === "string" ? error.response.data : null))) ||
+      error.message ||
+      error.toString()
+    );
+  };
+
   const handleAddEquipmentType = (e) => {
     e.preventDefault();
     const data = {
@@ -170,13 +183,7 @@ const IncidentTypeList = () => {
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       });
   };
   const updateEquipmentType = (e) => {
@@ -195,13 +202,7 @@ const IncidentTypeList = () => {
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       });
   };
   const handleDeleteClick = (item) => {
@@ -218,12 +219,8 @@ const IncidentTypeList = () => {
         setLoading(false);
       },
       (error) => {
-        const resMessage =
-          (error.response && error.response.data && error.response.data.msg) ||
-          error.message ||
-          error.toString();
         setLoading(false);
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       }
     );
   };
@@ -256,13 +253,7 @@ const IncidentTypeList = () => {
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       });
   };
 
@@ -316,13 +307,7 @@ const IncidentTypeList = () => {
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       });
   };
   const deleteEquipmentList = (id) => {
@@ -335,12 +320,8 @@ const IncidentTypeList = () => {
         setLoading(false);
       },
       (error) => {
-        const resMessage =
-          (error.response && error.response.data && error.response.data.msg) ||
-          error.message ||
-          error.toString();
         setLoading(false);
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       }
     );
   };
@@ -368,13 +349,7 @@ const IncidentTypeList = () => {
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       });
   };
 
@@ -436,13 +411,7 @@ const IncidentTypeList = () => {
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+        toast.error(getErrorMessage(error), {});
       });
   };
 
@@ -539,28 +508,36 @@ const IncidentTypeList = () => {
                                 style={{
                                   backgroundColor:
                                     selectedId === item._id
-                                      ? "#d3d3d3"
+                                      ? "#e0f2fe"
                                       : "transparent",
                                   cursor: "pointer",
                                 }}
                               >
                                 <p>{item.listName}</p>
                                 <div className="d-flex align-items-center justify-content-end">
-                                  <span className="asterick">*</span>
-                                  <i
-                                    className="fas fa-pencil-alt"
+                                  {item.isDefault && (
+                                    <span className="asterick" title="Default List">
+                                      <i className="fas fa-asterisk"></i>
+                                    </span>
+                                  )}
+                                  <div
+                                    className="equipment-color-icon"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       handleListEditClick(item._id);
                                     }}
-                                  ></i>
-                                  <i
-                                    className="fas fa-times"
+                                  >
+                                    <i className="fas fa-pencil-alt"></i>
+                                  </div>
+                                  <div
+                                    className="equipment-color-icon"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       handleListDeleteClick(item);
                                     }}
-                                  ></i>
+                                  >
+                                    <i className="fas fa-times"></i>
+                                  </div>
                                 </div>
                               </li>
                             ))
@@ -572,7 +549,10 @@ const IncidentTypeList = () => {
                         </ul>
                       </div>
                       <p className="b_label">
-                        <span className="asterick">*</span> - Default List
+                        <span className="asterick">
+                          <i className="fas fa-asterisk"></i>
+                        </span>{" "}
+                        - Default List
                       </p>
                     </div>
                     <div className="equipe_innerFlexR">
@@ -582,14 +562,14 @@ const IncidentTypeList = () => {
                       >
                         <div className="d-flex align-items-center justify-content-start">
                           <button
-                            className="tab_button "
+                            className={`tab_button ${typeAssignment ? "activated" : ""}`}
                             onClick={handleTypeAssignmentClick}
                           >
                             Type Assignment
                           </button>
 
                           <button
-                            className="tab_button"
+                            className={`tab_button ${siteAssignment ? "activated" : ""}`}
                             onClick={handleSiteAssignmentClick}
                           >
                             Site Assignment
@@ -669,7 +649,7 @@ const IncidentTypeList = () => {
                               <div className="top-bar-site-assign">
                                 <p className="mt-1 mb-2">
                                   <strong>
-                                    Sites Currently AssignedAssign Sites
+                                    Sites Currently Assigned
                                   </strong>
                                 </p>
                                 <button
@@ -748,8 +728,15 @@ const IncidentTypeList = () => {
                                     <button
                                       className="filter-button padding-btn-pop me-2"
                                       onClick={handleAddAssignSites}
+                                      disabled={loading}
                                     >
-                                      Submit
+                                      {loading ? (
+                                        <>
+                                          <i className="fas fa-spinner fa-spin me-1"></i> Submitting...
+                                        </>
+                                      ) : (
+                                        "Submit"
+                                      )}
                                     </button>
                                     <button
                                       className="filter-button padding-btn-pop"
@@ -765,8 +752,14 @@ const IncidentTypeList = () => {
                         )}
                         {typeAssignment && (
                           <div className="btn-assignment-sec">
-                            <button onClick={handleSaveChanges}>
-                              Save Changes
+                            <button onClick={handleSaveChanges} disabled={loading}>
+                              {loading ? (
+                                <>
+                                  <i className="fas fa-spinner fa-spin me-2"></i> Saving...
+                                </>
+                              ) : (
+                                "Save Changes"
+                              )}
                             </button>
                           </div>
                         )}
@@ -826,8 +819,15 @@ const IncidentTypeList = () => {
                   <button
                     className="filter-button padding-btn-pop me-2"
                     onClick={handleAddEquipmentType}
+                    disabled={loading}
                   >
-                    Submit
+                    {loading ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin me-1"></i> Submitting...
+                      </>
+                    ) : (
+                      "Submit"
+                    )}
                   </button>
                   <button
                     className="filter-button padding-btn-pop"
@@ -887,8 +887,15 @@ const IncidentTypeList = () => {
                   <button
                     className="filter-button padding-btn-pop me-2"
                     onClick={updateEquipmentType}
+                    disabled={loading}
                   >
-                    Submit
+                    {loading ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin me-1"></i> Submitting...
+                      </>
+                    ) : (
+                      "Submit"
+                    )}
                   </button>
                   <button
                     className="filter-button padding-btn-pop"
@@ -924,10 +931,16 @@ const IncidentTypeList = () => {
                     className="filter-button padding-btn-pop me-2"
                     onClick={() => {
                       deleteEquipmentType(selectedEquipmentType._id);
-                      setEquipmentTypesDelete(false);
                     }}
+                    disabled={loading}
                   >
-                    Yes
+                    {loading ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin me-1"></i> Deleting...
+                      </>
+                    ) : (
+                      "Yes"
+                    )}
                   </button>
                   <button
                     className="filter-button padding-btn-pop"
@@ -966,7 +979,7 @@ const IncidentTypeList = () => {
                   />
                 </div>
               </div>
-              <div className="equipment_inputs">
+              <div className="equipment_inputs checkbox_row">
                 <div className="equipment_label">
                   <label>
                     <span className="span_color">*</span> Is Default List :
@@ -988,8 +1001,15 @@ const IncidentTypeList = () => {
                   <button
                     className="filter-button padding-btn-pop me-2"
                     onClick={handleAddEquipmentLists}
+                    disabled={loading}
                   >
-                    Submit
+                    {loading ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin me-1"></i> Submitting...
+                      </>
+                    ) : (
+                      "Submit"
+                    )}
                   </button>
                   <button
                     className="filter-button padding-btn-pop"
@@ -1007,14 +1027,14 @@ const IncidentTypeList = () => {
         <div className="main-sec-popup ">
           <div className="inner_equipment" data-aos="zoom-in">
             <div className="top-bar-sec-pop-up top-bar-flex">
-              <h4>Edit Equipment Type List</h4>
+              <h4>Edit Incident Type List</h4>
               <i className="fas fa-times" onClick={() => setEditList(false)}></i>
             </div>
             <div className="equipment_main">
               <div className="equipment_inputs">
                 <div className="equipment_label">
                   <label>
-                    <span className="span_color">*</span> Equipment Type List
+                    <span className="span_color">*</span> Incident Type List
                     Name :
                   </label>
                 </div>
@@ -1026,7 +1046,7 @@ const IncidentTypeList = () => {
                   />
                 </div>
               </div>
-              <div className="equipment_inputs">
+              <div className="equipment_inputs checkbox_row">
                 <div className="equipment_label">
                   <label>
                     <span className="span_color">*</span> Is Default List :
@@ -1048,8 +1068,15 @@ const IncidentTypeList = () => {
                   <button
                     className="filter-button padding-btn-pop me-2"
                     onClick={updateEquipmentList}
+                    disabled={loading}
                   >
-                    Submit
+                    {loading ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin me-1"></i> Submitting...
+                      </>
+                    ) : (
+                      "Submit"
+                    )}
                   </button>
                   <button
                     className="filter-button padding-btn-pop"
@@ -1085,10 +1112,16 @@ const IncidentTypeList = () => {
                     className="filter-button padding-btn-pop me-2"
                     onClick={() => {
                       deleteEquipmentList(selectedEquipmentList._id);
-                      setEquipmentListDelete(false);
                     }}
+                    disabled={loading}
                   >
-                    Yes
+                    {loading ? (
+                      <>
+                        <i className="fas fa-spinner fa-spin me-1"></i> Deleting...
+                      </>
+                    ) : (
+                      "Yes"
+                    )}
                   </button>
                   <button
                     className="filter-button padding-btn-pop"

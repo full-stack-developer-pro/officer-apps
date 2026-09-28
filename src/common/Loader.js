@@ -1,20 +1,16 @@
 import React from "react";
 
-const Loader = () => {
+const Loader = ({ message = "Please Wait", subMessage = "Loading, please hold on..." }) => {
   return (
     <div className="preloader_outer">
-      <div className="preLoader" data-aos="zoom-in">
-        <p>Please Wait</p>
-        <div className="preloader-floating-circles">
-          <div className="f_circleG" id="frotateG_01"></div>
-          <div className="f_circleG" id="frotateG_02"></div>
-          <div className="f_circleG" id="frotateG_03"></div>
-          <div className="f_circleG" id="frotateG_04"></div>
-          <div className="f_circleG" id="frotateG_05"></div>
-          <div className="f_circleG" id="frotateG_06"></div>
-          <div className="f_circleG" id="frotateG_07"></div>
-          <div className="f_circleG" id="frotateG_08"></div>
+      <div className="preLoader">
+        <div className="preloader-spinner-wrap">
+          <div className="preloader-spinner-ring"></div>
+          <div className="preloader-spinner-pulse"></div>
+          <i className="fas fa-shield-alt preloader-center-icon"></i>
         </div>
+        <h4 className="preloader-title">{message}</h4>
+        <p className="preloader-subtext">{subMessage}</p>
       </div>
     </div>
   );

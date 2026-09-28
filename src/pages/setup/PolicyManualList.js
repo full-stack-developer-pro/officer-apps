@@ -1,14 +1,13 @@
-import React, { useEffect, useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
 import DataService from "../../services/data.service";
 import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
 import { toast } from "react-toastify";
+import "../../customCss/PolicyManual.css";
+
 const PolicyManualList = () => {
   const [addEntryPop, setEntryPop] = useState(false);
   const [optionSitePop, setOptionSitePop] = useState(false);
-  const [removeSitePop, setRemoveSitePop] = useState(false);
-  const [selectedOption, setSelectedOption] = useState("");
   const [title, setTitle] = useState("");
   const [details, setDetails] = useState("");
   const [btnloading, setBtnloading] = useState(false);
@@ -22,10 +21,12 @@ const PolicyManualList = () => {
   const [selectEditId, setSelectEditId] = useState(null);
   const userID = JSON.parse(localStorage.getItem("userId"));
   const [deleteUser, setDeleteUser] = useState(null);
-  const [categoryData, setCategoryData] = useState(null);
-  const [subCatData, setSubCatData] = useState(null);
+  const [categoryData, setCategoryData] = useState([]);
+  const [subCatData, setSubCatData] = useState([]);
   const [filteredSubCatData, setFilteredSubCatData] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
@@ -38,29 +39,47 @@ const PolicyManualList = () => {
 
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
 
   useEffect(() => {
+    document.title = "Policy Manual";
     getSubCategory();
     getCategory();
+    getPolicyManual();
   }, []);
+
+  const getErrorMessage = (error) => {
+    return (
+      (error.response &&
+        error.response.data &&
+        (error.response.data.message ||
+          error.response.data.msg ||
+          error.response.data.error ||
+          (typeof error.response.data === "string" ? error.response.data : null))) ||
+      error.message ||
+      error.toString()
+    );
+  };
 
   const handleCategoryChange = (e) => {
     const selectedId = e.target.value;
     setSelectedCategory(selectedId);
-    const filteredSubCategories = subCatData.filter(
+    setSelectedSubCategory("");
+    const filtered = (subCatData || []).filter(
       (subCat) => subCat.parentId?._id === selectedId
     );
-    setFilteredSubCatData(filteredSubCategories);
+    setFilteredSubCatData(filtered);
   };
+
   const handleCategoryChangeTo = (id, id2) => {
     setSelectedCategory(id);
-    const filteredSubCategories = subCatData.filter(
+    const filtered = (subCatData || []).filter(
       (subCat) => subCat.parentId?._id === id
     );
-    setFilteredSubCatData(filteredSubCategories);
+    setFilteredSubCatData(filtered);
     setSelectedSubCategory(id2);
   };
 
@@ -71,53 +90,52 @@ const PolicyManualList = () => {
 
   const getSubCategory = () => {
     DataService.getSubCategory()
-      .then((data) => {
-        setSubCatData(data.data.data);
+      .then((res) => {
+        setSubCatData(res?.data?.data || []);
       })
       .catch((error) => {
-        console.error("Failed to fetch client details", error);
+        console.error("Failed to fetch subcategory details", error);
       });
   };
+
   const getCategory = () => {
     DataService.getCategory()
-      .then((data) => {
-        setCategoryData(data.data.data);
+      .then((res) => {
+        setCategoryData(res?.data?.data || []);
       })
       .catch((error) => {
-        console.error("Failed to fetch client details", error);
+        console.error("Failed to fetch category details", error);
       });
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setLoading(true);
-    setBtnloading(true);
     if (!selectedCategory) {
       toast.error("Category is required.");
-      setBtnloading(false);
       return;
     }
     if (!selectedSubCategory) {
       toast.error("Sub Category is required.");
-      setBtnloading(false);
       return;
     }
     if (!title) {
       toast.error("Title is required.");
-      setBtnloading(false);
       return;
     }
     if (!details) {
       toast.error("Details is required.");
-      setBtnloading(false);
       return;
     }
+    setLoading(true);
+    setBtnloading(true);
     const formData = new FormData();
     formData.append("categoryName", selectedCategory);
     formData.append("subCategoryName", selectedSubCategory);
     formData.append("title", title);
     formData.append("details", details);
-    // formData.append("attachments", file);
+    if (file) {
+      formData.append("attachments", file);
+    }
     formData.append("adminId", userID);
 
     DataService.addPolicyManualList(formData)
@@ -126,20 +144,18 @@ const PolicyManualList = () => {
         setLoading(false);
         setBtnloading(false);
         setEntryPop(false);
-        setDetails(false);
-        setTitle(false);
+        setDetails("");
+        setTitle("");
+        setSelectedCategory("");
+        setSelectedSubCategory("");
+        setFile(null);
+        setFilePreview(null);
         getPolicyManual();
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
         setBtnloading(false);
-        toast.error(resMessage);
+        toast.error(getErrorMessage(error));
       });
   };
 
@@ -149,21 +165,19 @@ const PolicyManualList = () => {
 
     if (selectedFile && selectedFile.type.startsWith("image/")) {
       const fileUrl = URL.createObjectURL(selectedFile);
-      setFilePreview(fileUrl); // Update the file preview for the new image
+      setFilePreview(fileUrl);
     } else {
       setFilePreview(null);
     }
   };
-  useEffect(() => {
-    getPolicyManual();
-  }, []);
+
   const getPolicyManual = () => {
     DataService.getPolicyManual()
-      .then((data) => {
-        setData(data?.data?.data);
+      .then((res) => {
+        setData(res?.data?.data || []);
       })
       .catch((error) => {
-        console.error("Error fetching Sites:", error);
+        console.error("Error fetching policy manuals:", error);
       });
   };
 
@@ -172,13 +186,14 @@ const PolicyManualList = () => {
     setSelectEditId(id);
     getPolicyManualById(id);
   };
+
   const getPolicyManualById = (id) => {
     DataService.getPolicyManualById(id)
-      .then((data) => {
-        const policyData = data?.data?.data;
+      .then((res) => {
+        const policyData = res?.data?.data;
         setDataById(policyData);
-        setTitle(policyData?.title);
-        setDetails(policyData?.details);
+        setTitle(policyData?.title || "");
+        setDetails(policyData?.details || "");
 
         setSelectedCategory(policyData?.categoryName?._id);
         handleCategoryChangeTo(
@@ -189,12 +204,15 @@ const PolicyManualList = () => {
 
         const attachment = policyData?.attachments?.[0];
         if (attachment) {
-          setFile({ url: attachment.url, path: attachment.path });
+          setFile({ url: attachment.url, path: attachment.path, name: attachment.path || "attachment" });
           setFilePreview(
-            attachment.url.endsWith(".png") || attachment.url.endsWith(".jpg")
+            attachment.url?.endsWith(".png") || attachment.url?.endsWith(".jpg") || attachment.url?.endsWith(".jpeg")
               ? `https://officer-reports-backend.onrender.com${attachment.url}`
               : null
           );
+        } else {
+          setFile(null);
+          setFilePreview(null);
         }
       })
       .catch((error) => {
@@ -204,12 +222,22 @@ const PolicyManualList = () => {
 
   const handleUpdate = (e) => {
     e.preventDefault();
+    if (!title) {
+      toast.error("Title is required.");
+      return;
+    }
+    if (!details) {
+      toast.error("Details is required.");
+      return;
+    }
     setLoading(true);
     setBtnloading(true);
     const formData = new FormData();
     formData.append("title", title);
     formData.append("details", details);
-    formData.append("attachments", file);
+    if (file && file instanceof File) {
+      formData.append("attachments", file);
+    }
     DataService.updatePolicyManual(selectEditId, formData)
       .then(() => {
         toast.success("Policy Manual Updated successfully!");
@@ -220,34 +248,23 @@ const PolicyManualList = () => {
       })
       .catch((error) => {
         setLoading(false);
-        const resMessage =
-          (error.response &&
-            error.response.data &&
-            error.response.data.message) ||
-          error.message ||
-          error.toString();
         setBtnloading(false);
-        toast.error(resMessage);
+        toast.error(getErrorMessage(error));
       });
   };
 
   const handleDeleteUser = (userId, username) => {
     setLoading(true);
-    DataService.deletePolicyManual(userId).then(
-      () => {
+    DataService.deletePolicyManual(userId)
+      .then(() => {
         toast.success(`${username} deleted successfully`);
         getPolicyManual();
         setLoading(false);
-      },
-      (error) => {
-        const resMessage =
-          (error.response && error.response.data && error.response.data.msg) ||
-          error.message ||
-          error.toString();
-        toast.error(resMessage, {});
+      })
+      .catch((error) => {
         setLoading(false);
-      }
-    );
+        toast.error(getErrorMessage(error));
+      });
   };
 
   const confirmDelete = (userId, username) => {
@@ -265,6 +282,21 @@ const PolicyManualList = () => {
     }
   };
 
+  const filteredData = (data || []).filter((item) => {
+    if (!searchTerm) return true;
+    const term = searchTerm.toLowerCase();
+    const catName = item?.categoryName?.categoryName?.toLowerCase() || "";
+    const subCatName = item?.subCategoryName?.categoryName?.toLowerCase() || "";
+    const titleText = item?.title?.toLowerCase() || "";
+    const detailsText = item?.details?.toLowerCase() || "";
+    return (
+      catName.includes(term) ||
+      subCatName.includes(term) ||
+      titleText.includes(term) ||
+      detailsText.includes(term)
+    );
+  });
+
   return (
     <>
       <div
@@ -275,465 +307,421 @@ const PolicyManualList = () => {
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
           <TopBar title="Policy Manual" toggleSidebar={toggleSidebar} />
-          <div className="main-sec-tracking">
-            <div className="main-sec-tracking-flex">
-              <div className="left-side-tarcking"></div>
-              <div className="Right-side-tarcking">
-                <div className="inner-right-side-tracking">
-                  <div className="main-sec-allpage">
-                    <div className="top-bar-sec-flex">
-                      <h1>Policy Manual</h1>
-                    </div>
-                  </div>
-                  <div className="inner-sec-middle-home">
-                    <button
-                      className="filter-button"
-                      onClick={() => setEntryPop(true)}
-                    >
-                      <i className="fas fa-plus-circle client-add-icon"></i> Add
-                      Entry
-                    </button>
-                    <span style={{ marginLeft: "10px" }}>Record Count: 11</span>
-                  </div>
 
-                  <div className="tableScroller">
-                    <table className="table table-bordered table-margin">
-                      <thead>
-                        <tr className="client-table-border">
-                          <th className="site-col-tabel-1" scope="col">
-                            Category
-                          </th>
-                          <th className="site-col-tabel-1" scope="col">
-                            Sub Category
-                          </th>
-                          <th className="site-col-tabel-1" scope="col">
-                            Title
-                          </th>
+          <div className="policy-manual-container">
+            {/* Header & Page Title */}
+            <div className="policy-manual-header">
+              <div className="policy-manual-title">
+                <h1>Policy Manual</h1>
+                <p>Manage company guidelines, policies, and operational manuals</p>
+              </div>
+            </div>
 
-                          <th className="site-col-tabel-2" scope="col">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {data && data.length > 0 ? (
-                          data.map((item) => (
-                            <tr key={item?._id} className="padding-client-table">
-                              <td>{item?.categoryName?.categoryName}</td>
-                              <td>{item?.subCategoryName?.categoryName}</td>
-                              <td>{item?.title}</td>
-                              <td style={{ whiteSpace: "nowrap" }}>
-                                <div className="d-inline-flex gap-2">
-                                  <button
-                                    className="filter-button site-btn-padding site-margin-btn"
-                                    style={{ margin: 0 }}
-                                    onClick={() => handleEdit(item?._id)}
-                                  >
-                                    <i className="far fa-clock"></i> Edit
-                                  </button>
-
-                                  <button
-                                    className="filter-button site-btn-padding site-margin-btn"
-                                    style={{ margin: 0 }}
-                                    onClick={() =>
-                                      confirmDelete(item?._id, item?.title)
-                                    }
-                                  >
-                                    <i className="far fa-times-circle"></i> Remove
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))
-                        ) : (
-                          <tr>
-                            <td colSpan="4" className="no-data-message">
-                              No data found
-                            </td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
+            {/* Toolbar: Add button, Record Count, Search Filter */}
+            <div className="policy-toolbar">
+              <div className="policy-toolbar-left">
+                <button
+                  className="policy-add-btn"
+                  onClick={() => {
+                    setTitle("");
+                    setDetails("");
+                    setSelectedCategory("");
+                    setSelectedSubCategory("");
+                    setFile(null);
+                    setFilePreview(null);
+                    setEntryPop(true);
+                  }}
+                >
+                  <i className="fas fa-plus-circle"></i> Add Entry
+                </button>
+                <div className="policy-count-badge">
+                  <i className="fas fa-file-alt"></i> Record Count: {data?.length || 0}
                 </div>
+              </div>
+
+              <div className="policy-toolbar-right">
+                <div className="policy-search-box">
+                  <i className="fas fa-search"></i>
+                  <input
+                    type="text"
+                    placeholder="Search policies..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Main Table Card */}
+            <div className="policy-card">
+              <div className="policy-table-wrapper">
+                <table className="policy-table">
+                  <thead>
+                    <tr>
+                      <th>Category</th>
+                      <th>Sub Category</th>
+                      <th>Title</th>
+                      <th style={{ textAlign: "right", paddingRight: "28px" }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredData && filteredData.length > 0 ? (
+                      filteredData.map((item) => (
+                        <tr key={item?._id}>
+                          <td>
+                            <span className="policy-cat-badge">
+                              {item?.categoryName?.categoryName || "N/A"}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="policy-subcat-badge">
+                              {item?.subCategoryName?.categoryName || "N/A"}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="policy-title-val">{item?.title || "Untitled"}</span>
+                          </td>
+                          <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                            <div className="policy-actions-group">
+                              <button
+                                className="policy-btn-edit"
+                                onClick={() => handleEdit(item?._id)}
+                              >
+                                <i className="fas fa-edit"></i> Edit
+                              </button>
+
+                              <button
+                                className="policy-btn-delete"
+                                onClick={() => confirmDelete(item?._id, item?.title)}
+                              >
+                                <i className="fas fa-trash-alt"></i> Remove
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="4">
+                          <div className="policy-empty-state">
+                            <i className="fas fa-folder-open"></i>
+                            <p className="m-0 font-medium">
+                              {searchTerm ? "No policy manuals matching your search" : "No policy manuals found"}
+                            </p>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
         </div>
       </div>
 
+      {/* ###################### Add Entry Pop up ############################################## */}
       {addEntryPop && (
         <div className="main-sec-popup">
-          <div
-            className="inner-sec-popup add-entry-pop-width"
-            data-aos="zoom-in"
-          >
-            <div className="top-bar-sec-pop-up top-bar-flex">
+          <div className="policy-modal-card" data-aos="zoom-in">
+            <div className="policy-modal-header">
               <h4>Add Entry</h4>
               <i
-                className="fas fa-times"
+                className="fas fa-times close-icon"
                 onClick={() => setEntryPop(false)}
               ></i>
             </div>
             <form onSubmit={handleSubmit}>
-              <div className="add-entry-sec-label-pop">
-                <div className="left-side-add-entry-sec-pop">
-                  <div className="main-label-filed-pop">
-                    <div className="left-side-label-filed-pop">
-                      <span className="red-icon">*</span>{" "}
-                      <label>Category</label>
-                    </div>
-                    <div className="right-side-filed-pop">
+              <div className="policy-modal-body">
+                <div className="policy-modal-grid">
+                  {/* Left Column: Category, Sub Category, Title, Details */}
+                  <div className="policy-form-left">
+                    <div className="policy-form-group">
+                      <label className="policy-label">
+                        <span className="policy-req-star">*</span> Category
+                      </label>
                       <select
-                        className="select-category-sec"
+                        className="policy-select"
+                        value={selectedCategory}
                         onChange={handleCategoryChange}
                       >
                         <option value="">-- Select a Category --</option>
-                        {categoryData.map((category) => (
+                        {(categoryData || []).map((category) => (
                           <option key={category._id} value={category._id}>
                             {category?.categoryName}
                           </option>
                         ))}
                       </select>
                     </div>
-                  </div>
-                  <div className="main-label-filed-pop">
-                    <div className="left-side-label-filed-pop">
-                      <span className="red-icon">*</span>{" "}
-                      <label>Sub Category</label>
-                    </div>
-                    <div className="right-side-filed-pop">
+
+                    <div className="policy-form-group">
+                      <label className="policy-label">
+                        <span className="policy-req-star">*</span> Sub Category
+                      </label>
                       <select
-                        className="select-category-sec"
+                        className="policy-select"
+                        value={selectedSubCategory}
                         onChange={handleSubCategoryChange}
+                        disabled={!selectedCategory}
                       >
-                        <option value="">-- Select a Category --</option>
-                        {filteredSubCatData.map((category) => (
+                        <option value="">-- Select a Sub Category --</option>
+                        {(filteredSubCatData || []).map((category) => (
                           <option key={category._id} value={category._id}>
                             {category?.categoryName}
                           </option>
                         ))}
                       </select>
                     </div>
-                  </div>
-                  <div className="main-label-filed-pop">
-                    <div className="left-side-label-filed-pop">
-                      <span className="red-icon">*</span> <label>Title</label>
-                    </div>
-                    <div className="right-side-filed-pop">
+
+                    <div className="policy-form-group">
+                      <label className="policy-label">
+                        <span className="policy-req-star">*</span> Title
+                      </label>
                       <input
                         type="text"
+                        className="policy-input"
+                        placeholder="Enter entry title..."
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                       />
                     </div>
-                  </div>
-                  <div className="main-label-filed-pop">
-                    <div className="left-side-label-filed-pop">
-                      <span className="red-icon">*</span> <label>Details</label>
-                    </div>
-                    <div className="right-side-filed-pop">
+
+                    <div className="policy-form-group">
+                      <label className="policy-label">
+                        <span className="policy-req-star">*</span> Details
+                      </label>
                       <textarea
-                        placeholder="Type your text here"
+                        className="policy-textarea"
+                        placeholder="Enter entry details and instructions..."
                         value={details}
                         onChange={(e) => setDetails(e.target.value)}
                       />
                     </div>
                   </div>
-                </div>
 
-                <div className="right-side-add-entry-sec-pop">
-                  <div className="inner-sec-right-add-entry">
-                    <label className="add-entry-btn">
-                      <i className="fas fa-arrow-circle-up"></i> Upload File
-                      <input type="file" onChange={handleFileChange} hidden />
-                    </label>
+                  {/* Right Column: File Upload */}
+                  <div className="policy-form-right">
+                    <div className="policy-upload-card">
+                      <i className="fas fa-cloud-upload-alt upload-icon"></i>
+                      <p>Upload attachments or documents</p>
+                      <label className="policy-upload-btn-label">
+                        <i className="fas fa-folder-open"></i> Choose File
+                        <input type="file" onChange={handleFileChange} hidden />
+                      </label>
 
-                    {file && file.type.startsWith("image/") && filePreview && (
-                      <div>
-                        <img
-                          src={filePreview}
-                          alt="File Preview"
-                          style={{
-                            width: "100px",
-                            height: "100px",
-                            marginTop: "10px",
-                          }}
-                        />
-                      </div>
-                    )}
-
-                    {file && !file.type.startsWith("image/") && (
-                      <div>
-                        <p>
-                          File selected:{" "}
-                          <a href={URL.createObjectURL(file)} download>
-                            {file.name}
-                          </a>
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div className="pop-up-label-sec">
-                <div className="bottom-sec-pop-btn">
-                  <div className="btn-sec-pop-up">
-                    <button
-                      type="submit"
-                      className="filter-button padding-btn-pop"
-                      disabled={btnloading}
-                    >
-                      {btnloading ? (
-                        <span className="spinner-border spinner-border-sm"></span>
-                      ) : (
-                        <>
-                          <i className="far fa-check-circle"></i> Submit
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      className="filter-button padding-btn-pop"
-                      onClick={() => setEntryPop(false)}
-                    >
-                      <i className="far fa-times-circle"></i> Cancel
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-      {/* ###################### edit Site pop up ############################################## */}
-
-      {optionSitePop && (
-        <div className="main-sec-popup">
-          <div
-            className="inner-sec-popup add-entry-pop-width"
-            data-aos="zoom-in"
-          >
-            <div className="top-bar-sec-pop-up top-bar-flex">
-              <h4>Edit Entry</h4>
-              <i
-                className="fas fa-times"
-                onClick={() => setOptionSitePop(false)}
-              ></i>
-            </div>
-            <form onSubmit={handleUpdate}>
-              <div className="add-entry-sec-label-pop">
-                <div className="left-side-add-entry-sec-pop">
-                  {/* Category, Subcategory, Title, Details inputs */}
-                  <div className="main-label-filed-pop">
-                    <div className="left-side-label-filed-pop">
-                      <label>Category</label>
-                    </div>
-                    <div className="right-side-filed-pop">
-                      <p className="m-0">
-                        <b>{dataById?.categoryName?.categoryName}</b>
-                      </p>
-                      {/* <select
-                        className="select-category-sec"
-                        onChange={handleCategoryChange}
-                        value={selectedCategory} // Value as category _id
-                      >
-                        <option value="">-- Select a Category --</option>
-                        {categoryData.map((category) => (
-                          <option key={category._id} value={category._id}>
-                            {category.categoryName?.categoryName ||
-                              category.categoryName}
-                          </option>
-                        ))}
-                      </select> */}
-                    </div>
-                  </div>
-
-                  <div className="main-label-filed-pop">
-                    <div className="left-side-label-filed-pop">
-                      <label>Sub Category</label>
-                    </div>
-                    <div className="right-side-filed-pop">
-                      <p className="m-0">
-                        <b> {dataById?.subCategoryName?.categoryName}</b>
-                      </p>
-                      {/* <select
-                        className="select-category-sec"
-                        onChange={handleSubCategoryChange}
-                        value={selectedSubCategory} // Value as subcategory _id
-                      >
-                        <option value="">-- Select a Subcategory --</option>
-                        {filteredSubCatData.map((subCat) => (
-                          <option key={subCat._id} value={subCat._id}>
-                            {subCat.subCategoryName?.categoryName ||
-                              subCat.categoryName}
-                          </option>
-                        ))}
-                      </select> */}
-                    </div>
-                  </div>
-                  <div className="main-label-filed-pop">
-                    <div className="left-side-label-filed-pop">
-                      <span className="red-icon">*</span> <label>Title</label>
-                    </div>
-                    <div className="right-side-filed-pop">
-                      <input
-                        type="text"
-                        value={title}
-                        onChange={(e) => setTitle(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <div className="main-label-filed-pop">
-                    <div className="left-side-label-filed-pop">
-                      <span className="red-icon">*</span> <label>Details</label>
-                    </div>
-                    <div className="right-side-filed-pop">
-                      <textarea
-                        placeholder="Type your text here"
-                        value={details}
-                        onChange={(e) => setDetails(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* File upload and preview section */}
-                <div className="right-side-add-entry-sec-pop">
-                  <div className="inner-sec-right-add-entry">
-                    <label className="add-entry-btn">
-                      <i className="fas fa-arrow-circle-up"></i> Upload File
-                      <input type="file" onChange={handleFileChange} hidden />
-                    </label>
-
-                    {/* Display the new image preview or existing attachment */}
-                    {filePreview ? (
-                      <div>
-                        <img
-                          src={filePreview}
-                          alt="Preview"
-                          style={{
-                            width: "100px",
-                            height: "100px",
-                            marginTop: "10px",
-                          }}
-                        />
-                      </div>
-                    ) : (
-                      file?.url &&
-                      !file.url.endsWith(".png") && (
-                        <div>
-                          <p>
-                            File selected:{" "}
-                            <a href={file.url} download>
-                              Download File
-                            </a>
-                          </p>
+                      {file && filePreview && (
+                        <div className="policy-preview-wrapper">
+                          <img
+                            src={filePreview}
+                            alt="File Preview"
+                            className="policy-preview-img"
+                          />
                         </div>
-                      )
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div className="pop-up-label-sec">
-                <div className="bottom-sec-pop-btn">
-                  <div className="btn-sec-pop-up">
-                    <button
-                      type="submit"
-                      className="filter-button padding-btn-pop"
-                      disabled={btnloading}
-                    >
-                      {btnloading ? (
-                        <span className="spinner-border spinner-border-sm"></span>
-                      ) : (
-                        <>
-                          <i className="far fa-check-circle"></i> Update
-                        </>
                       )}
-                    </button>
-                    <button
-                      type="button"
-                      className="filter-button padding-btn-pop"
-                      onClick={() => setOptionSitePop(false)}
-                    >
-                      <i className="far fa-times-circle"></i> Cancel
-                    </button>
+
+                      {file && !filePreview && (
+                        <div className="policy-preview-wrapper">
+                          <div className="policy-file-name-badge">
+                            <i className="fas fa-paperclip"></i> {file.name || "Attachment"}
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
-      {/* ###################### Reset password user pop up ############################################## */}
 
-      {/* {removeSitePop && (
-        <div className="main-sec-popup ">
-          <div
-            className="inner-sec-popup Remove-site-pop-width"
-            data-aos="zoom-in"
-          >
-            <div className="top-bar-sec-pop-up top-bar-flex">
-              <h4>Reset Site</h4>
-              <i
-                className="fas fa-times"
-                onClick={() => setRemoveSitePop(false)}
-              ></i>
-            </div>
-            <div className="pop-up-label-sec">
-              <div className="label-pop-width Remove-site-pop para-pop-up">
-                <p>
-                  Please confirm that you would like to remove this Site.It can
-                  take up to 24 hours for this request to be processed.
-                </p>
-              </div>
-
-              <div className="bottom-sec-pop-btn">
-                <div className="btn-sec-remove-site-pop-up">
-                  <button className="filter-button padding-btn-pop">
-                    <i className="far fa-check-circle"></i> ok
-                  </button>
-                  <button
-                    className="filter-button padding-btn-pop"
-                    onClick={() => setRemoveSitePop(false)}
-                  >
-                    <i className="far fa-times-circle"></i> Cancel
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )} */}
-
-      {deleteUser && (
-        <div className="main_email_outer">
-          <div className="delete_div_a" data-aos="zoom-in">
-            <div className="delete_div">
-              <i
-                id="exclamation_sign"
-                className="fas fa-exclamation-triangle"
-              ></i>
-              <h3>Are you sure?</h3>
-              <p>
-                This action will delete all details about the Policy Manual,
-                <br />
-                You won’t be able to revert this!
-              </p>
-              <div className="button_div">
+              {/* Modal Footer */}
+              <div className="policy-modal-footer">
                 <button
-                  onClick={executeDelete}
-                  type="button"
-                  className="btn btn-danger"
+                  type="submit"
+                  className="policy-btn-submit"
+                  disabled={btnloading || loading}
                 >
-                  Yes, delete it
+                  {btnloading || loading ? (
+                    <>
+                      <i className="fas fa-spinner fa-spin me-1"></i> Submitting...
+                    </>
+                  ) : (
+                    <>
+                      <i className="fas fa-check-circle"></i> Submit
+                    </>
+                  )}
                 </button>
                 <button
-                  onClick={cancelDelete}
                   type="button"
-                  className="btn btn-outline-danger"
+                  className="policy-btn-cancel"
+                  onClick={() => setEntryPop(false)}
                 >
                   Cancel
                 </button>
               </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ###################### Edit Entry Pop up ############################################## */}
+      {optionSitePop && (
+        <div className="main-sec-popup">
+          <div className="policy-modal-card" data-aos="zoom-in">
+            <div className="policy-modal-header">
+              <h4>Edit Entry</h4>
+              <i
+                className="fas fa-times close-icon"
+                onClick={() => setOptionSitePop(false)}
+              ></i>
+            </div>
+            <form onSubmit={handleUpdate}>
+              <div className="policy-modal-body">
+                <div className="policy-modal-grid">
+                  {/* Left Column: Readonly Category/SubCategory, Title, Details */}
+                  <div className="policy-form-left">
+                    <div className="policy-form-group">
+                      <label className="policy-label">Category</label>
+                      <div className="policy-readonly-val">
+                        {dataById?.categoryName?.categoryName || "N/A"}
+                      </div>
+                    </div>
+
+                    <div className="policy-form-group">
+                      <label className="policy-label">Sub Category</label>
+                      <div className="policy-readonly-val">
+                        {dataById?.subCategoryName?.categoryName || "N/A"}
+                      </div>
+                    </div>
+
+                    <div className="policy-form-group">
+                      <label className="policy-label">
+                        <span className="policy-req-star">*</span> Title
+                      </label>
+                      <input
+                        type="text"
+                        className="policy-input"
+                        placeholder="Enter entry title..."
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="policy-form-group">
+                      <label className="policy-label">
+                        <span className="policy-req-star">*</span> Details
+                      </label>
+                      <textarea
+                        className="policy-textarea"
+                        placeholder="Enter entry details..."
+                        value={details}
+                        onChange={(e) => setDetails(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Right Column: File Upload */}
+                  <div className="policy-form-right">
+                    <div className="policy-upload-card">
+                      <i className="fas fa-cloud-upload-alt upload-icon"></i>
+                      <p>Update attachment or image</p>
+                      <label className="policy-upload-btn-label">
+                        <i className="fas fa-folder-open"></i> Choose File
+                        <input type="file" onChange={handleFileChange} hidden />
+                      </label>
+
+                      {filePreview ? (
+                        <div className="policy-preview-wrapper">
+                          <img
+                            src={filePreview}
+                            alt="Preview"
+                            className="policy-preview-img"
+                          />
+                        </div>
+                      ) : (
+                        file?.url && (
+                          <div className="policy-preview-wrapper">
+                            <a
+                              href={file.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="policy-file-name-badge"
+                            >
+                              <i className="fas fa-download"></i> View Attachment
+                            </a>
+                          </div>
+                        )
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Modal Footer */}
+              <div className="policy-modal-footer">
+                <button
+                  type="submit"
+                  className="policy-btn-submit"
+                  disabled={btnloading || loading}
+                >
+                  {btnloading || loading ? (
+                    <>
+                      <i className="fas fa-spinner fa-spin me-1"></i> Updating...
+                    </>
+                  ) : (
+                    <>
+                      <i className="fas fa-check-circle"></i> Update
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className="policy-btn-cancel"
+                  onClick={() => setOptionSitePop(false)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ###################### Delete Confirmation Pop up ############################################## */}
+      {deleteUser && (
+        <div className="main-sec-popup">
+          <div className="policy-delete-card" data-aos="zoom-in">
+            <div className="policy-delete-icon-circle">
+              <i className="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3>Delete Policy Entry?</h3>
+            <p>
+              Are you sure you want to delete <strong>"{deleteUser.username}"</strong>?
+              <br />
+              This action cannot be undone.
+            </p>
+            <div className="policy-delete-actions">
+              <button
+                type="button"
+                className="policy-btn-danger-confirm"
+                onClick={executeDelete}
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <i className="fas fa-spinner fa-spin me-1"></i> Deleting...
+                  </>
+                ) : (
+                  <>
+                    <i className="fas fa-trash-alt"></i> Yes, Delete
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                className="policy-btn-cancel"
+                onClick={cancelDelete}
+                disabled={loading}
+              >
+                Cancel
+              </button>
             </div>
           </div>
         </div>

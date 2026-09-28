@@ -1,0 +1,277 @@
+/* ==========================================================================
+   Time & Attendance - Time Clock Summary Reports Design System
+   ========================================================================== */
+
+/* ── Filter Card ── */
+.inner-sec-filter-sec {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05) !important;
+  padding: 20px 24px !important;
+  margin-bottom: 20px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  gap: 24px !important;
+}
+
+.inner-sec-filter-sec .left-side-filter-sec {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  flex: 1 1 240px !important;
+  min-width: 220px !important;
+  margin: 0 !important;
+}
+
+.inner-sec-filter-sec .left-side-filter-sec:last-child {
+  flex: 0 0 auto !important;
+  min-width: auto !important;
+  align-self: flex-end !important;
+  margin-bottom: 2px !important;
+}
+
+.inner-sec-filter-sec .left-side-inner-filter {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin-bottom: 0 !important;
+}
+
+.inner-sec-filter-sec .label-filter-sec {
+  width: 70px !important;
+  min-width: 60px !important;
+  text-align: right !important;
+}
+
+.inner-sec-filter-sec .label-filter-sec label {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #334155 !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+}
+
+.inner-sec-filter-sec .select-filter-sec {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+}
+
+.inner-sec-filter-sec select,
+.inner-sec-filter-sec input[type="date"],
+.inner-sec-filter-sec input.main-section {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+  font-size: 13px !important;
+  color: #1e293b !important;
+  height: 38px !important;
+  width: 100% !important;
+  outline: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.inner-sec-filter-sec select:focus,
+.inner-sec-filter-sec input[type="date"]:focus {
+  border-color: #084e8a !important;
+  box-shadow: 0 0 0 3px rgba(8, 78, 138, 0.1) !important;
+}
+
+.inner-sec-filter-sec select:disabled {
+  background-color: #f1f5f9 !important;
+  cursor: not-allowed !important;
+  opacity: 0.7 !important;
+}
+
+.inner-sec-filter-sec button.filter-button {
+  background: linear-gradient(135deg, #084e8a 0%, #032b4f 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  padding: 0 22px !important;
+  height: 38px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  box-shadow: 0 2px 8px rgba(8, 78, 138, 0.25) !important;
+  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+}
+
+.inner-sec-filter-sec button.filter-button:hover {
+  background: linear-gradient(135deg, #0a5ea6 0%, #053765 100%) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(8, 78, 138, 0.35) !important;
+  color: #ffffff !important;
+}
+
+/* ── Main Section Card & Tabs ── */
+.middle-sec-time-clock {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05) !important;
+  padding: 20px !important;
+}
+
+/* Tab Navigation Bar */
+.top-sec-middle-time-clock {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-bottom: 18px !important;
+  flex-wrap: wrap !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  padding-bottom: 14px !important;
+}
+
+.top-sec-middle-time-clock button.filter-button {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #475569 !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  border-radius: 8px !important;
+  padding: 8px 18px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  outline: none !important;
+}
+
+.top-sec-middle-time-clock button.filter-button:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+}
+
+.top-sec-middle-time-clock button.filter-button.active {
+  background: linear-gradient(135deg, #084e8a 0%, #032b4f 100%) !important;
+  color: #ffffff !important;
+  border-color: #084e8a !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(8, 78, 138, 0.25) !important;
+}
+
+/* Toolbar Export Buttons */
+.time-clock-page-btn-top {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-bottom: 16px !important;
+}
+
+.time-clock-page-btn-top button.filter-button {
+  background: #ffffff !important;
+  border: 1.5px solid #084e8a !important;
+  color: #084e8a !important;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  border-radius: 8px !important;
+  padding: 6px 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  box-shadow: 0 2px 6px rgba(8, 78, 138, 0.08) !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.time-clock-page-btn-top button.filter-button:hover {
+  background: #084e8a !important;
+  color: #ffffff !important;
+  border-color: #084e8a !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 12px rgba(8, 78, 138, 0.25) !important;
+}
+
+.time-clock-page-btn-top button.filter-button:hover img {
+  filter: brightness(0) invert(1);
+}
+
+/* ── Material UI DataGrid Enhancement ── */
+.middle-sec-time-clock .MuiDataGrid-root {
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  font-family: inherit !important;
+  background: #ffffff !important;
+}
+
+.middle-sec-time-clock .MuiDataGrid-columnHeaders {
+  background-color: #f8fafc !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+}
+
+.middle-sec-time-clock .MuiDataGrid-columnHeaderTitle {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  color: #0f172a !important;
+}
+
+.middle-sec-time-clock .MuiDataGrid-cell {
+  font-size: 13px !important;
+  color: #334155 !important;
+  border-bottom: 1px solid #f1f5f9 !important;
+}
+
+.middle-sec-time-clock .MuiDataGrid-row:hover {
+  background-color: rgba(8, 78, 138, 0.03) !important;
+}
+
+.middle-sec-time-clock .MuiDataGrid-footerContainer {
+  border-top: 1px solid #cbd5e1 !important;
+  background: #f8fafc !important;
+}
+
+/* ── HTML Table Styles in Sub-Tabs ── */
+.middle-sec-time-clock .tableScroller {
+  overflow-x: auto !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+}
+
+.middle-sec-time-clock .tableScroller table,
+.middle-sec-time-clock table.table-bordered {
+  width: 100% !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: none !important;
+  margin-bottom: 0 !important;
+}
+
+.middle-sec-time-clock .tableScroller table thead th,
+.middle-sec-time-clock table.table-bordered thead th {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+  padding: 11px 14px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-top: none !important;
+  white-space: nowrap !important;
+}
+
+.middle-sec-time-clock .tableScroller table tbody td,
+.middle-sec-time-clock table.table-bordered tbody td {
+  padding: 10px 14px !important;
+  font-size: 13px !important;
+  color: #334155 !important;
+  border: 1px solid #cbd5e1 !important;
+  vertical-align: middle !important;
+}
+
+.middle-sec-time-clock .tableScroller table tbody tr:hover td,
+.middle-sec-time-clock table.table-bordered tbody tr:hover td {
+  background-color: rgba(8, 78, 138, 0.03) !important;
+}
+
