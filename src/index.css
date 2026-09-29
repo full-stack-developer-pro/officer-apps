@@ -914,3 +914,15 @@ span {
 .notesScroller p.tData {
   white-space: wrap !important;
 }
+
+/* ── MUI Popovers, Poppers, Modals, Pickers Above All Modal Dialogs ── */
+.MuiPickersPopper-root,
+.MuiPopper-root,
+.MuiPopover-root,
+.MuiMenu-root,
+.MuiModal-root:not(.popupOuter):not(.main-sec-popup),
+.MuiDialog-root,
+.MuiAutocomplete-popper,
+.MuiTooltip-popper {
+  z-index: 100000000 !important;
+}

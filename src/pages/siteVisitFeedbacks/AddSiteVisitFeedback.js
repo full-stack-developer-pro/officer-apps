@@ -160,7 +160,6 @@ const AddSiteVisitFeedback = ({ setAddSiteVisitPopup, getList }) => {
                         textField: {
                           fullWidth: true,
                           size: "small",
-                          inputProps: { readOnly: true },
                         },
                       }}
                     />

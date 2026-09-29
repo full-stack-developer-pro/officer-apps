@@ -669,16 +669,16 @@ const AddSchedule = ({
                       <DatePicker
                         label="Start Date"
                         value={startDate}
-                        disablePast
-                        onChange={setStartDate}
-                        renderInput={(params) => (
-                          <TextField fullWidth {...params} />
-                        )}
+                        onChange={(val) => setStartDate(val)}
                         slotProps={{
                           textField: {
                             fullWidth: true,
                             size: "small",
-                            inputProps: { readOnly: true },
+                          },
+                          popper: {
+                            sx: {
+                              zIndex: 100000000,
+                            },
                           },
                         }}
                       />
@@ -687,16 +687,16 @@ const AddSchedule = ({
                       <DatePicker
                         label="End Date"
                         value={endDate}
-                        disablePast
-                        onChange={setEndDate}
-                        renderInput={(params) => (
-                          <TextField fullWidth {...params} />
-                        )}
+                        onChange={(val) => setEndDate(val)}
                         slotProps={{
                           textField: {
                             fullWidth: true,
                             size: "small",
-                            inputProps: { readOnly: true },
+                          },
+                          popper: {
+                            sx: {
+                              zIndex: 100000000,
+                            },
                           },
                         }}
                       />
