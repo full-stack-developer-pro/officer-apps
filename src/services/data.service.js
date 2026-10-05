@@ -758,8 +758,12 @@ const getScheduleByUserId = (officerId, siteId) => {
     `api/schedule/getByUserId/${officerId}?last7days=true&siteId=${siteId}`,
   );
 };
-const getChekoutAlerts = () => {
-  return axios.get(API_URL + "api/clockInOut/get-location-alerts");
+const getChekoutAlerts = (page, limit) => {
+  let url = API_URL + "api/clockInOut/get-location-alerts";
+  if (page !== undefined && limit !== undefined) {
+    url += `?page=${page}&limit=${limit}`;
+  }
+  return axios.get(url);
 };
 const getSiteVisitsFeedback = () => {
   return axios.get(API_URL + "api/site-visit/get");

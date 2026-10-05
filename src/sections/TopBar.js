@@ -202,8 +202,26 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
 
   const handleView = (n) => {
     switch (n.type) {
+      case "officer_left_site": {
+        const alertId =
+          n.alertId?._id ||
+          n.alertId ||
+          n.locationAlertId ||
+          n.checkoutAlertId ||
+          n.referenceId ||
+          n.entityId ||
+          n.dataId ||
+          n.id ||
+          (n.clockId?._id || n.clockId) ||
+          n._id;
+        navigate(
+          `/location-alerts${alertId ? `?id=${alertId}` : ""}`,
+          { state: { notification: n, alertId } }
+        );
+        setNotiOpen(false);
+        break;
+      }
       case "late_officer":
-      case "officer_left_site":
       case "clock_in":
       case "clock_out":
       case "break_alert":
@@ -270,8 +288,9 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
 
   const canView = (n) => {
     switch (n.type) {
-      case "late_officer":
       case "officer_left_site":
+        return true;
+      case "late_officer":
       case "clock_in":
       case "clock_out":
       case "break_alert":

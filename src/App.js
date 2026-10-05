@@ -39,7 +39,20 @@ function App() {
         payload?.notification?.title ||
         "New Notification";
       const body = payload?.data?.body || payload?.notification?.body || "";
-      const link = payload?.data?.link;
+      const notiType = payload?.data?.type || payload?.data?.notificationType;
+      let link = payload?.data?.link;
+      if (!link && notiType === "officer_left_site") {
+        const alertId =
+          payload?.data?.alertId ||
+          payload?.data?.locationAlertId ||
+          payload?.data?.checkoutAlertId ||
+          payload?.data?.referenceId ||
+          payload?.data?.entityId ||
+          payload?.data?.dataId ||
+          payload?.data?.id ||
+          payload?.data?._id;
+        link = `/location-alerts${alertId ? `?id=${alertId}` : ""}`;
+      }
 
       toast.info(
         <div>
