@@ -394,30 +394,14 @@ const VacationRequestsList = () => {
     const assignments = [];
     let curr = start.clone();
 
-    const officerSite =
-      vacationData?.userId?.clientSiteId ||
-      vacationData?.clientSiteId ||
-      vacationData?.siteId ||
-      sitesData?.[0] ||
-      {};
-
-    const siteId =
-      typeof officerSite === "object"
-        ? officerSite._id || officerSite.id || ""
-        : String(officerSite);
-    const siteName =
-      (typeof officerSite === "object" ? officerSite.siteName : "") ||
-      sitesData?.find((s) => s._id === siteId)?.siteName ||
-      "N/A";
-
     const defaultStartTime = vacationData?.startTime || "08:00";
     const defaultEndTime = vacationData?.endTime || "17:00";
 
     while (curr.isSameOrBefore(end, "day")) {
       assignments.push({
         scheduleId: null,
-        siteId,
-        siteName,
+        siteId: "",
+        siteName: "",
         postItem: "",
         instruction: "",
         date: curr.format("YYYY-MM-DD"),
@@ -461,7 +445,7 @@ const VacationRequestsList = () => {
         const fallbackAssignments = generateFallbackAssignments();
         setDateAssignments(fallbackAssignments);
         toast.info(
-          "Generative dates loaded for vacation period. Please select Site & Officer.",
+          "Schedule not found for vacation period. Please select Site & Officer.",
         );
       }
       setGlobalOfficer(null);
@@ -1513,6 +1497,28 @@ const VacationRequestsList = () => {
                     </button>
                   </div>
 
+                  {dateAssignments.length > 0 && dateAssignments.some((d) => d.isFallback) && (
+                    <div
+                      style={{
+                        padding: "10px 14px",
+                        background: "#fff8e6",
+                        border: "1px solid #ffe082",
+                        borderRadius: "8px",
+                        marginBottom: "14px",
+                        fontSize: "13px",
+                        color: "#856404",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                      }}
+                    >
+                      <i className="fas fa-exclamation-triangle" style={{ fontSize: "15px", color: "#e65100" }} />
+                      <span>
+                        <strong>Notice:</strong> Schedule not found for this officer during the vacation period. Please select Site, Officer, and Times manually.
+                      </span>
+                    </div>
+                  )}
+
                   {dateAssignments.length > 0 && (
                     <div
                       style={{
@@ -1606,6 +1612,14 @@ const VacationRequestsList = () => {
                               >
                                 {dateRow.day}
                               </span>
+                              {dateRow.isFallback && (
+                                <span
+                                  className="badge bg-warning text-dark ms-2"
+                                  style={{ fontSize: "11px", fontWeight: "500" }}
+                                >
+                                  <i className="fas fa-info-circle me-1" /> Schedule Not Found
+                                </span>
+                              )}
 
                               <div className="mt-2 mb-2">
                                 <label style={{ fontSize: 12, fontWeight: 600, display: "block", marginBottom: 2 }}>
