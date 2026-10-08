@@ -1956,6 +1956,7 @@ const ScheduleList = () => {
         show={deleteSchedulePop}
         onHide={() => setDeleteSchedulePop(false)}
         centered
+        style={{ zIndex: 100000005 }}
       >
         <Modal.Header closeButton>
           <Modal.Title>Delete Schedule</Modal.Title>

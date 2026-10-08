@@ -142,7 +142,7 @@ const EditSchedule = ({ show, onClose, slot, schedule, onSaveSuccess }) => {
   };
 
   return (
-    <Modal show={show} onHide={onClose} centered>
+    <Modal show={show} onHide={onClose} centered style={{ zIndex: 100000005 }}>
       <Modal.Header closeButton>
         <h5 className="mb-0">
           Edit Slot — {getWeekdayFromDate(slot.date)} (

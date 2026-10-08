@@ -915,6 +915,14 @@ span {
   white-space: wrap !important;
 }
 
+/* ── Bootstrap Modals & Backdrops Above .popupOuter / .detPopupOuter ── */
+.modal {
+  z-index: 100000005 !important;
+}
+.modal-backdrop {
+  z-index: 100000004 !important;
+}
+
 /* ── MUI Popovers, Poppers, Modals, Pickers Above All Modal Dialogs ── */
 .MuiPickersPopper-root,
 .MuiPopper-root,
@@ -924,5 +932,6 @@ span {
 .MuiDialog-root,
 .MuiAutocomplete-popper,
 .MuiTooltip-popper {
-  z-index: 100000000 !important;
+  z-index: 100000010 !important;
 }
+
