@@ -932,6 +932,6 @@ span {
 .MuiDialog-root,
 .MuiAutocomplete-popper,
 .MuiTooltip-popper {
-  z-index: 100000010 !important;
+  z-index: 100000020 !important;
 }
 
