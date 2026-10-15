@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import { GoogleMap, Marker, Circle } from "@react-google-maps/api";
+import { Autocomplete, TextField, Chip } from "@mui/material";
 import DataService from "../../../services/data.service";
+import { useOfficerContext } from "../../../context/OfficerContext";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import "../../../customCss/Sites.css";
@@ -48,6 +50,28 @@ const AddSite = ({ setAddSitePopUp }) => {
   const [newPostInput, setNewPostInput] = useState("");
   const [equipments, setEquipments] = useState([]);
   const [newEquipmentInput, setNewEquipmentInput] = useState("");
+  const [blockedOfficers, setBlockedOfficers] = useState([]);
+  const [allOfficers, setAllOfficers] = useState([]);
+
+  const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
+
+  useEffect(() => {
+    if (cachedOfficers && cachedOfficers.length > 0) {
+      setAllOfficers(cachedOfficers);
+    }
+  }, [cachedOfficers]);
+
+  useEffect(() => {
+    if (fetchOfficers) {
+      fetchOfficers().then((list) => {
+        if (list && list.length > 0) setAllOfficers(list);
+      });
+    } else {
+      DataService.getOfficers().then((res) => {
+        setAllOfficers(res?.data?.data || []);
+      });
+    }
+  }, [fetchOfficers]);
 
   const [center, setCenter] = useState({
     lat: 32.715736,
@@ -171,6 +195,9 @@ const AddSite = ({ setAddSitePopUp }) => {
       sitePost: sitePost,
       equipments: equipments,
       equipment: equipments,
+      blockedOfficers: (blockedOfficers || [])
+        .map((item) => (typeof item === "object" ? item?._id || item?.id : item))
+        .filter(Boolean),
     };
 
     setLoading(true);
@@ -478,6 +505,108 @@ const AddSite = ({ setAddSitePopUp }) => {
                   ))}
                 </div>
               )}
+            </div>
+
+            {/* Blacklisted Officers */}
+            <div className="site-form-group full-width">
+              <label className="site-form-label">Blacklisted Officers:</label>
+              <Autocomplete
+                multiple
+                id="blocked-officers-select"
+                options={allOfficers || []}
+                getOptionLabel={(option) => {
+                  if (!option) return "";
+                  if (typeof option === "string") {
+                    const found = (allOfficers || []).find(
+                      (o) => (o._id || o.id) === option
+                    );
+                    if (found) {
+                      const name = `${found.firstName || ""} ${found.lastName || ""}`.trim();
+                      return found.badgeNumber ? `${name} (${found.badgeNumber})` : name || option;
+                    }
+                    return option;
+                  }
+                  const name = `${option.firstName || ""} ${option.lastName || ""}`.trim();
+                  return option.badgeNumber ? `${name} (${option.badgeNumber})` : name || option._id || "";
+                }}
+                isOptionEqualToValue={(option, value) => {
+                  const optId = typeof option === "object" ? option?._id || option?.id : option;
+                  const valId = typeof value === "object" ? value?._id || value?.id : value;
+                  return optId === valId;
+                }}
+                value={(blockedOfficers || []).map((idOrObj) => {
+                  const targetId = typeof idOrObj === "object" ? idOrObj?._id || idOrObj?.id : idOrObj;
+                  const match = (allOfficers || []).find((o) => (o._id || o.id) === targetId);
+                  return (
+                    match ||
+                    (typeof idOrObj === "object"
+                      ? idOrObj
+                      : { _id: targetId, firstName: "Officer", lastName: targetId })
+                  );
+                })}
+                onChange={(event, newValue) => {
+                  const ids = (newValue || [])
+                    .map((item) => (typeof item === "object" ? item?._id || item?.id : item))
+                    .filter(Boolean);
+                  setBlockedOfficers(ids);
+                }}
+                renderTags={(tagValue, getTagProps) =>
+                  tagValue.map((option, index) => {
+                    const label =
+                      typeof option === "object"
+                        ? `${option.firstName || ""} ${option.lastName || ""}`.trim() +
+                            (option.badgeNumber ? ` (${option.badgeNumber})` : "") ||
+                          option._id
+                        : option;
+                    return (
+                      <Chip
+                        label={label}
+                        size="small"
+                        {...getTagProps({ index })}
+                        key={option._id || option.id || index}
+                        sx={{
+                          backgroundColor: "#fee2e2",
+                          color: "#991b1b",
+                          border: "1px solid #fca5a5",
+                          fontWeight: 500,
+                          "& .MuiChip-deleteIcon": {
+                            color: "#ef4444",
+                            "&:hover": {
+                              color: "#b91c1c",
+                            },
+                          },
+                        }}
+                      />
+                    );
+                  })
+                }
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    size="small"
+                    placeholder={
+                      blockedOfficers && blockedOfficers.length > 0
+                        ? ""
+                        : "Select officers blacklisted by this site..."
+                    }
+                    sx={{
+                      background: "#fff",
+                      "& .MuiOutlinedInput-root": {
+                        minHeight: "42px",
+                        borderRadius: "6px",
+                        fontSize: "14px",
+                      },
+                    }}
+                  />
+                )}
+                sx={{
+                  width: "100%",
+                  background: "#fff",
+                }}
+              />
+              <span className="site-form-help-text">
+                Officers selected here will be blacklisted from this site.
+              </span>
             </div>
           </div>
 
