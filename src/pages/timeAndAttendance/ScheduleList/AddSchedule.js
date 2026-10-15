@@ -677,7 +677,7 @@ const AddSchedule = ({
                           },
                           popper: {
                             sx: {
-                              zIndex: 100000000,
+                              zIndex: 100000020,
                             },
                           },
                         }}
@@ -695,7 +695,7 @@ const AddSchedule = ({
                           },
                           popper: {
                             sx: {
-                              zIndex: 100000000,
+                              zIndex: 100000020,
                             },
                           },
                         }}

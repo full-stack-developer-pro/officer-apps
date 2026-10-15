@@ -1,7 +1,7 @@
 .Toastify__toast-container,
 .Toastify,
 .Toastify__toast {
-  z-index: 99999999 !important;
+  z-index: 100000100 !important;
 }
 
 .main_layout {
@@ -1070,5 +1070,5 @@ button.table-btn-margin {
 .MuiDialog-root,
 .MuiAutocomplete-popper,
 .MuiTooltip-popper {
-  z-index: 100000000 !important;
+  z-index: 100000020 !important;
 }
