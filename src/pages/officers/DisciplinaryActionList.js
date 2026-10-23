@@ -9,10 +9,15 @@ import TopBar from "../../sections/TopBar";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { DISCIPLINARY_PDF_COORDS as COORDS } from "../../constants/pdfCoordinates/disciplinary";
 import { TextField, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
+import Pagination from "../../components/Pagination";
+import "../../customCss/Common.css";
 
 const DisciplinaryActionList = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [totalRecords, setTotalRecords] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [activeFilter, setActiveFilter] = useState("All");
@@ -61,14 +66,19 @@ const DisciplinaryActionList = () => {
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
 
   useEffect(() => {
-    fetchActions();
-  }, []);
+    fetchActions(currentPage, limit);
+  }, [currentPage, limit]);
 
-  const fetchActions = () => {
+  const fetchActions = (pageToFetch = currentPage, limitToFetch = limit) => {
     setLoading(true);
-    DataService.getDisciplinaryActions()
+    DataService.getDisciplinaryActions(pageToFetch, limitToFetch)
       .then((res) => {
         setData(res?.data?.data || []);
+        if (res?.data?.pagination) {
+          setTotalRecords(res.data.pagination.total || 0);
+        } else if (Array.isArray(res?.data?.data)) {
+          setTotalRecords(res.data.data.length);
+        }
       })
       .catch((err) => {
         console.error("Error fetching disciplinary actions", err);
@@ -93,7 +103,7 @@ const DisciplinaryActionList = () => {
     DataService.deleteDisciplinaryAction(id)
       .then(() => {
         toast.success("Disciplinary Action deleted successfully");
-        fetchActions();
+        fetchActions(currentPage, limit);
       })
       .catch((err) => {
         console.error("Error deleting disciplinary action", err);
@@ -550,13 +560,24 @@ const DisciplinaryActionList = () => {
               </tbody>
             </table>
           </div>
+          <Pagination
+            page={currentPage}
+            limit={limit}
+            totalRecords={totalRecords}
+            onPageChange={(newPage) => setCurrentPage(newPage)}
+            onLimitChange={(newLimit) => {
+              setLimit(newLimit);
+              setCurrentPage(1);
+            }}
+            rowsPerPageOptions={[10, 15, 25, 50, 100]}
+          />
         </div>
       </div>
       {showPopUp && (
         <DisciplinaryActionPopUp
           setShowPopUp={setShowPopUp}
           selectedAction={selectedAction}
-          fetchActions={fetchActions}
+          fetchActions={() => fetchActions(currentPage, limit)}
         />
       )}
       {deleteAction && (

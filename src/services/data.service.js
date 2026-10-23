@@ -887,8 +887,8 @@ const updateWorkOrderV2 = (orgId, data) =>
 const addDisciplinaryAction = (data) =>
   axios.post(API_URL + "api/disciplinary-action/create", data);
 
-const getDisciplinaryActions = () =>
-  axios.get(API_URL + "api/disciplinary-action/getAll");
+const getDisciplinaryActions = (page = 1, limit = 10) =>
+  axios.get(API_URL + `api/disciplinary-action/getAll?page=${page}&limit=${limit}`);
 
 const getDisciplinaryActionById = (id) =>
   axios.get(API_URL + "api/disciplinary-action/get/" + id);

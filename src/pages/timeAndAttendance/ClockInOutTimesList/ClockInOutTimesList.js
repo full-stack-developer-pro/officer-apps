@@ -312,6 +312,49 @@ const ClockInOutTimesList = () => {
   const [addPost, setAddPost] = useState("");
   const [addAvailablePosts, setAddAvailablePosts] = useState([]);
   const [loadingAddPosts, setLoadingAddPosts] = useState(false);
+  const [addOfficerPendingDisciplinary, setAddOfficerPendingDisciplinary] = useState([]);
+  const [editOfficerPendingDisciplinary, setEditOfficerPendingDisciplinary] = useState([]);
+
+  const checkOfficerDisciplinaryActions = (officerId, isEdit = false) => {
+    if (!officerId) {
+      if (isEdit) {
+        setEditOfficerPendingDisciplinary([]);
+      } else {
+        setAddOfficerPendingDisciplinary([]);
+      }
+      return;
+    }
+
+    DataService.getDisciplinaryActionsByOfficerId(officerId)
+      .then((res) => {
+        const rawList = res?.data?.data || res?.data || [];
+        if (Array.isArray(rawList)) {
+          const pending = rawList.filter(
+            (item) => !item?.employeeSignature || !item?.employeeSignature?.name
+          );
+          if (isEdit) {
+            setEditOfficerPendingDisciplinary(pending);
+          } else {
+            setAddOfficerPendingDisciplinary(pending);
+          }
+        } else {
+          if (isEdit) {
+            setEditOfficerPendingDisciplinary([]);
+          } else {
+            setAddOfficerPendingDisciplinary([]);
+          }
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to check disciplinary actions for officer", err);
+        if (isEdit) {
+          setEditOfficerPendingDisciplinary([]);
+        } else {
+          setAddOfficerPendingDisciplinary([]);
+        }
+      });
+  };
+
   const settingData = (item) => {
     const momentIn = moment.tz(item?.inDateLocal, "America/Los_Angeles");
     const momentOut = moment.tz(item?.outDateLocal, "America/Los_Angeles");
@@ -326,6 +369,18 @@ const ClockInOutTimesList = () => {
     setComments(item?.comment);
     setEditPost(item?.post || "");
     setSelectedReport(item);
+
+    const officerId =
+      (typeof item?.userId === "object" ? item?.userId?._id : item?.userId) ||
+      (typeof item?.officerDetails === "object"
+        ? item?.officerDetails?._id
+        : item?.officerDetails) ||
+      "";
+    if (officerId) {
+      checkOfficerDisciplinaryActions(officerId, true);
+    } else {
+      setEditOfficerPendingDisciplinary([]);
+    }
 
     // Populate initial posts from item if available
     const initialPosts = item?.clientSiteId?.sitePost || [];
@@ -671,6 +726,8 @@ const ClockInOutTimesList = () => {
     setIsPastDateEntry(false);
     setIsPastEditEntry(false);
     setAddOfficerId("");
+    setAddOfficerPendingDisciplinary([]);
+    setEditOfficerPendingDisciplinary([]);
   };
 
   const exportToExcel = () => {
@@ -1718,6 +1775,7 @@ const ClockInOutTimesList = () => {
         onHide={() => {
           setSelectedReport(null);
           setEditPopup(false);
+          setEditOfficerPendingDisciplinary([]);
           resetFields();
         }}
         centered
@@ -1730,6 +1788,34 @@ const ClockInOutTimesList = () => {
         <Modal.Body>
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <div className="row g-3">
+              {editOfficerPendingDisciplinary.length > 0 && (
+                <div className="col-sm-12">
+                  <div
+                    className="alert alert-warning d-flex align-items-center mb-0"
+                    role="alert"
+                    style={{
+                      fontSize: "13px",
+                      borderRadius: "8px",
+                      border: "1px solid #ffeeba",
+                      backgroundColor: "#fff3cd",
+                      color: "#856404",
+                      padding: "8px 12px",
+                    }}
+                  >
+                    <i
+                      className="fas fa-exclamation-triangle me-2"
+                      style={{ fontSize: "16px", color: "#856404" }}
+                    ></i>
+                    <div>
+                      <strong>Warning:</strong> This officer has{" "}
+                      <strong>{editOfficerPendingDisciplinary.length}</strong> pending
+                      disciplinary action{editOfficerPendingDisciplinary.length > 1 ? "s" : ""} that{" "}
+                      {editOfficerPendingDisciplinary.length > 1 ? "have" : "has"} not been signed by the officer.
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {/* Past Date Entry checkbox — col-sm-12 FIRST so grid rows: checkbox | Clock In Date + Clock In Type + Post | Clock Out Date + Clock Out Type */}
               {Number(inType) === 1 && (editAvailablePosts.length > 0 || isPastEditEntry) && (
                 <div className="col-sm-12">
@@ -1959,6 +2045,7 @@ const ClockInOutTimesList = () => {
         size="lg"
         onHide={() => {
           setAddPopup(false);
+          setAddOfficerPendingDisciplinary([]);
           resetFields();
         }}
         centered
@@ -1984,6 +2071,7 @@ const ClockInOutTimesList = () => {
                     const oId = newValue?._id || "";
                     setAddOfficerId(oId);
                     if (oId) {
+                      checkOfficerDisciplinaryActions(oId, false);
                       DataService.getSiteByOfficerId(oId)
                         .then((res) => {
                           const rawData = res?.data?.data || res?.data;
@@ -2019,6 +2107,8 @@ const ClockInOutTimesList = () => {
                         .catch((err) => {
                           console.error("Failed to fetch site by officer ID", err);
                         });
+                    } else {
+                      setAddOfficerPendingDisciplinary([]);
                     }
                   }}
                   renderInput={(params) => (
@@ -2032,6 +2122,31 @@ const ClockInOutTimesList = () => {
                   sx={{ background: "#fff" }}
                   isOptionEqualToValue={(o, v) => o?._id === v?._id}
                 />
+                {addOfficerPendingDisciplinary.length > 0 && (
+                  <div
+                    className="alert alert-warning d-flex align-items-center mt-2 mb-0"
+                    role="alert"
+                    style={{
+                      fontSize: "13px",
+                      borderRadius: "8px",
+                      border: "1px solid #ffeeba",
+                      backgroundColor: "#fff3cd",
+                      color: "#856404",
+                      padding: "8px 12px",
+                    }}
+                  >
+                    <i
+                      className="fas fa-exclamation-triangle me-2"
+                      style={{ fontSize: "16px", color: "#856404" }}
+                    ></i>
+                    <div>
+                      <strong>Warning:</strong> This officer has{" "}
+                      <strong>{addOfficerPendingDisciplinary.length}</strong> pending
+                      disciplinary action{addOfficerPendingDisciplinary.length > 1 ? "s" : ""} that{" "}
+                      {addOfficerPendingDisciplinary.length > 1 ? "have" : "has"} not been signed by the officer.
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Client & Site & Post */}
