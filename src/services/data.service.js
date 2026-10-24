@@ -650,8 +650,13 @@ const updateSosLog = (id, data) => {
 const sosFilter = (data) => {
   return axios.post(API_URL + "api/sos/filter", data);
 };
-const getVacationsList = () => {
-  return axios.get(API_URL + "api/vacation/getAll");
+const getVacationsList = (page, limit, officerId) => {
+  const params = new URLSearchParams();
+  if (page) params.append("page", page);
+  if (limit) params.append("limit", limit);
+  if (officerId) params.append("officerId", officerId);
+  const queryString = params.toString();
+  return axios.get(API_URL + `api/vacation/getAll${queryString ? `?${queryString}` : ""}`);
 };
 const getVacationRequestById = (id) => {
   return axios.get(API_URL + "api/vacation/get/" + id);

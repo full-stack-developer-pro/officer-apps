@@ -10,10 +10,16 @@ import TopBar from "../../sections/TopBar";
 import Loader from "../../common/Loader";
 import icon from "../../images/excel.png";
 import "../../customCss/Sites.css";
+import Pagination from "../../components/Pagination";
+import "../../customCss/Common.css";
 
 const VacationRequestsList = () => {
   const popupRef = useRef(null);
   const [data, setData] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [limit, setLimit] = useState(50);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [selectedOfficer, setSelectedOfficer] = useState("");
   const [vacationData, setVacationData] = useState(null);
   const [selectedEdit, setSelectedEdit] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -66,7 +72,7 @@ const VacationRequestsList = () => {
   }, []);
 
   useEffect(() => {
-    getVacationsList();
+    getAllOfficers();
     getSites();
   }, []);
 
@@ -100,16 +106,29 @@ const VacationRequestsList = () => {
     }
   }, [location.search]);
 
-  const getVacationsList = () => {
+  const getVacationsList = (
+    pageToFetch = currentPage,
+    limitToFetch = limit,
+    officerToFilter = selectedOfficer
+  ) => {
     setPreLoader(true);
-    DataService.getVacationsList()
+    DataService.getVacationsList(pageToFetch, limitToFetch, officerToFilter)
       .then((res) => {
         const list = res?.data?.data || [];
         setData([...list]);
+        if (res?.data?.pagination) {
+          setTotalRecords(res.data.pagination.total || 0);
+        } else {
+          setTotalRecords(list.length);
+        }
       })
       .catch((err) => console.error("Error fetching vacation list:", err))
       .finally(() => setPreLoader(false));
   };
+
+  useEffect(() => {
+    getVacationsList(currentPage, limit, selectedOfficer);
+  }, [currentPage, limit, selectedOfficer]);
 
   const getVacationRequestById = (id) => {
     setPreLoader(true);
@@ -212,14 +231,14 @@ const VacationRequestsList = () => {
       for (const d of fs.filteredDates || []) {
         const slotStart =
           (vacationData?.isHalfDay || vacationData?.leaveType === "Half Day") &&
-          vacationData?.startTime
+            vacationData?.startTime
             ? vacationData.startTime
             : d.startDateTime
               ? moment.utc(d.startDateTime).format("HH:mm")
               : "";
         const slotEnd =
           (vacationData?.isHalfDay || vacationData?.leaveType === "Half Day") &&
-          vacationData?.endTime
+            vacationData?.endTime
             ? vacationData.endTime
             : d.endDateTime
               ? moment.utc(d.endDateTime).format("HH:mm")
@@ -918,8 +937,34 @@ const VacationRequestsList = () => {
 
                 <div className="sites-count-badge">
                   <i className="fas fa-calendar-check text-primary"></i>
-                  <span>Record Count: {filteredData.length}</span>
+                  <span>Record Count: {totalRecords}</span>
                 </div>
+              </div>
+
+              <div className="sites-toolbar-right">
+                <Autocomplete
+                  options={officers || []}
+                  getOptionLabel={(opt) =>
+                    opt ? `${opt?.firstName || ""} ${opt?.lastName || ""}`.trim() : ""
+                  }
+                  value={
+                    officers?.find((o) => (o?._id || o?.id) === selectedOfficer) || null
+                  }
+                  onChange={(e, newValue) => {
+                    setSelectedOfficer(newValue?._id || newValue?.id || "");
+                    setCurrentPage(1);
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      placeholder="--All Officers--"
+                      size="small"
+                      variant="outlined"
+                    />
+                  )}
+                  sx={{ minWidth: 240, backgroundColor: "#fff" }}
+                  isOptionEqualToValue={(o, v) => (o?._id || o?.id) === (v?._id || v?.id)}
+                />
               </div>
             </div>
 
@@ -971,8 +1016,19 @@ const VacationRequestsList = () => {
             )}
 
             {/* Table Card */}
-            <div className="sites-card">
-              <div className="sites-table-wrapper">
+            <div className="sites-card pb-3">
+              <Pagination
+                page={currentPage}
+                limit={limit}
+                totalRecords={totalRecords}
+                onPageChange={(newPage) => setCurrentPage(newPage)}
+                onLimitChange={(newLimit) => {
+                  setLimit(newLimit);
+                  setCurrentPage(1);
+                }}
+                rowsPerPageOptions={[10, 15, 25, 50, 100]}
+              />
+              <div className="sites-table-wrapper pt-3">
                 <table className="sites-table">
                   <thead>
                     <tr>
@@ -1001,9 +1057,9 @@ const VacationRequestsList = () => {
                             style={
                               isLatest
                                 ? {
-                                    backgroundColor: "rgba(16, 185, 129, 0.08)",
-                                    borderLeft: "5px solid #10b981",
-                                  }
+                                  backgroundColor: "rgba(16, 185, 129, 0.08)",
+                                  borderLeft: "5px solid #10b981",
+                                }
                                 : isUpcomingLeave
                                   ? { backgroundColor: "rgba(8, 78, 138, 0.06)", borderLeft: "4px solid rgb(8, 78, 138)" }
                                   : isPast
@@ -1171,6 +1227,18 @@ const VacationRequestsList = () => {
                   </tbody>
                 </table>
               </div>
+
+              <Pagination
+                page={currentPage}
+                limit={limit}
+                totalRecords={totalRecords}
+                onPageChange={(newPage) => setCurrentPage(newPage)}
+                onLimitChange={(newLimit) => {
+                  setLimit(newLimit);
+                  setCurrentPage(1);
+                }}
+                rowsPerPageOptions={[10, 15, 25, 50, 100]}
+              />
             </div>
           </div>
         </div>
@@ -1638,10 +1706,10 @@ const VacationRequestsList = () => {
                                       prev.map((r, i) =>
                                         i === dateIdx
                                           ? {
-                                              ...r,
-                                              siteId: newValue?._id || "",
-                                              siteName: newValue?.siteName || "",
-                                            }
+                                            ...r,
+                                            siteId: newValue?._id || "",
+                                            siteName: newValue?.siteName || "",
+                                          }
                                           : r,
                                       ),
                                     );
@@ -1745,7 +1813,7 @@ const VacationRequestsList = () => {
                                     InputProps={{
                                       readOnly:
                                         vacationData?.vacationRequestStatus !==
-                                          "Approved" && !dateRow.isFallback,
+                                        "Approved" && !dateRow.isFallback,
                                     }}
                                   />
                                 </div>
@@ -1768,7 +1836,7 @@ const VacationRequestsList = () => {
                                     InputProps={{
                                       readOnly:
                                         vacationData?.vacationRequestStatus !==
-                                          "Approved" && !dateRow.isFallback,
+                                        "Approved" && !dateRow.isFallback,
                                     }}
                                   />
                                 </div>
