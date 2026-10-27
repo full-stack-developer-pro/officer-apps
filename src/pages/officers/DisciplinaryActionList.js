@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import DataService from "../../services/data.service";
 import moment from "moment";
 import { toast } from "react-toastify";
@@ -26,31 +26,7 @@ const DisciplinaryActionList = () => {
   const [showPopUp, setShowPopUp] = useState(false);
   const [selectedAction, setSelectedAction] = useState(null);
   const [deleteAction, setDeleteAction] = useState(null);
-
-  const filteredData = data?.filter((item) => {
-    const name = item.employeeName?.toLowerCase() || "";
-    const matchesSearch = name.includes(searchTerm.toLowerCase());
-
-    const isSigned = !!item.employeeSignature?.name;
-    const matchesStatus =
-      statusFilter === "All" ||
-      (statusFilter === "Signed" && isSigned) ||
-      (statusFilter === "Pending" && !isSigned);
-
-    const officerActive = item.officerId?.isActive;
-    const matchesActive =
-      activeFilter === "All" ||
-      (activeFilter === "Active" && (officerActive === true || String(officerActive) === "true")) ||
-      (activeFilter === "Inactive" && (officerActive === false || String(officerActive) === "false"));
-
-    const officerPermanent = item.officerId?.isPermanent;
-    const matchesPermanent =
-      permanentFilter === "All" ||
-      (permanentFilter === "Permanent" && (officerPermanent === true || String(officerPermanent) === "true")) ||
-      (permanentFilter === "Temporary" && (officerPermanent === false || String(officerPermanent) === "false"));
-
-    return matchesSearch && matchesStatus && matchesActive && matchesPermanent;
-  });
+  const searchTimeoutRef = useRef(null);
 
   useEffect(() => {
     const handleResize = () => {
@@ -65,19 +41,34 @@ const DisciplinaryActionList = () => {
 
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
 
-  useEffect(() => {
-    fetchActions(currentPage, limit);
-  }, [currentPage, limit]);
-
-  const fetchActions = (pageToFetch = currentPage, limitToFetch = limit) => {
+  const fetchActions = (
+    pageToFetch = currentPage,
+    limitToFetch = limit,
+    active = activeFilter,
+    permanent = permanentFilter,
+    status = statusFilter,
+    search = searchTerm,
+  ) => {
     setLoading(true);
-    DataService.getDisciplinaryActions(pageToFetch, limitToFetch)
+    const params = {
+      page: pageToFetch,
+      limit: limitToFetch,
+    };
+    if (active && active !== "All") params.isActive = active.toLowerCase();
+    if (permanent && permanent !== "All") params.isPermanent = permanent.toLowerCase();
+    if (status && status !== "All") params.reportStatus = status.toLowerCase();
+    if (search && search.trim()) params.search = search.trim();
+
+    DataService.getDisciplinaryActions(params)
       .then((res) => {
-        setData(res?.data?.data || []);
+        const fetchedData = res?.data?.data || [];
+        setData(fetchedData);
         if (res?.data?.pagination) {
           setTotalRecords(res.data.pagination.total || 0);
-        } else if (Array.isArray(res?.data?.data)) {
-          setTotalRecords(res.data.data.length);
+        } else if (res?.data?.totalCount !== undefined) {
+          setTotalRecords(res.data.totalCount);
+        } else {
+          setTotalRecords(fetchedData.length);
         }
       })
       .catch((err) => {
@@ -86,6 +77,40 @@ const DisciplinaryActionList = () => {
       .finally(() => {
         setLoading(false);
       });
+  };
+
+  useEffect(() => {
+    fetchActions(currentPage, limit, activeFilter, permanentFilter, statusFilter, searchTerm);
+  }, [currentPage, limit, activeFilter, permanentFilter, statusFilter]);
+
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    };
+  }, []);
+
+  const handleSearchChange = (val) => {
+    setSearchTerm(val);
+    setCurrentPage(1);
+    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    searchTimeoutRef.current = setTimeout(() => {
+      fetchActions(1, limit, activeFilter, permanentFilter, statusFilter, val);
+    }, 400);
+  };
+
+  const handleActiveChange = (val) => {
+    setActiveFilter(val);
+    setCurrentPage(1);
+  };
+
+  const handlePermanentChange = (val) => {
+    setPermanentFilter(val);
+    setCurrentPage(1);
+  };
+
+  const handleStatusChange = (val) => {
+    setStatusFilter(val);
+    setCurrentPage(1);
   };
 
   const handleEdit = (action) => {
@@ -103,7 +128,7 @@ const DisciplinaryActionList = () => {
     DataService.deleteDisciplinaryAction(id)
       .then(() => {
         toast.success("Disciplinary Action deleted successfully");
-        fetchActions(currentPage, limit);
+        fetchActions(currentPage, limit, activeFilter, permanentFilter, statusFilter, searchTerm);
       })
       .catch((err) => {
         console.error("Error deleting disciplinary action", err);
@@ -380,7 +405,7 @@ const DisciplinaryActionList = () => {
                   labelId="active-filter-label"
                   label="Active Status"
                   value={activeFilter}
-                  onChange={(e) => setActiveFilter(e.target.value)}
+                  onChange={(e) => handleActiveChange(e.target.value)}
                 >
                   <MenuItem value="All">All Active Status</MenuItem>
                   <MenuItem value="Active">Active Officers</MenuItem>
@@ -393,7 +418,7 @@ const DisciplinaryActionList = () => {
                   labelId="permanent-filter-label"
                   label="Employment Type"
                   value={permanentFilter}
-                  onChange={(e) => setPermanentFilter(e.target.value)}
+                  onChange={(e) => handlePermanentChange(e.target.value)}
                 >
                   <MenuItem value="All">All Employment Types</MenuItem>
                   <MenuItem value="Permanent">Permanent</MenuItem>
@@ -406,7 +431,7 @@ const DisciplinaryActionList = () => {
                   labelId="status-filter-label"
                   label="Report Status"
                   value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
+                  onChange={(e) => handleStatusChange(e.target.value)}
                 >
                   <MenuItem value="All">All Report Status</MenuItem>
                   <MenuItem value="Signed">Signed Reports</MenuItem>
@@ -414,11 +439,12 @@ const DisciplinaryActionList = () => {
                 </Select>
               </FormControl>
               <TextField
-                label="Search Officer by Name"
+                label="Search Officer / Employee"
+                placeholder="Search by name..."
                 variant="outlined"
                 size="small"
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 sx={{ width: 250, backgroundColor: "white" }}
               />
               <button className="btn btn-primary" onClick={handleAdd}>
@@ -449,8 +475,8 @@ const DisciplinaryActionList = () => {
                       <Loader />
                     </td>
                   </tr>
-                ) : filteredData.length > 0 ? (
-                  filteredData.map((item, i) => (
+                ) : data.length > 0 ? (
+                  data.map((item, i) => (
                     <tr key={i}>
                       <td>
                         <div className="d-flex flex-column">
@@ -577,7 +603,7 @@ const DisciplinaryActionList = () => {
         <DisciplinaryActionPopUp
           setShowPopUp={setShowPopUp}
           selectedAction={selectedAction}
-          fetchActions={() => fetchActions(currentPage, limit)}
+          fetchActions={() => fetchActions(currentPage, limit, activeFilter, permanentFilter, statusFilter, searchTerm)}
         />
       )}
       {deleteAction && (

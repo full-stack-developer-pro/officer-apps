@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import DataService from "../../services/data.service";
 import moment from "moment";
 import { toast } from "react-toastify";
@@ -8,30 +8,23 @@ import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { SEPERATION_PDF_COORDS as COORDS } from "../../constants/pdfCoordinates/seperation";
-import { TextField } from "@mui/material";
+import { TextField, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
+import Pagination from "../../components/Pagination";
+import "../../customCss/Common.css";
 
 const SeperationReportList = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [totalRecords, setTotalRecords] = useState(0);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [showPopUp, setShowPopUp] = useState(false);
   const [selectedAction, setSelectedAction] = useState(null);
   const [deleteAction, setDeleteAction] = useState(null);
-
-  const filteredData = data?.filter((item) => {
-    const name = item.employeeName?.toLowerCase() || "";
-    const matchesSearch = name.includes(searchTerm.toLowerCase());
-
-    const isSigned = !!item.employeeSignature;
-    const matchesStatus =
-      statusFilter === "All" ||
-      (statusFilter === "Signed" && isSigned) ||
-      (statusFilter === "Pending" && !isSigned);
-
-    return matchesSearch && matchesStatus;
-  });
+  const searchTimeoutRef = useRef(null);
 
   useEffect(() => {
     const handleResize = () => {
@@ -46,15 +39,31 @@ const SeperationReportList = () => {
 
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
 
-  useEffect(() => {
-    fetchReports();
-  }, []);
-
-  const fetchReports = () => {
+  const fetchReports = (
+    pageToFetch = currentPage,
+    limitToFetch = limit,
+    status = statusFilter,
+    search = searchTerm,
+  ) => {
     setLoading(true);
-    DataService.getSeparationReports()
+    const params = {
+      page: pageToFetch,
+      limit: limitToFetch,
+    };
+    if (status && status !== "All") params.status = status.toLowerCase();
+    if (search && search.trim()) params.search = search.trim();
+
+    DataService.getSeparationReports(params)
       .then((res) => {
-        setData(res?.data?.data || []);
+        const fetchedData = res?.data?.data || [];
+        setData(fetchedData);
+        if (res?.data?.pagination) {
+          setTotalRecords(res.data.pagination.total || 0);
+        } else if (res?.data?.totalCount !== undefined) {
+          setTotalRecords(res.data.totalCount);
+        } else {
+          setTotalRecords(fetchedData.length);
+        }
       })
       .catch((err) => {
         console.error("Error fetching separation reports", err);
@@ -62,6 +71,30 @@ const SeperationReportList = () => {
       .finally(() => {
         setLoading(false);
       });
+  };
+
+  useEffect(() => {
+    fetchReports(currentPage, limit, statusFilter, searchTerm);
+  }, [currentPage, limit, statusFilter]);
+
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    };
+  }, []);
+
+  const handleSearchChange = (val) => {
+    setSearchTerm(val);
+    setCurrentPage(1);
+    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    searchTimeoutRef.current = setTimeout(() => {
+      fetchReports(1, limit, statusFilter, val);
+    }, 400);
+  };
+
+  const handleStatusChange = (val) => {
+    setStatusFilter(val);
+    setCurrentPage(1);
   };
 
   const handleEdit = (report) => {
@@ -79,7 +112,7 @@ const SeperationReportList = () => {
     DataService.deleteSeparationReport(id)
       .then(() => {
         toast.success("Separation Report deleted successfully");
-        fetchReports();
+        fetchReports(currentPage, limit, statusFilter, searchTerm);
       })
       .catch((err) => {
         console.error("Error deleting separation report", err);
@@ -308,29 +341,33 @@ const SeperationReportList = () => {
       <div className="innerRight">
         <TopBar title="Seperation Report" toggleSidebar={toggleSidebar} />
         <div className="officersSec">
-          <div className="row align-items-center mb-3">
-            <div className="col-sm-5 col-5">
+          <div className="row align-items-center mb-3 gap-2 gap-md-0">
+            <div className="col-md-5 col-12">
               <h3 className="colorHeadThree mb-0">
-                Employee Seperation Reports
+                Employee Separation Reports
               </h3>
             </div>
-            <div className="col-sm-7 col-7 text-right d-flex justify-content-end align-items-center gap-3">
-              <select
-                className="form-select form-select-sm"
-                style={{ width: "150px", height: "40px" }}
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-              >
-                <option value="All">All Status</option>
-                <option value="Signed">Signed</option>
-                <option value="Pending">Pending</option>
-              </select>
+            <div className="col-md-7 col-12 text-right d-flex flex-wrap justify-content-md-end justify-content-start align-items-center gap-2">
+              <FormControl size="small" sx={{ background: "#fff", minWidth: 160, textAlign: "left" }}>
+                <InputLabel id="status-filter-label">Report Status</InputLabel>
+                <Select
+                  labelId="status-filter-label"
+                  label="Report Status"
+                  value={statusFilter}
+                  onChange={(e) => handleStatusChange(e.target.value)}
+                >
+                  <MenuItem value="All">All Status</MenuItem>
+                  <MenuItem value="Signed">Signed</MenuItem>
+                  <MenuItem value="Pending">Pending</MenuItem>
+                </Select>
+              </FormControl>
               <TextField
-                label="Search Officer"
+                label="Search Officer / Details"
+                placeholder="Search by name, site, details..."
                 variant="outlined"
                 size="small"
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 sx={{ width: 250, backgroundColor: "white" }}
               />
               <button className="btn btn-primary" onClick={handleAdd}>
@@ -363,8 +400,8 @@ const SeperationReportList = () => {
                       <Loader />
                     </td>
                   </tr>
-                ) : filteredData.length > 0 ? (
-                  filteredData.map((item, i) => (
+                ) : data.length > 0 ? (
+                  data.map((item, i) => (
                     <tr key={i} style={{ verticalAlign: "middle" }}>
                       <td>{item.employeeName}</td>
                       <td style={{ whiteSpace: "nowrap" }}>
@@ -390,9 +427,9 @@ const SeperationReportList = () => {
                       </td>
                       <td>
                         <span
-                          className={`badge ${item.employeeSignature ? "bg-success" : "bg-warning text-dark"}`}
+                          className={`badge ${item.status === "signed" || item.employeeSignature ? "bg-success" : "bg-warning text-dark"}`}
                         >
-                          {item.employeeSignature ? "Signed" : "Pending"}
+                          {item.status === "signed" || item.employeeSignature ? "Signed" : "Pending"}
                         </span>
                       </td>
                       <td className="text-center">
@@ -450,13 +487,24 @@ const SeperationReportList = () => {
               </tbody>
             </table>
           </div>
+          <Pagination
+            page={currentPage}
+            limit={limit}
+            totalRecords={totalRecords}
+            onPageChange={(newPage) => setCurrentPage(newPage)}
+            onLimitChange={(newLimit) => {
+              setLimit(newLimit);
+              setCurrentPage(1);
+            }}
+            rowsPerPageOptions={[10, 15, 25, 50, 100]}
+          />
         </div>
       </div>
       {showPopUp && (
         <SeperationReportPopUp
           setShowPopUp={setShowPopUp}
           selectedAction={selectedAction}
-          fetchReports={fetchReports}
+          fetchReports={() => fetchReports(currentPage, limit, statusFilter, searchTerm)}
         />
       )}
       {deleteAction && (

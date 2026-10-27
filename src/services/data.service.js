@@ -913,8 +913,59 @@ const updateWorkOrderV2 = (orgId, data) =>
 const addDisciplinaryAction = (data) =>
   axios.post(API_URL + "api/disciplinary-action/create", data);
 
-const getDisciplinaryActions = (page = 1, limit = 10) =>
-  axios.get(API_URL + `api/disciplinary-action/getAll?page=${page}&limit=${limit}`);
+const getDisciplinaryActions = (paramsOrPage = 1, limit = 10) => {
+  let url = `${API_URL}api/disciplinary-action/getAll`;
+  const queryParams = new URLSearchParams();
+
+  if (typeof paramsOrPage === "object" && paramsOrPage !== null) {
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      officerName,
+      reportStatus,
+      status,
+      isActive,
+      activeStatus,
+      isPermanent,
+      employmentType,
+      siteId,
+      officerId,
+      userId,
+    } = paramsOrPage;
+
+    if (page !== undefined && page !== null) queryParams.append("page", page);
+    if (limit !== undefined && limit !== null) queryParams.append("limit", limit);
+    if (search !== undefined && search !== "") queryParams.append("search", search);
+    if (officerName !== undefined && officerName !== "") queryParams.append("officerName", officerName);
+    if (reportStatus !== undefined && reportStatus !== "" && reportStatus !== "All")
+      queryParams.append("reportStatus", reportStatus);
+    if (status !== undefined && status !== "" && status !== "All")
+      queryParams.append("status", status);
+    if (isActive !== undefined && isActive !== "" && isActive !== "All")
+      queryParams.append("isActive", isActive);
+    if (activeStatus !== undefined && activeStatus !== "" && activeStatus !== "All")
+      queryParams.append("activeStatus", activeStatus);
+    if (isPermanent !== undefined && isPermanent !== "" && isPermanent !== "All")
+      queryParams.append("isPermanent", isPermanent);
+    if (employmentType !== undefined && employmentType !== "" && employmentType !== "All")
+      queryParams.append("employmentType", employmentType);
+    if (siteId) queryParams.append("siteId", siteId);
+    if (officerId) queryParams.append("officerId", officerId);
+    if (userId) queryParams.append("userId", userId);
+  } else {
+    if (paramsOrPage !== undefined && paramsOrPage !== null)
+      queryParams.append("page", paramsOrPage);
+    if (limit !== undefined && limit !== null)
+      queryParams.append("limit", limit);
+  }
+
+  const queryString = queryParams.toString();
+  if (queryString) {
+    url += `?${queryString}`;
+  }
+  return axios.get(url);
+};
 
 const getDisciplinaryActionById = (id) =>
   axios.get(API_URL + "api/disciplinary-action/get/" + id);
@@ -949,8 +1000,45 @@ const deleteAvailabilitySchedule = (id) =>
 const addSeparationReport = (data) =>
   axios.post(API_URL + "api/employee-separation/create", data);
 
-const getSeparationReports = () =>
-  axios.get(API_URL + "api/employee-separation/get-all");
+const getSeparationReports = (paramsOrPage, limit) => {
+  let url = `${API_URL}api/employee-separation/get-all`;
+  const queryParams = new URLSearchParams();
+
+  if (typeof paramsOrPage === "object" && paramsOrPage !== null) {
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      status,
+      employeeSignature,
+      siteId,
+      userId,
+      officerId,
+    } = paramsOrPage;
+
+    if (page !== undefined && page !== null) queryParams.append("page", page);
+    if (limit !== undefined && limit !== null) queryParams.append("limit", limit);
+    if (search !== undefined && search !== "") queryParams.append("search", search);
+    if (status !== undefined && status !== "" && status !== "All")
+      queryParams.append("status", status);
+    if (employeeSignature !== undefined && employeeSignature !== "")
+      queryParams.append("employeeSignature", employeeSignature);
+    if (siteId) queryParams.append("siteId", siteId);
+    if (userId) queryParams.append("userId", userId);
+    if (officerId) queryParams.append("officerId", officerId);
+  } else if (paramsOrPage !== undefined && paramsOrPage !== null) {
+    queryParams.append("page", paramsOrPage);
+    if (limit !== undefined && limit !== null) {
+      queryParams.append("limit", limit);
+    }
+  }
+
+  const queryString = queryParams.toString();
+  if (queryString) {
+    url += `?${queryString}`;
+  }
+  return axios.get(url);
+};
 
 const getSeparationReportById = (id) =>
   axios.get(API_URL + "api/employee-separation/get/" + id);
