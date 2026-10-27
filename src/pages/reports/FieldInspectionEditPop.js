@@ -156,7 +156,7 @@ const FieldInspectionEditPop = ({
   }, []);
 
   const getIncidentType = () => {
-    DataService.getOfficers()
+    DataService.getOfficers({ dropdown: true })
       .then((data) => {
         setIncidentTypes(data?.data?.data);
       })

@@ -107,8 +107,21 @@ const TimeSheets = () => {
     const start = dayjs(startDate).format("YYYY-MM-DD");
     const end = dayjs(endDate).format("YYYY-MM-DD");
 
-    DataService.getTimeSheet(start, end, selectedOfficer?._id)
-      .then((res) => {
+    Promise.all([
+      DataService.getTimeSheet(start, end, selectedOfficer?._id),
+      selectedOfficer?.officerSign
+        ? Promise.resolve(null)
+        : DataService.getOfficersById(selectedOfficer?._id).catch(() => null),
+    ])
+      .then(([res, officerRes]) => {
+        if (officerRes?.data?.data?.officerSign) {
+          setSelectedOfficer((prev) => ({
+            ...prev,
+            officerSign: officerRes.data.data.officerSign,
+            officerSignDate:
+              officerRes.data.data.officerSignDate || prev?.officerSignDate,
+          }));
+        }
         if (res?.data?.data?.length > 0) {
           toast.success("Timesheet fetched successfully");
           setTimesheetData(res?.data?.data);

@@ -5,6 +5,7 @@ import Sidebar from "../../sections/Sidebar";
 import "../../customCss/ManageOfficers.css";
 import DataService from "../../services/data.service";
 import EmailThread from "../../components/EmailThread";
+import Pagination from "../../components/Pagination";
 import { toast } from "react-toastify";
 import { Modal } from "react-bootstrap";
 import NotFound from "../../images/no-data-found.jpeg";
@@ -50,6 +51,7 @@ const reasonsList = [
 
 const ManageOfficers = () => {
   const ref = useRef();
+  const searchTimeoutRef = useRef(null);
   const templateCacheRef = useRef(new Map());
   const navigate = useNavigate();
   const { role } = useAuth();
@@ -64,6 +66,7 @@ const ManageOfficers = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [allOfficers, setAllOfficers] = useState([]);
   const [filterOfficers, setFilterOfficers] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [selectedOfficer, setSelectedOfficer] = useState({});
   const [deleteOfficerPop, setDeleteOfficerPop] = useState(false);
   const [passOfficerPop, setPassOfficerPop] = useState(false);
@@ -92,11 +95,15 @@ const ManageOfficers = () => {
   // Map of officerId -> hours worked this week (from clock-in/out records)
   const [weeklyHoursMap, setWeeklyHoursMap] = useState({});
   const [weeklyHoursLoading, setWeeklyHoursLoading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const [totalRecords, setTotalRecords] = useState(0);
 
   useEffect(() => {
     document.title = "Manage Officers || Officer Apps";
     window.scrollTo(0, 0);
-    getAllOfficers();
+    setPage(1);
+    getAllOfficers(1, limit, searchTerm);
   }, [search]);
 
   useEffect(() => {
@@ -110,15 +117,22 @@ const ManageOfficers = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const exportToExcel = () => {
-    if (!allOfficers || allOfficers.length === 0) {
-      toast.error("No Data Available to Print");
-      return;
-    }
+  const exportToExcel = async () => {
+    try {
+      setLoading(true);
+      const filters = { dropdown: true };
+      if (typeof isTemp === "boolean") filters.isTemp = isTemp;
+      if (typeof isActive === "boolean") filters.isActive = isActive;
+      const res = await DataService.getOfficers(filters);
+      const officersToExport = res?.data?.data || allOfficers || [];
 
-    setLoading(true);
-    setTimeout(() => {
-      const formattedData = allOfficers.map((item, index) => ({
+      if (!officersToExport || officersToExport.length === 0) {
+        toast.error("No Data Available to Print");
+        setLoading(false);
+        return;
+      }
+
+      const formattedData = officersToExport.map((item, index) => ({
         "S. No.": index + 1,
         "User Name": item?.userName || "-",
         Name: `${item?.firstName || ""} ${item?.lastName || ""}`.trim() || "-",
@@ -132,27 +146,40 @@ const ManageOfficers = () => {
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "Officers");
       XLSX.writeFile(workbook, "All_Officers.xlsx");
-
+    } catch (err) {
+      console.error("Failed to export officers to Excel", err);
+      toast.error("Failed to export officers");
+    } finally {
       setLoading(false);
-    }, 1500);
+    }
   };
 
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
 
-  const getAllOfficers = () => {
+  const getAllOfficers = (
+    pageNumber = page,
+    pageSize = limit,
+    query = searchTerm,
+  ) => {
     ref.current.continuousStart();
     setLoading(true);
-    const filters = {};
+    const filters = { page: pageNumber, limit: pageSize };
     if (typeof isTemp === "boolean") filters.isTemp = isTemp;
     if (typeof isActive === "boolean") filters.isActive = isActive;
+    if (query && query.trim()) {
+      filters.search = query.trim();
+    }
     DataService.getOfficers(filters)
       .then((data) => {
         const officers = data?.data?.data || [];
         setAllOfficers(officers);
         setFilterOfficers(officers);
-        
+        setTotalRecords(
+          data?.data?.totalCount || data?.data?.count || officers.length,
+        );
+
         const openId = searchParams.get("open");
         if (openId) {
           const officer = officers.find((o) => o._id === openId);
@@ -174,6 +201,15 @@ const ManageOfficers = () => {
       });
   };
 
+  const handleSearchChange = (value) => {
+    setSearchTerm(value);
+    setPage(1);
+    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    searchTimeoutRef.current = setTimeout(() => {
+      getAllOfficers(1, limit, value);
+    }, 400);
+  };
+
   const fetchWeeklyHours = async (officersList = allOfficers) => {
     setWeeklyHoursLoading(true);
     try {
@@ -189,12 +225,12 @@ const ManageOfficers = () => {
       const hoursMap = {};
       records.forEach((rec) => {
         let officerId = rec?.userId?._id || rec?.userId || rec?.officerDetails?._id;
-        
+
         // Robust fallback matching using userName or employeeNumber
         if (!officerId) {
           const userName = rec?.officerDetails?.userName || rec?.userId?.userName;
           const empNum = rec?.officerDetails?.employeeNumber || rec?.userId?.employeeNumber;
-          const matched = (officersList || []).find((o) => 
+          const matched = (officersList || []).find((o) =>
             (userName && o.userName?.toLowerCase() === userName.toLowerCase()) ||
             (empNum && o.employeeNumber === empNum)
           );
@@ -418,8 +454,22 @@ const ManageOfficers = () => {
 
   const handleGenerateOfficerPdf = async (officer) => {
     try {
-      const { _id, firstName, lastName, officerSign, officerSignDate } =
+      let { _id, firstName, lastName, officerSign, officerSignDate } =
         officer;
+
+      if (!officerSign) {
+        try {
+          const detailRes = await DataService.getOfficersById(_id);
+          const fullOfficer = detailRes?.data?.data || detailRes?.data;
+          if (fullOfficer?.officerSign) {
+            officerSign = fullOfficer.officerSign;
+            officerSignDate = fullOfficer.officerSignDate || officerSignDate;
+          }
+        } catch (fetchErr) {
+          console.error("Failed to fetch officer signature on demand:", fetchErr);
+        }
+      }
+
       if (!officerSign)
         return toast.error("No stored signature for this officer.");
       let prefilledBytes = templateCacheRef.current.get(_id);
@@ -545,9 +595,8 @@ const ManageOfficers = () => {
     <>
       <LoadingBar color="#084e8a" ref={ref} height={5} />
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -574,7 +623,8 @@ const ManageOfficers = () => {
                         size="small"
                         sx={{ background: "#fff" }}
                         type="search"
-                        onChange={(e) => filterData(e.target.value)}
+                        value={searchTerm}
+                        onChange={(e) => handleSearchChange(e.target.value)}
                       />
                     </form>
                   </div>
@@ -618,301 +668,316 @@ const ManageOfficers = () => {
             </div>
 
             {filterOfficers?.length > 0 ? (
-              <div className="tableScroller">
-                <table className="table table-striped table-bordered">
-                  <thead style={{ whiteSpace: "nowrap" }}>
-                    <tr>
-                      <th scope="col">Action</th>
-                      <th scope="col" className="text-center">Email Admin</th>
-                      <th scope="col">User Name</th>
-                      <th scope="col">Name</th>
-                      <th scope="col">Email</th>
-                      <th scope="col">Phone</th>
-                      <th scope="col">Organization</th>
-                      <th scope="col">Notes</th>
-                      <th scope="col">Is Supervisor</th>
-                      <th scope="col" className="text-center"
-                        title="Total hours clocked in this week (Mon–today) based on actual clock-in/out records. Green: <32 hrs, Amber: 32-39.9 hrs, Red: 40+ hrs.">
-                        Hours This Week
-                        {weeklyHoursLoading && (
-                          <i className="fas fa-spinner fa-spin ms-1" style={{ fontSize: "11px", opacity: 0.7 }} />
-                        )}
-                      </th>
-                      <th className="text-center" scope="col">
-                        Documents
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody style={{ whiteSpace: "nowrap" }}>
-                    {filterOfficers &&
-                      filterOfficers?.length > 0 &&
-                      filterOfficers?.map((item, i) => (
-                        <tr key={i}>
-                          <td>
-                            <div className="tIco">
-                              <i
-                                className="fas fa-pencil-alt me-3"
-                                title="Edit Officer"
-                                onClick={() =>
-                                  navigate(
-                                    `/officers/manage-officers/update-officer/${item?._id}`,
-                                  )
-                                }
-                              />{" "}
-                              <i
-                                className="fas fa-trash-alt me-3"
-                                title="Delete Officer"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  setSelectedOfficer(item);
-                                  setDeleteOfficerPop(true);
-                                }}
-                              />{" "}
-                              <i
-                                className="fas fa-key me-3"
-                                title="Change Password"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  setSelectedOfficer(item);
-                                  setPassOfficerPop(true);
-                                }}
-                              />
-                              <i
-                                className="fas fa-unlock-alt me-3"
-                                title="Forgot Password"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  setSelectedOfficer(item);
-                                  setForgotPasswordPopup(true);
-                                }}
-                              />
-                              <i
-                                className="fas fa-user-alt-slash me-3"
-                                title="Fire Officer"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  setSelectedOfficer(item);
-                                  setHireDate(
-                                    item?.hireDate
-                                      ? dayjs(item.hireDate)
-                                      : item?.createdAt
-                                        ? dayjs(item.createdAt)
-                                        : null,
-                                  );
-                                  setFireOfficerPop(true);
-                                }}
-                              />
-                              <Switch
-                                checked={item?.isActive}
-                                onChange={(e) =>
-                                  handleStatusToggle(
-                                    item?._id,
-                                    e.target.checked,
-                                  )
-                                }
-                                disabled={updatingOfficerId === item?._id}
-                                size="small"
-                                sx={{
-                                  "& .MuiSwitch-switchBase.Mui-checked": {
-                                    color: "#2e7d32",
-                                  },
-                                  "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
+              <>
+                <div className="tableScroller">
+                  <table className="table table-striped table-bordered">
+                    <thead style={{ whiteSpace: "nowrap" }}>
+                      <tr>
+                        <th scope="col">Action</th>
+                        <th scope="col" className="text-center">Email Admin</th>
+                        <th scope="col">User Name</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">Organization</th>
+                        <th scope="col">Notes</th>
+                        <th scope="col">Is Supervisor</th>
+                        <th scope="col" className="text-center"
+                          title="Total hours clocked in this week (Mon–today) based on actual clock-in/out records. Green: <32 hrs, Amber: 32-39.9 hrs, Red: 40+ hrs.">
+                          Hours This Week
+                          {weeklyHoursLoading && (
+                            <i className="fas fa-spinner fa-spin ms-1" style={{ fontSize: "11px", opacity: 0.7 }} />
+                          )}
+                        </th>
+                        <th className="text-center" scope="col">
+                          Documents
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody style={{ whiteSpace: "nowrap" }}>
+                      {filterOfficers &&
+                        filterOfficers?.length > 0 &&
+                        filterOfficers?.map((item, i) => (
+                          <tr key={i}>
+                            <td>
+                              <div className="tIco">
+                                <i
+                                  className="fas fa-pencil-alt me-3"
+                                  title="Edit Officer"
+                                  onClick={() =>
+                                    navigate(
+                                      `/officers/manage-officers/update-officer/${item?._id}`,
+                                    )
+                                  }
+                                />{" "}
+                                <i
+                                  className="fas fa-trash-alt me-3"
+                                  title="Delete Officer"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    setSelectedOfficer(item);
+                                    setDeleteOfficerPop(true);
+                                  }}
+                                />{" "}
+                                <i
+                                  className="fas fa-key me-3"
+                                  title="Change Password"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    setSelectedOfficer(item);
+                                    setPassOfficerPop(true);
+                                  }}
+                                />
+                                <i
+                                  className="fas fa-unlock-alt me-3"
+                                  title="Forgot Password"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    setSelectedOfficer(item);
+                                    setForgotPasswordPopup(true);
+                                  }}
+                                />
+                                <i
+                                  className="fas fa-user-alt-slash me-3"
+                                  title="Fire Officer"
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    setSelectedOfficer(item);
+                                    setHireDate(
+                                      item?.hireDate
+                                        ? dayjs(item.hireDate)
+                                        : item?.createdAt
+                                          ? dayjs(item.createdAt)
+                                          : null,
+                                    );
+                                    setFireOfficerPop(true);
+                                  }}
+                                />
+                                <Switch
+                                  checked={item?.isActive}
+                                  onChange={(e) =>
+                                    handleStatusToggle(
+                                      item?._id,
+                                      e.target.checked,
+                                    )
+                                  }
+                                  disabled={updatingOfficerId === item?._id}
+                                  size="small"
+                                  sx={{
+                                    "& .MuiSwitch-switchBase.Mui-checked": {
+                                      color: "#2e7d32",
+                                    },
+                                    "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
                                     {
                                       backgroundColor: "#2e7d32",
                                     },
-                                  "& .MuiSwitch-track": {
-                                    backgroundColor: "#d32f2f",
-                                  },
-                                  "& .MuiSwitch-thumb": {
-                                    color: item?.isActive
-                                      ? "#2e7d32"
-                                      : "#d32f2f",
-                                  },
-                                  transform: "scale(0.98)",
-                                  marginRight: "0px",
-                                  marginLeft: "-5px",
-                                }}
-                              />
-                            </div>
-                          </td>
-                          <td className="text-center">
-                            <button
-                              type="button"
-                              className="btn btn-sm btn-primary"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                setSelectedOfficer(item);
-                                setShowEmailThreadModal(true);
-                              }}
-                              style={{
-                                padding: "4px 8px",
-                                fontSize: "11px",
-                                fontWeight: "700",
-                                textTransform: "uppercase",
-                                letterSpacing: "0.5px",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "6px"
-                              }}
-                            >
-                              <i className="fas fa-envelope" /> Email
-                            </button>
-                          </td>
-                          <td>
-                            <p className="tData">{item?.userName}</p>
-                          </td>
-                          <td>
-                            <p className="tData">
-                              {item?.firstName} {item?.lastName}
-                            </p>
-                          </td>
-                          <td>
-                            <p className="tData">{item?.emailAddress}</p>
-                          </td>
-                          <td>
-                            <p className="tData">{item?.phoneNumber}</p>
-                          </td>
-                          <td>
-                            <p className="tData">
-                              {item?.organizationId?.firstName || "-"}
-                            </p>
-                          </td>
-                          <td>
-                            {item?.notes ? (
-                              <div className="notesData">
-                                <div className="notesScroller">
-                                  <p className="tData">{item?.notes}</p>
-                                </div>
+                                    "& .MuiSwitch-track": {
+                                      backgroundColor: "#d32f2f",
+                                    },
+                                    "& .MuiSwitch-thumb": {
+                                      color: item?.isActive
+                                        ? "#2e7d32"
+                                        : "#d32f2f",
+                                    },
+                                    transform: "scale(0.98)",
+                                    marginRight: "0px",
+                                    marginLeft: "-5px",
+                                  }}
+                                />
                               </div>
-                            ) : (
-                              <p className="tData">-</p>
-                            )}
-                          </td>
+                            </td>
+                            <td className="text-center">
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-primary"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  setSelectedOfficer(item);
+                                  setShowEmailThreadModal(true);
+                                }}
+                                style={{
+                                  padding: "4px 8px",
+                                  fontSize: "11px",
+                                  fontWeight: "700",
+                                  textTransform: "uppercase",
+                                  letterSpacing: "0.5px",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "6px"
+                                }}
+                              >
+                                <i className="fas fa-envelope" /> Email
+                              </button>
+                            </td>
+                            <td>
+                              <p className="tData">{item?.userName}</p>
+                            </td>
+                            <td>
+                              <p className="tData">
+                                {item?.firstName} {item?.lastName}
+                              </p>
+                            </td>
+                            <td>
+                              <p className="tData">{item?.emailAddress}</p>
+                            </td>
+                            <td>
+                              <p className="tData">{item?.phoneNumber}</p>
+                            </td>
+                            <td>
+                              <p className="tData">
+                                {item?.organizationId?.firstName || "-"}
+                              </p>
+                            </td>
+                            <td>
+                              {item?.notes ? (
+                                <div className="notesData">
+                                  <div className="notesScroller">
+                                    <p className="tData">{item?.notes}</p>
+                                  </div>
+                                </div>
+                              ) : (
+                                <p className="tData">-</p>
+                              )}
+                            </td>
 
-                          <td>
-                            <p className="tData">
-                              {item?.isSupervisor ? "Y" : "N"}
-                            </p>
-                          </td>
-                          <td className="text-center">
-                            {(() => {
-                              const hrs = weeklyHoursMap[item?._id];
-                              if (weeklyHoursLoading && hrs === undefined) {
-                                return <span style={{ color: "#aaa", fontSize: "12px" }}>...</span>;
-                              }
-                              if (hrs === undefined) {
+                            <td>
+                              <p className="tData">
+                                {item?.isSupervisor ? "Y" : "N"}
+                              </p>
+                            </td>
+                            <td className="text-center">
+                              {(() => {
+                                const hrs = weeklyHoursMap[item?._id];
+                                if (weeklyHoursLoading && hrs === undefined) {
+                                  return <span style={{ color: "#aaa", fontSize: "12px" }}>...</span>;
+                                }
+                                if (hrs === undefined) {
+                                  return (
+                                    <span
+                                      style={{
+                                        fontSize: "11px",
+                                        color: "#aaa",
+                                        fontStyle: "italic",
+                                      }}
+                                    >
+                                      No data
+                                    </span>
+                                  );
+                                }
+                                const rounded = hrs.toFixed(1);
+                                const badgeColor =
+                                  hrs >= 40
+                                    ? "#d32f2f"
+                                    : hrs >= 32
+                                      ? "#e6a800"
+                                      : "#2e7d32";
                                 return (
                                   <span
+                                    title={`${rounded} hrs clocked in Mon–today`}
                                     style={{
-                                      fontSize: "11px",
-                                      color: "#aaa",
-                                      fontStyle: "italic",
+                                      display: "inline-block",
+                                      background: badgeColor,
+                                      color: "#fff",
+                                      borderRadius: "12px",
+                                      padding: "3px 10px",
+                                      fontSize: "12px",
+                                      fontWeight: "700",
+                                      whiteSpace: "nowrap",
+                                      minWidth: "60px",
                                     }}
                                   >
-                                    No data
+                                    {rounded} hrs
                                   </span>
                                 );
-                              }
-                              const rounded = hrs.toFixed(1);
-                              const badgeColor =
-                                hrs >= 40
-                                  ? "#d32f2f"
-                                  : hrs >= 32
-                                  ? "#e6a800"
-                                  : "#2e7d32";
-                              return (
-                                <span
-                                  title={`${rounded} hrs clocked in Mon–today`}
-                                  style={{
-                                    display: "inline-block",
-                                    background: badgeColor,
-                                    color: "#fff",
-                                    borderRadius: "12px",
-                                    padding: "3px 10px",
-                                    fontSize: "12px",
-                                    fontWeight: "700",
-                                    whiteSpace: "nowrap",
-                                    minWidth: "60px",
-                                  }}
-                                >
-                                  {rounded} hrs
-                                </span>
-                              );
-                            })()}
-                          </td>
-                          <td>
-                            <div className="d-flex justify-content-around gap-1">
-                              {[
-                                {
-                                  key: "w4",
-                                  label: "W4",
-                                  icon: "fa-file-invoice-dollar",
-                                  color: "#0d6efd",
-                                },
-                                {
-                                  key: "i9",
-                                  label: "I9",
-                                  icon: "fa-passport",
-                                  color: "#6610f2",
-                                },
-                                {
-                                  key: "handbook",
-                                  label: "Handbook",
-                                  icon: "fa-book-open",
-                                  color: "#198754",
-                                },
-                                {
-                                  key: "employeeRecord",
-                                  label: "Employee Record",
-                                  icon: "fa-file-alt",
-                                  color: "#fd7e14",
-                                },
-                                {
-                                  key: "anti_harassment",
-                                  label: "Anti-harassment Policy",
-                                  icon: "fa-shield-alt",
-                                  color: "#dc3545",
-                                },
-                              ].map((doc) => {
-                                const docData = item?.[doc.key];
-                                const url = docData?.path || docData;
-                                const isAvailable = !!url;
+                              })()}
+                            </td>
+                            <td>
+                              <div className="d-flex justify-content-around gap-1">
+                                {[
+                                  {
+                                    key: "w4",
+                                    label: "W4",
+                                    icon: "fa-file-invoice-dollar",
+                                    color: "#0d6efd",
+                                  },
+                                  {
+                                    key: "i9",
+                                    label: "I9",
+                                    icon: "fa-passport",
+                                    color: "#6610f2",
+                                  },
+                                  {
+                                    key: "handbook",
+                                    label: "Handbook",
+                                    icon: "fa-book-open",
+                                    color: "#198754",
+                                  },
+                                  {
+                                    key: "employeeRecord",
+                                    label: "Employee Record",
+                                    icon: "fa-file-alt",
+                                    color: "#fd7e14",
+                                  },
+                                  {
+                                    key: "anti_harassment",
+                                    label: "Anti-harassment Policy",
+                                    icon: "fa-shield-alt",
+                                    color: "#dc3545",
+                                  },
+                                ].map((doc) => {
+                                  const docData = item?.[doc.key];
+                                  const url = docData?.path || docData;
+                                  const isAvailable = !!url;
 
-                                return (
-                                  <i
-                                    key={doc.key}
-                                    className={`fas ${doc.icon} offDocIco ${
-                                      isAvailable ? "" : "disabled"
-                                    }`}
-                                    title={
-                                      isAvailable
-                                        ? `View ${doc.label}`
-                                        : `${doc.label} Not Available`
-                                    }
-                                    style={{
-                                      cursor: "pointer",
-                                      fontSize: "16px",
-                                      color: isAvailable ? doc.color : "#ccc",
-                                    }}
-                                    onClick={() => {
-                                      if (isAvailable) {
-                                        window.open(url, "_blank");
-                                      } else {
-                                        toast.error(
-                                          `${doc.label} not available for this officer`,
-                                        );
+                                  return (
+                                    <i
+                                      key={doc.key}
+                                      className={`fas ${doc.icon} offDocIco ${isAvailable ? "" : "disabled"
+                                        }`}
+                                      title={
+                                        isAvailable
+                                          ? `View ${doc.label}`
+                                          : `${doc.label} Not Available`
                                       }
-                                    }}
-                                  />
-                                );
-                              })}
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
+                                      style={{
+                                        cursor: "pointer",
+                                        fontSize: "16px",
+                                        color: isAvailable ? doc.color : "#ccc",
+                                      }}
+                                      onClick={() => {
+                                        if (isAvailable) {
+                                          window.open(url, "_blank");
+                                        } else {
+                                          toast.error(
+                                            `${doc.label} not available for this officer`,
+                                          );
+                                        }
+                                      }}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+                <Pagination
+                  page={page}
+                  limit={limit}
+                  totalRecords={totalRecords}
+                  onPageChange={(newPage) => {
+                    setPage(newPage);
+                    getAllOfficers(newPage, limit, searchTerm);
+                  }}
+                  onLimitChange={(newLimit) => {
+                    setLimit(newLimit);
+                    setPage(1);
+                    getAllOfficers(1, newLimit, searchTerm);
+                  }}
+                />
+              </>
             ) : (
               !loading && (
                 <div className="text-center mt-4">
@@ -1164,9 +1229,8 @@ const ManageOfficers = () => {
               InputProps={{
                 endAdornment: (
                   <i
-                    className={`fas ${
-                      showNewForgot ? "fa-eye-slash" : "fa-eye"
-                    }`}
+                    className={`fas ${showNewForgot ? "fa-eye-slash" : "fa-eye"
+                      }`}
                     style={{ cursor: "pointer", fontSize: "16px" }}
                     onClick={() => setShowNewForgot(!showNewForgot)}
                   ></i>
@@ -1186,9 +1250,8 @@ const ManageOfficers = () => {
               InputProps={{
                 endAdornment: (
                   <i
-                    className={`fas ${
-                      showConfForgot ? "fa-eye-slash" : "fa-eye"
-                    }`}
+                    className={`fas ${showConfForgot ? "fa-eye-slash" : "fa-eye"
+                      }`}
                     style={{ cursor: "pointer", fontSize: "16px" }}
                     onClick={() => setShowConfForgot(!showConfForgot)}
                   ></i>
@@ -1241,9 +1304,8 @@ const ManageOfficers = () => {
                 variant="outlined"
                 fullWidth
                 size="small"
-                value={`${selectedOfficer?.firstName || ""} ${
-                  selectedOfficer?.lastName || ""
-                }`}
+                value={`${selectedOfficer?.firstName || ""} ${selectedOfficer?.lastName || ""
+                  }`}
                 InputProps={{ readOnly: true }}
               />
             </div>

@@ -74,7 +74,7 @@ const SeperationReportPopUp = ({
     DataService.getSites({ isActive: true }).then((res) => {
       setSites(res?.data?.data || []);
     });
-    DataService.getOfficers().then((res) => {
+    DataService.getOfficers({ dropdown: true }).then((res) => {
       setOfficers(res?.data?.data || []);
     });
   }, []);

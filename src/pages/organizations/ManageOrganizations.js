@@ -100,7 +100,7 @@ const ManageOrganizations = () => {
     ref.current.continuousStart();
     setLoading(true);
 
-    const filters = { role: "organization" };
+    const filters = { role: "organization", dropdown: true };
 
     if (groupParam) filters.organizationGroup = groupParam;
     if (activeParam !== null) filters.isActive = activeParam === "true";

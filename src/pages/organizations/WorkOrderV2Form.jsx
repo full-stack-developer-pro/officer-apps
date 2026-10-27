@@ -98,7 +98,7 @@ const WorkOrderV2Form = () => {
 
 
   const fetchOrganizations = () => {
-    DataService.getOfficers({ role: "organization", isActive: true })
+    DataService.getOfficers({ role: "organization", isActive: true, dropdown: true })
       .then((res) => {
         setOrganizations(res?.data?.data || []);
       })

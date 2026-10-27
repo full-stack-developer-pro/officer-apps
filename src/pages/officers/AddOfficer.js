@@ -151,6 +151,7 @@ const AddOfficer = () => {
       role: "organization",
       isPermanent: true,
       isActive: true,
+      dropdown: true,
     })
       .then((data) => {
         setAllOrganizations(data?.data?.data || []);

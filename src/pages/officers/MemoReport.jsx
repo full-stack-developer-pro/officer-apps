@@ -34,7 +34,7 @@ const MemoReport = () => {
 
   // Pagination state
   const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(5);
   const [totalRecords, setTotalRecords] = useState(0);
 
   useEffect(() => {
@@ -122,7 +122,8 @@ const MemoReport = () => {
     if (!item || !item.memoContent) return "";
 
     let content = item.memoContent;
-    const fullName = `${item.officerFirstName || ""} ${item.officerLastName || ""}`.trim();
+    const fullName =
+      `${item.officerFirstName || ""} ${item.officerLastName || ""}`.trim();
     const rawDate = item.signedAt || item.createdAt || item.updatedAt;
     const signedDate = rawDate ? moment(rawDate).format("MMM D, YYYY") : "-";
     const signatureImg = item.signature
@@ -130,18 +131,22 @@ const MemoReport = () => {
       : "";
 
     // 1. Replace placeholders in memoContent even if HTML tags (e.g. </strong>) exist between label and underlines
-    if (content.includes("Signature:") || content.includes("Officer Name:") || content.includes("Date:")) {
+    if (
+      content.includes("Signature:") ||
+      content.includes("Officer Name:") ||
+      content.includes("Date:")
+    ) {
       content = content.replace(
         /Officer Name:(?:<[^>]+>|\s)*_+/gi,
-        `<strong>Officer Name:</strong> <span style="border-bottom: 1px solid #000; padding: 0 8px;">${fullName}</span>`
+        `<strong>Officer Name:</strong> <span style="border-bottom: 1px solid #000; padding: 0 8px;">${fullName}</span>`,
       );
       content = content.replace(
         /Signature:(?:<[^>]+>|\s)*_+/gi,
-        `<strong>Signature:</strong> ${signatureImg}`
+        `<strong>Signature:</strong> ${signatureImg}`,
       );
       content = content.replace(
         /Date:(?:<[^>]+>|\s)*_+/gi,
-        `<strong>Date:</strong> <span style="border-bottom: 1px solid #000; padding: 0 8px;">${signedDate}</span>`
+        `<strong>Date:</strong> <span style="border-bottom: 1px solid #000; padding: 0 8px;">${signedDate}</span>`,
       );
     } else {
       // 2. Fallback: Append formal signature block at the bottom
@@ -321,7 +326,10 @@ const MemoReport = () => {
                         >
                           <span className="visually-hidden">Loading...</span>
                         </div>
-                        <span className="mt-2 text-muted font-weight-500" style={{ fontSize: "14px" }}>
+                        <span
+                          className="mt-2 text-muted font-weight-500"
+                          style={{ fontSize: "14px" }}
+                        >
                           Loading memo records...
                         </span>
                       </div>
@@ -357,18 +365,34 @@ const MemoReport = () => {
                             ? moment(item.createdAt).format("MMM D, YYYY")
                             : "-"}
                         </td>
-                        <td className="text-center" style={{ whiteSpace: "nowrap" }}>
+                        <td
+                          className="text-center"
+                          style={{ whiteSpace: "nowrap" }}
+                        >
                           {item.memoContent ? (
                             <button
                               className={`btn btn-sm ${item.isSigned ? "btn-outline-danger" : "btn-outline-primary"} d-inline-flex align-items-center gap-1`}
                               onClick={() => setPreviewItem(item)}
-                              title={item.isSigned ? "View Signed Memo PDF" : "View Memo"}
+                              title={
+                                item.isSigned
+                                  ? "View Signed Memo PDF"
+                                  : "View Memo"
+                              }
                             >
-                              <i className={item.isSigned ? "fas fa-file-pdf" : "fas fa-file-alt"}></i>
+                              <i
+                                className={
+                                  item.isSigned
+                                    ? "fas fa-file-pdf"
+                                    : "fas fa-file-alt"
+                                }
+                              ></i>
                               {item.isSigned ? "View Signed Memo" : "View Memo"}
                             </button>
                           ) : (
-                            <span className="text-muted" style={{ fontSize: "13px" }}>
+                            <span
+                              className="text-muted"
+                              style={{ fontSize: "13px" }}
+                            >
                               -
                             </span>
                           )}
@@ -402,11 +426,15 @@ const MemoReport = () => {
           >
             <DialogTitle className="d-flex justify-content-between align-items-center border-bottom py-3 px-4">
               <div>
-                <h5 className="mb-0 font-weight-bold" style={{ color: "#1e293b" }}>
+                <h5
+                  className="mb-0 font-weight-bold"
+                  style={{ color: "#1e293b" }}
+                >
                   Signed Memo Preview
                 </h5>
                 <span className="text-muted" style={{ fontSize: "13px" }}>
-                  {previewItem?.officerFirstName} {previewItem?.officerLastName} — {previewItem?.siteName || "Site Memo"}
+                  {previewItem?.officerFirstName} {previewItem?.officerLastName}{" "}
+                  — {previewItem?.siteName || "Site Memo"}
                 </span>
               </div>
               <IconButton onClick={() => setPreviewItem(null)} size="small">
@@ -435,12 +463,20 @@ const MemoReport = () => {
             <DialogActions className="border-top px-4 py-3 justify-content-between">
               <span className="text-muted" style={{ fontSize: "13px" }}>
                 Status:{" "}
-                <strong className={previewItem?.isSigned ? "text-success" : "text-warning"}>
+                <strong
+                  className={
+                    previewItem?.isSigned ? "text-success" : "text-warning"
+                  }
+                >
                   {previewItem?.isSigned ? "Signed" : "Pending"}
                 </strong>
               </span>
               <div className="d-flex gap-2">
-                <Button onClick={() => setPreviewItem(null)} color="inherit" size="small">
+                <Button
+                  onClick={() => setPreviewItem(null)}
+                  color="inherit"
+                  size="small"
+                >
                   Close
                 </Button>
                 <Button
@@ -449,7 +485,12 @@ const MemoReport = () => {
                   color="error"
                   size="small"
                   disabled={pdfLoading}
-                  startIcon={<i className="fas fa-file-pdf text-white" style={{ color: "#ffffff" }}></i>}
+                  startIcon={
+                    <i
+                      className="fas fa-file-pdf text-white"
+                      style={{ color: "#ffffff" }}
+                    ></i>
+                  }
                 >
                   {pdfLoading ? "Generating..." : "Download PDF"}
                 </Button>

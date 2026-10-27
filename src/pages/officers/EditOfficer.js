@@ -406,6 +406,7 @@ const EditOfficer = () => {
           role: "organization",
           isPermanent: true,
           isActive: true,
+          dropdown: true,
         }),
       ]);
 

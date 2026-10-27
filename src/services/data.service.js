@@ -219,6 +219,27 @@ const getOfficers = (filters = {}) => {
     params.append("organizationGroup", filters.organizationGroup);
   }
 
+  // Handle dropdown / pagination / signatures
+  if (filters.dropdown) {
+    params.append("dropdown", "true");
+  }
+
+  if (filters.signatures) {
+    params.append("signatures", "true");
+  }
+
+  if (filters.page) {
+    params.append("page", filters.page.toString());
+  }
+
+  if (filters.limit) {
+    params.append("limit", filters.limit.toString());
+  }
+
+  if (filters.search && typeof filters.search === "string" && filters.search.trim()) {
+    params.append("search", filters.search.trim());
+  }
+
   return axios.get(`${API_URL}api/officer/getAll?${params.toString()}`);
 };
 

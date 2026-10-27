@@ -85,7 +85,7 @@ const FieldInspectionsReportList = () => {
 
 
   const getOfficers = () => {
-    DataService.getOfficers()
+    DataService.getOfficers({ dropdown: true })
       .then((data) => {
         setOfficerData(data?.data?.data);
       })

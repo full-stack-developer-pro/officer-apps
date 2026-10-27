@@ -217,7 +217,7 @@ const AdminChat = () => {
     // Fetch Officers
     const fetchOfficers = async () => {
         try {
-            const response = await DataService.getOfficers();
+            const response = await DataService.getOfficers({ dropdown: true });
             const officersList = response.data?.data || response.data?.officers || [];
             setOfficers(officersList);
         } catch (error) {

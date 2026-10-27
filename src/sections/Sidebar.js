@@ -34,7 +34,7 @@ const Sidebar = ({ isSidebarOpen }) => {
   }, []);
 
   const fetchOrganizations = () => {
-    DataService.getOfficers({ role: "organization" })
+    DataService.getOfficers({ role: "organization", dropdown: true })
       .then((response) => {
         if (response.data.success) {
           setOrganizations(response.data.data || []);

@@ -68,7 +68,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         if (list && list.length > 0) setAllOfficers(list);
       });
     } else {
-      DataService.getOfficers().then((res) => {
+      DataService.getOfficers({ dropdown: true }).then((res) => {
         setAllOfficers(res?.data?.data || []);
       });
     }

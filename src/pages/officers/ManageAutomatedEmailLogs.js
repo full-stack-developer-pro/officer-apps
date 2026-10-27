@@ -59,7 +59,7 @@ const ManageAutomatedEmailLogs = () => {
 
   const fetchFilterOptions = () => {
     // Fetch active officers
-    DataService.getOfficers({ isActive: true })
+    DataService.getOfficers({ isActive: true, dropdown: true })
       .then((res) => {
         setOfficersList(res?.data?.data || []);
       })

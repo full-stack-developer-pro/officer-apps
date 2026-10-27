@@ -22,7 +22,7 @@ export const OfficerProvider = ({ children }) => {
     }
 
     setLoading(true);
-    return DataService.getOfficers()
+    return DataService.getOfficers({ dropdown: true })
       .then((res) => {
         const data = res?.data?.data || [];
         setOfficers(data);
