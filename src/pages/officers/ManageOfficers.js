@@ -615,7 +615,8 @@ const ManageOfficers = () => {
                   <div className="col-12 col-sm-8 col-md-8">
                     <form autoComplete="off">
                       <TextField
-                        label="Search officer by name"
+                        label="Search by name, username, email, phone"
+                        placeholder="Search officer by name, username, email, phone..."
                         variant="outlined"
                         autoComplete="new-password"
                         name="random-search-input"
@@ -669,7 +670,21 @@ const ManageOfficers = () => {
 
             {filterOfficers?.length > 0 ? (
               <>
-                <div className="tableScroller">
+                <Pagination
+                  page={page}
+                  limit={limit}
+                  totalRecords={totalRecords}
+                  onPageChange={(newPage) => {
+                    setPage(newPage);
+                    getAllOfficers(newPage, limit, searchTerm);
+                  }}
+                  onLimitChange={(newLimit) => {
+                    setLimit(newLimit);
+                    setPage(1);
+                    getAllOfficers(1, newLimit, searchTerm);
+                  }}
+                />
+                <div className="tableScroller mt-3">
                   <table className="table table-striped table-bordered">
                     <thead style={{ whiteSpace: "nowrap" }}>
                       <tr>

@@ -4,7 +4,7 @@ import TopBar from "../../sections/TopBar";
 import Sidebar from "../../sections/Sidebar";
 import "../../customCss/ManageOfficers.css";
 import DataService from "../../services/data.service";
-import { useOfficerContext } from "../../context/OfficerContext";
+import Pagination from "../../components/Pagination";
 import { toast } from "react-toastify";
 import { Modal } from "react-bootstrap";
 import NotFound from "../../images/no-data-found.jpeg";
@@ -26,11 +26,15 @@ const LA_TZ = "America/Los_Angeles";
 
 const TimeSheets = () => {
   const ref = useRef();
+  const searchTimeoutRef = useRef(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [allOfficers, setAllOfficers] = useState([]);
   const [selectedOfficer, setSelectedOfficer] = useState({});
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const [totalRecords, setTotalRecords] = useState(0);
   const [viewTimesheetPop, setViewTimesheetPop] = useState(false);
   const [startDate, setStartDate] = useState(null);
   const [endDate, setEndDate] = useState(null);
@@ -43,18 +47,17 @@ const TimeSheets = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingEntry, setEditingEntry] = useState(null);
   const [editLoading, setEditLoading] = useState(false);
-  const [editFormData, setEditFormData] = useState({ startTime: null, endTime: null });
-
-  const filteredOfficers = allOfficers?.filter((officer) => {
-    const fullName = `${officer?.firstName} ${officer?.lastName}`.toLowerCase();
-    return fullName?.includes(searchTerm.toLowerCase());
+  const [editFormData, setEditFormData] = useState({
+    startTime: null,
+    endTime: null,
   });
 
   useEffect(() => {
     document.title = "Manage TimeSheets || Officer Apps";
     window.scrollTo(0, 0);
-    getAllOfficers();
+    getAllOfficers(1, limit, "");
   }, []);
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
@@ -71,20 +74,43 @@ const TimeSheets = () => {
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
-  const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
 
-  useEffect(() => {
-    if (cachedOfficers && cachedOfficers.length > 0) {
-      setAllOfficers(cachedOfficers);
+  const getAllOfficers = (
+    pageNumber = page,
+    pageSize = limit,
+    query = searchTerm,
+  ) => {
+    ref.current?.continuousStart();
+    setLoading(true);
+    const filters = { page: pageNumber, limit: pageSize };
+    if (query && query.trim()) {
+      filters.search = query.trim();
     }
-  }, [cachedOfficers]);
+    DataService.getOfficers(filters)
+      .then((data) => {
+        const officers = data?.data?.data || [];
+        setAllOfficers(officers);
+        setTotalRecords(
+          data?.data?.totalCount || data?.data?.count || officers.length,
+        );
+        ref.current?.complete();
+        setLoading(false);
+      })
+      .catch((error) => {
+        toast.error("Failed to fetch Officers Details");
+        console.error("Failed to fetch officers details", error);
+        ref.current?.complete();
+        setLoading(false);
+      });
+  };
 
-  const getAllOfficers = () => {
-    fetchOfficers().then((data) => {
-      if (data && data.length > 0) {
-        setAllOfficers(data);
-      }
-    });
+  const handleSearchChange = (value) => {
+    setSearchTerm(value);
+    setPage(1);
+    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    searchTimeoutRef.current = setTimeout(() => {
+      getAllOfficers(1, limit, value);
+    }, 400);
   };
 
   const handleFetchTimeSheet = () => {
@@ -215,35 +241,50 @@ const TimeSheets = () => {
               </div>
               <div className="col-sm-6 col-6 text-right">
                 <TextField
-                  label="Search Officer by Name"
+                  label="Search by name, username, email, phone"
+                  placeholder="Search officer..."
                   variant="outlined"
                   size="small"
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={(e) => handleSearchChange(e.target.value)}
                   sx={{
-                    width: 250,
+                    width: { xs: "100%", sm: 320 },
                     backgroundColor: "white",
                   }}
                 />
               </div>
             </div>
             {allOfficers?.length > 0 ? (
-              <div className="tableScroller">
-                <table className="table table-striped table-bordered">
-                  <thead style={{ whiteSpace: "nowrap" }}>
-                    <tr>
-                      <th scope="col">User Name</th>
-                      <th scope="col">Name</th>
-                      <th scope="col">Email</th>
-                      <th scope="col">Phone</th>
-                      <th scope="col">TimeSheet</th>
-                    </tr>
-                  </thead>
-                  <tbody style={{ whiteSpace: "nowrap" }}>
-                    {filteredOfficers &&
-                      filteredOfficers?.length > 0 &&
-                      filteredOfficers?.map((item, i) => (
-                        <>
+              <>
+                <Pagination
+                  page={page}
+                  limit={limit}
+                  totalRecords={totalRecords}
+                  onPageChange={(newPage) => {
+                    setPage(newPage);
+                    getAllOfficers(newPage, limit, searchTerm);
+                  }}
+                  onLimitChange={(newLimit) => {
+                    setLimit(newLimit);
+                    setPage(1);
+                    getAllOfficers(1, newLimit, searchTerm);
+                  }}
+                />
+                <div className="tableScroller mt-3">
+                  <table className="table table-striped table-bordered">
+                    <thead style={{ whiteSpace: "nowrap" }}>
+                      <tr>
+                        <th scope="col">User Name</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">TimeSheet</th>
+                      </tr>
+                    </thead>
+                    <tbody style={{ whiteSpace: "nowrap" }}>
+                      {allOfficers &&
+                        allOfficers?.length > 0 &&
+                        allOfficers?.map((item, i) => (
                           <tr key={i}>
                             <td>
                               <p className="tData">{item?.userName}</p>
@@ -271,11 +312,25 @@ const TimeSheets = () => {
                               </button>
                             </td>
                           </tr>
-                        </>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+                <Pagination
+                  page={page}
+                  limit={limit}
+                  totalRecords={totalRecords}
+                  onPageChange={(newPage) => {
+                    setPage(newPage);
+                    getAllOfficers(newPage, limit, searchTerm);
+                  }}
+                  onLimitChange={(newLimit) => {
+                    setLimit(newLimit);
+                    setPage(1);
+                    getAllOfficers(1, newLimit, searchTerm);
+                  }}
+                />
+              </>
             ) : (
               !loading && (
                 <div className="text-center mt-4">
@@ -384,10 +439,7 @@ const TimeSheets = () => {
           />
         </Modal.Body>
         <Modal.Footer>
-          <button
-            className="btn btn-primary"
-            onClick={handleDownloadPdf}
-          >
+          <button className="btn btn-primary" onClick={handleDownloadPdf}>
             Download PDF
           </button>
           <button
@@ -406,7 +458,11 @@ const TimeSheets = () => {
       </Modal>
 
       {/* Edit Entry Modal */}
-      <Modal show={showEditModal} onHide={() => setShowEditModal(false)} centered>
+      <Modal
+        show={showEditModal}
+        onHide={() => setShowEditModal(false)}
+        centered
+      >
         <Modal.Header closeButton>
           <Modal.Title>Edit Timesheet Entry</Modal.Title>
         </Modal.Header>

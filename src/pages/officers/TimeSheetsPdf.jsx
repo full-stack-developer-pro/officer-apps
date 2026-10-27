@@ -107,13 +107,14 @@ const TimeSheetsPdf = () => {
               </div>
               <div className="col-sm-6 col-6 text-right">
                 <TextField
-                  label="Search Officer by Name"
+                  label="Search by name, username, email, phone"
+                  placeholder="Search officer..."
                   variant="outlined"
                   size="small"
                   value={searchTerm}
                   onChange={(e) => handleSearchChange(e.target.value)}
                   sx={{
-                    width: 250,
+                    width: { xs: "100%", sm: 320 },
                     backgroundColor: "white",
                   }}
                 />
@@ -121,7 +122,21 @@ const TimeSheetsPdf = () => {
             </div>
             {allOfficers?.length > 0 ? (
               <>
-                <div className="tableScroller">
+                <Pagination
+                  page={page}
+                  limit={limit}
+                  totalRecords={totalRecords}
+                  onPageChange={(newPage) => {
+                    setPage(newPage);
+                    getAllOfficers(newPage, limit, searchTerm);
+                  }}
+                  onLimitChange={(newLimit) => {
+                    setLimit(newLimit);
+                    setPage(1);
+                    getAllOfficers(1, newLimit, searchTerm);
+                  }}
+                />
+                <div className="tableScroller mt-3">
                   <table className="table table-striped table-bordered">
                     <thead style={{ whiteSpace: "nowrap" }}>
                       <tr>
