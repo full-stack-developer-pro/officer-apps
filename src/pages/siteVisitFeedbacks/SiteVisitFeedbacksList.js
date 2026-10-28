@@ -7,7 +7,6 @@ import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
 import Loader from "../../common/Loader";
 import AddSiteVisitFeedback from "./AddSiteVisitFeedback";
-import Spinner from "../../sections/Spinner";
 import NotFound from "../../images/no-data-found.jpeg";
 
 const SiteVisitFeedbacksList = () => {
@@ -87,9 +86,7 @@ const SiteVisitFeedbacksList = () => {
           </div>
           <div className="officersSec mt-0">
             {dataLoading ? (
-              <div className="text-center mt-4">
-                <Spinner />
-              </div>
+              <Loader message="Loading Site Visits" subMessage="Please wait..." />
             ) : siteVisitsList?.length > 0 ? (
               <div className="tableScroller">
                 <table className="table table-striped table-bordered">

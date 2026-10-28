@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import LoadingBar from "react-top-loading-bar";
+import Loader from "../../common/Loader";
 import TopBar from "../../sections/TopBar";
 import Sidebar from "../../sections/Sidebar";
 import "../../customCss/ManageOfficers.css";
@@ -97,7 +97,6 @@ const ManageOrganizations = () => {
   };
 
   const getAllOrganizations = () => {
-    ref.current.continuousStart();
     setLoading(true);
 
     const filters = { role: "organization", dropdown: true };
@@ -120,13 +119,11 @@ const ManageOrganizations = () => {
         setAllOrganizations(orgData?.data?.data);
         setFilterOrganizations(orgData?.data?.data);
         setWorkOrderStatuses(statusData?.data?.data || {});
-        ref.current.complete();
         setLoading(false);
       })
       .catch((error) => {
         toast.error("Failed to fetch Organizations Details");
         console.error("Failed to fetch organizations details", error);
-        ref.current.complete();
         setLoading(false);
       });
   };
@@ -349,11 +346,10 @@ const ManageOrganizations = () => {
 
   return (
     <>
-      <LoadingBar color="#084e8a" ref={ref} height={5} />
+      {loading && <Loader />}
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -768,9 +764,8 @@ const ManageOrganizations = () => {
               InputProps={{
                 endAdornment: (
                   <i
-                    className={`fas ${
-                      showNewForgot ? "fa-eye-slash" : "fa-eye"
-                    }`}
+                    className={`fas ${showNewForgot ? "fa-eye-slash" : "fa-eye"
+                      }`}
                     onClick={() => setShowNewForgot(!showNewForgot)}
                     style={{ cursor: "pointer" }}
                   />
@@ -790,9 +785,8 @@ const ManageOrganizations = () => {
               InputProps={{
                 endAdornment: (
                   <i
-                    className={`fas ${
-                      showConfForgot ? "fa-eye-slash" : "fa-eye"
-                    }`}
+                    className={`fas ${showConfForgot ? "fa-eye-slash" : "fa-eye"
+                      }`}
                     onClick={() => setShowConfForgot(!showConfForgot)}
                     style={{ cursor: "pointer" }}
                   />

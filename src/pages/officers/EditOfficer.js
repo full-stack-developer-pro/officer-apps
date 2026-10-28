@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import LoadingBar from "react-top-loading-bar";
+import Loader from "../../common/Loader";
 import TopBar from "../../sections/TopBar";
 import Sidebar from "../../sections/Sidebar";
 import {
@@ -397,7 +397,7 @@ const EditOfficer = () => {
 
   const loadData = async () => {
     try {
-      ref.current.continuousStart();
+
 
       const [countriesRes, sitesRes, orgsRes] = await Promise.all([
         DataService.getCountries(),
@@ -421,11 +421,11 @@ const EditOfficer = () => {
       if (userID && params?.id) {
         getOfficersById(countries, organizations);
       } else {
-        ref.current.complete();
+
       }
     } catch (error) {
       console.error("Error loading initial data:", error);
-      ref.current.complete();
+
     }
   };
 
@@ -488,11 +488,11 @@ const EditOfficer = () => {
           setSelectedOrganization(foundOrg || null);
         }
 
-        ref.current.complete();
+
       })
       .catch((error) => {
         console.error("Error fetching officer details:", error);
-        ref.current.complete();
+
       });
   };
 
@@ -689,7 +689,7 @@ const EditOfficer = () => {
 
   return (
     <>
-      <LoadingBar color="#084e8a" ref={ref} height={5} />
+      {(btnLoading || appearancesLoading || disciplinaryLoading || memosLoading) && <Loader />}
       <div
         className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
           }`}

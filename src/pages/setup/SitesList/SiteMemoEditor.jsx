@@ -5,6 +5,7 @@ import Sidebar from "../../../sections/Sidebar";
 import DataService from "../../../services/data.service";
 import { toast } from "react-toastify";
 import Spinner from "../../../sections/Spinner";
+import Loader from "../../../common/Loader";
 import { IconButton, Tooltip } from "@mui/material";
 
 import { useEditor, EditorContent } from "@tiptap/react";
@@ -272,18 +273,7 @@ const SiteMemoEditor = () => {
   );
 
   if (loading) {
-    return (
-      <div
-        style={{
-          minHeight: "100vh",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <Spinner />
-      </div>
-    );
+    return <Loader message="Loading Memo" subMessage="Please wait..." />;
   }
 
   return (

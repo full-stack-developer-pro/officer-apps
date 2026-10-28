@@ -4,3 +4,12 @@
   padding: 20px;
   margin-top: 20px;
 }
+
+/* Highlight accepted vacation rows with light yellow */
+.sites-table tbody tr.vac-row-accepted td {
+  background-color: #fef9c3 !important;
+}
+
+.sites-table tbody tr.vac-row-accepted:hover td {
+  background-color: #fef08a !important;
+}

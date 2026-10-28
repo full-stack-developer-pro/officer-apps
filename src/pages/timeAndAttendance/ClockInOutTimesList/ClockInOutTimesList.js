@@ -30,6 +30,7 @@ import dayjs from "dayjs";
 import DateTimePicker from "../../../components/ResponsiveDateTimePicker";
 import Spinner from "../../../sections/Spinner";
 import { DataGrid } from "@mui/x-data-grid";
+import Pagination from "../../../components/Pagination";
 
 const ClockInOutTimesList = () => {
   const filterRef = useRef(null);
@@ -235,20 +236,20 @@ const ClockInOutTimesList = () => {
 
   const hasIn = Boolean(
     coordinates?.in?.lat !== null &&
-      coordinates?.in?.lat !== undefined &&
-      coordinates?.in?.lng !== null &&
-      coordinates?.in?.lng !== undefined &&
-      !isNaN(Number(coordinates?.in?.lat)) &&
-      !isNaN(Number(coordinates?.in?.lng))
+    coordinates?.in?.lat !== undefined &&
+    coordinates?.in?.lng !== null &&
+    coordinates?.in?.lng !== undefined &&
+    !isNaN(Number(coordinates?.in?.lat)) &&
+    !isNaN(Number(coordinates?.in?.lng))
   );
 
   const hasOut = Boolean(
     coordinates?.out?.lat !== null &&
-      coordinates?.out?.lat !== undefined &&
-      coordinates?.out?.lng !== null &&
-      coordinates?.out?.lng !== undefined &&
-      !isNaN(Number(coordinates?.out?.lat)) &&
-      !isNaN(Number(coordinates?.out?.lng))
+    coordinates?.out?.lat !== undefined &&
+    coordinates?.out?.lng !== null &&
+    coordinates?.out?.lng !== undefined &&
+    !isNaN(Number(coordinates?.out?.lat)) &&
+    !isNaN(Number(coordinates?.out?.lng))
   );
 
   const getMapCenter = () => {
@@ -409,7 +410,7 @@ const ClockInOutTimesList = () => {
                 setEditAvailablePosts(posts);
               }
             })
-            .catch(() => {});
+            .catch(() => { });
         })
         .finally(() => {
           setLoadingEditPosts(false);
@@ -605,7 +606,7 @@ const ClockInOutTimesList = () => {
       (isPastDateEntry
         ? allSitePosts.length > 0
         : (addAvailablePosts && addAvailablePosts.length > 0) ||
-          allSitePosts.length > 0);
+        allSitePosts.length > 0);
 
     if (hasSitePosts && !addPost) {
       if (!isPastDateEntry && addAvailablePosts.length === 0 && !loadingAddPosts) {
@@ -783,34 +784,14 @@ const ClockInOutTimesList = () => {
   };
 
   const renderPagination = () => {
-    if (totalCount === 0) return null;
-    const fromIndex = page * 15 + 1;
-    const toIndex = Math.min((page + 1) * 15, totalCount);
-
     return (
-      <div className="custom-pagination">
-        <button
-          className="pag-btn"
-          disabled={page === 0}
-          onClick={handlePrevPage}
-          aria-label="Previous Page"
-          type="button"
-        >
-          <i className="fas fa-chevron-left"></i>
-        </button>
-        <span className="pag-text">
-          {fromIndex}–{toIndex} of {totalCount}
-        </span>
-        <button
-          className="pag-btn"
-          disabled={page + 1 >= totalPages}
-          onClick={handleNextPage}
-          aria-label="Next Page"
-          type="button"
-        >
-          <i className="fas fa-chevron-right"></i>
-        </button>
-      </div>
+      <Pagination
+        page={page + 1}
+        limit={15}
+        totalRecords={totalCount}
+        onPageChange={(newPage) => setPage(newPage - 1)}
+        showRowsPerPage={false}
+      />
     );
   };
 
@@ -1023,7 +1004,7 @@ const ClockInOutTimesList = () => {
               <p>Record Count: {totalCount}</p>
             </div>
             {renderPagination()}
-            <div style={{ width: "100%", background: "#fff" }}>
+            <div style={{ width: "100%", background: "#fff", marginTop: '15px' }}>
               <DataGrid
                 autoHeight
                 rows={records}
@@ -1582,15 +1563,14 @@ const ClockInOutTimesList = () => {
                           </span>
                           <span className="fw-bold text-dark d-flex align-items-center gap-1" style={{ fontSize: "13px" }}>
                             <span
-                              className={`locationIn ${
-                                selectedReport?.locationRatingIn === "Very Good"
-                                  ? "vg"
-                                  : selectedReport?.locationRatingIn === "Good"
+                              className={`locationIn ${selectedReport?.locationRatingIn === "Very Good"
+                                ? "vg"
+                                : selectedReport?.locationRatingIn === "Good"
                                   ? "g"
                                   : selectedReport?.locationRatingIn === "Average"
-                                  ? "a"
-                                  : ""
-                              }`}
+                                    ? "a"
+                                    : ""
+                                }`}
                             ></span>
                             {selectedReport?.locationRatingIn || "-"}
                           </span>
@@ -1707,15 +1687,14 @@ const ClockInOutTimesList = () => {
                           </span>
                           <span className="fw-bold text-dark d-flex align-items-center gap-1" style={{ fontSize: "13px" }}>
                             <span
-                              className={`locationIn ${
-                                selectedReport?.locationRatingOut === "Very Good"
-                                  ? "vg"
-                                  : selectedReport?.locationRatingOut === "Good"
+                              className={`locationIn ${selectedReport?.locationRatingOut === "Very Good"
+                                ? "vg"
+                                : selectedReport?.locationRatingOut === "Good"
                                   ? "g"
                                   : selectedReport?.locationRatingOut === "Average"
-                                  ? "a"
-                                  : ""
-                              }`}
+                                    ? "a"
+                                    : ""
+                                }`}
                             ></span>
                             {selectedReport?.locationRatingOut || "-"}
                           </span>
@@ -1842,7 +1821,7 @@ const ClockInOutTimesList = () => {
                                     [];
                                   setEditAvailablePosts(Array.isArray(allPosts) ? allPosts : []);
                                 })
-                                .catch(() => {})
+                                .catch(() => { })
                                 .finally(() => setLoadingEditPosts(false));
                             }
                           } else {
@@ -1857,7 +1836,7 @@ const ClockInOutTimesList = () => {
                                     setEditAvailablePosts(posts);
                                   }
                                 })
-                                .catch(() => {})
+                                .catch(() => { })
                                 .finally(() => setLoadingEditPosts(false));
                             }
                           }
@@ -2260,8 +2239,8 @@ const ClockInOutTimesList = () => {
                             !isPastDateEntry && loadingAddPosts
                               ? "Loading available posts..."
                               : isPastDateEntry
-                              ? "No posts configured for this site"
-                              : "No available posts (all occupied)"
+                                ? "No posts configured for this site"
+                                : "No available posts (all occupied)"
                           }
                           getOptionLabel={(opt) =>
                             opt ? String(opt.postName || opt.name || opt) : ""
@@ -2282,8 +2261,8 @@ const ClockInOutTimesList = () => {
                                 !isPastDateEntry && loadingAddPosts
                                   ? "Loading posts..."
                                   : isPastDateEntry
-                                  ? "--All Site Posts--"
-                                  : "--Available Posts--"
+                                    ? "--All Site Posts--"
+                                    : "--Available Posts--"
                               }
                               size="small"
                               variant="outlined"

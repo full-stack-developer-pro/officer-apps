@@ -5,6 +5,7 @@ import Sidebar from "../../../sections/Sidebar";
 import DataService from "../../../services/data.service";
 import { toast } from "react-toastify";
 import Spinner from "../../../sections/Spinner";
+import Loader from "../../../common/Loader";
 import moment from "moment";
 import { FaUpload, FaCalendarAlt, FaTimes, FaRegImage, FaTrashAlt } from "react-icons/fa";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -417,9 +418,7 @@ const Photostamps = () => {
                 </div>
 
                 {loadingGallery ? (
-                  <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "200px" }}>
-                    <Spinner />
-                  </div>
+                  <Loader message="Loading Gallery" subMessage="Please wait..." />
                 ) : allPhotos.length > 0 ? (
                   <div className="gallery-grid">
                     {allPhotos.map((photo, i) => {

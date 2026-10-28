@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import LoadingBar from "react-top-loading-bar";
+import Loader from "../../common/Loader";
 import TopBar from "../../sections/TopBar";
 import Sidebar from "../../sections/Sidebar";
 import { TextField, Autocomplete } from "@mui/material";
@@ -15,6 +15,7 @@ const EditOrganization = () => {
   const params = useParams();
   const userID = JSON.parse(localStorage.getItem("userId"));
   const ref = useRef();
+  const [loading, setLoading] = useState(false);
   const [btnLoading, setBtnLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [organizationName, setOrganizationName] = useState("");
@@ -59,9 +60,9 @@ const EditOrganization = () => {
   };
 
   const getOrganizationById = () => {
+    setLoading(true);
     DataService.getOfficersById(params?.id)
       .then((data) => {
-        ref.current.continuousStart();
         const orgData = data?.data?.data;
         setOrganizationName(orgData?.firstName);
         setEmail(orgData?.emailAddress);
@@ -76,11 +77,12 @@ const EditOrganization = () => {
         setOrganizationGroup(orgData?.organizationGroup || "");
         setIsTemporary(!orgData?.isPermanent);
         setIsActive(orgData?.isActive);
-        ref.current.complete();
       })
       .catch((error) => {
         console.error("Error fetching organization details:", error);
-        ref.current.complete();
+      })
+      .finally(() => {
+        setLoading(false);
       });
   };
 
@@ -159,7 +161,7 @@ const EditOrganization = () => {
 
   return (
     <>
-      <LoadingBar color="#084e8a" ref={ref} height={5} />
+      {(loading || btnLoading) && <Loader />}
       <div
         className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
           }`}

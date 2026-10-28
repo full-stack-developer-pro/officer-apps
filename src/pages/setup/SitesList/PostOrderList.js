@@ -8,6 +8,7 @@ import DataService from "../../../services/data.service";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
 import Spinner from "../../../sections/Spinner";
+import Loader from "../../../common/Loader";
 import { TextField } from "@mui/material";
 
 const THEME_COLOR = "#084E8A";
@@ -455,10 +456,7 @@ const PostOrderList = () => {
             {/* Form Body */}
             <div className="card-body p-4">
               {loading ? (
-                <div className="text-center py-5">
-                  <Spinner />
-                  <p className="text-muted mt-2">Loading post order details...</p>
-                </div>
+                <Loader message="Loading Post Order" subMessage="Please wait..." />
               ) : (
                 <form onSubmit={addPostOrder}>
                   {/* Section 1: Location & Address */}

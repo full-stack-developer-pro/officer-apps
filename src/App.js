@@ -11,6 +11,7 @@ import "bootstrap/dist/js/bootstrap.bundle.min";
 import { useJsApiLoader } from "@react-google-maps/api";
 import { AuthProvider } from "./authPages/AuthContext";
 import { OfficerProvider } from "./context/OfficerContext";
+import Loader from "./common/Loader";
 
 const libraries = ["places"];
 
@@ -90,7 +91,7 @@ function App() {
   }, []);
 
   if (loadError) return <div>Error loading Google Maps API</div>;
-  if (!isLoaded) return <div>Please Wait....</div>;
+  if (!isLoaded) return <Loader />;
 
   return (
     <div className="App">

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import LoadingBar from "react-top-loading-bar";
+import Loader from "../../common/Loader";
 import TopBar from "../../sections/TopBar";
 import Sidebar from "../../sections/Sidebar";
 import {
@@ -107,7 +107,7 @@ const AddOrganization = () => {
 
     DataService.CreateOfficer(formData)
       .then(() => {
-        ref.current.continuousStart();
+
         setTimeout(() => {
           navigate(
             `/organizations/manage-organizations?organizationGroup=${organizationGroup || ""}&isPermanent=${!isTemporary}&isActive=true`,
@@ -115,23 +115,22 @@ const AddOrganization = () => {
         }, 1000);
         toast.success("Organization Added Successfully!");
         setBtnLoading(false);
-        ref.current.complete();
+
       })
       .catch((error) => {
         const resMessage = error?.response?.data?.message;
         setBtnLoading(false);
         toast.error(resMessage);
-        ref.current.complete();
+
       });
   };
 
   return (
     <>
-      <LoadingBar color="#084e8a" ref={ref} height={5} />
+      {btnLoading && <Loader />}
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">

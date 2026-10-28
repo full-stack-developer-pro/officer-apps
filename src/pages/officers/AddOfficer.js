@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import LoadingBar from "react-top-loading-bar";
+import Loader from "../../common/Loader";
 import TopBar from "../../sections/TopBar";
 import Sidebar from "../../sections/Sidebar";
 import {
@@ -296,23 +296,22 @@ const AddOfficer = () => {
 
     DataService.CreateOfficer(formData)
       .then(() => {
-        ref.current.continuousStart();
+
         setTimeout(() => {
           navigate(
-            `/officers/manage-officers?temp=${
-              isTemporary ? "true" : "false"
+            `/officers/manage-officers?temp=${isTemporary ? "true" : "false"
             }&active=true`,
           );
         }, 1000);
         toast.success("Officer Added Successfully!");
         setBtnLoading(false);
-        ref.current.complete();
+
       })
       .catch((error) => {
         const resMessage = error?.response?.data?.message;
         setBtnLoading(false);
         toast.error(resMessage);
-        ref.current.complete();
+
       });
   };
 
@@ -361,11 +360,10 @@ const AddOfficer = () => {
 
   return (
     <>
-      <LoadingBar color="#084e8a" ref={ref} height={5} />
+      {btnLoading && <Loader />}
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -379,17 +377,15 @@ const AddOfficer = () => {
             <div className="tabOfficeSec">
               <ul>
                 <li
-                  className={`${
-                    selectedTab === "profile" ? "tabActivated" : ""
-                  }`}
+                  className={`${selectedTab === "profile" ? "tabActivated" : ""
+                    }`}
                   onClick={() => setSelectedTab("profile")}
                 >
                   Officer
                 </li>
                 <li
-                  className={`${
-                    selectedTab === "payroll" ? "tabActivated" : ""
-                  }`}
+                  className={`${selectedTab === "payroll" ? "tabActivated" : ""
+                    }`}
                   onClick={() => setSelectedTab("payroll")}
                 >
                   Payroll Settings
@@ -963,7 +959,7 @@ const AddOfficer = () => {
                                               }
                                             />
                                           }
-                                          // label="Is supervisor*"
+                                        // label="Is supervisor*"
                                         />
                                       </td>
                                       <td>

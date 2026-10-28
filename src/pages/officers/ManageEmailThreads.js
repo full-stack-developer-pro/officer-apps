@@ -11,6 +11,7 @@ import { TextField, Button, IconButton, Tooltip } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import ForumIcon from "@mui/icons-material/Forum";
 import MailOutlineIcon from "@mui/icons-material/MailOutline";
+import Pagination from "../../components/Pagination";
 
 const ManageEmailThreads = () => {
   const [data, setData] = useState([]);
@@ -59,15 +60,15 @@ const ManageEmailThreads = () => {
 
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
 
-  const fetchThreads = (page = 1, search = searchTerm) => {
+  const fetchThreads = (page = pagination.page, limit = pagination.limit, search = searchTerm) => {
     setLoading(true);
-    DataService.getEmailThreads(page, pagination.limit, search)
+    DataService.getEmailThreads(page, limit, search)
       .then((res) => {
         setData(res?.data?.data || []);
         setPagination({
           total: res?.data?.pagination?.total || (res?.data?.data || []).length,
           page: res?.data?.pagination?.page || page,
-          limit: res?.data?.pagination?.limit || pagination.limit,
+          limit: res?.data?.pagination?.limit || limit,
         });
       })
       .catch((err) => {
@@ -123,7 +124,11 @@ const ManageEmailThreads = () => {
   };
 
   const handlePageChange = (newPage) => {
-    fetchThreads(newPage);
+    fetchThreads(newPage, pagination.limit);
+  };
+
+  const handleLimitChange = (newLimit) => {
+    fetchThreads(1, newLimit);
   };
 
   const filteredData = data;
@@ -171,6 +176,18 @@ const ManageEmailThreads = () => {
                 <MailOutlineIcon sx={{ fontSize: 18 }} /> Compose Email
               </button>
             </div>
+          </div>
+
+          {/* Pagination Controls (Top) */}
+          <div className="mb-3">
+            <Pagination
+              page={pagination.page}
+              limit={pagination.limit}
+              totalRecords={pagination.total}
+              onPageChange={handlePageChange}
+              onLimitChange={handleLimitChange}
+              rowsPerPageOptions={[10, 15, 25, 50, 100]}
+            />
           </div>
 
           <div className="tableScroller">
@@ -241,29 +258,15 @@ const ManageEmailThreads = () => {
             </table>
           </div>
 
-          {pagination.total > pagination.limit && (
-            <div className="d-flex justify-content-center mt-3 gap-2 align-items-center">
-              <button
-                className="btn btn-sm btn-outline-primary"
-                disabled={pagination.page === 1}
-                onClick={() => handlePageChange(pagination.page - 1)}
-              >
-                Previous
-              </button>
-              <span style={{ fontSize: "14px", fontWeight: "600" }}>
-                Page {pagination.page} of {Math.ceil(pagination.total / pagination.limit)}
-              </span>
-              <button
-                className="btn btn-sm btn-outline-primary"
-                disabled={
-                  pagination.page >= Math.ceil(pagination.total / pagination.limit)
-                }
-                onClick={() => handlePageChange(pagination.page + 1)}
-              >
-                Next
-              </button>
-            </div>
-          )}
+          {/* Pagination Controls (Bottom) */}
+          <Pagination
+            page={pagination.page}
+            limit={pagination.limit}
+            totalRecords={pagination.total}
+            onPageChange={handlePageChange}
+            onLimitChange={handleLimitChange}
+            rowsPerPageOptions={[10, 15, 25, 50, 100]}
+          />
         </div>
       </div>
 

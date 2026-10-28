@@ -5,6 +5,7 @@ import Sidebar from "../../../sections/Sidebar";
 import DataService from "../../../services/data.service";
 import { toast } from "react-toastify";
 import Spinner from "../../../sections/Spinner";
+import Loader from "../../../common/Loader";
 import { Modal } from "react-bootstrap";
 import html2pdf from "html2pdf.js";
 import "../../../customCss/ManageOfficers.css";
@@ -223,16 +224,7 @@ const SiteMemosList = () => {
 
           {/* Body Content */}
           {loading ? (
-            <div
-              style={{
-                minHeight: "350px",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-              }}
-            >
-              <Spinner />
-            </div>
+            <Loader message="Loading Site Memos" subMessage="Please wait..." />
           ) : memos.length === 0 ? (
             <div className="bg-white p-5 rounded shadow-sm text-center border">
               <div

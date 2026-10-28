@@ -3,6 +3,10 @@ import { useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import moment from "moment";
 import { Autocomplete, TextField } from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import dayjs from "dayjs";
 import DataService from "../../services/data.service";
 import { useOfficerContext } from "../../context/OfficerContext";
 import Sidebar from "../../sections/Sidebar";
@@ -12,6 +16,7 @@ import icon from "../../images/excel.png";
 import "../../customCss/Sites.css";
 import Pagination from "../../components/Pagination";
 import "../../customCss/Common.css";
+import "../../customCss/Vacation.css";
 
 const VacationRequestsList = () => {
   const popupRef = useRef(null);
@@ -20,6 +25,8 @@ const VacationRequestsList = () => {
   const [limit, setLimit] = useState(50);
   const [totalRecords, setTotalRecords] = useState(0);
   const [selectedOfficer, setSelectedOfficer] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [vacationData, setVacationData] = useState(null);
   const [selectedEdit, setSelectedEdit] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -96,6 +103,62 @@ const VacationRequestsList = () => {
     return timeStr;
   };
 
+  const getAcceptedByInfo = (item) => {
+    if (!item) return { isAccepted: false, isOfficerAccepted: false, type: null, text: "—", label: "—", at: null };
+
+    // Only identify accepted-by info if the backend provided acceptedByType or acceptedBy (stored in new entries)
+    // Older entries do not have this data, so we cannot know whether Admin or Officer accepted them.
+    const hasAcceptedData = Boolean(item.acceptedByType || item.acceptedBy);
+    if (!hasAcceptedData) {
+      return { isAccepted: false, isOfficerAccepted: false, type: null, text: "—", label: "—", at: null };
+    }
+
+    const at = item.acceptedAt || null;
+
+    const acceptedByObj = typeof item.acceptedBy === "object" ? item.acceptedBy : null;
+    const acceptedByName = acceptedByObj
+      ? `${acceptedByObj.firstName || ""} ${acceptedByObj.lastName || ""}`.trim()
+      : "";
+
+    const role = (item.acceptedByRole || acceptedByObj?.role || "").toLowerCase();
+    const type = (item.acceptedByType || "").toLowerCase();
+
+    const isOfficer = type === "relievingofficer" || role === "officer";
+    const isAdmin = type === "admin" || ["admin", "superadmin", "leadadmin"].includes(role);
+
+    if (isOfficer) {
+      const officerName = acceptedByName || "Officer";
+      return {
+        isAccepted: true,
+        isOfficerAccepted: true,
+        type: "officer",
+        label: "Officer",
+        text: `${officerName} (Officer)`,
+        at,
+      };
+    }
+
+    if (isAdmin) {
+      return {
+        isAccepted: true,
+        isOfficerAccepted: false,
+        type: "admin",
+        label: "Admin",
+        text: acceptedByName ? `${acceptedByName} (Admin)` : "Admin",
+        at,
+      };
+    }
+
+    return {
+      isAccepted: true,
+      isOfficerAccepted: false,
+      type: "admin",
+      label: "Admin",
+      text: acceptedByName || "Admin",
+      at,
+    };
+  };
+
   // Auto-open popup when ?id= is present in URL (e.g. from notification link)
   const location = useLocation();
   useEffect(() => {
@@ -109,10 +172,18 @@ const VacationRequestsList = () => {
   const getVacationsList = (
     pageToFetch = currentPage,
     limitToFetch = limit,
-    officerToFilter = selectedOfficer
+    officerToFilter = selectedOfficer,
+    fromToFilter = fromDate,
+    toToFilter = toDate
   ) => {
     setPreLoader(true);
-    DataService.getVacationsList(pageToFetch, limitToFetch, officerToFilter)
+    DataService.getVacationsList(
+      pageToFetch,
+      limitToFetch,
+      officerToFilter,
+      fromToFilter,
+      toToFilter
+    )
       .then((res) => {
         const list = res?.data?.data || [];
         setData([...list]);
@@ -127,8 +198,8 @@ const VacationRequestsList = () => {
   };
 
   useEffect(() => {
-    getVacationsList(currentPage, limit, selectedOfficer);
-  }, [currentPage, limit, selectedOfficer]);
+    getVacationsList(currentPage, limit, selectedOfficer, fromDate, toDate);
+  }, [currentPage, limit, selectedOfficer, fromDate, toDate]);
 
   const getVacationRequestById = (id) => {
     setPreLoader(true);
@@ -939,9 +1010,79 @@ const VacationRequestsList = () => {
                   <i className="fas fa-calendar-check text-primary"></i>
                   <span>Record Count: {totalRecords}</span>
                 </div>
+
+                <div
+                  className="sites-count-badge"
+                  style={{
+                    backgroundColor: "#fef9c3",
+                    border: "1px solid #fde047",
+                    color: "#854d0e",
+                    fontWeight: 600,
+                  }}
+                  title="Vacation requests accepted by an officer are highlighted in light yellow"
+                >
+                  <span
+                    style={{
+                      width: 10,
+                      height: 10,
+                      backgroundColor: "#eab308",
+                      borderRadius: "50%",
+                      display: "inline-block",
+                      marginRight: 6,
+                    }}
+                  />
+                  <span>Accepted by Officer (Light Yellow)</span>
+                </div>
               </div>
 
-              <div className="sites-toolbar-right">
+              <div className="sites-toolbar-right d-flex flex-wrap align-items-center gap-2">
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DatePicker
+                    label="From Date"
+                    format="MM-DD-YYYY"
+                    value={fromDate ? dayjs(fromDate) : null}
+                    maxDate={toDate ? dayjs(toDate) : undefined}
+                    onChange={(newValue) => {
+                      const formatted =
+                        newValue && newValue.isValid()
+                          ? newValue.format("YYYY-MM-DD")
+                          : "";
+                      setFromDate(formatted);
+                      if (formatted && toDate && dayjs(toDate).isBefore(dayjs(formatted), "day")) {
+                        setToDate("");
+                      }
+                      setCurrentPage(1);
+                    }}
+                    slotProps={{
+                      textField: {
+                        size: "small",
+                        sx: { width: { xs: "100%", sm: 165 }, backgroundColor: "#fff" },
+                      },
+                    }}
+                  />
+
+                  <DatePicker
+                    label="To Date"
+                    format="MM-DD-YYYY"
+                    value={toDate ? dayjs(toDate) : null}
+                    minDate={fromDate ? dayjs(fromDate) : undefined}
+                    onChange={(newValue) => {
+                      setToDate(
+                        newValue && newValue.isValid()
+                          ? newValue.format("YYYY-MM-DD")
+                          : ""
+                      );
+                      setCurrentPage(1);
+                    }}
+                    slotProps={{
+                      textField: {
+                        size: "small",
+                        sx: { width: { xs: "100%", sm: 165 }, backgroundColor: "#fff" },
+                      },
+                    }}
+                  />
+                </LocalizationProvider>
+
                 <Autocomplete
                   options={officers || []}
                   getOptionLabel={(opt) =>
@@ -962,9 +1103,26 @@ const VacationRequestsList = () => {
                       variant="outlined"
                     />
                   )}
-                  sx={{ minWidth: 240, backgroundColor: "#fff" }}
+                  sx={{ minWidth: { xs: "100%", sm: 200 }, backgroundColor: "#fff" }}
                   isOptionEqualToValue={(o, v) => (o?._id || o?.id) === (v?._id || v?.id)}
                 />
+
+                {(fromDate || toDate || selectedOfficer) && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary btn-sm"
+                    onClick={() => {
+                      setFromDate("");
+                      setToDate("");
+                      setSelectedOfficer("");
+                      setCurrentPage(1);
+                    }}
+                    style={{ height: "38px", padding: "0 12px", whiteSpace: "nowrap" }}
+                    title="Reset all filters"
+                  >
+                    <i className="fas fa-undo me-1"></i> Reset
+                  </button>
+                )}
               </div>
             </div>
 
@@ -1038,6 +1196,7 @@ const VacationRequestsList = () => {
                       <th style={{ minWidth: "140px" }}>Officer</th>
                       <th style={{ minWidth: "260px" }}>Info</th>
                       <th style={{ width: "110px", textAlign: "center" }}>Status</th>
+                      <th style={{ minWidth: "160px" }}>Accepted By</th>
                       <th style={{ width: "200px", textAlign: "center" }}>Actions</th>
                     </tr>
                   </thead>
@@ -1050,21 +1209,33 @@ const VacationRequestsList = () => {
                         const isPast = requestType === "past";
                         const isUpcomingLeave = upcomingLeaveIds.has(item._id);
                         const isLatest = item._id === latestVacationId;
+                        const acceptedInfo = getAcceptedByInfo(item);
+                        const isOfficerAccepted = acceptedInfo.isOfficerAccepted;
 
                         return (
                           <tr
                             key={item._id}
+                            className={isOfficerAccepted ? "vac-row-accepted" : ""}
                             style={
-                              isLatest
+                              isOfficerAccepted
                                 ? {
-                                  backgroundColor: "rgba(16, 185, 129, 0.08)",
-                                  borderLeft: "5px solid #10b981",
-                                }
-                                : isUpcomingLeave
-                                  ? { backgroundColor: "rgba(8, 78, 138, 0.06)", borderLeft: "4px solid rgb(8, 78, 138)" }
-                                  : isPast
-                                    ? { opacity: 0.8, backgroundColor: "#f9fafb" }
-                                    : {}
+                                    backgroundColor: "#fef9c3",
+                                    borderLeft: isLatest
+                                      ? "5px solid #10b981"
+                                      : isUpcomingLeave
+                                        ? "4px solid rgb(8, 78, 138)"
+                                        : "4px solid #eab308",
+                                  }
+                                : isLatest
+                                  ? {
+                                      backgroundColor: "rgba(16, 185, 129, 0.08)",
+                                      borderLeft: "5px solid #10b981",
+                                    }
+                                  : isUpcomingLeave
+                                    ? { backgroundColor: "rgba(8, 78, 138, 0.06)", borderLeft: "4px solid rgb(8, 78, 138)" }
+                                    : isPast
+                                      ? { opacity: 0.8, backgroundColor: "#f9fafb" }
+                                      : {}
                             }
                           >
                             <td>
@@ -1169,6 +1340,40 @@ const VacationRequestsList = () => {
                                 {item?.vacationRequestStatus || "Pending"}
                               </span>
                             </td>
+                            <td>
+                              {acceptedInfo.isAccepted ? (
+                                <div className="d-flex flex-column align-items-start">
+                                  <span
+                                    style={{
+                                      background: acceptedInfo.type === "admin" ? "#fef3c7" : "#e0f2fe",
+                                      color: acceptedInfo.type === "admin" ? "#92400e" : "#0369a1",
+                                      border: `1px solid ${acceptedInfo.type === "admin" ? "#fcd34d" : "#bae6fd"}`,
+                                      borderRadius: "12px",
+                                      padding: "3px 8px",
+                                      fontSize: "11px",
+                                      fontWeight: "700",
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      gap: "4px",
+                                      whiteSpace: "nowrap",
+                                    }}
+                                  >
+                                    <i
+                                      className={`fas ${acceptedInfo.type === "admin" ? "fa-user-shield" : "fa-user-check"}`}
+                                      style={{ fontSize: "10px" }}
+                                    />
+                                    {acceptedInfo.text}
+                                  </span>
+                                  {acceptedInfo.at && (
+                                    <span style={{ fontSize: "10.5px", color: "#64748b", marginTop: "2px", whiteSpace: "nowrap" }}>
+                                      {moment(acceptedInfo.at).format("MMM D, YYYY h:mm A")}
+                                    </span>
+                                  )}
+                                </div>
+                              ) : (
+                                <span style={{ color: "#94a3b8", fontSize: "12px" }}>—</span>
+                              )}
+                            </td>
                             <td style={{ textAlign: "center" }}>
                               <div className="d-flex align-items-center justify-content-center gap-2 flex-nowrap">
                                 {item?.vacationRequestStatus === "Pending" && (
@@ -1216,7 +1421,7 @@ const VacationRequestsList = () => {
                       })
                     ) : (
                       <tr>
-                        <td colSpan={7}>
+                        <td colSpan={8}>
                           <div className="sites-empty-state">
                             <i className="fas fa-calendar-times"></i>
                             <p className="mb-0">No vacation requests found</p>
@@ -1312,6 +1517,33 @@ const VacationRequestsList = () => {
                   <p style={{ whiteSpace: "pre-wrap" }}>
                     <strong>Reason:</strong> {vacationData.reason}
                   </p>
+                </div>
+              )}
+
+              {vacationData?.vacationRequestStatus === "Approved" && getAcceptedByInfo(vacationData).isAccepted && (
+                <div
+                  style={{
+                    margin: "10px 0",
+                    padding: "10px 14px",
+                    background: getAcceptedByInfo(vacationData).isOfficerAccepted ? "#fef9c3" : "#fef3c7",
+                    border: `1px solid ${getAcceptedByInfo(vacationData).isOfficerAccepted ? "#fde047" : "#fcd34d"}`,
+                    borderRadius: "8px",
+                  }}
+                >
+                  <div className="d-flex align-items-center gap-2">
+                    <strong style={{ color: getAcceptedByInfo(vacationData).isOfficerAccepted ? "#854d0e" : "#92400e" }}>
+                      <i className={`fas ${getAcceptedByInfo(vacationData).isOfficerAccepted ? "fa-user-check" : "fa-user-shield"} me-1`} />
+                      Accepted by:
+                    </strong>
+                    <span style={{ fontWeight: 700, color: getAcceptedByInfo(vacationData).isOfficerAccepted ? "#713f12" : "#78350f" }}>
+                      {getAcceptedByInfo(vacationData).text}
+                    </span>
+                    {vacationData?.acceptedAt && (
+                      <span style={{ fontSize: "12px", color: "#a16207" }}>
+                        ({moment(vacationData.acceptedAt).format("MMM D, YYYY h:mm A")})
+                      </span>
+                    )}
+                  </div>
                 </div>
               )}
 

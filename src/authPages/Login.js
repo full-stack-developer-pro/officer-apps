@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import "../customCss/Login.css";
 import Logo from "../images/sbg_logo.webp";
 import { TextField } from "@mui/material";
-import LoadingBar from "react-top-loading-bar";
+import Loader from "../common/Loader";
 import AuthService from "../services/auth.service";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
@@ -40,7 +40,7 @@ const Login = () => {
       return;
     }
 
-    ref.current.continuousStart();
+
 
     const success = await login(trimmedUserName, trimmedPassword);
 
@@ -50,12 +50,12 @@ const Login = () => {
       }, 1000);
     }
 
-    ref.current.complete();
+
     setLoading(false);
   };
   return (
     <>
-      <LoadingBar color="#084e8a" ref={ref} height={5} />
+      {loading && <Loader />}
       <div className="login-split-container">
         {/* --- Left Side: Image Only with subtle branding --- */}
         <div className="login-image-side">
@@ -122,9 +122,8 @@ const Login = () => {
                     title={showPassword ? "Hide password" : "Show password"}
                   >
                     <i
-                      className={`fa ${
-                        showPassword ? "fa-eye-slash" : "fa-eye"
-                      }`}
+                      className={`fa ${showPassword ? "fa-eye-slash" : "fa-eye"
+                        }`}
                     />
                   </button>
                 </div>

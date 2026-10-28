@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import LoadingBar from "react-top-loading-bar";
+import Loader from "../../../common/Loader";
 import TopBar from "../../../sections/TopBar";
 import Sidebar from "../../../sections/Sidebar";
 import "../../../customCss/Account.css";
@@ -158,7 +158,7 @@ const CompanyInfo = () => {
 
   return (
     <>
-      <LoadingBar color="#084e8a" ref={ref} height={5} />
+      {loading && <Loader />}
       <div
         className={`main_layout ${
           isSidebarOpen ? "sidebar-open" : "sidebar-closed"

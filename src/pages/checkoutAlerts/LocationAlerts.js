@@ -1,13 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import LoadingBar from "react-top-loading-bar";
+import Loader from "../../common/Loader";
 import TopBar from "../../sections/TopBar";
 import Sidebar from "../../sections/Sidebar";
 import "../../customCss/ManageOfficers.css";
 import DataService from "../../services/data.service";
 import { toast } from "react-toastify";
 import NotFound from "../../images/no-data-found.jpeg";
-import Spinner from "../../sections/Spinner";
 import moment from "moment-timezone";
 import Pagination from "../../components/Pagination";
 import { GoogleMap, Marker, Circle } from "@react-google-maps/api";
@@ -78,7 +77,7 @@ const LocationAlerts = () => {
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
 
   const fetchLocationAlerts = (page = currentPage, currentLimit = limit) => {
-    ref.current.continuousStart();
+
     setLoading(true);
     DataService.getChekoutAlerts(page, currentLimit)
       .then((res) => {
@@ -96,13 +95,13 @@ const LocationAlerts = () => {
             list.length;
           setTotalRecords(total);
         }
-        ref.current.complete();
+
         setLoading(false);
       })
       .catch((err) => {
         toast.error("Failed to fetch location alerts");
         console.error(err);
-        ref.current.complete();
+
         setLoading(false);
       });
   };
@@ -127,15 +126,15 @@ const LocationAlerts = () => {
 
   const mapCenter = hasOfficerCoords
     ? {
-        lat: Number(selectedAlert.location.latitude),
-        lng: Number(selectedAlert.location.longitude),
-      }
+      lat: Number(selectedAlert.location.latitude),
+      lng: Number(selectedAlert.location.longitude),
+    }
     : hasSiteCoords
-    ? {
+      ? {
         lat: Number(selectedAlert.siteId.geofenceCenter.latitude),
         lng: Number(selectedAlert.siteId.geofenceCenter.longitude),
       }
-    : defaultCenter;
+      : defaultCenter;
 
   const handleMapLoad = (map) => {
     if (window.google && (hasOfficerCoords || hasSiteCoords)) {
@@ -163,11 +162,10 @@ const LocationAlerts = () => {
 
   return (
     <>
-      <LoadingBar color="#084e8a" ref={ref} height={5} />
+      {loading && <Loader />}
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -180,9 +178,7 @@ const LocationAlerts = () => {
             <h3 className="colorHeadThree mb-3">Officer Location Alerts</h3>
 
             {loading ? (
-              <div className="text-center mt-4">
-                <Spinner />
-              </div>
+              <Loader message="Loading Alerts" subMessage="Please wait..." />
             ) : alerts?.length > 0 ? (
               <>
                 <div className="tableScroller">
@@ -208,8 +204,8 @@ const LocationAlerts = () => {
                           <td>
                             {item?.createdAt
                               ? moment(item.createdAt)
-                                  .tz("America/Los_Angeles")
-                                  .format("MMM D, YYYY, h:mm:ss A")
+                                .tz("America/Los_Angeles")
+                                .format("MMM D, YYYY, h:mm:ss A")
                               : "-"}
                           </td>
                           <td>{item?.message || "-"}</td>
@@ -389,8 +385,8 @@ const LocationAlerts = () => {
                         <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>
                           {selectedAlert?.createdAt
                             ? moment(selectedAlert.createdAt)
-                                .tz("America/Los_Angeles")
-                                .format("MMM D, YYYY, h:mm:ss A")
+                              .tz("America/Los_Angeles")
+                              .format("MMM D, YYYY, h:mm:ss A")
                             : "-"}
                         </span>
                       </div>

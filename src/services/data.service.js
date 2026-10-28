@@ -671,11 +671,21 @@ const updateSosLog = (id, data) => {
 const sosFilter = (data) => {
   return axios.post(API_URL + "api/sos/filter", data);
 };
-const getVacationsList = (page, limit, officerId) => {
+const getVacationsList = (page, limit, officerId, fromDate, toDate) => {
   const params = new URLSearchParams();
-  if (page) params.append("page", page);
-  if (limit) params.append("limit", limit);
-  if (officerId) params.append("officerId", officerId);
+  if (typeof page === "object" && page !== null) {
+    Object.keys(page).forEach((key) => {
+      if (page[key] !== undefined && page[key] !== null && page[key] !== "") {
+        params.append(key, page[key]);
+      }
+    });
+  } else {
+    if (page) params.append("page", page);
+    if (limit) params.append("limit", limit);
+    if (officerId) params.append("officerId", officerId);
+    if (fromDate) params.append("fromDate", fromDate);
+    if (toDate) params.append("toDate", toDate);
+  }
   const queryString = params.toString();
   return axios.get(API_URL + `api/vacation/getAll${queryString ? `?${queryString}` : ""}`);
 };
@@ -839,8 +849,27 @@ const getNotifications = (page = 1, limit = 10) => {
 const updateNotification = (id) => {
   return axios.put(API_URL + `api/admin/update-notification/${id}`);
 };
-const getCallOffSchedules = () => {
-  return axios.get(API_URL + "api/schedule/call-off");
+const getCallOffSchedules = (paramsOrPage, limit) => {
+  let url = `${API_URL}api/schedule/call-off`;
+  const queryParams = new URLSearchParams();
+
+  if (typeof paramsOrPage === "object" && paramsOrPage !== null) {
+    const { page = 1, limit = 10, search } = paramsOrPage;
+    if (page !== undefined && page !== null) queryParams.append("page", page);
+    if (limit !== undefined && limit !== null) queryParams.append("limit", limit);
+    if (search !== undefined && search !== "") queryParams.append("search", search);
+  } else if (paramsOrPage !== undefined && paramsOrPage !== null) {
+    queryParams.append("page", paramsOrPage);
+    if (limit !== undefined && limit !== null) {
+      queryParams.append("limit", limit);
+    }
+  }
+
+  const queryString = queryParams.toString();
+  if (queryString) {
+    url += `?${queryString}`;
+  }
+  return axios.get(url);
 };
 
 const getChatHistory = (from, to) => {

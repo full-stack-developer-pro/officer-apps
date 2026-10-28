@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
-import LoadingBar from "react-top-loading-bar";
+import Loader from "../../../common/Loader";
 import {
   TextField,
   Checkbox,
@@ -361,7 +361,7 @@ const AvailabilitySchedules = () => {
 
   return (
     <>
-      <LoadingBar color="#084e8a" ref={ref} height={5} />
+      {loading && <Loader />}
       <div className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"}`}>
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -579,7 +579,7 @@ const AvailabilitySchedules = () => {
               <div className={isMobile ? "col-12" : "col-sm-8"}>
                 <div className="allClientsSec">
                   {loading ? (
-                    <div className="text-center p-5"><Spinner /></div>
+                    <Loader message="Loading Schedules" subMessage="Please wait..." />
                   ) : filteredRecords.length > 0 ? (
                     filteredRecords.slice().reverse().map((item, i) => (
                       <div

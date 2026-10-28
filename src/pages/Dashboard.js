@@ -5,7 +5,7 @@ import "../customCss/Common.css";
 import "../customCss/Dashboard.css";
 import TopBar from "../sections/TopBar";
 import DataService from "../services/data.service";
-import LoadingBar from "react-top-loading-bar";
+import Loader from "../common/Loader";
 import { toast } from "react-toastify";
 import OfficerDuty from "../images/officerDuty.png";
 import OfficerVacation from "../images/officerVacation.png";
@@ -126,7 +126,6 @@ const Dashboard = () => {
   };
 
   const getStatistics = () => {
-    ref.current.continuousStart();
     setStatsLoading(true);
     getAdminNotes();
     DataService.getStatistics()
@@ -134,13 +133,11 @@ const Dashboard = () => {
         if (res?.data?.success) {
           setStatisticsData(res?.data?.data);
         }
-        ref.current.complete();
         setStatsLoading(false);
       })
       .catch((error) => {
         toast.error("Failed to fetch statistics data");
         console.error("Failed to fetch statistics", error);
-        ref.current.complete();
         setStatsLoading(false);
       });
   };
@@ -201,12 +198,12 @@ const Dashboard = () => {
       count: statisticsData?.lateArrivalCount || 0,
       img: LateArrival,
     },
-    {
-      key: "tourMissed",
-      title: "Tour Missed",
-      count: 0,
-      img: TourMissed,
-    },
+    // {
+    //   key: "tourMissed",
+    //   title: "Tour Missed",
+    //   count: 0,
+    //   img: TourMissed,
+    // },
     {
       key: "vacationRequest",
       title: "Vacation Request",
@@ -328,7 +325,7 @@ const Dashboard = () => {
 
   return (
     <>
-      <LoadingBar color="#084e8a" ref={ref} height={5} />
+      {statsLoading && <Loader />}
 
       <div
         className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
@@ -359,9 +356,8 @@ const Dashboard = () => {
                 onClick={getStatistics}
               >
                 <i
-                  className={`fas fa-redo-alt ${
-                    statsLoading ? "fa-spin" : ""
-                  }`}
+                  className={`fas fa-redo-alt ${statsLoading ? "fa-spin" : ""
+                    }`}
                 />
                 Refresh
               </button>
@@ -373,9 +369,8 @@ const Dashboard = () => {
             {countSec.map((countInner, index) => (
               <div className="col" key={index}>
                 <div
-                  className={`dashCountSec h-100 d-flex flex-column justify-content-between ${
-                    activeTab === countInner.key ? "activeBox" : ""
-                  }`}
+                  className={`dashCountSec h-100 d-flex flex-column justify-content-between ${activeTab === countInner.key ? "activeBox" : ""
+                    }`}
                   onClick={() => setActiveTab(countInner.key)}
                 >
                   <div className="d-flex align-items-center justify-content-between mb-3">
@@ -399,11 +394,10 @@ const Dashboard = () => {
                       title="Refresh"
                     >
                       <i
-                        className={`fas fa-redo-alt ${
-                          refreshingIndex === index
-                            ? "fa-spin"
-                            : "cursor-pointer"
-                        }`}
+                        className={`fas fa-redo-alt ${refreshingIndex === index
+                          ? "fa-spin"
+                          : "cursor-pointer"
+                          }`}
                         style={{ fontSize: "11px" }}
                       />
                     </span>

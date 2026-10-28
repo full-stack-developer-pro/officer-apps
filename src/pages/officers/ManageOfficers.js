@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import LoadingBar from "react-top-loading-bar";
+import Loader from "../../common/Loader";
 import TopBar from "../../sections/TopBar";
 import Sidebar from "../../sections/Sidebar";
 import "../../customCss/ManageOfficers.css";
@@ -163,7 +163,7 @@ const ManageOfficers = () => {
     pageSize = limit,
     query = searchTerm,
   ) => {
-    ref.current.continuousStart();
+
     setLoading(true);
     const filters = { page: pageNumber, limit: pageSize };
     if (typeof isTemp === "boolean") filters.isTemp = isTemp;
@@ -188,7 +188,7 @@ const ManageOfficers = () => {
             setShowEmailThreadModal(true);
           }
         }
-        ref.current.complete();
+
         setLoading(false);
         // Fetch weekly hours after officers are loaded
         fetchWeeklyHours(officers);
@@ -196,7 +196,7 @@ const ManageOfficers = () => {
       .catch((error) => {
         toast.error("Failed to fetch Officers Details");
         console.error("Failed to fetch officers details", error);
-        ref.current.complete();
+
         setLoading(false);
       });
   };
@@ -593,7 +593,7 @@ const ManageOfficers = () => {
   };
   return (
     <>
-      <LoadingBar color="#084e8a" ref={ref} height={5} />
+      {loading && <Loader />}
       <div
         className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
           }`}

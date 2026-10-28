@@ -6,8 +6,9 @@ import Loader from "../../common/Loader";
 import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
 import { Modal } from "react-bootstrap";
-import { Autocomplete, TextField, FormControl, Select, MenuItem, CircularProgress } from "@mui/material";
+import { Autocomplete, TextField, FormControl, Select, MenuItem } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import Pagination from "../../components/Pagination";
 
 const ManageAutomatedEmailLogs = () => {
   const [data, setData] = useState([]);
@@ -135,11 +136,10 @@ const ManageAutomatedEmailLogs = () => {
   };
 
   const handlePageChange = (newPage) => {
-    fetchLogs(newPage);
+    fetchLogs(newPage, pagination.limit);
   };
 
-  const handleLimitChange = (e) => {
-    const newLimit = Number(e.target.value);
+  const handleLimitChange = (newLimit) => {
     fetchLogs(1, newLimit);
   };
 
@@ -205,6 +205,8 @@ const ManageAutomatedEmailLogs = () => {
 
   return (
     <div className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"}`}>
+      {loading && <Loader message="Loading Automated Email Logs" subMessage="Please wait while logs are loaded..." />}
+      {loadingDetail && <Loader message="Loading Log Details" subMessage="Please wait..." />}
       <Sidebar isSidebarOpen={isSidebarOpen} />
       <div className="innerRight">
         <TopBar title="Automated Email Logs" toggleSidebar={toggleSidebar} />
@@ -315,25 +317,16 @@ const ManageAutomatedEmailLogs = () => {
             </div>
           )}
 
-          {/* Record Count & Page Limits */}
-          <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-            <span style={{ fontSize: "14px", fontWeight: "600", color: "#495057" }}>
-              Total Logs Found: {pagination.total}
-            </span>
-            <div className="d-flex align-items-center gap-2">
-              <label style={{ fontSize: "13px", fontWeight: "600", margin: 0 }}>Show:</label>
-              <select
-                className="form-select form-select-sm"
-                value={pagination.limit}
-                onChange={handleLimitChange}
-                style={{ width: "75px" }}
-              >
-                <option value={10}>10</option>
-                <option value={15}>15</option>
-                <option value={25}>25</option>
-                <option value={50}>50</option>
-              </select>
-            </div>
+          {/* Pagination Controls (Top) */}
+          <div className="mb-3">
+            <Pagination
+              page={pagination.page}
+              limit={pagination.limit}
+              totalRecords={pagination.total}
+              onPageChange={handlePageChange}
+              onLimitChange={handleLimitChange}
+              rowsPerPageOptions={[10, 15, 25, 50, 100]}
+            />
           </div>
 
           {/* Logs Table */}
@@ -355,10 +348,7 @@ const ManageAutomatedEmailLogs = () => {
                 {loading ? (
                   <tr>
                     <td colSpan={8} className="text-center py-4">
-                      <div className="d-flex align-items-center justify-content-center gap-2">
-                        <CircularProgress size={30} />
-                        <span className="text-muted">Loading logs...</span>
-                      </div>
+                      <Loader />
                     </td>
                   </tr>
                 ) : data && data.length > 0 ? (
@@ -441,28 +431,15 @@ const ManageAutomatedEmailLogs = () => {
             </table>
           </div>
 
-          {/* Pagination Footer */}
-          {pagination.total > pagination.limit && (
-            <div className="d-flex justify-content-center mt-3 gap-2 align-items-center">
-              <button
-                className="btn btn-sm btn-outline-primary"
-                disabled={pagination.page === 1}
-                onClick={() => handlePageChange(pagination.page - 1)}
-              >
-                Previous
-              </button>
-              <span style={{ fontSize: "14px", fontWeight: "600" }}>
-                Page {pagination.page} of {Math.ceil(pagination.total / pagination.limit)}
-              </span>
-              <button
-                className="btn btn-sm btn-outline-primary"
-                disabled={pagination.page >= Math.ceil(pagination.total / pagination.limit)}
-                onClick={() => handlePageChange(pagination.page + 1)}
-              >
-                Next
-              </button>
-            </div>
-          )}
+          {/* Pagination Controls (Bottom) */}
+          <Pagination
+            page={pagination.page}
+            limit={pagination.limit}
+            totalRecords={pagination.total}
+            onPageChange={handlePageChange}
+            onLimitChange={handleLimitChange}
+            rowsPerPageOptions={[10, 15, 25, 50, 100]}
+          />
         </div>
       </div>
 
@@ -481,10 +458,7 @@ const ManageAutomatedEmailLogs = () => {
         </Modal.Header>
         <Modal.Body style={{ background: "#f8fafd", padding: "24px" }}>
           {loadingDetail ? (
-            <div className="text-center py-5 d-flex flex-column align-items-center justify-content-center">
-              <CircularProgress size={40} />
-              <p className="mt-3 text-muted">Loading log details...</p>
-            </div>
+            <Loader message="Loading Log Details" subMessage="Please wait..." />
           ) : logDetail ? (
             <div>
               {/* Status Banner */}

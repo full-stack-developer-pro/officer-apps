@@ -6,6 +6,7 @@ import Sidebar from "../../sections/Sidebar";
 import TopBar from "../../sections/TopBar";
 import Loader from "../../common/Loader";
 import DataService from "../../services/data.service";
+import Pagination from "../../components/Pagination";
 import "./AdminNotes.css";
 
 const LIMIT = 10;
@@ -133,8 +134,8 @@ const AdminNotes = () => {
       .catch((err) => {
         toast.error(
           err?.response?.data?.message ||
-            err.message ||
-            "Something went wrong"
+          err.message ||
+          "Something went wrong"
         );
       })
       .finally(() => {
@@ -145,35 +146,14 @@ const AdminNotes = () => {
 
   // ─── Pagination helpers ────────────────────────────────────────────────────────
   const renderPagination = (page, setPage, total) => {
-    const totalPages = Math.ceil(total / LIMIT);
-    if (total === 0) return null;
-    const from = page * LIMIT + 1;
-    const to = Math.min((page + 1) * LIMIT, total);
-
     return (
-      <div className="custom-pagination">
-        <button
-          className="pag-btn"
-          disabled={page === 0}
-          onClick={() => setPage(page - 1)}
-          type="button"
-          aria-label="Previous Page"
-        >
-          <i className="fas fa-chevron-left" />
-        </button>
-        <span className="pag-text">
-          {from}–{to} of {total}
-        </span>
-        <button
-          className="pag-btn"
-          disabled={page + 1 >= totalPages}
-          onClick={() => setPage(page + 1)}
-          type="button"
-          aria-label="Next Page"
-        >
-          <i className="fas fa-chevron-right" />
-        </button>
-      </div>
+      <Pagination
+        page={page + 1}
+        limit={LIMIT}
+        totalRecords={total}
+        onPageChange={(newPage) => setPage(newPage - 1)}
+        showRowsPerPage={false}
+      />
     );
   };
 
@@ -188,13 +168,13 @@ const AdminNotes = () => {
 
     const date = note?.createdAt
       ? new Date(note.createdAt).toLocaleString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        })
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      })
       : "—";
 
     return (
@@ -214,9 +194,8 @@ const AdminNotes = () => {
           {/* isRead badge for received notes */}
           {!isSent && (
             <span
-              className={`admin-note-card__read-badge ${
-                note.isRead ? "read" : "unread"
-              }`}
+              className={`admin-note-card__read-badge ${note.isRead ? "read" : "unread"
+                }`}
             >
               {note.isRead ? "Read" : "New"}
             </span>
@@ -240,14 +219,13 @@ const AdminNotes = () => {
   return (
     <>
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
           <TopBar title="Admin Notes" toggleSidebar={toggleSidebar} />
-          {preLoader && <Loader />}
+          {(preLoader || notesLoading) && <Loader message="Loading Notes" subMessage="Please wait..." />}
 
           <div className="admin-notes-container">
             <div className="admin-notes-topbar">
@@ -265,76 +243,68 @@ const AdminNotes = () => {
 
             {/* ── Two-panel layout ── */}
             <div className="admin-notes-panels">
-            {/* ══ Panel 1: My Sent Notes ══ */}
-            <div className="admin-notes-panel">
-              <div className="admin-notes-panel__header">
-                <span className="admin-notes-panel__icon sent">
-                  <i className="fas fa-paper-plane" />
-                </span>
-                <h2>My Notes</h2>
-                <span className="admin-notes-panel__count">
-                  {sentNotes.length} note{sentNotes.length !== 1 ? "s" : ""}
-                </span>
+              {/* ══ Panel 1: My Sent Notes ══ */}
+              <div className="admin-notes-panel">
+                <div className="admin-notes-panel__header">
+                  <span className="admin-notes-panel__icon sent">
+                    <i className="fas fa-paper-plane" />
+                  </span>
+                  <h2>My Notes</h2>
+                  <span className="admin-notes-panel__count">
+                    {sentNotes.length} note{sentNotes.length !== 1 ? "s" : ""}
+                  </span>
+                </div>
+
+                <div className="admin-notes-panel__body">
+                  {notesLoading ? (
+                    <Loader message="Loading Notes" subMessage="Please wait..." />
+                  ) : sentPaged.length === 0 ? (
+                    renderEmptyState("You haven't sent any notes yet.")
+                  ) : (
+                    sentPaged.map((note) => renderNoteCard(note, true))
+                  )}
+                </div>
+
+                <div className="admin-notes-panel__footer pb-3">
+                  {renderPagination(sentPage, setSentPage, sentNotes.length)}
+                </div>
               </div>
 
-              <div className="admin-notes-panel__body">
-                {notesLoading ? (
-                  <div className="admin-notes-spinner">
-                    <div className="admin-notes-spinner__dot" />
-                    <div className="admin-notes-spinner__dot" />
-                    <div className="admin-notes-spinner__dot" />
-                  </div>
-                ) : sentPaged.length === 0 ? (
-                  renderEmptyState("You haven't sent any notes yet.")
-                ) : (
-                  sentPaged.map((note) => renderNoteCard(note, true))
-                )}
-              </div>
+              {/* ══ Panel 2: Notes Received ══ */}
+              <div className="admin-notes-panel">
+                <div className="admin-notes-panel__header">
+                  <span className="admin-notes-panel__icon received">
+                    <i className="fas fa-inbox" />
+                  </span>
+                  <h2>Notes Received</h2>
+                  <span className="admin-notes-panel__count">
+                    {receivedNotes.length} note
+                    {receivedNotes.length !== 1 ? "s" : ""}
+                  </span>
+                </div>
 
-              <div className="admin-notes-panel__footer">
-                {renderPagination(sentPage, setSentPage, sentNotes.length)}
-              </div>
-            </div>
+                <div className="admin-notes-panel__body">
+                  {notesLoading ? (
+                    <Loader message="Loading Notes" subMessage="Please wait..." />
+                  ) : receivedPaged.length === 0 ? (
+                    renderEmptyState("No notes received yet.")
+                  ) : (
+                    receivedPaged.map((note) => renderNoteCard(note, false))
+                  )}
+                </div>
 
-            {/* ══ Panel 2: Notes Received ══ */}
-            <div className="admin-notes-panel">
-              <div className="admin-notes-panel__header">
-                <span className="admin-notes-panel__icon received">
-                  <i className="fas fa-inbox" />
-                </span>
-                <h2>Notes Received</h2>
-                <span className="admin-notes-panel__count">
-                  {receivedNotes.length} note
-                  {receivedNotes.length !== 1 ? "s" : ""}
-                </span>
-              </div>
-
-              <div className="admin-notes-panel__body">
-                {notesLoading ? (
-                  <div className="admin-notes-spinner">
-                    <div className="admin-notes-spinner__dot" />
-                    <div className="admin-notes-spinner__dot" />
-                    <div className="admin-notes-spinner__dot" />
-                  </div>
-                ) : receivedPaged.length === 0 ? (
-                  renderEmptyState("No notes received yet.")
-                ) : (
-                  receivedPaged.map((note) => renderNoteCard(note, false))
-                )}
-              </div>
-
-              <div className="admin-notes-panel__footer">
-                {renderPagination(
-                  receivedPage,
-                  setReceivedPage,
-                  receivedNotes.length
-                )}
+                <div className="admin-notes-panel__footer">
+                  {renderPagination(
+                    receivedPage,
+                    setReceivedPage,
+                    receivedNotes.length
+                  )}
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
 
       {/* ════════════════════════════════════════════════════
           Add Note Modal

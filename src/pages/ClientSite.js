@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Sidebar from "../sections/Sidebar";
 import TopBar from "../sections/TopBar";
-import LoadingBar from "react-top-loading-bar";
+import Loader from "../common/Loader";
 import EmailThread from "../components/EmailThread";
 import {
   TextField,
@@ -114,7 +114,7 @@ const ClientSite = () => {
   };
 
   const getAllClients = () => {
-    ref.current.continuousStart();
+
     setAllSites([]);
     setSelectedClient({});
     const filters = {};
@@ -126,7 +126,7 @@ const ClientSite = () => {
         const clients = data?.data?.data || [];
         setAllClients(clients);
         setFilterClients(clients);
-        
+
         const openId = searchParams.get("open");
         if (openId) {
           const client = clients.find((c) => c._id === openId);
@@ -146,16 +146,16 @@ const ClientSite = () => {
 
   const getSitesById = (id) => {
     if (id) {
-      ref.current.continuousStart();
+
       DataService.getSitesByClientId(id)
         .then((data) => {
           setAllSites(data?.data?.data);
-          ref.current.complete();
+
         })
         .catch((error) => {
           toast.error("Failed to fetch Site Details");
           console.error("Failed to fetch site details", error);
-          ref.current.complete();
+
         });
     }
   };
@@ -293,11 +293,10 @@ const ClientSite = () => {
 
   return (
     <>
-      <LoadingBar color="#084e8a" ref={ref} height={5} />
+      {loading && <Loader />}
       <div
-        className={`main_layout ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         <Sidebar isSidebarOpen={isSidebarOpen} />
         <div className="innerRight">
@@ -308,19 +307,19 @@ const ClientSite = () => {
                 ? isActive === true
                   ? "Active Clients"
                   : isActive === false
-                  ? "Inactive Clients"
-                  : "All Clients"
+                    ? "Inactive Clients"
+                    : "All Clients"
                 : isTemp
-                ? isActive === true
-                  ? "Active Temporary Clients"
-                  : isActive === false
-                  ? "Inactive Temporary Clients"
-                  : "Temporary Clients"
-                : isActive === true
-                ? "Active Permanent Clients"
-                : isActive === false
-                ? "Inactive Permanent Clients"
-                : "Permanent Clients"}
+                  ? isActive === true
+                    ? "Active Temporary Clients"
+                    : isActive === false
+                      ? "Inactive Temporary Clients"
+                      : "Temporary Clients"
+                  : isActive === true
+                    ? "Active Permanent Clients"
+                    : isActive === false
+                      ? "Inactive Permanent Clients"
+                      : "Permanent Clients"}
             </h3>
 
             <div className="row g-3 mt-1">
@@ -374,11 +373,10 @@ const ClientSite = () => {
                           .reverse()
                           .map((item, i) => (
                             <div
-                              className={`clientInner ${
-                                selectedClient?._id === item?._id
-                                  ? "activated"
-                                  : ""
-                              }`}
+                              className={`clientInner ${selectedClient?._id === item?._id
+                                ? "activated"
+                                : ""
+                                }`}
                               key={i}
                               onClick={() => {
                                 setSelectedClient(item);
@@ -466,13 +464,13 @@ const ClientSite = () => {
                                         size="small"
                                         sx={{
                                           "& .MuiSwitch-switchBase.Mui-checked":
-                                            {
-                                              color: "#2e7d32",
-                                            },
+                                          {
+                                            color: "#2e7d32",
+                                          },
                                           "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track":
-                                            {
-                                              backgroundColor: "#2e7d32",
-                                            },
+                                          {
+                                            backgroundColor: "#2e7d32",
+                                          },
                                           "& .MuiSwitch-track": {
                                             backgroundColor: "#d32f2f",
                                           },

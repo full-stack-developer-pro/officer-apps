@@ -5,6 +5,7 @@ import Sidebar from "../../sections/Sidebar";
 import DataService from "../../services/data.service";
 import { toast } from "react-toastify";
 import Spinner from "../../sections/Spinner";
+import Loader from "../../common/Loader";
 import { TextField, MenuItem, IconButton, Tooltip, Divider } from "@mui/material";
 
 import { useEditor, EditorContent } from "@tiptap/react";
@@ -240,11 +241,7 @@ const WorkOrderV2Form = () => {
   );
 
   if (loading) {
-    return (
-      <div style={{ minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center" }}>
-        <Spinner />
-      </div>
-    );
+    return <Loader message="Loading Work Order" subMessage="Please wait..." />;
   }
 
   return (
