@@ -259,6 +259,7 @@ const VacationRequestsList = () => {
         siteId: siteId || "",
       });
       await DataService.updateVacation(selectedEdit, { relievingOfficerId: editOfficerId });
+      await getVacationRequestById(selectedEdit);
       toast.success("Relieving officer updated successfully.");
       setEditingSchedId(null);
       const schedRes = await DataService.getSchedulesByVacationId(selectedEdit);
