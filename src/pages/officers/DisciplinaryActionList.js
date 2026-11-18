@@ -384,6 +384,24 @@ const DisciplinaryActionList = () => {
     }
   };
 
+  const handleDownloadBlankForm = async () => {
+    try {
+      const response = await fetch("/Disciplinary-action-report.pdf");
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Disciplinary-Action-Report-Empty.pdf";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Error downloading empty form", err);
+      toast.error("Error downloading empty PDF form");
+    }
+  };
+
   return (
     <div
       className={`main_layout ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"}`}
@@ -392,65 +410,76 @@ const DisciplinaryActionList = () => {
       <div className="innerRight">
         <TopBar title="Disciplinary Action" toggleSidebar={toggleSidebar} />
         <div className="officersSec">
-          <div className="row align-items-center mb-3 gap-2 gap-md-0">
-            <div className="col-md-3 col-12">
+          <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
               <h3 className="colorHeadThree mb-0">
                 Disciplinary Action Reports
               </h3>
             </div>
-            <div className="col-md-9 col-12 text-right d-flex flex-wrap justify-content-md-end justify-content-start align-items-center gap-2">
-              <FormControl size="small" sx={{ background: "#fff", minWidth: 160, textAlign: "left" }}>
-                <InputLabel id="active-filter-label">Active Status</InputLabel>
-                <Select
-                  labelId="active-filter-label"
-                  label="Active Status"
-                  value={activeFilter}
-                  onChange={(e) => handleActiveChange(e.target.value)}
-                >
-                  <MenuItem value="All">All Active Status</MenuItem>
-                  <MenuItem value="Active">Active Officers</MenuItem>
-                  <MenuItem value="Inactive">Inactive Officers</MenuItem>
-                </Select>
-              </FormControl>
-              <FormControl size="small" sx={{ background: "#fff", minWidth: 180, textAlign: "left" }}>
-                <InputLabel id="permanent-filter-label">Employment Type</InputLabel>
-                <Select
-                  labelId="permanent-filter-label"
-                  label="Employment Type"
-                  value={permanentFilter}
-                  onChange={(e) => handlePermanentChange(e.target.value)}
-                >
-                  <MenuItem value="All">All Employment Types</MenuItem>
-                  <MenuItem value="Permanent">Permanent</MenuItem>
-                  <MenuItem value="Temporary">Temporary</MenuItem>
-                </Select>
-              </FormControl>
-              <FormControl size="small" sx={{ background: "#fff", minWidth: 160, textAlign: "left" }}>
-                <InputLabel id="status-filter-label">Report Status</InputLabel>
-                <Select
-                  labelId="status-filter-label"
-                  label="Report Status"
-                  value={statusFilter}
-                  onChange={(e) => handleStatusChange(e.target.value)}
-                >
-                  <MenuItem value="All">All Report Status</MenuItem>
-                  <MenuItem value="Signed">Signed Reports</MenuItem>
-                  <MenuItem value="Pending">Pending Reports</MenuItem>
-                </Select>
-              </FormControl>
-              <TextField
-                label="Search Officer / Employee"
-                placeholder="Search by name..."
-                variant="outlined"
-                size="small"
-                value={searchTerm}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                sx={{ width: 250, backgroundColor: "white" }}
-              />
-              <button className="btn btn-primary" onClick={handleAdd}>
+            <div className="d-flex flex-wrap align-items-center gap-2">
+              <button
+                className="btn btn-outline-primary"
+                onClick={handleDownloadBlankForm}
+                style={{ whiteSpace: "nowrap" }}
+                title="Download Empty Disciplinary Action Report PDF Form"
+              >
+                <i className="fas fa-file-download me-1"></i> Download Blank Form
+              </button>
+              <button className="btn btn-primary" onClick={handleAdd} style={{ whiteSpace: "nowrap" }}>
                 <i className="fas fa-plus me-2"></i> Add Report
               </button>
             </div>
+          </div>
+
+          <div className="d-flex flex-wrap justify-content-md-end justify-content-start align-items-center mb-3 gap-2">
+            <FormControl size="small" sx={{ background: "#fff", minWidth: 160, textAlign: "left" }}>
+              <InputLabel id="active-filter-label">Active Status</InputLabel>
+              <Select
+                labelId="active-filter-label"
+                label="Active Status"
+                value={activeFilter}
+                onChange={(e) => handleActiveChange(e.target.value)}
+              >
+                <MenuItem value="All">All Active Status</MenuItem>
+                <MenuItem value="Active">Active Officers</MenuItem>
+                <MenuItem value="Inactive">Inactive Officers</MenuItem>
+              </Select>
+            </FormControl>
+            <FormControl size="small" sx={{ background: "#fff", minWidth: 180, textAlign: "left" }}>
+              <InputLabel id="permanent-filter-label">Employment Type</InputLabel>
+              <Select
+                labelId="permanent-filter-label"
+                label="Employment Type"
+                value={permanentFilter}
+                onChange={(e) => handlePermanentChange(e.target.value)}
+              >
+                <MenuItem value="All">All Employment Types</MenuItem>
+                <MenuItem value="Permanent">Permanent</MenuItem>
+                <MenuItem value="Temporary">Temporary</MenuItem>
+              </Select>
+            </FormControl>
+            <FormControl size="small" sx={{ background: "#fff", minWidth: 160, textAlign: "left" }}>
+              <InputLabel id="status-filter-label">Report Status</InputLabel>
+              <Select
+                labelId="status-filter-label"
+                label="Report Status"
+                value={statusFilter}
+                onChange={(e) => handleStatusChange(e.target.value)}
+              >
+                <MenuItem value="All">All Report Status</MenuItem>
+                <MenuItem value="Signed">Signed Reports</MenuItem>
+                <MenuItem value="Pending">Pending Reports</MenuItem>
+              </Select>
+            </FormControl>
+            <TextField
+              label="Search Officer / Employee"
+              placeholder="Search by name..."
+              variant="outlined"
+              size="small"
+              value={searchTerm}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              sx={{ width: 250, backgroundColor: "white" }}
+            />
           </div>
 
           <div className="tableScroller">
