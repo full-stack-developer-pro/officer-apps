@@ -1,10 +1,22 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Link } from "react-router-dom";
 import moment from "moment";
 import { toast } from "react-toastify";
 import DataService from "../../../services/data.service";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
+import dayjs from "dayjs";
+import {
+  Autocomplete,
+  TextField,
+  FormControl,
+  FormLabel,
+  RadioGroup,
+  FormControlLabel,
+  Radio,
+  Button,
+  Checkbox,
+} from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -18,6 +30,7 @@ import {
 import Loader from "../../../common/Loader";
 import Sidebar from "../../../sections/Sidebar";
 import TopBar from "../../../sections/TopBar";
+import "../../../customCss/IncidentAnalysis.css";
 
 ChartJS.register(
   CategoryScale,
@@ -30,24 +43,23 @@ ChartJS.register(
 
 const IncidentAnalysisList = () => {
   const chartRef = useRef(null);
-  const fileInputRef = useRef(null);
   const [clients, setClients] = useState([]);
   const [sites, setSites] = useState([]);
   const [incidentType, setIncidentType] = useState([]);
   const [selectedOption, setSelectedOption] = useState("Month");
   const [startDate, setStartDate] = useState(new Date());
   const [endDate, setEndDate] = useState(new Date());
-  const [view, setView] = useState("month");
   const [selectedClient, setSelectedClient] = useState("");
   const [selectedSite, setSelectedSite] = useState("");
-  const [selectIncidentType, setSelectIncidentType] = useState("");
+  const [selectIncidentType, setSelectIncidentType] = useState([]);
+  const [typeSearch, setTypeSearch] = useState("");
   const [loading, setLoading] = useState(false);
   const [preLoader, setPreLoader] = useState(false);
   const [data, setData] = useState([]);
-  const [count, setCount] = useState("");
   const [openPopup, setOpenPopup] = useState(false);
   const [chartData, setChartData] = useState(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth < 768) {
@@ -60,13 +72,13 @@ const IncidentAnalysisList = () => {
 
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
   const toggleSidebar = () => {
     setIsSidebarOpen((prev) => !prev);
   };
+
   const handleOptionChange = (event) => {
-    const value = event.target.value;
-    setSelectedOption(value);
-    setView(value.toLowerCase());
+    setSelectedOption(event.target.value);
   };
 
   useEffect(() => {
@@ -76,22 +88,24 @@ const IncidentAnalysisList = () => {
 
   const getAllClients = () => {
     DataService.getClients()
-      .then((data) => {
-        setClients(data?.data?.data);
+      .then((res) => {
+        setClients(res?.data?.data || []);
       })
       .catch((error) => {
         console.error("Error fetching clients:", error);
       });
   };
+
   const getSites = (id) => {
     DataService.getSitesByClientId(id)
-      .then((data) => {
-        setSites(data?.data?.data);
+      .then((res) => {
+        setSites(res?.data?.data || []);
       })
       .catch((error) => {
         console.error("Failed to fetch client details", error);
       });
   };
+
   const getIncidentType = () => {
     DataService.getIncidentType()
       .then((response) => {
@@ -99,56 +113,86 @@ const IncidentAnalysisList = () => {
         setIncidentType(types);
       })
       .catch((error) => {
-        console.error("Error fetching equipment types:", error);
+        console.error("Error fetching incident types:", error);
       });
   };
 
-  const handleClientChange = (event) => {
-    setSelectedClient(event.target.value);
-  };
-  const handleSiteChange = (event) => {
-    setSelectedSite(event.target.value);
-  };
-  const handleIncidentTypeChange = (event) => {
-    const { value, checked } = event.target;
-    if (checked) {
-      setSelectIncidentType((prev) => [...prev, value]);
-    } else {
-      setSelectIncidentType((prev) => prev.filter((id) => id !== value));
-    }
-  };
-  const handleStartDateChange = (date) => {
-    if (date <= endDate) {
-      setStartDate(date);
-    } else {
-      alert("The 'From' date cannot be later than the 'To' date.");
+  const handleClientChange = (clientId) => {
+    setSelectedClient(clientId);
+    setSelectedSite("");
+    setSites([]);
+    if (clientId) {
+      getSites(clientId);
     }
   };
 
-  const handleEndDateChange = (date) => {
-    if (date >= startDate) {
-      setEndDate(date);
+  const handleIncidentTypeToggle = (id) => {
+    setSelectIncidentType((prev) => {
+      const arr = Array.isArray(prev) ? prev : [];
+      if (arr.includes(id)) {
+        return arr.filter((item) => item !== id);
+      } else {
+        return [...arr, id];
+      }
+    });
+  };
+
+  const handleSelectAllIncidentTypes = () => {
+    const allIds = incidentType.map((item) => item._id);
+    const isAllSelected =
+      allIds.length > 0 && allIds.every((id) => selectIncidentType?.includes(id));
+    if (isAllSelected) {
+      setSelectIncidentType([]);
     } else {
-      alert("The 'To' date cannot be earlier than the 'From' date.");
+      setSelectIncidentType(allIds);
     }
   };
+
+  const handleStartDateChange = (newValue) => {
+    if (!newValue) return;
+    const date = newValue.toDate ? newValue.toDate() : new Date(newValue);
+    if (endDate && date > endDate) {
+      toast.warn("The 'From' date cannot be later than the 'To' date.");
+      return;
+    }
+    setStartDate(date);
+  };
+
+  const handleEndDateChange = (newValue) => {
+    if (!newValue) return;
+    const date = newValue.toDate ? newValue.toDate() : new Date(newValue);
+    if (startDate && date < startDate) {
+      toast.warn("The 'To' date cannot be earlier than the 'From' date.");
+      return;
+    }
+    setEndDate(date);
+  };
+
   const getFilter = (e) => {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
+    if (!selectedClient) {
+      toast.warn("Please select a Client.");
+      return;
+    }
+
     setLoading(true);
     setPreLoader(true);
-    const data = {
+
+    const filterData = {
       clientId: selectedClient,
       clientSiteId: selectedSite,
       incidentTypeId: selectIncidentType,
     };
+
     if (selectedOption === "Month") {
-      data.fromMonth = moment(startDate).format("MM/YYYY");
-      data.toMonth = moment(endDate).format("MM/YYYY");
+      filterData.fromMonth = moment(startDate).format("MM/YYYY");
+      filterData.toMonth = moment(endDate).format("MM/YYYY");
     } else if (selectedOption === "Year") {
-      data.fromYear = moment(startDate).format("YYYY");
-      data.toYear = moment(endDate).format("YYYY");
+      filterData.fromYear = moment(startDate).format("YYYY");
+      filterData.toYear = moment(endDate).format("YYYY");
     }
-    DataService.filterIncident(data)
+
+    DataService.filterIncident(filterData)
       .then((res) => {
         setLoading(false);
         setPreLoader(false);
@@ -162,8 +206,7 @@ const IncidentAnalysisList = () => {
         } else {
           toast.error("No Data Found for Selected Options!!");
         }
-        setData(res?.data?.incidentReports);
-        setCount(res?.data?.incidentReports);
+        setData(res?.data?.incidentReports || []);
       })
       .catch((error) => {
         setLoading(false);
@@ -180,13 +223,19 @@ const IncidentAnalysisList = () => {
 
   const options = {
     responsive: true,
+    maintainAspectRatio: false,
     plugins: {
       legend: {
-        position: "right",
+        position: window.innerWidth < 768 ? "bottom" : "right",
       },
       title: {
         display: true,
-        text: "Incidents by Year - Site: " + data?.[0]?.siteDetails?.siteName,
+        text: `Incidents by ${selectedOption} ${
+          data?.[0]?.siteDetails?.siteName
+            ? "- Site: " + data[0].siteDetails.siteName
+            : ""
+        }`,
+        font: { size: 15, weight: "bold" },
       },
     },
     scales: {
@@ -198,67 +247,85 @@ const IncidentAnalysisList = () => {
         ticks: {
           stepSize: 1,
         },
+        beginAtZero: true,
       },
       x: {
         title: {
           display: true,
-          text: "Year",
+          text: selectedOption === "Month" ? "Month / Year" : "Year",
         },
       },
     },
   };
+
   const handleDownload = () => {
     const chartInstance = chartRef.current;
     if (chartInstance) {
       const chartImage = chartInstance.toBase64Image();
       const link = document.createElement("a");
       link.href = chartImage;
-      link.download = "chart.png";
+      link.download = "incident-chart.png";
       link.click();
     }
   };
+
   const processChartData = (apiData) => {
     const typeCounts = {};
-    const years = [];
+    const periods = [];
 
     apiData.forEach((incident) => {
-      const year = new Date(incident.createdAt).getFullYear();
-      const typeName = incident.typeDetails.typeName;
-      const color = incident.typeDetails.color;
+      const dateMoment = moment(incident.createdAt || incident.incidentDate);
+      const periodLabel =
+        selectedOption === "Month"
+          ? dateMoment.format("MMM YYYY")
+          : String(dateMoment.year());
 
-      if (!typeCounts[year]) {
-        typeCounts[year] = {};
-        years.push(year);
+      const typeName = incident.typeDetails?.typeName || "Unknown";
+      const color = incident.typeDetails?.color || "#084e8a";
+
+      if (!typeCounts[periodLabel]) {
+        typeCounts[periodLabel] = {};
+        periods.push(periodLabel);
       }
 
-      if (!typeCounts[year][typeName]) {
-        typeCounts[year][typeName] = { count: 0, color: color };
+      if (!typeCounts[periodLabel][typeName]) {
+        typeCounts[periodLabel][typeName] = { count: 0, color: color };
       }
 
-      typeCounts[year][typeName].count++;
+      typeCounts[periodLabel][typeName].count++;
     });
 
-    years.sort((a, b) => a - b);
+    const uniquePeriods = [...new Set(periods)];
 
     const uniqueTypes = [
-      ...new Set(apiData.map((incident) => incident.typeDetails.typeName)),
+      ...new Set(
+        apiData.map((incident) => incident.typeDetails?.typeName || "Unknown")
+      ),
     ];
 
     const datasets = uniqueTypes.map((type) => {
       return {
         label: type,
-        data: years.map((year) => typeCounts[year]?.[type]?.count || 0),
-        backgroundColor: years.map(
-          (year) => typeCounts[year]?.[type]?.color || "#000000"
+        data: uniquePeriods.map((period) => typeCounts[period]?.[type]?.count || 0),
+        backgroundColor: uniquePeriods.map(
+          (period) => typeCounts[period]?.[type]?.color || "#084e8a"
         ),
       };
     });
 
     return {
-      labels: years,
+      labels: uniquePeriods,
       datasets: datasets,
     };
   };
+
+  const filteredIncidentTypes = incidentType.filter((item) =>
+    (item?.typeName || "").toLowerCase().includes(typeSearch.toLowerCase())
+  );
+
+  const isAllSelected =
+    incidentType.length > 0 &&
+    incidentType.every((item) => selectIncidentType?.includes(item._id));
 
   return (
     <>
@@ -271,283 +338,417 @@ const IncidentAnalysisList = () => {
         <div className="innerRight">
           <TopBar title="Incident Analysis" toggleSidebar={toggleSidebar} />
           {preLoader && <Loader />}
-          <div className="main-sec-allpage">
-            <div className="top-bar-sec-flex">
-              <h1>Incident Analysis</h1>
+          <div className="main-sec-allpage p-3 p-md-4">
+            <div className="mb-4">
+              <h2
+                className="fw-bold mb-1"
+                style={{ color: "#0f172a", fontSize: "24px" }}
+              >
+                Incident Analysis
+              </h2>
+              <p className="text-muted mb-0" style={{ fontSize: "13.5px" }}>
+                Filter and analyze incident report trends by client, site, date period, and incident types.
+              </p>
             </div>
-            <div className="row">
-              <div className="col-4">
-                <div className="row mb-2">
-                  <div className="col-3 text-align-end">
-                    <label>Client:</label>
-                  </div>
-                  <div className="col-8 incident-client-select">
-                    <select
-                      value={selectedClient}
-                      onChange={(e) => {
-                        setSelectedClient(e.target.value);
-                        getSites(e.target.value);
+
+            <div className="incident-analysis-card">
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <div className="row g-4">
+                  {/* Left Column: Scope & Date Selection */}
+                  <div className="col-12 col-lg-5 col-xl-5">
+                    <div className="incident-section-title">
+                      <i className="fas fa-building text-primary me-2"></i>
+                      Scope Selection
+                    </div>
+
+                    <div className="mb-3">
+                      <Autocomplete
+                        size="small"
+                        options={clients || []}
+                        getOptionLabel={(option) => option?.companyName || ""}
+                        value={
+                          clients?.find((c) => c._id === selectedClient) || null
+                        }
+                        onChange={(e, newValue) =>
+                          handleClientChange(newValue?._id || "")
+                        }
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            label="Client *"
+                            placeholder="Select Client..."
+                          />
+                        )}
+                        isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                        sx={{ backgroundColor: "#fff" }}
+                      />
+                    </div>
+
+                    <div className="mb-4">
+                      <Autocomplete
+                        size="small"
+                        disabled={!selectedClient || sites?.length < 1}
+                        options={sites || []}
+                        getOptionLabel={(option) => option?.siteName || ""}
+                        value={sites?.find((s) => s._id === selectedSite) || null}
+                        onChange={(e, newValue) =>
+                          setSelectedSite(newValue?._id || "")
+                        }
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            label="Site"
+                            placeholder={
+                              !selectedClient
+                                ? "Select a client first"
+                                : sites?.length < 1
+                                ? "No sites for this client"
+                                : "All Sites / Select Site..."
+                            }
+                          />
+                        )}
+                        isOptionEqualToValue={(o, v) => o?._id === v?._id}
+                        sx={{ backgroundColor: "#fff" }}
+                      />
+                    </div>
+
+                    <div className="incident-section-title">
+                      <i className="fas fa-calendar-alt text-primary me-2"></i>
+                      Time Period
+                    </div>
+
+                    <FormControl component="fieldset" sx={{ mb: 2.5, width: "100%" }}>
+                      <FormLabel
+                        component="legend"
+                        sx={{
+                          fontSize: "12.5px",
+                          fontWeight: 600,
+                          color: "#475569",
+                          mb: 0.5,
+                        }}
+                      >
+                        Base Date Unit
+                      </FormLabel>
+                      <RadioGroup
+                        row
+                        value={selectedOption}
+                        onChange={handleOptionChange}
+                        sx={{ gap: 2 }}
+                      >
+                        <FormControlLabel
+                          value="Month"
+                          control={
+                            <Radio
+                              size="small"
+                              sx={{
+                                color: "#084e8a",
+                                "&.Mui-checked": { color: "#084e8a" },
+                              }}
+                            />
+                          }
+                          label={
+                            <span style={{ fontSize: "14px", fontWeight: 500 }}>
+                              Month
+                            </span>
+                          }
+                        />
+                        <FormControlLabel
+                          value="Year"
+                          control={
+                            <Radio
+                              size="small"
+                              sx={{
+                                color: "#084e8a",
+                                "&.Mui-checked": { color: "#084e8a" },
+                              }}
+                            />
+                          }
+                          label={
+                            <span style={{ fontSize: "14px", fontWeight: 500 }}>
+                              Year
+                            </span>
+                          }
+                        />
+                      </RadioGroup>
+                    </FormControl>
+
+                    <div className="row g-2 mb-4">
+                      <div className="col-12 col-sm-6">
+                        <DatePicker
+                          label={selectedOption === "Month" ? "From Month" : "From Year"}
+                          views={selectedOption === "Month" ? ["year", "month"] : ["year"]}
+                          format={selectedOption === "Month" ? "MMMM YYYY" : "YYYY"}
+                          value={startDate ? dayjs(startDate) : null}
+                          onChange={handleStartDateChange}
+                          slotProps={{
+                            textField: {
+                              size: "small",
+                              fullWidth: true,
+                              sx: { backgroundColor: "#fff" },
+                            },
+                          }}
+                        />
+                      </div>
+                      <div className="col-12 col-sm-6">
+                        <DatePicker
+                          label={selectedOption === "Month" ? "To Month" : "To Year"}
+                          views={selectedOption === "Month" ? ["year", "month"] : ["year"]}
+                          format={selectedOption === "Month" ? "MMMM YYYY" : "YYYY"}
+                          value={endDate ? dayjs(endDate) : null}
+                          onChange={handleEndDateChange}
+                          slotProps={{
+                            textField: {
+                              size: "small",
+                              fullWidth: true,
+                              sx: { backgroundColor: "#fff" },
+                            },
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <Button
+                      variant="contained"
+                      fullWidth
+                      size="large"
+                      disabled={loading}
+                      onClick={getFilter}
+                      sx={{
+                        backgroundColor: "#084e8a",
+                        color: "#ffffff",
+                        "&:hover": { backgroundColor: "#063c6b" },
+                        textTransform: "none",
+                        fontSize: "15px",
+                        fontWeight: 600,
+                        py: 1.2,
+                        borderRadius: "8px",
+                        boxShadow: "0 4px 12px rgba(8, 78, 138, 0.2)",
+                        "& .MuiButton-startIcon": {
+                          color: "#ffffff",
+                        },
+                        "& .MuiButton-startIcon i": {
+                          color: "#ffffff !important",
+                        },
                       }}
+                      startIcon={
+                        loading ? (
+                          <i
+                            className="fas fa-spinner fa-spin"
+                            style={{ color: "#ffffff" }}
+                          />
+                        ) : (
+                          <i
+                            className="fas fa-chart-bar"
+                            style={{ color: "#ffffff" }}
+                          />
+                        )
+                      }
                     >
-                      <option value="" disabled>
-                        --All Clients--
-                      </option>
-                      {clients && clients.length > 0 ? (
-                        clients?.map((item) => {
-                          return (
-                            <>
-                              <option key={item?._id} value={item?._id}>
-                                {item?.companyName}
-                              </option>
-                            </>
-                          );
-                        })
-                      ) : (
-                        <option>--No data Found--</option>
-                      )}
-                    </select>
+                      {loading ? "Generating Chart..." : "Show Chart"}
+                    </Button>
                   </div>
-                </div>
-                <div className="row mb-2">
-                  <div className="col-3 text-align-end">
-                    <label>Site:</label>
-                  </div>
-                  <div className="col-8 incident-client-select">
-                    <select
-                      value={selectedSite}
-                      onChange={(e) => setSelectedSite(e.target.value)}
-                      disabled={sites?.length < 1}
-                    >
-                      <option value="" disabled>
-                        --All Sites--
-                      </option>
-                      {sites && sites.length > 0 ? (
-                        sites?.map((item) => {
-                          return (
-                            <>
-                              <option key={item?._id} value={item?._id}>
-                                {item?.siteName}
-                              </option>
-                            </>
-                          );
-                        })
-                      ) : (
-                        <option>--No data Found--</option>
-                      )}
-                    </select>
-                  </div>
-                </div>
-                <div className="row mb-3">
-                  <div className="col-3 text-align-end">
-                    <label>Incident Types:</label>
-                  </div>
-                  <div className="col-8 incident-client-select">
-                    <div className="table-responsive">
-                      <table className="table table-bordered tMine">
-                        <thead>
-                          <tr>
-                            <th>
-                              <input
-                                type="checkbox"
-                                onChange={(e) => {
-                                  if (e.target.checked) {
-                                    setSelectIncidentType(
-                                      incidentType.map((item) => item._id)
-                                    );
-                                  } else {
-                                    setSelectIncidentType([]);
-                                  }
-                                }}
-                                checked={
-                                  incidentType?.length > 0 &&
-                                  selectIncidentType?.length ===
-                                    incidentType?.length
-                                }
+
+                  {/* Right Column: Incident Types Table */}
+                  <div className="col-12 col-lg-7 col-xl-7">
+                    <div className="incident-section-title">
+                      <i className="fas fa-tags text-primary me-2"></i>
+                      Incident Types
+                    </div>
+
+                    <div className="incident-types-table-wrap">
+                      <div className="incident-types-table-header">
+                        <div className="d-flex align-items-center gap-2">
+                          <span style={{ fontSize: "13.5px", fontWeight: 700, color: "#0f172a" }}>
+                            Filter by Type
+                          </span>
+                          <span
+                            className="badge"
+                            style={{
+                              backgroundColor: "#e0f2fe",
+                              color: "#0369a1",
+                              fontSize: "12px",
+                              fontWeight: 600,
+                            }}
+                          >
+                            {selectIncidentType?.length || 0} of {incidentType?.length || 0} selected
+                          </span>
+                        </div>
+                        <div className="d-flex align-items-center gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-primary"
+                            style={{ fontSize: "12px", padding: "3px 10px" }}
+                            onClick={handleSelectAllIncidentTypes}
+                          >
+                            {isAllSelected ? "Deselect All" : "Select All"}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="p-2 border-bottom bg-light">
+                        <TextField
+                          size="small"
+                          fullWidth
+                          placeholder="Search incident types..."
+                          value={typeSearch}
+                          onChange={(e) => setTypeSearch(e.target.value)}
+                          sx={{ backgroundColor: "#fff" }}
+                          InputProps={{
+                            startAdornment: (
+                              <i
+                                className="fas fa-search text-muted me-2"
+                                style={{ fontSize: "13px" }}
                               />
-                            </th>
-                            <th>Incident Type</th>
-                            <th>Enabled</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {incidentType && incidentType?.length > 0 ? (
-                            incidentType?.map((item) => (
-                              <tr key={item?._id}>
-                                <td>
-                                  <input
-                                    type="checkbox"
-                                    value={item?._id}
-                                    onChange={handleIncidentTypeChange}
-                                    checked={selectIncidentType?.includes(
-                                      item?._id
-                                    )}
+                            ),
+                          }}
+                        />
+                      </div>
+
+                      <div className="incident-types-scroll">
+                        {filteredIncidentTypes && filteredIncidentTypes.length > 0 ? (
+                          filteredIncidentTypes.map((item) => {
+                            const isSelected = selectIncidentType?.includes(item?._id);
+                            return (
+                              <div
+                                key={item?._id}
+                                className={`incident-type-row ${
+                                  isSelected ? "selected" : ""
+                                }`}
+                                onClick={() => handleIncidentTypeToggle(item?._id)}
+                              >
+                                <div className="d-flex align-items-center">
+                                  <Checkbox
+                                    size="small"
+                                    checked={isSelected}
+                                    sx={{
+                                      p: 0.5,
+                                      mr: 1,
+                                      color: "#94a3b8",
+                                      "&.Mui-checked": { color: "#084e8a" },
+                                    }}
+                                    onClick={(e) => e.stopPropagation()}
+                                    onChange={() => handleIncidentTypeToggle(item?._id)}
                                   />
-                                </td>
-                                <td>{item?.typeName || "No Name"}</td>
-                                <td>No</td>
-                              </tr>
-                            ))
-                          ) : (
-                            <tr>
-                              <td colSpan="3" className="text-center">
-                                No incident types found
-                              </td>
-                            </tr>
-                          )}
-                        </tbody>
-                      </table>
+                                  <span
+                                    className="incident-type-dot"
+                                    style={{
+                                      backgroundColor: item?.color || "#084e8a",
+                                    }}
+                                  />
+                                  <span
+                                    style={{
+                                      fontSize: "13.5px",
+                                      fontWeight: isSelected ? 600 : 500,
+                                      color: isSelected ? "#084e8a" : "#1e293b",
+                                    }}
+                                  >
+                                    {item?.typeName || "Unnamed Type"}
+                                  </span>
+                                </div>
+                                <div>
+                                  <span
+                                    className={`badge ${
+                                      isSelected ? "bg-success" : "bg-light text-muted"
+                                    }`}
+                                    style={{
+                                      fontSize: "11px",
+                                      fontWeight: 600,
+                                      border: isSelected
+                                        ? "none"
+                                        : "1px solid #cbd5e1",
+                                    }}
+                                  >
+                                    {isSelected ? "Included" : "Excluded"}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })
+                        ) : (
+                          <div className="p-4 text-center text-muted" style={{ fontSize: "13px" }}>
+                            <i className="fas fa-info-circle me-1" /> No incident types match your search.
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-              <div className="col-3">
-                <div className="row">
-                  <div className="col-4 text-align-end">
-                    <label>Base Date Unit:</label>
-                  </div>
-                  <div className="col-8">
-                    <input
-                      className="me-1"
-                      type="radio"
-                      id="Month"
-                      name="timePeriod"
-                      value="Month"
-                      checked={selectedOption === "Month"}
-                      onChange={handleOptionChange}
-                    />
-                    <label htmlFor="Month" className="me-1">
-                      Month
-                    </label>
-
-                    <input
-                      className="me-1"
-                      type="radio"
-                      id="Year"
-                      name="timePeriod"
-                      value="Year"
-                      checked={selectedOption === "Year"}
-                      onChange={handleOptionChange}
-                    />
-                    <label htmlFor="Year" className="me-1">
-                      Year
-                    </label>
-                  </div>
-                </div>
-
-                <div className="row mb-2 mt-2">
-                  <div className="col-4 text-align-end">
-                    <label>From:</label>
-                  </div>
-                  <div className="col-8 incident-date-field">
-                    <DatePicker
-                      selected={startDate}
-                      onChange={handleStartDateChange}
-                      showMonthYearPicker={view === "month"}
-                      showYearPicker={view === "year"}
-                      dateFormat={view === "month" ? "MMMM yyyy" : "yyyy"}
-                    />
-                  </div>
-                </div>
-
-                <div className="row">
-                  <div className="col-4 text-align-end">
-                    <label>To:</label>
-                  </div>
-                  <div className="col-8 incident-date-field">
-                    <DatePicker
-                      selected={endDate}
-                      onChange={handleEndDateChange}
-                      showMonthYearPicker={view === "month"}
-                      showYearPicker={view === "year"}
-                      dateFormat={view === "month" ? "MMMM yyyy" : "yyyy"}
-                    />
-                  </div>
-                </div>
-                {/* <div className="row">
-              <div className="col-4  text-align-end">
-                <label>Base Date Unit:</label>
-              </div>
-              <div className="col-8">
-                <input
-                  className="me-1"
-                  type="radio"
-                  id="Month"
-                  name="timePeriod"
-                  value="Month"
-                  checked={selectedOption === "Month"}
-                  onChange={handleOptionChange}
-                />
-                <label htmlFor="Month" className="me-1">
-                  Month
-                </label>
-
-                <input
-                  className="me-1"
-                  type="radio"
-                  id="Year"
-                  name="timePeriod"
-                  value="Year"
-                  checked={selectedOption === "Year"}
-                  onChange={handleOptionChange}
-                />
-                <label htmlFor="Year" className="me-1">
-                  Year
-                </label>
-              </div>
-            </div>
-            <div className="row mb-2">
-              <div className="col-4 text-align-end">
-                <label>From:</label>
-              </div>
-              <div className="col-8 incident-date-field">
-                <input type="date" />
-              </div>
-            </div>
-            <div className="row">
-              <div className="col-4 text-align-end">
-                <label>To:</label>
-              </div>
-              <div className="col-8 incident-date-field">
-                <input type="date" />
-              </div>
-            </div> */}
-              </div>
-              <div className="col-1"></div>
-              <div className="col-3">
-                <button
-                  className="show-chart-btn"
-                  disabled={loading}
-                  onClick={getFilter}
-                >
-                  Show Chart
-                </button>
-              </div>
+              </LocalizationProvider>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Chart Preview Modal */}
       {openPopup && (
-        <div className="main-sec-popup">
-          <div className="inner-sec-popup daily-activity-pop-width ">
-            <div className="top-bar-sec-pop-up top-bar-flex border-botton-daily-report">
-              <h4>Incident Chart</h4>
-              <i className="fas fa-times" onClick={() => setOpenPopup(false)}></i>
+        <div
+          className="incident-modal-overlay"
+          onClick={() => setOpenPopup(false)}
+        >
+          <div
+            className="incident-modal-dialog"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="incident-modal-header">
+              <div>
+                <h4
+                  className="mb-0 fw-bold"
+                  style={{ color: "#0f172a", fontSize: "18px" }}
+                >
+                  <i className="fas fa-chart-bar text-primary me-2"></i>
+                  Incident Analysis Chart
+                </h4>
+                <small className="text-muted">
+                  {selectedOption === "Month" ? "Monthly" : "Yearly"} incident distribution
+                  {selectedClient &&
+                    clients?.find((c) => c._id === selectedClient) && (
+                      <> &bull; {clients?.find((c) => c._id === selectedClient)?.companyName}</>
+                    )}
+                  {selectedSite &&
+                    sites?.find((s) => s._id === selectedSite) && (
+                      <> &bull; {sites?.find((s) => s._id === selectedSite)?.siteName}</>
+                    )}
+                </small>
+              </div>
+              <button
+                type="button"
+                className="btn-close"
+                onClick={() => setOpenPopup(false)}
+                aria-label="Close"
+              />
             </div>
-            <div className="main-sec-daily-report-pop">
-              <div className="inner-sec-daily-report-pop">
-                <div className="chart-container">
-                  {chartData && (
-                    <>
-                      <Bar ref={chartRef} data={chartData} options={options} />
-                      <button
-                        className="download-button"
-                        onClick={handleDownload}
-                      >
-                        Download Image
-                      </button>
-                    </>
-                  )}
-                </div>
+
+            <div className="incident-modal-body">
+              <div
+                className="chart-container"
+                style={{ position: "relative", minHeight: "360px", width: "100%" }}
+              >
+                {chartData && (
+                  <Bar ref={chartRef} data={chartData} options={options} />
+                )}
+              </div>
+            </div>
+
+            <div className="incident-modal-footer">
+              <div className="text-muted small">
+                Showing {data?.length || 0} incident record(s)
+              </div>
+              <div className="d-flex gap-2">
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary btn-sm px-3"
+                  onClick={() => setOpenPopup(false)}
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm px-3"
+                  onClick={handleDownload}
+                  style={{ backgroundColor: "#084e8a", borderColor: "#084e8a", color: "#ffffff" }}
+                >
+                  <i className="fas fa-download me-1" style={{ color: "#ffffff" }}></i> Download Chart Image
+                </button>
               </div>
             </div>
           </div>
