@@ -1415,7 +1415,7 @@ const ClockInOutTimesList = () => {
                           </span>
                           <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>
                             {selectedReport?.inDateLocal
-                              ? moment(selectedReport?.inDateLocal).format("MMM D, YYYY, h:mm:ss A")
+                              ? moment.parseZone(selectedReport?.inDateLocal).format("MMM D, YYYY, h:mm:ss A")
                               : "-"}
                           </span>
                         </div>
@@ -1599,7 +1599,7 @@ const ClockInOutTimesList = () => {
                           </span>
                           <span className="fw-bold text-dark" style={{ fontSize: "13px" }}>
                             {selectedReport?.outDateLocal
-                              ? moment(selectedReport?.outDateLocal).format("MMM D, YYYY, h:mm:ss A")
+                              ? moment.parseZone(selectedReport?.outDateLocal).format("MMM D, YYYY, h:mm:ss A")
                               : "-"}
                           </span>
                         </div>
