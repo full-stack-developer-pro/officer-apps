@@ -939,6 +939,12 @@ const ManageOfficers = () => {
                                     icon: "fa-shield-alt",
                                     color: "#dc3545",
                                   },
+                                  {
+                                    key: "zero_tolerance",
+                                    label: "Zero Tolerance Policy",
+                                    icon: "fa-ban",
+                                    color: "#0891b2",
+                                  },
                                 ].map((doc) => {
                                   const docData = item?.[doc.key];
                                   const url = docData?.path || docData;
