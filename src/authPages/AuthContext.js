@@ -1,8 +1,13 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
 import { toast } from "react-toastify";
 import AuthService from "../services/auth.service";
 import { requestForToken } from "../firebase";
 import DataService from "../services/data.service";
+import ChatService, {
+  disconnectChatSocket,
+  getUnreadCounts,
+} from "../services/chat.service";
+import { playNotificationChime } from "../services/notificationSound";
 
 const AuthContext = createContext(null);
 
@@ -10,6 +15,19 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [unreadChatCount, setUnreadChatCount] = useState(0);
+  const socketRef = useRef(null);
+
+  const refreshUnreadCount = useCallback(async () => {
+    try {
+      const data = await getUnreadCounts();
+      if (typeof data?.totalUnread === "number") {
+        setUnreadChatCount(data.totalUnread);
+      }
+    } catch (e) {
+      // Ignored
+    }
+  }, []);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -68,6 +86,69 @@ export const AuthProvider = ({ children }) => {
     registerFCM();
   }, [user, token]);
 
+  useEffect(() => {
+    if (!user || !token) {
+      if (socketRef.current) {
+        disconnectChatSocket();
+        socketRef.current = null;
+      }
+      setUnreadChatCount(0);
+      return;
+    }
+
+    refreshUnreadCount();
+
+    const socket = ChatService.getChatSocket();
+    socketRef.current = socket;
+    if (!socket) return;
+
+    const handleIncomingMessage = (msg) => {
+      const currentUserId = user?._id || user?.id;
+      const recipientId = typeof msg.to === "object" ? msg.to?._id : msg.to;
+      if (String(recipientId) === String(currentUserId)) {
+        const isChatPage = window.location.pathname.includes("/chat");
+        if (!isChatPage || document.hidden) {
+          playNotificationChime();
+          setUnreadChatCount((prev) => prev + 1);
+
+          const senderName =
+            (typeof msg.from === "object" &&
+              (msg.from?.firstName || msg.from?.userName)) ||
+            "Officer";
+          const snippet =
+            msg.message || (msg.file ? "📎 Sent an attachment" : "Sent a message");
+
+          toast.info(
+            <div style={{ cursor: "pointer" }}>
+              <strong>💬 {senderName}</strong>
+              <p className="mb-0 text-truncate" style={{ maxWidth: 240, fontSize: "13px" }}>
+                {snippet}
+              </p>
+            </div>,
+            {
+              onClick: () => {
+                window.location.href = "/chat";
+              },
+              autoClose: 6000,
+            },
+          );
+        }
+      }
+    };
+
+    const handleMessagesRead = () => {
+      refreshUnreadCount();
+    };
+
+    socket.on("role-chat:message", handleIncomingMessage);
+    socket.on("role-chat:messages-read", handleMessagesRead);
+
+    return () => {
+      socket.off("role-chat:message", handleIncomingMessage);
+      socket.off("role-chat:messages-read", handleMessagesRead);
+    };
+  }, [user, token, refreshUnreadCount]);
+
   const login = async (username, password) => {
     try {
       const res = await AuthService.login(username, password);
@@ -114,6 +195,9 @@ export const AuthProvider = ({ children }) => {
         logout,
         isAuthenticated: !!user,
         role: user?.role || null,
+        unreadChatCount,
+        setUnreadChatCount,
+        refreshUnreadCount,
       }}
     >
       {children}

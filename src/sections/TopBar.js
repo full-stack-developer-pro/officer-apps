@@ -8,7 +8,7 @@ import { toast } from "react-toastify";
 import { useAuth } from "../authPages/AuthContext";
 
 const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
-  const { user, role, logout } = useAuth();
+  const { user, role, logout, unreadChatCount } = useAuth();
   const navigate = useNavigate();
   const [time, setTime] = useState(moment().tz("America/Los_Angeles"));
   const [profileOpen, setProfileOpen] = useState(false);
@@ -335,6 +335,39 @@ const TopBar = ({ title, menu, subMenu, toggleSidebar }) => {
 
           <div className="col-sm-3 col-12">
             <div className="userSec">
+              {/* CHAT ICON */}
+              <div
+                className="position-relative me-2"
+                onClick={() => navigate("/chat")}
+                style={{ cursor: "pointer" }}
+                title="Live Chat"
+              >
+                <div
+                  style={{
+                    width: "36px",
+                    height: "36px",
+                    borderRadius: "50%",
+                    backgroundColor: "#ffffff",
+                    border: "1px solid #e2e8f0",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#084e8a",
+                    boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
+                  }}
+                >
+                  <i className="far fa-comments" style={{ fontSize: "16px" }} />
+                </div>
+                {unreadChatCount > 0 && (
+                  <span
+                    className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success"
+                    style={{ fontSize: "10px", padding: "3px 6px" }}
+                  >
+                    {unreadChatCount}
+                  </span>
+                )}
+              </div>
+
               {/* BELL ICON */}
               <div
                 className="notiBell"
