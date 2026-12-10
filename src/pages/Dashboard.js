@@ -17,6 +17,7 @@ import DailyReport from "../images/dar.png";
 import OpenShifts from "../images/site.svg";
 import AdminNotesIcon from "../images/adminNotes.svg";
 import { GoogleMap, Marker, InfoWindow } from "@react-google-maps/api";
+import io from "socket.io-client";
 import Icon from "../images/green-icon.png";
 import NoData from "../images/no-data-found.jpeg";
 import moment from "moment-timezone";
@@ -50,6 +51,14 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const ref = useRef();
   const [activeMarker, setActiveMarker] = useState(null);
+  const [liveOfficers, setLiveOfficers] = useState([]);
+  const [liveSocketConnected, setLiveSocketConnected] = useState(false);
+  const [mapCenter, setMapCenter] = useState({
+    lat: 32.715736,
+    lng: -117.161087,
+  });
+  const [mapZoom, setMapZoom] = useState(8);
+  const liveSocketRef = useRef(null);
   const [sitesData, setSitesData] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [refreshingIndex, setRefreshingIndex] = useState(null);
@@ -70,6 +79,14 @@ const Dashboard = () => {
     openShiftCount: 0,
     currentShiftListCount: 0,
     currentShiftList: [],
+    unsignedDisciplinaryActionCount: 0,
+    unsignedDisciplinaryActionList: [],
+    unsignedSiteMemoCount: 0,
+    unsignedSiteMemoList: [],
+    maintenanceReportCounts: 0,
+    maintenanceReportList: [],
+    passOnLogCounts: 0,
+    passOnLogList: [],
   });
 
   useEffect(() => {
@@ -78,6 +95,82 @@ const Dashboard = () => {
     getStatistics();
     getAdminNotes();
     window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    const socket = io("https://sbg.ingenioushitech.com/", {
+      transports: ["websocket", "polling"],
+      reconnection: true,
+      reconnectionAttempts: 5,
+      reconnectionDelay: 1000,
+    });
+    liveSocketRef.current = socket;
+
+    socket.on("connect", () => {
+      setLiveSocketConnected(true);
+      socket.emit("admin-join", "admin_" + Date.now());
+    });
+
+    socket.on("disconnect", () => setLiveSocketConnected(false));
+    socket.on("connect_error", () => setLiveSocketConnected(false));
+
+    socket.on("active-officers-list", (data) => {
+      const list = Array.isArray(data) ? data : [];
+      setLiveOfficers(list);
+      const firstWithLoc = list.find(
+        (o) => o?.currentLocation?.latitude && o?.currentLocation?.longitude,
+      );
+      if (firstWithLoc) {
+        setMapCenter({
+          lat: firstWithLoc.currentLocation.latitude,
+          lng: firstWithLoc.currentLocation.longitude,
+        });
+        setMapZoom(10);
+      }
+    });
+
+    socket.on("officer-location-updated", (data) => {
+      setLiveOfficers((prev) =>
+        prev.map((officer) => {
+          const id = officer._id || officer.officerId;
+          if (id === data.officerId) {
+            return {
+              ...officer,
+              currentLocation: {
+                latitude: data.latitude,
+                longitude: data.longitude,
+              },
+            };
+          }
+          return officer;
+        }),
+      );
+    });
+
+    socket.on("officer-clocked-in-live", (data) => {
+      setLiveOfficers((prev) => {
+        const id = data?.officerId || data?._id;
+        if (prev.some((o) => (o.officerId || o._id) === id)) return prev;
+        return [...prev, data];
+      });
+    });
+
+    const removeLiveOfficer = (officerId) => {
+      setLiveOfficers((prev) =>
+        prev.filter((o) => o._id !== officerId && o.officerId !== officerId),
+      );
+    };
+
+    socket.on("officer-clocked-out-live", (data) =>
+      removeLiveOfficer(data?.officerId),
+    );
+    socket.on("officer-disconnected", (data) =>
+      removeLiveOfficer(data?.officerId),
+    );
+
+    return () => {
+      socket.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -205,12 +298,6 @@ const Dashboard = () => {
     //   img: TourMissed,
     // },
     {
-      key: "vacationRequest",
-      title: "Vacation Request",
-      count: statisticsData?.pendingVacationRequests || 0,
-      img: VacationReq,
-    },
-    {
       key: "incidentReport",
       title: "Incident Report",
       count: statisticsData?.incidentReportCounts || 0,
@@ -229,11 +316,42 @@ const Dashboard = () => {
       img: DailyReport,
     },
     {
+      key: "maintenanceReport",
+      title: "Maintenance Reports",
+      count: statisticsData?.maintenanceReportCounts || 0,
+      img: DailyReport,
+    },
+    {
+      key: "passOnLog",
+      title: "Pass On Logs",
+      count: statisticsData?.passOnLogCounts || 0,
+      img: OpenShifts,
+    },
+    {
+      key: "vacationRequest",
+      title: "Vacation Request",
+      count: statisticsData?.pendingVacationRequests || 0,
+      img: VacationReq,
+    },
+    {
       key: "openShifts",
       title: "Open Shifts",
       count: statisticsData?.openShiftCount || 0,
       img: OpenShifts,
     },
+    {
+      key: "unsignedDisciplinary",
+      title: "Unsigned Disciplinary",
+      count: statisticsData?.unsignedDisciplinaryActionCount || 0,
+      img: IncidentReport,
+    },
+    {
+      key: "unsignedSiteMemo",
+      title: "Unsigned Site Memos",
+      count: statisticsData?.unsignedSiteMemoCount || 0,
+      img: AdminNotesIcon,
+    },
+
   ];
   const NoDataComp = () => (
     <div className="text-center mt-4">
@@ -471,6 +589,82 @@ const Dashboard = () => {
                     onClick={() => navigate("/admin-notes")}
                   >
                     View All Admin Notes
+                  </Button>
+                )}
+                {activeTab === "unsignedDisciplinary" && (
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    sx={{
+                      fontSize: "12px",
+                      textTransform: "none",
+                      borderColor: "#084e8a",
+                      color: "#084e8a",
+                      "&:hover": {
+                        borderColor: "#063b68",
+                        backgroundColor: "rgba(8, 78, 138, 0.04)",
+                      },
+                    }}
+                    onClick={() => navigate("/officers/disciplinary-action")}
+                  >
+                    View All Disciplinary Actions
+                  </Button>
+                )}
+                {activeTab === "unsignedSiteMemo" && (
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    sx={{
+                      fontSize: "12px",
+                      textTransform: "none",
+                      borderColor: "#084e8a",
+                      color: "#084e8a",
+                      "&:hover": {
+                        borderColor: "#063b68",
+                        backgroundColor: "rgba(8, 78, 138, 0.04)",
+                      },
+                    }}
+                    onClick={() => navigate("/officers/site-memo-reports")}
+                  >
+                    View All Site Memo Reports
+                  </Button>
+                )}
+                {activeTab === "maintenanceReport" && (
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    sx={{
+                      fontSize: "12px",
+                      textTransform: "none",
+                      borderColor: "#084e8a",
+                      color: "#084e8a",
+                      "&:hover": {
+                        borderColor: "#063b68",
+                        backgroundColor: "rgba(8, 78, 138, 0.04)",
+                      },
+                    }}
+                    onClick={() => navigate("/maintenance-requests")}
+                  >
+                    View All Maintenance Requests
+                  </Button>
+                )}
+                {activeTab === "passOnLog" && (
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    sx={{
+                      fontSize: "12px",
+                      textTransform: "none",
+                      borderColor: "#084e8a",
+                      color: "#084e8a",
+                      "&:hover": {
+                        borderColor: "#063b68",
+                        backgroundColor: "rgba(8, 78, 138, 0.04)",
+                      },
+                    }}
+                    onClick={() => navigate("/pass-on-logs")}
+                  >
+                    View All Pass On Logs
                   </Button>
                 )}
               </div>
@@ -1248,61 +1442,338 @@ const Dashboard = () => {
                   ) : (
                     <NoDataComp />
                   ))}
+
+                {activeTab === "unsignedDisciplinary" &&
+                  (statisticsData?.unsignedDisciplinaryActionList?.length > 0 ? (
+                    statisticsData.unsignedDisciplinaryActionList.map(
+                      (item, idx) => (
+                        <div
+                          key={item?._id || idx}
+                          className="officerCard p-3 mb-2 border rounded"
+                        >
+                          <div className="d-flex justify-content-between align-items-center mb-1">
+                            <h6 className="mb-0">
+                              👮 {item?.officerId?.firstName || ""}{" "}
+                              {item?.officerId?.lastName || ""}
+                            </h6>
+                            <span
+                              className="badge px-2 py-1"
+                              style={{
+                                backgroundColor: "#ed6c02",
+                                color: "#fff",
+                                fontSize: "11px",
+                                borderRadius: "4px",
+                              }}
+                            >
+                              Unsigned
+                            </span>
+                          </div>
+                          <p className="small mb-1">
+                            📍 Site: {item?.siteId?.siteName || "N/A"}
+                          </p>
+                          {item?.offenseLevel && (
+                            <p className="small mb-1 text-muted">
+                              Offense Level: {item.offenseLevel}
+                            </p>
+                          )}
+                          <div className="d-flex justify-content-between align-items-center mt-2">
+                            <span className="small text-muted">
+                              🕒{" "}
+                              {item?.createdAt
+                                ? moment(item.createdAt)
+                                  .tz("America/Los_Angeles")
+                                  .format("MMM D, YYYY, h:mm A")
+                                : "N/A"}
+                            </span>
+                            <Button
+                              variant="contained"
+                              size="small"
+                              sx={{
+                                fontSize: "12px",
+                                textTransform: "none",
+                                backgroundColor: "#084e8a",
+                                "&:hover": { backgroundColor: "#063b68" },
+                              }}
+                              onClick={() =>
+                                navigate("/officers/disciplinary-action")
+                              }
+                            >
+                              View Report
+                            </Button>
+                          </div>
+                        </div>
+                      ),
+                    )
+                  ) : (
+                    <NoDataComp />
+                  ))}
+
+                {activeTab === "unsignedSiteMemo" &&
+                  (statisticsData?.unsignedSiteMemoList?.length > 0 ? (
+                    statisticsData.unsignedSiteMemoList.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="officerCard p-3 mb-2 border rounded"
+                      >
+                        <div className="d-flex justify-content-between align-items-center mb-1">
+                          <h6 className="mb-0">
+                            👮 {item?.officerFirstName || ""}{" "}
+                            {item?.officerLastName || ""}
+                          </h6>
+                          <span
+                            className="badge px-2 py-1"
+                            style={{
+                              backgroundColor: "#c62828",
+                              color: "#fff",
+                              fontSize: "11px",
+                              borderRadius: "4px",
+                            }}
+                          >
+                            Unsigned Memo
+                          </span>
+                        </div>
+                        <p className="small mb-1">
+                          📍 Site: {item?.siteName || "N/A"}
+                        </p>
+                        <div className="d-flex justify-content-between align-items-center mt-2">
+                          <span className="small text-muted">
+                            ✉️ {item?.officerEmail || "N/A"}
+                          </span>
+                          <Button
+                            variant="contained"
+                            size="small"
+                            sx={{
+                              fontSize: "12px",
+                              textTransform: "none",
+                              backgroundColor: "#084e8a",
+                              "&:hover": { backgroundColor: "#063b68" },
+                            }}
+                            onClick={() =>
+                              navigate("/officers/site-memo-reports")
+                            }
+                          >
+                            View Memos
+                          </Button>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <NoDataComp />
+                  ))}
+
+                {activeTab === "maintenanceReport" &&
+                  (statisticsData?.maintenanceReportList?.length > 0 ? (
+                    statisticsData.maintenanceReportList.map((item, idx) => (
+                      <div
+                        key={item?._id || idx}
+                        className="officerCard p-3 mb-2 border rounded"
+                      >
+                        <div className="d-flex justify-content-between align-items-center mb-1">
+                          <h6 className="mb-0">
+                            🔧{" "}
+                            {item?.maintenanceTypeId?.typeName ||
+                              "Maintenance Report"}
+                          </h6>
+                          <span className="small text-muted">
+                            🕒{" "}
+                            {item?.createdAt
+                              ? moment(item.createdAt)
+                                .tz("America/Los_Angeles")
+                                .format("MMM D, YYYY, h:mm A")
+                              : "N/A"}
+                          </span>
+                        </div>
+                        <p className="small mb-1">
+                          👮 {item?.userId?.firstName || ""}{" "}
+                          {item?.userId?.lastName || ""}
+                        </p>
+                        <p className="small mb-1">
+                          📍 {item?.clientSiteId?.siteName || "N/A"}
+                        </p>
+                        {(item?.details || item?.notes || item?.description) && (
+                          <p className="small mb-1 text-muted">
+                            {item.details || item.notes || item.description}
+                          </p>
+                        )}
+                        <div className="text-end mt-2">
+                          <Button
+                            variant="contained"
+                            size="small"
+                            sx={{
+                              fontSize: "12px",
+                              textTransform: "none",
+                              backgroundColor: "#084e8a",
+                              "&:hover": { backgroundColor: "#063b68" },
+                            }}
+                            onClick={() => navigate("/maintenance-requests")}
+                          >
+                            View Requests
+                          </Button>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <NoDataComp />
+                  ))}
+
+                {activeTab === "passOnLog" &&
+                  (statisticsData?.passOnLogList?.length > 0 ? (
+                    statisticsData.passOnLogList.map((item, idx) => (
+                      <div
+                        key={item?._id || idx}
+                        className="officerCard p-3 mb-2 border rounded"
+                      >
+                        <div className="d-flex justify-content-between align-items-center mb-1">
+                          <h6 className="mb-0">
+                            📋 {item?.clientSiteId?.siteName || "Pass On Log"}
+                          </h6>
+                          <span className="small text-muted">
+                            🕒{" "}
+                            {item?.createdAt
+                              ? moment(item.createdAt)
+                                .tz("America/Los_Angeles")
+                                .format("MMM D, YYYY, h:mm A")
+                              : "N/A"}
+                          </span>
+                        </div>
+                        <p className="small mb-1">
+                          👮 {item?.userId?.firstName || ""}{" "}
+                          {item?.userId?.lastName || ""}
+                        </p>
+                        {item?.clientId?.companyName && (
+                          <p className="small mb-1">
+                            🏢 {item.clientId.companyName}
+                          </p>
+                        )}
+                        {(item?.comments || item?.note || item?.message) && (
+                          <p className="small mb-1 text-muted">
+                            {item.comments || item.note || item.message}
+                          </p>
+                        )}
+                        <div className="text-end mt-2">
+                          <Button
+                            variant="contained"
+                            size="small"
+                            sx={{
+                              fontSize: "12px",
+                              textTransform: "none",
+                              backgroundColor: "#084e8a",
+                              "&:hover": { backgroundColor: "#063b68" },
+                            }}
+                            onClick={() => navigate("/pass-on-logs")}
+                          >
+                            View Pass On Logs
+                          </Button>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <NoDataComp />
+                  ))}
               </div>
             </div>
             <div className="col-12 col-lg-4">
               <div className="dash-map-container">
                 <div className="dash-map-header">
                   <h6 className="dash-map-title">
-                    <i className="fas fa-map-marker-alt" style={{ color: "#084e8a" }}></i>
-                    <span>Live Site Locations</span>
+                    <span
+                      style={{
+                        width: "9px",
+                        height: "9px",
+                        borderRadius: "50%",
+                        backgroundColor: liveSocketConnected
+                          ? "#16a34a"
+                          : "#dc2626",
+                        display: "inline-block",
+                      }}
+                    />
+                    <span>Live Feed Map</span>
                   </h6>
-                  <span
-                    className="badge"
-                    style={{
-                      backgroundColor: "#e0f2fe",
-                      color: "#0369a1",
-                      fontSize: "12px",
-                      borderRadius: "20px",
-                      padding: "4px 10px",
-                    }}
-                  >
-                    {sitesData?.length || 0} Sites
-                  </span>
+                  <div className="d-flex align-items-center gap-2">
+                    <span
+                      className="badge"
+                      style={{
+                        backgroundColor: "#e0f2fe",
+                        color: "#0369a1",
+                        fontSize: "12px",
+                        borderRadius: "20px",
+                        padding: "4px 10px",
+                      }}
+                    >
+                      {liveOfficers.length} On Duty
+                    </span>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-primary py-0 px-2"
+                      style={{ fontSize: "11.5px", borderRadius: "14px" }}
+                      onClick={() => navigate("/live-feed")}
+                    >
+                      Full View
+                    </button>
+                  </div>
                 </div>
                 <GoogleMap
                   mapContainerStyle={mapStyles}
-                  zoom={8}
-                  center={defaultCenter}
+                  zoom={mapZoom}
+                  center={mapCenter}
                   mapTypeId="hybrid"
                 >
-                  {sitesData &&
-                    sitesData.map((site, index) => (
+                  {liveOfficers.map((officer, index) => {
+                    if (
+                      !officer?.currentLocation?.latitude ||
+                      !officer?.currentLocation?.longitude
+                    ) {
+                      return null;
+                    }
+                    const officerId = officer.officerId || officer._id;
+                    const officerName =
+                      officer.officerName ||
+                      `${officer.firstName || ""} ${officer.lastName || ""}`.trim() ||
+                      "Officer";
+
+                    return (
                       <Marker
-                        key={index}
+                        key={`${officerId}-${index}`}
                         position={{
-                          lat: site?.geofenceCenter
-                            ? site?.geofenceCenter?.latitude
-                            : 0,
-                          lng: site?.geofenceCenter
-                            ? site?.geofenceCenter?.longitude
-                            : 0,
+                          lat: officer.currentLocation.latitude,
+                          lng: officer.currentLocation.longitude,
                         }}
                         icon={{
-                          url: Icon,
+                          url: "/icons/officer.svg",
                           scaledSize:
                             window.google?.maps?.Size &&
-                            new window.google.maps.Size(32, 32),
+                            new window.google.maps.Size(38, 38),
                         }}
-                        onClick={() => handleMarkerClick(index)}
+                        onClick={() => handleMarkerClick(officerId)}
                       >
-                        {activeMarker === index && (
-                          <InfoWindow onCloseClick={handleCloseClick}>
-                            <div>{site?.siteName}</div>
+                        {activeMarker === officerId && (
+                          <InfoWindow
+                            position={{
+                              lat: officer.currentLocation.latitude,
+                              lng: officer.currentLocation.longitude,
+                            }}
+                            onCloseClick={handleCloseClick}
+                          >
+                            <div style={{ padding: "4px" }}>
+                              <h6
+                                style={{
+                                  margin: "0 0 4px 0",
+                                  fontWeight: "600",
+                                  fontSize: "13.5px",
+                                }}
+                              >
+                                {officerName}
+                              </h6>
+                              <p style={{ margin: 0, fontSize: "12px" }}>
+                                <strong>Site:</strong>{" "}
+                                {officer?.siteName || "N/A"}
+                              </p>
+                            </div>
                           </InfoWindow>
                         )}
                       </Marker>
-                    ))}
+                    );
+                  })}
                 </GoogleMap>
               </div>
             </div>

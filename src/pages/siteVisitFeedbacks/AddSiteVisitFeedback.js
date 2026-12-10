@@ -9,13 +9,21 @@ import { LocalizationProvider } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { Spinner } from "react-bootstrap";
 
-const AddSiteVisitFeedback = ({ setAddSiteVisitPopup, getList }) => {
-  const [selectedSite, setSelectedSite] = useState(null);
+const AddSiteVisitFeedback = ({
+  setAddSiteVisitPopup,
+  getList,
+  initialClientId = null,
+  initialSiteId = null,
+  initialVisitDate = null,
+}) => {
+  const [selectedSite, setSelectedSite] = useState(initialSiteId || null);
   const [sites, setSites] = useState([]);
   const [allClients, setAllClients] = useState([]);
-  const [selectedClient, setSelectedClient] = useState(null);
+  const [selectedClient, setSelectedClient] = useState(initialClientId || null);
   const [btnLoading, setBtnLoading] = useState(false);
-  const [visitDate, setVisitDate] = useState(null);
+  const [visitDate, setVisitDate] = useState(
+    initialVisitDate ? dayjs(initialVisitDate) : null
+  );
   const [visitorName, setVisitorName] = useState("");
   const [feedback, setFeedback] = useState("");
 
@@ -45,7 +53,10 @@ const AddSiteVisitFeedback = ({ setAddSiteVisitPopup, getList }) => {
 
   useEffect(() => {
     getAllClients();
-  }, []);
+    if (initialClientId) {
+      getSitesById(initialClientId);
+    }
+  }, [initialClientId]);
 
   const handleSubmit = () => {
     if (!selectedClient) return toast.error("Please select a client.");
@@ -71,7 +82,7 @@ const AddSiteVisitFeedback = ({ setAddSiteVisitPopup, getList }) => {
     DataService.createSiteVisitFeedback(payload)
       .then(() => {
         toast.success("Site visit feedback added successfully!");
-        getList();
+        if (getList) getList();
         setAddSiteVisitPopup(false);
       })
       .catch((error) => {

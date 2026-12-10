@@ -1011,14 +1011,19 @@ const getDisciplinaryActionsByOfficerId = (officerId) =>
 const addAvailabilitySchedule = (data) =>
   axios.post(API_URL + "api/availability-schedule/add", data);
 
-const getAvailabilitySchedules = () =>
-  axios.get(API_URL + "api/availability-schedule/getAll");
+const getAvailabilitySchedules = (params = {}) =>
+  axios.get(API_URL + "api/availability-schedule/getAll", { params });
 
 const getAvailabilityScheduleById = (id) =>
   axios.get(API_URL + "api/availability-schedule/get/" + id);
 
 const getAvailabilityScheduleByOfficerId = (officerId) =>
   axios.get(API_URL + "api/availability-schedule/getByOfficeId/" + officerId);
+
+const getOfficerCurrentWeekAvailability = (officerId) =>
+  axios.get(API_URL + "api/availability-schedule/current-week", {
+    params: { officerId },
+  });
 
 const updateAvailabilitySchedule = (id, data) =>
   axios.put(API_URL + "api/availability-schedule/update/" + id, data);
@@ -1472,6 +1477,7 @@ const DataService = {
   getAvailabilitySchedules,
   getAvailabilityScheduleById,
   getAvailabilityScheduleByOfficerId,
+  getOfficerCurrentWeekAvailability,
   updateAvailabilitySchedule,
   deleteAvailabilitySchedule,
   addSeparationReport,

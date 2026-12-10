@@ -27,6 +27,8 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { TimePicker } from "@mui/x-date-pickers/TimePicker";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import dayjs from "dayjs";
+import moment from "moment-timezone";
+import Pagination from "../../../components/Pagination";
 
 const AvailabilitySchedules = () => {
   const ref = useRef();
@@ -43,6 +45,13 @@ const AvailabilitySchedules = () => {
   const [filterEndTime, setFilterEndTime] = useState(null);
   const [filterShift, setFilterShift] = useState("");
   const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(20);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [currentWeekData, setCurrentWeekData] = useState(null);
+  const [currentWeekLoading, setCurrentWeekLoading] = useState(false);
+  const [currentWeekError, setCurrentWeekError] = useState("");
 
 
   const [addPopup, setAddPopup] = useState(false);
@@ -81,6 +90,41 @@ const AvailabilitySchedules = () => {
   }, []);
 
   useEffect(() => {
+    let active = true;
+    const officerId = selectedSchedule?.officeId || null;
+
+    if (!officerId) {
+      setCurrentWeekData(null);
+      setCurrentWeekError("");
+      setCurrentWeekLoading(false);
+      return;
+    }
+
+    setCurrentWeekLoading(true);
+    setCurrentWeekError("");
+
+    DataService.getOfficerCurrentWeekAvailability(officerId)
+      .then((res) => {
+        if (!active) return;
+        setCurrentWeekData(res?.data?.data || null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setCurrentWeekData(null);
+        setCurrentWeekError(
+          err?.response?.data?.message || "Failed to load current week report.",
+        );
+      })
+      .finally(() => {
+        if (active) setCurrentWeekLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedSchedule]);
+
+  useEffect(() => {
     const handleResize = () => {
       const mobile = window.innerWidth < 768;
       if (mobile) setIsSidebarOpen(false);
@@ -109,13 +153,32 @@ const AvailabilitySchedules = () => {
     });
   };
 
-  const fetchRecords = () => {
+  const fetchRecords = (pageNum = currentPage, limitNum = rowsPerPage) => {
     setLoading(true);
-    DataService.getAvailabilitySchedules()
+    const params = {
+      page: pageNum,
+      limit: limitNum,
+    };
+    if (searchText.trim()) params.search = searchText.trim();
+    if (searchCity.trim()) params.city = searchCity.trim();
+    if (filterDay) params.day = filterDay;
+    if (filterShift) params.shift = filterShift;
+    if (!filterShift && filterStartTime && dayjs(filterStartTime).isValid()) {
+      params.startTime = dayjs(filterStartTime).format("HH:mm");
+    }
+    if (!filterShift && filterEndTime && dayjs(filterEndTime).isValid()) {
+      params.endTime = dayjs(filterEndTime).format("HH:mm");
+    }
+
+    DataService.getAvailabilitySchedules(params)
       .then((res) => {
         const data = res?.data?.schedules || [];
+        const pag = res?.data?.pagination || {};
         setRecords(data);
-        if (data.length > 0) setSelectedSchedule(data[0]);
+        setTotalRecords(pag.total ?? data.length);
+        setTotalPages(pag.totalPages ?? 1);
+        setCurrentPage(pag.page ?? pageNum);
+        setSelectedSchedule(data.length > 0 ? data[0] : null);
         setLoading(false);
       })
       .catch((error) => {
@@ -124,6 +187,13 @@ const AvailabilitySchedules = () => {
         setLoading(false);
       });
   };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchRecords(1, rowsPerPage);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchText, searchCity, filterDay, filterShift, filterStartTime, filterEndTime, rowsPerPage]);
 
   const handleDayToggle = (day) => {
     setSelectedDays((prev) => {
@@ -359,6 +429,279 @@ const AvailabilitySchedules = () => {
   });
 
 
+  const formatShiftWindow = (start, end, timezone = "America/Los_Angeles") => {
+    if (!start || !end) return "—";
+    const s = moment.parseZone(start).tz(timezone);
+    const e = moment.parseZone(end).tz(timezone);
+    if (!s.isValid() || !e.isValid()) return "—";
+    return `${s.format("ddd, MMM D · h:mm A")} – ${e.format("h:mm A")}`;
+  };
+
+  const renderCurrentWeekSection = () => {
+    if (!selectedSchedule) return null;
+
+    if (!selectedSchedule?.officeId) {
+      return (
+        <div
+          className="mt-3 p-3 rounded border"
+          style={{ background: "#f8fafc", borderColor: "#e2e8f0" }}
+        >
+          <div className="d-flex align-items-center justify-content-between mb-1">
+            <span className="fw-bold small text-uppercase" style={{ color: "#084e8a" }}>
+              Current Week Overview
+            </span>
+            <span className="badge bg-secondary" style={{ fontSize: "10px" }}>
+              Unlinked Officer
+            </span>
+          </div>
+          <p className="text-muted small mb-0">
+            Current week worked hours &amp; upcoming shifts are only tracked for linked officers.
+          </p>
+        </div>
+      );
+    }
+
+    const tz = currentWeekData?.week?.timezone || "America/Los_Angeles";
+    const weekStartLabel = currentWeekData?.week?.start
+      ? moment(currentWeekData.week.start).tz(tz).format("MMM D")
+      : "";
+    const weekEndLabel = currentWeekData?.week?.end
+      ? moment(currentWeekData.week.end).tz(tz).format("MMM D, YYYY")
+      : "";
+    const attended = currentWeekData?.attended || { hours: 0, minutes: 0, shifts: [] };
+    const scheduled = currentWeekData?.scheduled || { hours: 0, minutes: 0, shifts: [] };
+    const combinedHours = currentWeekData?.combinedHours ?? 0;
+    const totalMinutes = (attended.minutes || 0) + (scheduled.minutes || 0);
+    const formatHoursDisplay = (val) =>
+      typeof val === "number" ? `${val} hrs` : val || "0 hrs";
+
+    return (
+      <div
+        className="mt-4 p-3 rounded border"
+        style={{ background: "#f8fafc", borderColor: "#cbd5e1" }}
+      >
+        <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+          <div>
+            <h6 className="fw-bold mb-0" style={{ color: "#084e8a" }}>
+              <i className="fas fa-calendar-week me-2" />
+              Current Week Report
+            </h6>
+            {weekStartLabel && weekEndLabel && (
+              <small className="text-muted" style={{ fontSize: "11px" }}>
+                {weekStartLabel} – {weekEndLabel} (PT)
+              </small>
+            )}
+          </div>
+          <span
+            className="badge"
+            style={{
+              backgroundColor: "#e0f2fe",
+              color: "#0369a1",
+              fontSize: "10.5px",
+              fontWeight: 600,
+              padding: "4px 8px",
+              border: "1px solid #bae6fd",
+            }}
+          >
+            Current Week Only
+          </span>
+        </div>
+
+        {currentWeekLoading ? (
+          <div className="text-center py-3">
+            <div className="spinner-border spinner-border-sm text-primary" role="status" />
+            <p className="text-muted small mb-0 mt-2">Loading current week report...</p>
+          </div>
+        ) : currentWeekError ? (
+          <div className="alert alert-warning py-2 px-3 small mb-0">
+            {currentWeekError}
+          </div>
+        ) : currentWeekData ? (
+          <>
+            <div className="row g-2 mb-3">
+              <div className="col-4">
+                <div className="p-2 rounded bg-white border text-center h-100">
+                  <div className="text-muted" style={{ fontSize: "10.5px", fontWeight: 600 }}>
+                    WORKED
+                  </div>
+                  <div className="fw-bold" style={{ fontSize: "14px", color: "#15803d" }}>
+                    {formatHoursDisplay(attended.hours)}
+                  </div>
+                  <div className="text-muted" style={{ fontSize: "10px" }}>
+                    {attended.shifts?.length || 0} shift(s)
+                  </div>
+                </div>
+              </div>
+              <div className="col-4">
+                <div className="p-2 rounded bg-white border text-center h-100">
+                  <div className="text-muted" style={{ fontSize: "10.5px", fontWeight: 600 }}>
+                    NEXT SCHED.
+                  </div>
+                  <div className="fw-bold" style={{ fontSize: "14px", color: "#084e8a" }}>
+                    {formatHoursDisplay(scheduled.hours)}
+                  </div>
+                  <div className="text-muted" style={{ fontSize: "10px" }}>
+                    {scheduled.shifts?.length || 0} shift(s)
+                  </div>
+                </div>
+              </div>
+              <div className="col-4">
+                <div className="p-2 rounded bg-white border text-center h-100">
+                  <div className="text-muted" style={{ fontSize: "10.5px", fontWeight: 600 }}>
+                    WEEK TOTAL
+                  </div>
+                  <div
+                    className="fw-bold"
+                    style={{
+                      fontSize: "14px",
+                      color: totalMinutes >= 40 * 60 ? "#dc2626" : "#0f172a",
+                    }}
+                  >
+                    {formatHoursDisplay(combinedHours)}
+                  </div>
+                  <div className="text-muted" style={{ fontSize: "10px" }}>
+                    This week
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {(() => {
+              const allAttended = attended.shifts || [];
+              const currentShifts = allAttended.filter(
+                (shift) => shift.status === "in-progress"
+              );
+              const workedShifts = allAttended.filter(
+                (shift) => shift.status !== "in-progress"
+              );
+
+              return (
+                <>
+                  {/* Current Shift (In-Progress) */}
+                  {currentShifts.length > 0 && (
+                    <div className="mb-3">
+                      <div
+                        className="fw-bold small text-uppercase mb-1"
+                        style={{ fontSize: "11px", color: "#0f766e" }}
+                      >
+                        <i className="fas fa-broadcast-tower me-1" />
+                        Current Shift ({currentShifts.length})
+                      </div>
+                      <div style={{ maxHeight: "150px", overflowY: "auto" }}>
+                        {currentShifts.map((shift, idx) => (
+                          <div
+                            key={idx}
+                            className="p-2 mb-1 rounded border d-flex justify-content-between align-items-start gap-2"
+                            style={{
+                              fontSize: "11.5px",
+                              backgroundColor: "#f0fdfa",
+                              borderColor: "#99f6e4",
+                            }}
+                          >
+                            <div>
+                              <div className="fw-semibold text-dark">
+                                {shift.site?.name || "Site N/A"}
+                              </div>
+                              <div className="text-muted" style={{ fontSize: "10.5px" }}>
+                                {formatShiftWindow(shift.startDateTime, shift.endDateTime, tz)}
+                              </div>
+                            </div>
+                            <span
+                              className="fw-bold text-nowrap"
+                              style={{ color: "#0f766e" }}
+                            >
+                              {formatHoursDisplay(shift.hours)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Worked / Attended Shifts */}
+                  <div className="mb-3">
+                    <div
+                      className="fw-bold small text-uppercase mb-1"
+                      style={{ fontSize: "11px", color: "#15803d" }}
+                    >
+                      <i className="fas fa-check-circle me-1" />
+                      Worked This Week ({workedShifts.length})
+                    </div>
+                    {workedShifts.length > 0 ? (
+                      <div style={{ maxHeight: "150px", overflowY: "auto" }}>
+                        {workedShifts.map((shift, idx) => (
+                          <div
+                            key={idx}
+                            className="p-2 mb-1 rounded bg-white border d-flex justify-content-between align-items-start gap-2"
+                            style={{ fontSize: "11.5px" }}
+                          >
+                            <div>
+                              <div className="fw-semibold text-dark">
+                                {shift.site?.name || "Site N/A"}
+                              </div>
+                              <div className="text-muted" style={{ fontSize: "10.5px" }}>
+                                {formatShiftWindow(shift.startDateTime, shift.endDateTime, tz)}
+                              </div>
+                            </div>
+                            <span className="fw-bold text-success text-nowrap">
+                              {formatHoursDisplay(shift.hours)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-muted small mb-0" style={{ fontSize: "11.5px" }}>
+                        No worked shifts recorded yet this week.
+                      </p>
+                    )}
+                  </div>
+                </>
+              );
+            })()}
+
+            {/* Next Scheduled Shifts */}
+            <div>
+              <div
+                className="fw-bold small text-uppercase mb-1"
+                style={{ fontSize: "11px", color: "#084e8a" }}
+              >
+                <i className="fas fa-clock me-1" />
+                Next Schedules This Week ({scheduled.shifts?.length || 0})
+              </div>
+              {scheduled.shifts?.length > 0 ? (
+                <div style={{ maxHeight: "150px", overflowY: "auto" }}>
+                  {scheduled.shifts.map((shift, idx) => (
+                    <div
+                      key={idx}
+                      className="p-2 mb-1 rounded bg-white border d-flex justify-content-between align-items-start gap-2"
+                      style={{ fontSize: "11.5px" }}
+                    >
+                      <div>
+                        <div className="fw-semibold text-dark">
+                          {shift.site?.name || "Site N/A"}
+                        </div>
+                        <div className="text-muted" style={{ fontSize: "10.5px" }}>
+                          {formatShiftWindow(shift.startDateTime, shift.endDateTime, tz)}
+                        </div>
+                      </div>
+                      <span className="fw-bold text-primary text-nowrap">
+                        {formatHoursDisplay(shift.hours)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted small mb-0" style={{ fontSize: "11.5px" }}>
+                  No upcoming shifts scheduled for the rest of this week.
+                </p>
+              )}
+            </div>
+          </>
+        ) : null}
+      </div>
+    );
+  };
+
   return (
     <>
       {loading && <Loader />}
@@ -368,220 +711,226 @@ const AvailabilitySchedules = () => {
           <TopBar title="Availability Schedules" toggleSidebar={toggleSidebar} />
 
           <div className="clientOuterSec my-4">
-            <h3 className="colorHeadThree mb-0">Availability Schedules</h3>
-
-            <div className="row g-2 mt-2">
-              <div className="col-12 col-sm-4">
-                <TextField
-                  label="Search by officer name or email"
-                  variant="outlined"
-                  fullWidth
-                  size="small"
-                  sx={{ background: "#fff" }}
-                  type="search"
-                  value={searchText}
-                  onChange={(e) => setSearchText(e.target.value)}
-                />
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <h3 className="colorHeadThree mb-0">Availability Schedules</h3>
+                <p className="text-muted small mb-0">
+                  Search officer availability and inspect current-week hours &amp; upcoming shifts.
+                </p>
               </div>
-              <div className="col-12 col-sm-4">
-                <TextField
-                  label="Search by city"
-                  variant="outlined"
-                  fullWidth
-                  size="small"
-                  sx={{ background: "#fff" }}
-                  type="search"
-                  value={searchCity}
-                  onChange={(e) => setSearchCity(e.target.value)}
-                />
-              </div>
-              <div className="col-12 col-sm-4 text-end d-grid d-sm-block">
-                <button
-                  className="btn btn-primary"
-                  onClick={() => {
-                    resetFields();
-                    setAddPopup(true);
-                  }}
-                >
-                  <i className="fas fa-plus me-2" /> Add Schedule
-                </button>
-              </div>
+              <button
+                className="btn btn-primary px-3"
+                style={{ backgroundColor: "#084e8a", borderColor: "#084e8a" }}
+                onClick={() => {
+                  resetFields();
+                  setAddPopup(true);
+                }}
+              >
+                <i className="fas fa-plus me-2" /> Add Schedule
+              </button>
             </div>
 
             <div
-              className="row g-2 mt-2 p-3 mx-0 rounded shadow-sm"
-              style={{ background: "#f8f9fa", border: "1px solid #dee2e6" }}
+              className="p-3 rounded shadow-sm mb-3"
+              style={{ background: "#f8fafc", border: "1px solid #e2e8f0" }}
             >
-              <div className="col-12 mb-0">
-                <span className="fw-bold small text-uppercase text-muted">
-                  Availability Check
-                </span>
-                <span className="ms-2 text-muted small">
-                  — Find officers available on a specific date/day or shift
-                </span>
-              </div>
-
-              {/* Filter by Date */}
-              <div className="col-12 col-sm-3">
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DatePicker
-                    label="Filter by Date"
-                    value={filterDate}
-                    onChange={(v) => {
-                      setFilterDate(v);
-                      // Auto-set day-of-week from selected date
-                      if (v && v.isValid()) {
-                        setFilterDay(v.format("dddd")); // e.g. "Monday"
-                      } else {
-                        setFilterDay("");
-                      }
-                    }}
-                    slotProps={{
-                      textField: {
-                        size: "small",
-                        fullWidth: true,
-                        sx: { background: "#fff" },
-                      },
-                      field: { clearable: true, onClear: () => { setFilterDate(null); setFilterDay(""); } },
-                    }}
-                  />
-                </LocalizationProvider>
-              </div>
-
-              {/* Filter by Day (also updated when date is picked) */}
-              <div className="col-12 col-sm-2">
-                <FormControl fullWidth size="small">
-                  <InputLabel>Filter by Day</InputLabel>
-                  <Select
-                    value={filterDay}
-                    label="Filter by Day"
-                    onChange={(e) => { setFilterDay(e.target.value); setFilterDate(null); }}
+              <div className="row g-2 align-items-center mb-2">
+                <div className="col-12 col-md-6">
+                  <TextField
+                    label="Search by officer name or email"
+                    variant="outlined"
+                    fullWidth
+                    size="small"
                     sx={{ background: "#fff" }}
-                  >
-                    <MenuItem value="">All Days</MenuItem>
-                    {daysOfWeek.map((day) => (
-                      <MenuItem key={day} value={day}>
-                        {day}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </div>
-
-              {/* Filter by Shift Type */}
-              <div className="col-12 col-sm-3">
-                <FormControl fullWidth size="small">
-                  <InputLabel>Filter by Shift</InputLabel>
-                  <Select
-                    value={filterShift}
-                    label="Filter by Shift"
-                    onChange={(e) => {
-                      setFilterShift(e.target.value);
-                      // Clear manual time pickers when shift is selected
-                      if (e.target.value) {
-                        setFilterStartTime(null);
-                        setFilterEndTime(null);
-                      }
-                    }}
-                    sx={{ background: "#fff" }}
-                  >
-                    <MenuItem value="">All Shifts</MenuItem>
-                    <MenuItem value="day">
-                      <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                        <span style={{ fontSize: 16 }}>☀️</span> Day (06:00 AM – 02:00 PM)
-                      </span>
-                    </MenuItem>
-                    <MenuItem value="swing">
-                      <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                        <span style={{ fontSize: 16 }}>🌆</span> Swing (02:00 PM – 10:00 PM)
-                      </span>
-                    </MenuItem>
-                    <MenuItem value="graveyard">
-                      <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                        <span style={{ fontSize: 16 }}>🌙</span> Graveyard (10:00 PM – 06:00 AM)
-                      </span>
-                    </MenuItem>
-                  </Select>
-                </FormControl>
-              </div>
-
-              {/* Manual Start/End Time (disabled when a shift is selected) */}
-              <div className="col-12 col-sm-2">
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <TimePicker
-                    label="Start Time"
-                    value={filterStartTime}
-                    onChange={(v) => { setFilterStartTime(v); setFilterShift(""); }}
-                    disabled={!!filterShift}
-                    slotProps={{
-                      textField: {
-                        size: "small",
-                        fullWidth: true,
-                        sx: { background: filterShift ? "#f0f0f0" : "#fff" },
-                        helperText: filterShift ? "Cleared by shift" : "",
-                      },
-                    }}
+                    type="search"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
                   />
-                </LocalizationProvider>
-              </div>
-              <div className="col-12 col-sm-2">
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <TimePicker
-                    label="End Time"
-                    value={filterEndTime}
-                    onChange={(v) => { setFilterEndTime(v); setFilterShift(""); }}
-                    disabled={!!filterShift}
-                    slotProps={{
-                      textField: {
-                        size: "small",
-                        fullWidth: true,
-                        sx: { background: filterShift ? "#f0f0f0" : "#fff" },
-                        helperText: filterShift ? "Cleared by shift" : "",
-                      },
-                    }}
-                  />
-                </LocalizationProvider>
-              </div>
-
-              {/* Clear button */}
-              <div className="col-12 col-sm-2 d-flex gap-2 align-items-start">
-                <button
-                  className="btn btn-outline-secondary btn-sm flex-grow-1"
-                  style={{ marginTop: 4 }}
-                  onClick={() => {
-                    setFilterDate(null);
-                    setFilterDay("");
-                    setFilterShift("");
-                    setFilterStartTime(null);
-                    setFilterEndTime(null);
-                  }}
-                >
-                  Clear Filters
-                </button>
-              </div>
-
-              {/* Active filter badge */}
-              {(filterShift || filterDay || filterDate) && (
-                <div className="col-12 mt-1">
-                  <small className="text-primary fw-semibold">
-                    Showing officers available
-                    {filterDate && filterDate.isValid()
-                      ? ` on ${filterDate.format("ddd, MMM D YYYY")} (${filterDay})`
-                      : filterDay ? ` on ${filterDay}` : ""}
-                    {filterShift ? ` · ${filterShift.charAt(0).toUpperCase() + filterShift.slice(1)} shift` : ""}
-                  </small>
                 </div>
-              )}
+                <div className="col-12 col-md-6">
+                  <TextField
+                    label="Search by city"
+                    variant="outlined"
+                    fullWidth
+                    size="small"
+                    sx={{ background: "#fff" }}
+                    type="search"
+                    value={searchCity}
+                    onChange={(e) => setSearchCity(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="row g-2 align-items-start pt-1 border-top">
+                <div className="col-12 mb-0">
+                  <span className="fw-bold small text-uppercase text-muted">
+                    Availability Check
+                  </span>
+                  <span className="ms-2 text-muted small d-none d-sm-inline">
+                    — Find officers available on a specific date/day or shift
+                  </span>
+                </div>
+
+                {/* Filter by Date */}
+                <div className="col-12 col-sm-6 col-md-4 col-lg-2">
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <DatePicker
+                      label="Filter by Date"
+                      value={filterDate}
+                      onChange={(v) => {
+                        setFilterDate(v);
+                        if (v && v.isValid()) {
+                          setFilterDay(v.format("dddd"));
+                        } else {
+                          setFilterDay("");
+                        }
+                      }}
+                      slotProps={{
+                        textField: {
+                          size: "small",
+                          fullWidth: true,
+                          sx: { background: "#fff" },
+                        },
+                        field: { clearable: true, onClear: () => { setFilterDate(null); setFilterDay(""); } },
+                      }}
+                    />
+                  </LocalizationProvider>
+                </div>
+
+                {/* Filter by Day */}
+                <div className="col-12 col-sm-6 col-md-4 col-lg-2">
+                  <FormControl fullWidth size="small">
+                    <InputLabel>Filter by Day</InputLabel>
+                    <Select
+                      value={filterDay}
+                      label="Filter by Day"
+                      onChange={(e) => { setFilterDay(e.target.value); setFilterDate(null); }}
+                      sx={{ background: "#fff" }}
+                    >
+                      <MenuItem value="">All Days</MenuItem>
+                      {daysOfWeek.map((day) => (
+                        <MenuItem key={day} value={day}>
+                          {day}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </div>
+
+                {/* Filter by Shift Type */}
+                <div className="col-12 col-sm-6 col-md-4 col-lg-3">
+                  <FormControl fullWidth size="small">
+                    <InputLabel>Filter by Shift</InputLabel>
+                    <Select
+                      value={filterShift}
+                      label="Filter by Shift"
+                      onChange={(e) => {
+                        setFilterShift(e.target.value);
+                        if (e.target.value) {
+                          setFilterStartTime(null);
+                          setFilterEndTime(null);
+                        }
+                      }}
+                      sx={{ background: "#fff" }}
+                    >
+                      <MenuItem value="">All Shifts</MenuItem>
+                      <MenuItem value="day">
+                        <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                          <span style={{ fontSize: 16 }}>☀️</span> Day (06:00 AM – 02:00 PM)
+                        </span>
+                      </MenuItem>
+                      <MenuItem value="swing">
+                        <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                          <span style={{ fontSize: 16 }}>🌆</span> Swing (02:00 PM – 10:00 PM)
+                        </span>
+                      </MenuItem>
+                      <MenuItem value="graveyard">
+                        <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                          <span style={{ fontSize: 16 }}>🌙</span> Graveyard (10:00 PM – 06:00 AM)
+                        </span>
+                      </MenuItem>
+                    </Select>
+                  </FormControl>
+                </div>
+
+                {/* Start/End Time */}
+                <div className="col-6 col-sm-6 col-md-4 col-lg-2">
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <TimePicker
+                      label="Start Time"
+                      value={filterStartTime}
+                      onChange={(v) => { setFilterStartTime(v); setFilterShift(""); }}
+                      disabled={!!filterShift}
+                      slotProps={{
+                        textField: {
+                          size: "small",
+                          fullWidth: true,
+                          sx: { background: filterShift ? "#f0f0f0" : "#fff" },
+                        },
+                      }}
+                    />
+                  </LocalizationProvider>
+                </div>
+                <div className="col-6 col-sm-6 col-md-4 col-lg-2">
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    <TimePicker
+                      label="End Time"
+                      value={filterEndTime}
+                      onChange={(v) => { setFilterEndTime(v); setFilterShift(""); }}
+                      disabled={!!filterShift}
+                      slotProps={{
+                        textField: {
+                          size: "small",
+                          fullWidth: true,
+                          sx: { background: filterShift ? "#f0f0f0" : "#fff" },
+                        },
+                      }}
+                    />
+                  </LocalizationProvider>
+                </div>
+
+                {/* Clear button */}
+                <div className="col-12 col-sm-6 col-md-4 col-lg-1 d-grid">
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    style={{ height: "40px", fontSize: "13px", fontWeight: 600 }}
+                    onClick={() => {
+                      setSearchText("");
+                      setSearchCity("");
+                      setFilterDate(null);
+                      setFilterDay("");
+                      setFilterShift("");
+                      setFilterStartTime(null);
+                      setFilterEndTime(null);
+                    }}
+                  >
+                    Clear
+                  </button>
+                </div>
+
+                {(filterShift || filterDay || filterDate) && (
+                  <div className="col-12 mt-1">
+                    <small className="text-primary fw-semibold">
+                      Showing officers available
+                      {filterDate && filterDate.isValid()
+                        ? ` on ${filterDate.format("ddd, MMM D YYYY")} (${filterDay})`
+                        : filterDay ? ` on ${filterDay}` : ""}
+                      {filterShift ? ` · ${filterShift.charAt(0).toUpperCase() + filterShift.slice(1)} shift` : ""}
+                    </small>
+                  </div>
+                )}
+              </div>
             </div>
 
 
             <div className="row my-2 mt-2 align-items-stretch">
-              <div className={isMobile ? "col-12" : "col-sm-8"}>
+              <div className={isMobile ? "col-12" : "col-lg-8"}>
                 <div className="allClientsSec">
                   {loading ? (
                     <Loader message="Loading Schedules" subMessage="Please wait..." />
-                  ) : filteredRecords.length > 0 ? (
-                    filteredRecords.slice().reverse().map((item, i) => (
+                  ) : records.length > 0 ? (
+                    records.map((item, i) => (
                       <div
                         className={`clientInner ${selectedSchedule?._id === item?._id ? "activated" : ""}`}
                         key={i}
@@ -639,10 +988,21 @@ const AvailabilitySchedules = () => {
                     </div>
                   )}
                 </div>
+
+                <Pagination
+                  page={currentPage}
+                  limit={rowsPerPage}
+                  totalRecords={totalRecords}
+                  onPageChange={(newPage) => fetchRecords(newPage, rowsPerPage)}
+                  onLimitChange={(newLimit) => {
+                    setRowsPerPage(newLimit);
+                    setCurrentPage(1);
+                  }}
+                />
               </div>
 
               {!isMobile && (
-                <div className="col-sm-4">
+                <div className="col-lg-4 mt-3 mt-lg-0">
                   <div className="singleSite h-100">
                     <h3 className="colorHeadThree">Schedule Details</h3>
                     {selectedSchedule ? (
@@ -674,6 +1034,8 @@ const AvailabilitySchedules = () => {
                             </tbody>
                           </table>
                         </div>
+
+                        {renderCurrentWeekSection()}
                       </div>
                     ) : (
                       <div className="text-center mt-5">
@@ -833,6 +1195,8 @@ const AvailabilitySchedules = () => {
                     </tbody>
                   </table>
                 </div>
+
+                {renderCurrentWeekSection()}
               </div>
             ) : (
               <p className="text-muted">No schedule selected</p>

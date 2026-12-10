@@ -4,6 +4,7 @@ import AddSite from "./AddSite";
 import DataService from "../../../services/data.service";
 import { toast } from "react-toastify";
 import EditSite from "./EditSite";
+import AddSiteVisitFeedback from "../../siteVisitFeedbacks/AddSiteVisitFeedback";
 import moment from "moment";
 import Loader from "../../../common/Loader";
 import Sidebar from "../../../sections/Sidebar";
@@ -32,6 +33,8 @@ const SitesList = () => {
   const [loading, setLoading] = useState(false);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [addSiteVisitPopup, setAddSiteVisitPopup] = useState(false);
+  const [visitPrefillData, setVisitPrefillData] = useState(null);
 
   useEffect(() => {
     const handleClickOutside = () => setActiveDropdownId(null);
@@ -370,7 +373,24 @@ const SitesList = () => {
                                   {item?.siteVisited ? (
                                     <span className="sites-visited-badge-yes">Visited</span>
                                   ) : (
-                                    <span className="sites-visited-badge-not">Not Visited</span>
+                                    <span
+                                      className="sites-visited-badge-not"
+                                      style={{ cursor: "pointer" }}
+                                      title="Click to add site visit feedback"
+                                      onClick={() => {
+                                        setVisitPrefillData({
+                                          clientId:
+                                            item?.clientId?._id ||
+                                            item?.clientId ||
+                                            "",
+                                          siteId: item?._id || "",
+                                          visitDate: new Date(),
+                                        });
+                                        setAddSiteVisitPopup(true);
+                                      }}
+                                    >
+                                      Not Visited
+                                    </span>
                                   )}
                                 </div>
                               </td>
@@ -576,6 +596,17 @@ const SitesList = () => {
 
       {/* Add Site Modal */}
       {addSitePopUp && <AddSite setAddSitePopUp={setAddSitePopUp} />}
+
+      {/* Add Site Visit Feedback Modal */}
+      {addSiteVisitPopup && (
+        <AddSiteVisitFeedback
+          setAddSiteVisitPopup={setAddSiteVisitPopup}
+          getList={getAllSites}
+          initialClientId={visitPrefillData?.clientId}
+          initialSiteId={visitPrefillData?.siteId}
+          initialVisitDate={visitPrefillData?.visitDate}
+        />
+      )}
 
       {/* Edit Site Modal */}
       {editSitePopUp && (

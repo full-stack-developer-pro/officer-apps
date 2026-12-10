@@ -320,7 +320,7 @@ const Sidebar = ({ isSidebarOpen }) => {
         { title: "Chat", link: "/chat" },
         { title: "Vacation Request", link: "/officers/vacation-request" },
         { title: "Time Sheets", link: "/officers/time-sheets" },
-        { title: "TimeSheets PDF", link: "/officers/time-sheet-pdf" },
+        // { title: "TimeSheets PDF", link: "/officers/time-sheet-pdf" },
         { title: "All Memos", link: "/officers/memo-reports" },
         { title: "Site Memos Report", link: "/officers/site-memo-reports" },
       ],
@@ -430,9 +430,8 @@ const Sidebar = ({ isSidebarOpen }) => {
   return (
     <div className={`innerLeft ${isSidebarOpen ? "open" : "closed"}`}>
       <div
-        className={`sidebarSec ${
-          isSidebarOpen ? "sidebar-visible" : "sidebar-hidden"
-        }`}
+        className={`sidebarSec ${isSidebarOpen ? "sidebar-visible" : "sidebar-hidden"
+          }`}
       >
         <div className="sidebarMobileClose" onClick={handleClose}>
           <i className="fas fa-times" />
@@ -440,212 +439,207 @@ const Sidebar = ({ isSidebarOpen }) => {
         <div className="sidebar-scroll-area">
           <img src={Logo} alt="logo" className="sidebar_logo" />
           <ul className="main_menu">
-          {menuItems.map((item, index) => (
-            <li
-              key={index}
-              onClick={() =>
-                item?.submenu?.length > 0 && handleToggle(item?.title)
-              }
-              className={
-                openMenus.includes(item?.title) || isActiveLink(item, currentPath)
-                  ? "active"
-                  : ""
-              }
-            >
-              <Link to={item?.link} className="outerLink">
-                <span className="icon">
-                  <img src={item?.icon} alt="sidebarIcon" />
-                </span>
-                <span className="title">{item?.title}</span>
-                {item?.submenu?.length > 0 && (
-                  <span className="down_arrow">
-                    <i
-                      className={`fas ${
-                        openMenus.includes(item?.title) ||
-                        isActiveLink(item, currentPath)
-                          ? "fa-chevron-up"
-                          : "fa-chevron-down"
-                      }`}
-                    />
+            {menuItems.map((item, index) => (
+              <li
+                key={index}
+                onClick={() =>
+                  item?.submenu?.length > 0 && handleToggle(item?.title)
+                }
+                className={
+                  openMenus.includes(item?.title) || isActiveLink(item, currentPath)
+                    ? "active"
+                    : ""
+                }
+              >
+                <Link to={item?.link} className="outerLink">
+                  <span className="icon">
+                    <img src={item?.icon} alt="sidebarIcon" />
                   </span>
-                )}
-              </Link>
-
-              {item?.submenu?.length > 0 && (
-                <ul
-                  className={`submenuSec ${
-                    openMenus.includes(item?.title) || isActiveLink(item, currentPath)
-                      ? "open"
-                      : ""
-                  }`}
-                >
-                  {item?.submenu?.map((sub, subIndex) => {
-                    const isLeaf = !sub?.submenu || sub.submenu.length === 0;
-                    const isSubActive = isLeaf
-                      ? isExactActiveLink(sub, currentPath)
-                      : openInnerMenus.includes(sub?.title) || isActiveLink(sub, currentPath);
-                    return (
-                    <li
-                      key={subIndex}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (sub?.submenu?.length > 0)
-                          handleInnerToggle(sub?.title);
-                      }}
-                      className={
-                        isLeaf
-                          ? (isExactActiveLink(sub, currentPath) ? "activeLeaf" : "")
-                          : (isSubActive ? "activeInner" : "")
-                      }
-                    >
-                      <Link to={sub?.link}>
-                        {sub?.title}
-                        {sub?.submenu?.length > 0 && (
-                          <span className="down_arrow">
-                            <i
-                              className={`fas ${
-                                openInnerMenus.includes(sub?.title) ||
-                                isActiveLink(sub, currentPath)
-                                  ? "fa-chevron-up"
-                                  : "fa-chevron-down"
-                              }`}
-                            />
-                          </span>
-                        )}
-                      </Link>
-
-                      {sub?.submenu?.length > 0 && (
-                        <ul
-                          className={`innerSubmenuSec ${
-                            openInnerMenus.includes(sub?.title) ||
-                            isActiveLink(sub, currentPath)
-                              ? "open"
-                              : ""
+                  <span className="title">{item?.title}</span>
+                  {item?.submenu?.length > 0 && (
+                    <span className="down_arrow">
+                      <i
+                        className={`fas ${openMenus.includes(item?.title) ||
+                            isActiveLink(item, currentPath)
+                            ? "fa-chevron-up"
+                            : "fa-chevron-down"
                           }`}
+                      />
+                    </span>
+                  )}
+                </Link>
+
+                {item?.submenu?.length > 0 && (
+                  <ul
+                    className={`submenuSec ${openMenus.includes(item?.title) || isActiveLink(item, currentPath)
+                        ? "open"
+                        : ""
+                      }`}
+                  >
+                    {item?.submenu?.map((sub, subIndex) => {
+                      const isLeaf = !sub?.submenu || sub.submenu.length === 0;
+                      const isSubActive = isLeaf
+                        ? isExactActiveLink(sub, currentPath)
+                        : openInnerMenus.includes(sub?.title) || isActiveLink(sub, currentPath);
+                      return (
+                        <li
+                          key={subIndex}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (sub?.submenu?.length > 0)
+                              handleInnerToggle(sub?.title);
+                          }}
+                          className={
+                            isLeaf
+                              ? (isExactActiveLink(sub, currentPath) ? "activeLeaf" : "")
+                              : (isSubActive ? "activeInner" : "")
+                          }
                         >
-                          {sub?.submenu?.map((inner, innerIndex) => {
-                            const isInnerLeaf = !inner?.submenu || inner.submenu.length === 0;
-                            const isInnerActive = isInnerLeaf
-                              ? isExactActiveLink(inner, currentPath)
-                              : openInnerMenus.includes(inner?.title) || isActiveLink(inner, currentPath);
-                            return (
-                            <li
-                              key={innerIndex}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (inner?.submenu?.length > 0)
-                                  handleInnerToggle(inner?.title);
-                              }}
-                              className={
-                                isInnerLeaf
-                                  ? (isExactActiveLink(inner, currentPath) ? "activeLeaf bottomActive" : "")
-                                  : (isInnerActive ? "activeInnerGroup" : "")
-                              }
+                          <Link to={sub?.link}>
+                            {sub?.title}
+                            {sub?.submenu?.length > 0 && (
+                              <span className="down_arrow">
+                                <i
+                                  className={`fas ${openInnerMenus.includes(sub?.title) ||
+                                      isActiveLink(sub, currentPath)
+                                      ? "fa-chevron-up"
+                                      : "fa-chevron-down"
+                                    }`}
+                                />
+                              </span>
+                            )}
+                          </Link>
+
+                          {sub?.submenu?.length > 0 && (
+                            <ul
+                              className={`innerSubmenuSec ${openInnerMenus.includes(sub?.title) ||
+                                  isActiveLink(sub, currentPath)
+                                  ? "open"
+                                  : ""
+                                }`}
                             >
-                              <Link to={inner?.link}>
-                                {inner?.title}
-                                {inner?.submenu?.length > 0 && (
-                                  <span className="down_arrow">
-                                    <i
-                                      className={`fas ${
-                                        openInnerMenus.includes(inner?.title) ||
-                                        isActiveLink(inner, currentPath)
-                                          ? "fa-chevron-up"
-                                          : "fa-chevron-down"
-                                      }`}
-                                    />
-                                  </span>
-                                )}
-                              </Link>
-
-                              {inner?.submenu?.length > 0 && (
-                                <ul
-                                  className={`innerSubmenuSecDeep ${
-                                    openInnerMenus.includes(inner?.title) ||
-                                    isActiveLink(inner, currentPath)
-                                      ? "open"
-                                      : ""
-                                  }`}
-                                >
-                                  {inner?.submenu?.map((deep, deepIndex) => {
-                                    const isDeepLeaf = !deep?.submenu || deep.submenu.length === 0;
-                                    const isDeepActive = isDeepLeaf
-                                      ? isExactActiveLink(deep, currentPath)
-                                      : openInnerMenus.includes(deep?.title) || isActiveLink(deep, currentPath);
-                                    return (
-                                    <li
-                                      key={deepIndex}
-                                      className={
-                                        isDeepLeaf
-                                          ? (isExactActiveLink(deep, currentPath) ? "activeLeaf bottomActiveDeep" : "")
-                                          : (isDeepActive ? "activeInnerGroup" : "")
-                                      }
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (deep?.submenu?.length > 0)
-                                          handleInnerToggle(deep?.title);
-                                      }}
-                                    >
-                                      <Link to={deep?.link}>
-                                        {deep?.title}
-                                        {deep?.submenu?.length > 0 && (
-                                          <span className="down_arrow">
-                                            <i
-                                              className={`fas ${
-                                                openInnerMenus.includes(
-                                                  deep?.title,
-                                                ) || isActiveLink(deep, currentPath)
-                                                  ? "fa-chevron-up"
-                                                  : "fa-chevron-down"
+                              {sub?.submenu?.map((inner, innerIndex) => {
+                                const isInnerLeaf = !inner?.submenu || inner.submenu.length === 0;
+                                const isInnerActive = isInnerLeaf
+                                  ? isExactActiveLink(inner, currentPath)
+                                  : openInnerMenus.includes(inner?.title) || isActiveLink(inner, currentPath);
+                                return (
+                                  <li
+                                    key={innerIndex}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      if (inner?.submenu?.length > 0)
+                                        handleInnerToggle(inner?.title);
+                                    }}
+                                    className={
+                                      isInnerLeaf
+                                        ? (isExactActiveLink(inner, currentPath) ? "activeLeaf bottomActive" : "")
+                                        : (isInnerActive ? "activeInnerGroup" : "")
+                                    }
+                                  >
+                                    <Link to={inner?.link}>
+                                      {inner?.title}
+                                      {inner?.submenu?.length > 0 && (
+                                        <span className="down_arrow">
+                                          <i
+                                            className={`fas ${openInnerMenus.includes(inner?.title) ||
+                                                isActiveLink(inner, currentPath)
+                                                ? "fa-chevron-up"
+                                                : "fa-chevron-down"
                                               }`}
-                                            />
-                                          </span>
-                                        )}
-                                      </Link>
-
-                                      {deep?.submenu?.length > 0 && (
-                                        <ul
-                                          className={`innerSubmenuSecDeepMost ${
-                                            openInnerMenus.includes(
-                                              deep?.title,
-                                            ) || isActiveLink(deep, currentPath)
-                                              ? "open"
-                                              : ""
-                                          }`}
-                                        >
-                                          {deep?.submenu?.map(
-                                            (most, mostIndex) => (
-                                              <li
-                                                key={mostIndex}
-                                                className={
-                                                  isExactActiveLink(most, currentPath)
-                                                    ? "activeLeaf bottomActiveDeepMost"
-                                                    : ""
-                                                }
-                                              >
-                                                <Link to={most?.link}>
-                                                  {most?.title}
-                                                </Link>
-                                              </li>
-                                            ),
-                                          )}
-                                        </ul>
+                                          />
+                                        </span>
                                       )}
-                                    </li>
-                                  );})}
-                                </ul>
-                              )}
-                            </li>
-                          );})}
-                        </ul>
-                      )}
-                    </li>
-                  );})}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
+                                    </Link>
+
+                                    {inner?.submenu?.length > 0 && (
+                                      <ul
+                                        className={`innerSubmenuSecDeep ${openInnerMenus.includes(inner?.title) ||
+                                            isActiveLink(inner, currentPath)
+                                            ? "open"
+                                            : ""
+                                          }`}
+                                      >
+                                        {inner?.submenu?.map((deep, deepIndex) => {
+                                          const isDeepLeaf = !deep?.submenu || deep.submenu.length === 0;
+                                          const isDeepActive = isDeepLeaf
+                                            ? isExactActiveLink(deep, currentPath)
+                                            : openInnerMenus.includes(deep?.title) || isActiveLink(deep, currentPath);
+                                          return (
+                                            <li
+                                              key={deepIndex}
+                                              className={
+                                                isDeepLeaf
+                                                  ? (isExactActiveLink(deep, currentPath) ? "activeLeaf bottomActiveDeep" : "")
+                                                  : (isDeepActive ? "activeInnerGroup" : "")
+                                              }
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                if (deep?.submenu?.length > 0)
+                                                  handleInnerToggle(deep?.title);
+                                              }}
+                                            >
+                                              <Link to={deep?.link}>
+                                                {deep?.title}
+                                                {deep?.submenu?.length > 0 && (
+                                                  <span className="down_arrow">
+                                                    <i
+                                                      className={`fas ${openInnerMenus.includes(
+                                                        deep?.title,
+                                                      ) || isActiveLink(deep, currentPath)
+                                                          ? "fa-chevron-up"
+                                                          : "fa-chevron-down"
+                                                        }`}
+                                                    />
+                                                  </span>
+                                                )}
+                                              </Link>
+
+                                              {deep?.submenu?.length > 0 && (
+                                                <ul
+                                                  className={`innerSubmenuSecDeepMost ${openInnerMenus.includes(
+                                                    deep?.title,
+                                                  ) || isActiveLink(deep, currentPath)
+                                                      ? "open"
+                                                      : ""
+                                                    }`}
+                                                >
+                                                  {deep?.submenu?.map(
+                                                    (most, mostIndex) => (
+                                                      <li
+                                                        key={mostIndex}
+                                                        className={
+                                                          isExactActiveLink(most, currentPath)
+                                                            ? "activeLeaf bottomActiveDeepMost"
+                                                            : ""
+                                                        }
+                                                      >
+                                                        <Link to={most?.link}>
+                                                          {most?.title}
+                                                        </Link>
+                                                      </li>
+                                                    ),
+                                                  )}
+                                                </ul>
+                                              )}
+                                            </li>
+                                          );
+                                        })}
+                                      </ul>
+                                    )}
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="sidebar-sticky-footer">

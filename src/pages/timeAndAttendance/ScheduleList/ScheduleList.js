@@ -187,7 +187,7 @@ const ScheduleList = () => {
    * Calculate total hours for slots in the selected week.
    * Uses moment.utc() to match the calendar's naive wall-clock reading.
    */
-  const calcTotalHours = (dates) => {
+  const calcTotalMinutes = (dates) => {
     const weekStartStr = excelWeekStart.format("YYYY-MM-DD");
     const weekEndStr = excelWeekEnd.format("YYYY-MM-DD");
     return (dates || [])
@@ -196,11 +196,22 @@ const ScheduleList = () => {
         return slotDate >= weekStartStr && slotDate <= weekEndStr;
       })
       .reduce((acc, d) => {
-        let diff = moment.utc(d.endDateTime).diff(moment.utc(d.startDateTime), "hours", true);
-        if (diff < 0) diff += 24;
+        let diff = moment.utc(d.endDateTime).diff(moment.utc(d.startDateTime), "minutes");
+        if (diff < 0) diff += 24 * 60;
         return acc + diff;
-      }, 0)
-      .toFixed(1);
+      }, 0);
+  };
+
+  const formatMinutesToHrsMins = (totalMinutes) => {
+    const safeMins = Math.max(0, Math.round(totalMinutes || 0));
+    const hrs = Math.floor(safeMins / 60);
+    const mins = safeMins % 60;
+    if (mins === 0) return `${hrs} hrs`;
+    return `${hrs} hrs ${mins} mins`;
+  };
+
+  const calcTotalHours = (dates) => {
+    return formatMinutesToHrsMins(calcTotalMinutes(dates));
   };
 
   const getConsolidatedSchedules = () => {
@@ -992,225 +1003,273 @@ const ScheduleList = () => {
                   />
 
                   {/* ── Popup Header ── */}
-                  <div className="popupHeader mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <div>
-                      <h3 className="mb-2 text-start">Filtered Schedule Details</h3>
-                      {/* Week navigation */}
-                      <div className="d-flex align-items-center gap-2 mb-2">
-                        <button
-                          className="btn btn-sm btn-outline-secondary"
-                          onClick={goPrevWeek}
-                          title="Previous week"
-                          disabled={excelLoading}
-                          style={{ padding: "2px 10px", fontWeight: 700 }}
-                        >
-                          ← Prev
-                        </button>
-                        <span
-                          style={{
-                            fontWeight: "700",
-                            fontSize: "14px",
-                            color: "#084e8a",
-                            minWidth: "200px",
-                            textAlign: "center",
-                          }}
-                        >
-                          {excelWeekStart.format("MMM D")} &ndash; {excelWeekEnd.format("MMM D, YYYY")}
-                        </span>
-                        <button
-                          className="btn btn-sm btn-outline-secondary"
-                          onClick={goNextWeek}
-                          title="Next week"
-                          disabled={excelLoading}
-                          style={{ padding: "2px 10px", fontWeight: 700 }}
-                        >
-                          Next →
-                        </button>
-                        <button
-                          className="btn btn-sm"
-                          onClick={() => setExcelWeekStart(moment().startOf("isoWeek"))}
-                          disabled={excelLoading}
-                          style={{ fontSize: "11px", color: "#084e8a", textDecoration: "underline", background: "none", border: "none", padding: 0 }}
-                        >
-                          Today
-                        </button>
-                      </div>
-                      <div style={{ fontSize: "11px", color: "#6c757d", marginTop: "6px" }}>
-                        <i className="fas fa-info-circle me-1" />
-                        Note: Total hours are rounded to 1 decimal place (e.g., 15 mins = 0.3 hrs, 30 mins = 0.5 hrs, 45 mins = 0.8 hrs).
-                      </div>
-                    </div>
+                  {(() => {
+                    const consolidated = excelLoading ? [] : getConsolidatedSchedules();
+                    const filteredExcelRows = consolidated.filter((item) => {
+                      const name = `${item?.officerId?.firstName || ""} ${item?.officerId?.lastName || ""}`.toLowerCase();
+                      const site = (item?.siteId?.siteName || "").toLowerCase();
+                      const query = excelSearchQuery.toLowerCase();
+                      if (!name.includes(query) && !site.includes(query)) return false;
+                      return excelWeekDates.some((dm) => getDaySlotTime(item?.dates, dm) !== null);
+                    });
+                    const activeRows = filteredExcelRows.filter((item) => item?.status !== false);
+                    const totalActiveMinutes = activeRows
+                      .reduce((sum, item) => sum + calcTotalMinutes(item?.dates), 0);
+                    const totalActiveHours = formatMinutesToHrsMins(totalActiveMinutes);
 
-                    <div className="d-flex gap-3 align-items-center">
-                      <TextField
-                        size="small"
-                        placeholder="Search by Officer or Site..."
-                        value={excelSearchQuery}
-                        onChange={(e) => setExcelSearchQuery(e.target.value)}
-                        sx={{ background: "#fff", width: "260px" }}
-                        disabled={excelLoading}
-                      />
-                      <button
-                        className="btn btn-primary"
-                        onClick={exportToExcel}
-                        disabled={excelLoading}
-                        style={{
-                          background: excelLoading ? "#ccc" : "#EF671A",
-                          borderColor: excelLoading ? "#ccc" : "#EF671A",
-                          whiteSpace: "nowrap",
-                          cursor: excelLoading ? "not-allowed" : "pointer",
-                        }}
-                      >
-                        {excelLoading ? (
-                          <><i className="fas fa-spinner fa-spin me-2" />Loading data...</>
-                        ) : (
-                          <>Download Sheet <i className="far fa-file-excel ms-2" /></>
-                        )}
-                      </button>
-                    </div>
-                  </div>
+                    return (
+                      <>
+                        <div className="popupHeader mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                          <div>
+                            <h3 className="mb-2 text-start">Filtered Schedule Details</h3>
+                            {/* Week navigation */}
+                            <div className="d-flex align-items-center gap-2 mb-2">
+                              <button
+                                className="btn btn-sm btn-outline-secondary"
+                                onClick={goPrevWeek}
+                                title="Previous week"
+                                disabled={excelLoading}
+                                style={{ padding: "2px 10px", fontWeight: 700 }}
+                              >
+                                ← Prev
+                              </button>
+                              <span
+                                style={{
+                                  fontWeight: "700",
+                                  fontSize: "14px",
+                                  color: "#084e8a",
+                                  minWidth: "200px",
+                                  textAlign: "center",
+                                }}
+                              >
+                                {excelWeekStart.format("MMM D")} &ndash; {excelWeekEnd.format("MMM D, YYYY")}
+                              </span>
+                              <button
+                                className="btn btn-sm btn-outline-secondary"
+                                onClick={goNextWeek}
+                                title="Next week"
+                                disabled={excelLoading}
+                                style={{ padding: "2px 10px", fontWeight: 700 }}
+                              >
+                                Next →
+                              </button>
+                              <button
+                                className="btn btn-sm"
+                                onClick={() => setExcelWeekStart(moment().startOf("isoWeek"))}
+                                disabled={excelLoading}
+                                style={{ fontSize: "11px", color: "#084e8a", textDecoration: "underline", background: "none", border: "none", padding: 0 }}
+                              >
+                                Today
+                              </button>
+                            </div>
+                            <div style={{ fontSize: "11px", color: "#6c757d", marginTop: "6px" }}>
+                              <i className="fas fa-info-circle me-1" />
+                              Note: Total hours are calculated in exact hours and minutes.
+                            </div>
+                          </div>
 
-                  {/* ── Table ── */}
-                  <div className="tableScroller" style={{ overflowY: "auto", flex: 1 }}>
-                    <table className="table table-bordered" style={{ fontSize: "13px" }}>
-                      <thead style={{ background: "#EF671A", color: "#fff", whiteSpace: "nowrap", position: "sticky", top: 0, zIndex: 2 }}>
-                        <tr>
-                          <th>Officer Name</th>
-                          <th>Phone</th>
-                          <th>Site</th>
-                          <th style={{ textAlign: "center" }}>Status</th>
-                          {excelWeekDates.map((dayMoment, idx) => (
-                            <th key={idx} style={{ textAlign: "center", minWidth: "100px" }}>
-                              <div>{WEEK_DAY_SHORT[WEEK_DAYS[idx]]}</div>
-                              <div style={{ fontSize: "11px", fontWeight: "400", opacity: 0.9 }}>
-                                {dayMoment.format("D MMM")}
+                          <div className="d-flex gap-3 align-items-center flex-wrap">
+                            {!excelLoading && (
+                              <div
+                                className="px-3 py-2 rounded border"
+                                style={{
+                                  backgroundColor: "#f0f9ff",
+                                  borderColor: "#bae6fd",
+                                  color: "#084e8a",
+                                  fontSize: "13px",
+                                  fontWeight: 600,
+                                  whiteSpace: "nowrap",
+                                }}
+                              >
+                                <i className="fas fa-clock me-1" />
+                                Total Active Hours:{" "}
+                                <span style={{ fontWeight: 800 }}>{totalActiveHours}</span>
+                                <span className="text-muted ms-1" style={{ fontSize: "11.5px", fontWeight: 500 }}>
+                                  ({activeRows.length} {activeRows.length === 1 ? "officer" : "officers"})
+                                </span>
                               </div>
-                            </th>
-                          ))}
-                          <th style={{ textAlign: "center" }}>Total Hrs</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {excelLoading ? (
-                          // ── Skeleton rows while API is loading ──
-                          Array.from({ length: 8 }).map((_, rowIdx) => (
-                            <tr key={rowIdx}>
-                              {Array.from({ length: 12 }).map((_, colIdx) => (
-                                <td key={colIdx}>
-                                  <div
-                                    style={{
-                                      height: colIdx === 0 ? 42 : 18,
-                                      borderRadius: 6,
-                                      background: "linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%)",
-                                      backgroundSize: "200% 100%",
-                                      animation: "shimmer 1.4s infinite",
-                                      opacity: 0.7,
-                                    }}
-                                  />
-                                </td>
-                              ))}
-                            </tr>
-                          ))
-                        ) : (
-                          (() => {
-                            const consolidated = getConsolidatedSchedules();
-                            const filtered = consolidated.filter((item) => {
-                              const name = `${item?.officerId?.firstName || ""} ${item?.officerId?.lastName || ""}`.toLowerCase();
-                              const site = (item?.siteId?.siteName || "").toLowerCase();
-                              const query = excelSearchQuery.toLowerCase();
-                              if (!name.includes(query) && !site.includes(query)) return false;
-                              // Only show if officer has at least one shift this week
-                              return excelWeekDates.some((dm) => getDaySlotTime(item?.dates, dm) !== null);
-                            });
+                            )}
+                            <TextField
+                              size="small"
+                              placeholder="Search by Officer or Site..."
+                              value={excelSearchQuery}
+                              onChange={(e) => setExcelSearchQuery(e.target.value)}
+                              sx={{ background: "#fff", width: "260px" }}
+                              disabled={excelLoading}
+                            />
+                            <button
+                              className="btn btn-primary"
+                              onClick={exportToExcel}
+                              disabled={excelLoading}
+                              style={{
+                                background: excelLoading ? "#ccc" : "#EF671A",
+                                borderColor: excelLoading ? "#ccc" : "#EF671A",
+                                whiteSpace: "nowrap",
+                                cursor: excelLoading ? "not-allowed" : "pointer",
+                              }}
+                            >
+                              {excelLoading ? (
+                                <><i className="fas fa-spinner fa-spin me-2" />Loading data...</>
+                              ) : (
+                                <>Download Sheet <i className="far fa-file-excel ms-2" /></>
+                              )}
+                            </button>
+                          </div>
+                        </div>
 
-                            const stringToPastelColor = (str) => {
-                              let hash = 0;
-                              for (let i = 0; i < str.length; i++) {
-                                hash = str.charCodeAt(i) + ((hash << 5) - hash);
-                              }
-                              const hue = Math.abs(hash % 360);
-                              return `hsl(${hue}, 70%, 93%)`;
-                            };
-                            const siteColorMap = {};
-                            const getSiteColor = (siteId) => {
-                              if (!siteId) return "transparent";
-                              if (!siteColorMap[siteId]) siteColorMap[siteId] = stringToPastelColor(siteId);
-                              return siteColorMap[siteId];
-                            };
+                        {/* ── Table ── */}
+                        <div className="tableScroller" style={{ overflowY: "auto", flex: 1 }}>
+                          <table className="table table-bordered" style={{ fontSize: "13px" }}>
+                            <thead style={{ background: "#EF671A", color: "#fff", whiteSpace: "nowrap", position: "sticky", top: 0, zIndex: 2 }}>
+                              <tr>
+                                <th>Officer Name</th>
+                                <th>Phone</th>
+                                <th>Site</th>
+                                <th style={{ textAlign: "center" }}>Status</th>
+                                {excelWeekDates.map((dayMoment, idx) => (
+                                  <th key={idx} style={{ textAlign: "center", minWidth: "100px" }}>
+                                    <div>{WEEK_DAY_SHORT[WEEK_DAYS[idx]]}</div>
+                                    <div style={{ fontSize: "11px", fontWeight: "400", opacity: 0.9 }}>
+                                      {dayMoment.format("D MMM")}
+                                    </div>
+                                  </th>
+                                ))}
+                                <th style={{ textAlign: "center" }}>Total Hrs</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {excelLoading ? (
+                                Array.from({ length: 8 }).map((_, rowIdx) => (
+                                  <tr key={rowIdx}>
+                                    {Array.from({ length: 12 }).map((_, colIdx) => (
+                                      <td key={colIdx}>
+                                        <div
+                                          style={{
+                                            height: colIdx === 0 ? 42 : 18,
+                                            borderRadius: 6,
+                                            background: "linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%)",
+                                            backgroundSize: "200% 100%",
+                                            animation: "shimmer 1.4s infinite",
+                                            opacity: 0.7,
+                                          }}
+                                        />
+                                      </td>
+                                    ))}
+                                  </tr>
+                                ))
+                              ) : (
+                                (() => {
+                                  const stringToPastelColor = (str) => {
+                                    let hash = 0;
+                                    for (let i = 0; i < str.length; i++) {
+                                      hash = str.charCodeAt(i) + ((hash << 5) - hash);
+                                    }
+                                    const hue = Math.abs(hash % 360);
+                                    return `hsl(${hue}, 70%, 93%)`;
+                                  };
+                                  const siteColorMap = {};
+                                  const getSiteColor = (siteId) => {
+                                    if (!siteId) return "transparent";
+                                    if (!siteColorMap[siteId]) siteColorMap[siteId] = stringToPastelColor(siteId);
+                                    return siteColorMap[siteId];
+                                  };
 
-                            if (filtered.length === 0) {
-                              return (
-                                <tr>
-                                  <td colSpan="12" className="text-center py-4" style={{ color: "#888" }}>
-                                    <i className="fas fa-calendar-times me-2" />
-                                    No schedules found for the week of {excelWeekStart.format("MMM D, YYYY")}.
-                                  </td>
-                                </tr>
-                              );
-                            }
-
-                            return filtered.map((item, index) => {
-                              const bgColor = getSiteColor(item?.siteId?._id);
-                              const isInactive = item?.status === false;
-                              const rowStyle = isInactive
-                                ? { backgroundColor: "#e0e0e0" }
-                                : { backgroundColor: bgColor };
-                              return (
-                                <tr key={index} style={rowStyle}>
-                                  <td style={{ ...rowStyle, whiteSpace: "nowrap" }}>
-                                    <strong>{item?.officerId?.firstName} {item?.officerId?.lastName}</strong>
-                                    <div style={{ fontSize: "11px", color: "#555", marginTop: 2 }}>{item?.officerId?.emailAddress || ""}</div>
-                                    <div style={{ fontSize: "11px", color: "#555" }}>{item?.officerId?.userName || ""}</div>
-                                  </td>
-                                  <td style={{ ...rowStyle, whiteSpace: "nowrap" }}>
-                                    {item?.officerId?.phoneNumber || "-"}
-                                  </td>
-                                  <td style={{ ...rowStyle, whiteSpace: "nowrap" }}>
-                                    {item?.siteId?.siteName || "-"}
-                                  </td>
-                                  <td
-                                    style={{
-                                      ...rowStyle,
-                                      textAlign: "center",
-                                      whiteSpace: "nowrap",
-                                      fontWeight: "600",
-                                      color: isInactive ? "#757575" : "#168873",
-                                    }}
-                                  >
-                                    {isInactive ? "Inactive" : "Active"}
-                                  </td>
-                                  {excelWeekDates.map((dayMoment, idx) => {
-                                    const timeStr = getDaySlotTime(item?.dates, dayMoment);
+                                  if (filteredExcelRows.length === 0) {
                                     return (
-                                      <td
-                                        key={idx}
+                                      <tr>
+                                        <td colSpan="12" className="text-center py-4" style={{ color: "#888" }}>
+                                          <i className="fas fa-calendar-times me-2" />
+                                          No schedules found for the week of {excelWeekStart.format("MMM D, YYYY")}.
+                                        </td>
+                                      </tr>
+                                    );
+                                  }
+
+                                  return (
+                                    <>
+                                      {filteredExcelRows.map((item, index) => {
+                                        const bgColor = getSiteColor(item?.siteId?._id);
+                                        const isInactive = item?.status === false;
+                                        const rowStyle = isInactive
+                                          ? { backgroundColor: "#e0e0e0" }
+                                          : { backgroundColor: bgColor };
+                                        return (
+                                          <tr key={index} style={rowStyle}>
+                                            <td style={{ ...rowStyle, whiteSpace: "nowrap" }}>
+                                              <strong>{item?.officerId?.firstName} {item?.officerId?.lastName}</strong>
+                                              <div style={{ fontSize: "11px", color: "#555", marginTop: 2 }}>{item?.officerId?.emailAddress || ""}</div>
+                                              <div style={{ fontSize: "11px", color: "#555" }}>{item?.officerId?.userName || ""}</div>
+                                            </td>
+                                            <td style={{ ...rowStyle, whiteSpace: "nowrap" }}>
+                                              {item?.officerId?.phoneNumber || "-"}
+                                            </td>
+                                            <td style={{ ...rowStyle, whiteSpace: "nowrap" }}>
+                                              {item?.siteId?.siteName || "-"}
+                                            </td>
+                                            <td
+                                              style={{
+                                                ...rowStyle,
+                                                textAlign: "center",
+                                                whiteSpace: "nowrap",
+                                                fontWeight: "600",
+                                                color: isInactive ? "#757575" : "#168873",
+                                              }}
+                                            >
+                                              {isInactive ? "Inactive" : "Active"}
+                                            </td>
+                                            {excelWeekDates.map((dayMoment, idx) => {
+                                              const timeStr = getDaySlotTime(item?.dates, dayMoment);
+                                              return (
+                                                <td
+                                                  key={idx}
+                                                  style={{
+                                                    ...(timeStr ? rowStyle : { backgroundColor: "transparent" }),
+                                                    textAlign: "center",
+                                                    fontSize: "11px",
+                                                    whiteSpace: "nowrap",
+                                                    color: timeStr ? (isInactive ? "#757575" : "#1a1a1a") : "#bbb",
+                                                    fontWeight: timeStr ? "600" : "normal",
+                                                    textDecoration: isInactive && timeStr ? "line-through" : "none",
+                                                  }}
+                                                >
+                                                  {timeStr
+                                                    ? timeStr.split("\n").map((t, i) => <div key={i}>{t}</div>)
+                                                    : "—"}
+                                                </td>
+                                              );
+                                            })}
+                                            <td style={{ ...rowStyle, textAlign: "center", fontWeight: "bold" }}>
+                                              {calcTotalHours(item?.dates)}
+                                            </td>
+                                          </tr>
+                                        );
+                                      })}
+                                      <tr
                                         style={{
-                                          ...(timeStr ? rowStyle : { backgroundColor: "transparent" }),
-                                          textAlign: "center",
-                                          fontSize: "11px",
-                                          whiteSpace: "nowrap",
-                                          color: timeStr ? (isInactive ? "#757575" : "#1a1a1a") : "#bbb",
-                                          fontWeight: timeStr ? "600" : "normal",
-                                          textDecoration: isInactive && timeStr ? "line-through" : "none",
+                                          backgroundColor: "#f1f5f9",
+                                          fontWeight: 700,
+                                          position: "sticky",
+                                          bottom: 0,
+                                          zIndex: 2,
                                         }}
                                       >
-                                        {timeStr
-                                          ? timeStr.split("\n").map((t, i) => <div key={i}>{t}</div>)
-                                          : "—"}
-                                      </td>
-                                    );
-                                  })}
-                                  <td style={{ ...rowStyle, textAlign: "center", fontWeight: "bold" }}>
-                                    {calcTotalHours(item?.dates)}
-                                  </td>
-                                </tr>
-                              );
-                            });
-                          })()
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
+                                        <td colSpan="11" style={{ textAlign: "right", color: "#0f172a" }}>
+                                          Total Active Scheduled Hours ({activeRows.length} {activeRows.length === 1 ? "officer" : "officers"}):
+                                        </td>
+                                        <td style={{ textAlign: "center", color: "#084e8a", fontWeight: 800 }}>
+                                          {totalActiveHours}
+                                        </td>
+                                      </tr>
+                                    </>
+                                  );
+                                })()
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             )}
