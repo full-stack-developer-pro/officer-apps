@@ -351,8 +351,50 @@ const Dashboard = () => {
       count: statisticsData?.unsignedSiteMemoCount || 0,
       img: AdminNotesIcon,
     },
-
+    {
+      key: "siteStartReminders",
+      title: "Upcoming Site Starts",
+      count: statisticsData?.clientStartDateReminderCount || 0,
+      img: OpenShifts,
+    },
   ];
+
+  const sectionTitles = {
+    onDuty: "Officers on Duty",
+    vacation: "Officers on Vacation",
+    lateArrival: "Late Arrival Officers",
+    vacationRequest: "Pending Vacation Requests",
+    incidentReport: "Incident Reports",
+    dailyActivity: "Daily Activity Reports (By Officer)",
+    hourlyReport: "Hourly Reports",
+    maintenanceReport: "Maintenance Reports",
+    passOnLog: "Pass On Logs",
+    openShifts: "Open Shifts",
+    officerAttendance: "Officer Attendance",
+    tourMissed: "Tour Missed",
+    adminNotes: "Received Admin Notes",
+    unsignedDisciplinary: "Unsigned Disciplinary Actions",
+    unsignedSiteMemo: "Unsigned Site Memos",
+    siteStartReminders: "Upcoming Site Starts (Next 3 Days)",
+  };
+
+  const viewAllConfig = {
+    adminNotes: { label: "View All Admin Notes", path: "/admin-notes" },
+    onDuty: { label: "View All Live Feed", path: "/live-feed" },
+    officerAttendance: { label: "View All Attendance", path: "/clock-in-out-records" },
+    vacation: { label: "View All Vacations", path: "/officers/vacation-request" },
+    lateArrival: { label: "View All Clock In/Out", path: "/clock-in-out-records" },
+    incidentReport: { label: "View All Incident Reports", path: "/incident-reports" },
+    dailyActivity: { label: "View All Daily Activity", path: "/daily-activity-reports" },
+    hourlyReport: { label: "View All Hourly Reports", path: "/hourly-reports" },
+    maintenanceReport: { label: "View All Maintenance Requests", path: "/maintenance-requests" },
+    passOnLog: { label: "View All Pass On Logs", path: "/pass-on-logs" },
+    vacationRequest: { label: "View All Vacation Requests", path: "/officers/vacation-request" },
+    openShifts: { label: "View All Schedules", path: "/schedule" },
+    unsignedDisciplinary: { label: "View All Disciplinary Actions", path: "/officers/disciplinary-action" },
+    unsignedSiteMemo: { label: "View All Site Memo Reports", path: "/officers/site-memo-reports" },
+    siteStartReminders: { label: "View All Sites", path: "/sites" },
+  };
   const NoDataComp = () => (
     <div className="text-center mt-4">
       <img src={NoData} alt="noData" className="noData mb-2" />
@@ -529,31 +571,9 @@ const Dashboard = () => {
             <div className="col-12 col-lg-8">
               <div className="dash-section-header">
                 <h5 className="dash-section-title">
-                  {activeTab === "onDuty"
-                    ? "Officers on Duty"
-                    : activeTab === "vacation"
-                      ? "Officers on Vacation"
-                      : activeTab === "lateArrival"
-                        ? "Late Arrival Officers"
-                        : activeTab === "vacationRequest"
-                          ? "Pending Vacation Requests"
-                          : activeTab === "incidentReport"
-                            ? "Incident Reports"
-                            : activeTab === "dailyActivity"
-                              ? "Daily Activity Reports (By Officer)"
-                              : activeTab === "hourlyReport"
-                                ? "Hourly Reports"
-                                : activeTab === "openShifts"
-                                  ? "Open Shifts"
-                                  : activeTab === "officerAttendance"
-                                    ? "Officer Attendance"
-                                    : activeTab === "tourMissed"
-                                      ? "Tour Missed"
-                                      : activeTab === "adminNotes"
-                                        ? "Received Admin Notes"
-                                        : "Details"}
+                  {sectionTitles[activeTab] || "Details"}
                 </h5>
-                {activeTab === "vacationRequest" && (
+                {viewAllConfig[activeTab] && (
                   <Button
                     variant="outlined"
                     size="small"
@@ -567,104 +587,9 @@ const Dashboard = () => {
                         backgroundColor: "rgba(8, 78, 138, 0.04)",
                       },
                     }}
-                    onClick={() => navigate("/officers/vacation-request")}
+                    onClick={() => navigate(viewAllConfig[activeTab].path)}
                   >
-                    View All Vacation Requests
-                  </Button>
-                )}
-                {activeTab === "adminNotes" && (
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    sx={{
-                      fontSize: "12px",
-                      textTransform: "none",
-                      borderColor: "#084e8a",
-                      color: "#084e8a",
-                      "&:hover": {
-                        borderColor: "#063b68",
-                        backgroundColor: "rgba(8, 78, 138, 0.04)",
-                      },
-                    }}
-                    onClick={() => navigate("/admin-notes")}
-                  >
-                    View All Admin Notes
-                  </Button>
-                )}
-                {activeTab === "unsignedDisciplinary" && (
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    sx={{
-                      fontSize: "12px",
-                      textTransform: "none",
-                      borderColor: "#084e8a",
-                      color: "#084e8a",
-                      "&:hover": {
-                        borderColor: "#063b68",
-                        backgroundColor: "rgba(8, 78, 138, 0.04)",
-                      },
-                    }}
-                    onClick={() => navigate("/officers/disciplinary-action")}
-                  >
-                    View All Disciplinary Actions
-                  </Button>
-                )}
-                {activeTab === "unsignedSiteMemo" && (
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    sx={{
-                      fontSize: "12px",
-                      textTransform: "none",
-                      borderColor: "#084e8a",
-                      color: "#084e8a",
-                      "&:hover": {
-                        borderColor: "#063b68",
-                        backgroundColor: "rgba(8, 78, 138, 0.04)",
-                      },
-                    }}
-                    onClick={() => navigate("/officers/site-memo-reports")}
-                  >
-                    View All Site Memo Reports
-                  </Button>
-                )}
-                {activeTab === "maintenanceReport" && (
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    sx={{
-                      fontSize: "12px",
-                      textTransform: "none",
-                      borderColor: "#084e8a",
-                      color: "#084e8a",
-                      "&:hover": {
-                        borderColor: "#063b68",
-                        backgroundColor: "rgba(8, 78, 138, 0.04)",
-                      },
-                    }}
-                    onClick={() => navigate("/maintenance-requests")}
-                  >
-                    View All Maintenance Requests
-                  </Button>
-                )}
-                {activeTab === "passOnLog" && (
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    sx={{
-                      fontSize: "12px",
-                      textTransform: "none",
-                      borderColor: "#084e8a",
-                      color: "#084e8a",
-                      "&:hover": {
-                        borderColor: "#063b68",
-                        backgroundColor: "rgba(8, 78, 138, 0.04)",
-                      },
-                    }}
-                    onClick={() => navigate("/pass-on-logs")}
-                  >
-                    View All Pass On Logs
+                    {viewAllConfig[activeTab].label}
                   </Button>
                 )}
               </div>
@@ -1374,9 +1299,11 @@ const Dashboard = () => {
 
                           <p className="m-0 small text-end">
                             🕒{" "}
-                            {moment(item?.createdAt).format(
-                              "MMM D, YYYY, h:mm A",
-                            )}
+                            {item?.createdAt
+                              ? moment(item.createdAt)
+                                  .tz("America/Los_Angeles")
+                                  .format("MMM D, YYYY, h:mm A")
+                              : "N/A"}
                           </p>
                         </div>
                       ))
@@ -1667,6 +1594,71 @@ const Dashboard = () => {
                         </div>
                       </div>
                     ))
+                  ) : (
+                    <NoDataComp />
+                  ))}
+
+                {activeTab === "siteStartReminders" &&
+                  (statisticsData?.clientStartDateReminderList?.length > 0 ? (
+                    statisticsData.clientStartDateReminderList.map((item, idx) => {
+                      const address = [
+                        item?.address1,
+                        item?.city,
+                        item?.state,
+                        item?.postalCode,
+                      ]
+                        .filter(Boolean)
+                        .join(", ");
+                      return (
+                        <div
+                          key={item?.siteId || idx}
+                          className="officerCard p-3 mb-2 border rounded"
+                        >
+                          <div className="d-flex justify-content-between align-items-center mb-1">
+                            <h6 className="mb-0">
+                              🏢 {item?.siteName || "N/A"}
+                            </h6>
+                            <span
+                              className="badge px-2 py-1"
+                              style={{
+                                backgroundColor: "#e3f2fd",
+                                color: "#084e8a",
+                                fontSize: "11px",
+                                borderRadius: "4px",
+                              }}
+                            >
+                              {item?.clientName || "Client"}
+                            </span>
+                          </div>
+                          <p className="small mb-1">
+                            📍 {address || "Address not available"}
+                          </p>
+                          <div className="d-flex justify-content-between align-items-center mt-2">
+                            <span className="small text-muted">
+                              🕒 Start:{" "}
+                              {item?.startDateTime
+                                ? moment(item.startDateTime)
+                                    .tz("America/Los_Angeles")
+                                    .format("MMM D, YYYY, h:mm A")
+                                : "N/A"}
+                            </span>
+                            <Button
+                              variant="contained"
+                              size="small"
+                              sx={{
+                                fontSize: "12px",
+                                textTransform: "none",
+                                backgroundColor: "#084e8a",
+                                "&:hover": { backgroundColor: "#063b68" },
+                              }}
+                              onClick={() => navigate("/sites")}
+                            >
+                              View Sites
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })
                   ) : (
                     <NoDataComp />
                   ))}

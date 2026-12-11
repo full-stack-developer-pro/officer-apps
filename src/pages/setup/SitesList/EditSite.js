@@ -1,17 +1,27 @@
 import React, { useState, useRef, useEffect } from "react";
 import { GoogleMap, Marker, Circle } from "@react-google-maps/api";
 import { Autocomplete, TextField, Chip } from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
+import moment from "moment-timezone";
+import DateTimePicker from "../../../components/ResponsiveDateTimePicker";
 import DataService from "../../../services/data.service";
 import { useOfficerContext } from "../../../context/OfficerContext";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import "../../../customCss/Sites.css";
+import SiteScheduleRequirements, {
+  validateScheduleRequirements,
+  normalizeScheduleRequirements,
+} from "./SiteScheduleRequirements";
 
 const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
   const [activeTab, setActiveTab] = useState("Site Location");
   const [clients, setClients] = useState([]);
   const [selectedClientId, setSelectedClientId] = useState("");
   const [siteName, setSiteName] = useState("");
+  const [startDateTime, setStartDateTime] = useState("");
   const [siteAddress, setSiteAddress] = useState("");
   const [reportDuration, setReportDuration] = useState("8_hours");
   const [loading, setLoading] = useState(false);
@@ -53,6 +63,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
   const [newEquipmentInput, setNewEquipmentInput] = useState("");
   const [blockedOfficers, setBlockedOfficers] = useState([]);
   const [allOfficers, setAllOfficers] = useState([]);
+  const [scheduleRequirements, setScheduleRequirements] = useState([]);
 
   const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
 
@@ -145,6 +156,13 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         // Basic Info
         setSelectedClientId(siteData?.clientId || "");
         setSiteName(siteData?.siteName || "");
+        setStartDateTime(
+          siteData?.startDateTime
+            ? moment(siteData.startDateTime)
+                .tz("America/Los_Angeles")
+                .format("YYYY-MM-DDTHH:mm")
+            : ""
+        );
 
         // Report + Time Config
         setReportDuration(siteData?.emailSendingDuration || "8_hours");
@@ -205,6 +223,9 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         setIsMultipleShifts(Boolean(siteData?.isMultipleShifts));
         setExcludeLunchBreakFromTimesheet(Boolean(siteData?.excludeLunchBreakFromTimesheet));
         setSitePost(Array.isArray(siteData?.sitePost) ? siteData.sitePost : []);
+        setScheduleRequirements(
+          normalizeScheduleRequirements(siteData?.scheduleRequirements),
+        );
         setEquipments(
           Array.isArray(siteData?.equipments)
             ? siteData.equipments
@@ -259,6 +280,13 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
       return;
     }
 
+    const reqError = validateScheduleRequirements(scheduleRequirements);
+    if (reqError) {
+      toast.error(reqError);
+      setActiveTab("Schedule Requirements");
+      return;
+    }
+
     setBtnloading(true);
     const latitude = geofence.center?.lat;
     const longitude = geofence.center?.lng;
@@ -266,6 +294,11 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
     const data = {
       clientId: selectedClientId,
       siteName: siteName.trim(),
+      startDateTime: startDateTime
+        ? moment
+            .tz(startDateTime, "YYYY-MM-DDTHH:mm", "America/Los_Angeles")
+            .toISOString()
+        : null,
       HIPAACompliant: true,
       checkForClockIn: checkForClockIn ? true : false,
       clockInWindowAfter: Number(afterStartTime),
@@ -304,6 +337,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
       TCREmailEnabled: temperatureLogEnabled,
       VCREmailEnabled: visitorEnabled,
       hourlyReportEmailEnabled: hourlyReportEmailEnabled,
+      scheduleRequirements,
       isTemporary,
       isMultipleShifts: isMultipleShifts,
       excludeLunchBreakFromTimesheet: excludeLunchBreakFromTimesheet ? true : false,
@@ -540,6 +574,29 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
               </select>
             </div>
 
+            <div className="site-form-group full-width">
+              <label className="site-form-label">Start Date &amp; Time:</label>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DateTimePicker
+                  value={startDateTime ? dayjs(startDateTime) : null}
+                  minDate={dayjs().subtract(1, "day").startOf("day")}
+                  onChange={(newVal) =>
+                    setStartDateTime(
+                      newVal ? dayjs(newVal).format("YYYY-MM-DDTHH:mm") : ""
+                    )
+                  }
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                      size: "small",
+                      className: "site-mui-picker",
+                    },
+                    field: { clearable: true },
+                  }}
+                />
+              </LocalizationProvider>
+            </div>
+
             {/* Site Posts */}
             <div className="site-form-group full-width">
               <label className="site-form-label">Site Posts / Options:</label>
@@ -754,6 +811,13 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
               onClick={() => setActiveTab("Smart Feature Settings")}
             >
               <i className="fas fa-sliders-h me-1"></i> Smart Features
+            </button>
+            <button
+              type="button"
+              className={`site-tab-btn ${activeTab === "Schedule Requirements" ? "active" : ""}`}
+              onClick={() => setActiveTab("Schedule Requirements")}
+            >
+              <i className="fas fa-calendar-check me-1"></i> Schedule Requirements
             </button>
           </div>
 
@@ -1109,6 +1173,14 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                 </div>
               </div>
             </div>
+          )}
+
+          {/* Tab 5: Schedule Requirements */}
+          {activeTab === "Schedule Requirements" && (
+            <SiteScheduleRequirements
+              value={scheduleRequirements}
+              onChange={setScheduleRequirements}
+            />
           )}
         </div>
 

@@ -680,6 +680,40 @@
   box-shadow: 0 0 0 3px rgba(8, 78, 138, 0.12);
 }
 
+.site-mui-picker .MuiOutlinedInput-root {
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 13px;
+  color: #1e293b;
+  min-height: 36px;
+}
+
+.site-mui-picker .MuiOutlinedInput-input {
+  padding: 7px 11px;
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.site-mui-picker .MuiOutlinedInput-notchedOutline {
+  border-color: #cbd5e1 !important;
+  border-width: 1px !important;
+}
+
+.site-mui-picker .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+  border-color: #94a3b8 !important;
+}
+
+.site-mui-picker .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: #084e8a !important;
+  border-width: 1px !important;
+  box-shadow: 0 0 0 3px rgba(8, 78, 138, 0.12);
+}
+
+.site-mui-picker .MuiSvgIcon-root {
+  font-size: 18px;
+  color: #64748b;
+}
+
 .site-form-help-text {
   font-size: 11px;
   color: #64748b;
@@ -763,25 +797,27 @@
 /* ── Modern Tabs in Modal ── */
 .site-tabs-nav {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   background: #f1f5f9;
   padding: 5px;
   border-radius: 10px;
   margin-top: 20px;
   margin-bottom: 16px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
 }
 
 .site-tab-btn {
-  flex: 1;
-  padding: 8px 14px;
+  flex: 1 0 auto;
+  padding: 8px 10px;
   border: none;
   background: transparent;
   color: #64748b;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   border-radius: 7px;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.2s ease;
   white-space: nowrap;
   text-align: center;

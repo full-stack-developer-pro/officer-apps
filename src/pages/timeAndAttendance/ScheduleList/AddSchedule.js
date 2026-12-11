@@ -51,61 +51,14 @@ const AddSchedule = ({
   const [previousSchedule, setPreviousSchedule] = useState(null);
   const [specialInstructions, setSpecialInstructions] = useState("");
   const [postItems, setPostItems] = useState("");
-  const [weeklyHoursMap, setWeeklyHoursMap] = useState({});
-  const [weeklyHoursLoading, setWeeklyHoursLoading] = useState(false);
   const [scheduleStatus, setScheduleStatus] = useState(true);
+  const [siteCoverage, setSiteCoverage] = useState(null);
+  const [siteCoverageLoading, setSiteCoverageLoading] = useState(false);
+  const [showCoveragePanel, setShowCoveragePanel] = useState(true);
+  const [officerWorkload, setOfficerWorkload] = useState(null);
+  const [officerWorkloadLoading, setOfficerWorkloadLoading] = useState(false);
+  const [showOfficerWorkloadPanel, setShowOfficerWorkloadPanel] = useState(true);
   const navigate = useNavigate();
-
-  const fetchWeeklyHours = async (officersList = officers) => {
-    setWeeklyHoursLoading(true);
-    try {
-      const weekStart = moment().startOf("isoWeek").format("YYYY-MM-DD"); // Monday
-      const today = moment().format("YYYY-MM-DD"); // Through today
-      const res = await DataService.trackFilter({
-        fromDate: weekStart,
-        toDate: today,
-        limit: 10000,
-      });
-      const records = res?.data?.clockInOutData || [];
-      const hoursMap = {};
-      records.forEach((rec) => {
-        let officerId = rec?.userId?._id || rec?.userId || rec?.officerDetails?._id;
-        
-        if (!officerId) {
-          const userName = rec?.officerDetails?.userName || rec?.userId?.userName;
-          const empNum = rec?.officerDetails?.employeeNumber || rec?.userId?.employeeNumber;
-          const matched = (officersList || []).find((o) => 
-            (userName && o.userName?.toLowerCase() === userName.toLowerCase()) ||
-            (empNum && o.employeeNumber === empNum)
-          );
-          if (matched) {
-            officerId = matched._id;
-          }
-        }
-
-        if (!officerId) return;
-
-        let diff = 0;
-        if (rec?.minutesBetween !== undefined) {
-          diff = Number(rec.minutesBetween) / 60;
-        } else {
-          const clockIn = rec?.inDateLocal || rec?.clockIn || rec?.startTime || rec?.checkIn;
-          const clockOut = rec?.outDateLocal || rec?.clockOut || rec?.endTime || rec?.checkOut;
-          if (!clockIn || !clockOut) return;
-          diff = moment(clockOut).diff(moment(clockIn), "hours", true);
-        }
-
-        if (diff < 0) diff = 0;
-        if (diff > 24) diff = 24;
-        hoursMap[officerId] = (hoursMap[officerId] || 0) + diff;
-      });
-      setWeeklyHoursMap(hoursMap);
-    } catch (err) {
-      console.error("Failed to load weekly hours:", err);
-    } finally {
-      setWeeklyHoursLoading(false);
-    }
-  };
 
   const getSitesById = (id) => {
     if (id) {
@@ -124,7 +77,6 @@ const AddSchedule = ({
   useEffect(() => {
     if (cachedOfficers && cachedOfficers.length > 0) {
       setOfficers(cachedOfficers);
-      fetchWeeklyHours(cachedOfficers);
     }
   }, [cachedOfficers]);
 
@@ -132,7 +84,6 @@ const AddSchedule = ({
     fetchOfficers().then((data) => {
       const list = data || [];
       setOfficers(list);
-      fetchWeeklyHours(list);
     });
   };
   const getAllClients = () => {
@@ -281,6 +232,145 @@ const AddSchedule = ({
       fetchPreviousSchedule(selectedOption, selectedOfficers);
     }
   }, [selectedOption, selectedOfficers]);
+
+  useEffect(() => {
+    let active = true;
+    if (!selectedOption) {
+      setSiteCoverage(null);
+      setSiteCoverageLoading(false);
+      return;
+    }
+
+    const params = {};
+    if (startDate && dayjs(startDate).isValid()) {
+      params.startDate = dayjs(startDate).format("YYYY-MM-DD");
+    }
+    if (endDate && dayjs(endDate).isValid()) {
+      params.endDate = dayjs(endDate).format("YYYY-MM-DD");
+    }
+
+    setSiteCoverageLoading(true);
+    DataService.getSiteScheduleCoverage(selectedOption, params)
+      .then((res) => {
+        if (!active) return;
+        setSiteCoverage(res?.data?.data || null);
+      })
+      .catch(() => {
+        if (active) setSiteCoverage(null);
+      })
+      .finally(() => {
+        if (active) setSiteCoverageLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedOption, startDate, endDate]);
+
+  useEffect(() => {
+    let active = true;
+    if (!selectedOfficers) {
+      setOfficerWorkload(null);
+      setOfficerWorkloadLoading(false);
+      return;
+    }
+
+    const params = {};
+    if (startDate && dayjs(startDate).isValid()) {
+      params.startDate = dayjs(startDate).format("YYYY-MM-DD");
+    }
+    if (endDate && dayjs(endDate).isValid()) {
+      params.endDate = dayjs(endDate).format("YYYY-MM-DD");
+    }
+
+    setOfficerWorkloadLoading(true);
+    DataService.getOfficerCurrentWeekAvailability(selectedOfficers, params)
+      .then((res) => {
+        if (!active) return;
+        setOfficerWorkload(res?.data?.data || null);
+      })
+      .catch(() => {
+        if (active) setOfficerWorkload(null);
+      })
+      .finally(() => {
+        if (active) setOfficerWorkloadLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedOfficers, startDate, endDate]);
+
+  const formatHHmmToAMPM = (hhmm) => {
+    if (!hhmm) return "";
+    const parsed = moment(hhmm, "HH:mm");
+    return parsed.isValid() ? parsed.format("h:mm A") : hhmm;
+  };
+
+  const formatDaysSummary = (days = []) => {
+    if (!Array.isArray(days) || days.length === 0) return "";
+    if (days.length === 7) return "All Days (Mon – Sun)";
+    const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+    const weekend = ["Saturday", "Sunday"];
+    if (
+      days.length === 5 &&
+      weekdays.every((d) => days.includes(d))
+    ) {
+      return "Mon – Fri";
+    }
+    if (days.length === 2 && weekend.every((d) => days.includes(d))) {
+      return "Sat – Sun";
+    }
+    return days.map((d) => d.slice(0, 3)).join(", ");
+  };
+
+  const handleApplyCoverageSlot = (ruleItem) => {
+    if (!ruleItem?.startTime || !ruleItem?.endTime) return;
+    const startVal = dayjs(`2024-01-01T${ruleItem.startTime}`);
+    const endVal = dayjs(`2024-01-01T${ruleItem.endTime}`);
+
+    if (!startDate) {
+      const targetStart =
+        ruleItem.periodStartDate || siteCoverage?.range?.startDate;
+      if (targetStart) setStartDate(dayjs(targetStart));
+    }
+    if (!endDate) {
+      if (!ruleItem.isOngoing && ruleItem.periodEndDate) {
+        setEndDate(dayjs(ruleItem.periodEndDate));
+      } else if (siteCoverage?.range?.endDate) {
+        setEndDate(dayjs(siteCoverage.range.endDate));
+      }
+    }
+
+    const ruleDays = Array.isArray(ruleItem.days) ? ruleItem.days : [];
+    const ruleDaysLower = new Set(ruleDays.map((d) => d.toLowerCase()));
+
+    if (ruleDays.length === 7) {
+      setSameForAllDays(true);
+      setSameForWeekdays(false);
+      setTimeSchedule((prev) => ({
+        ...prev,
+        all: { start: startVal, end: endVal },
+      }));
+    } else {
+      setSameForAllDays(false);
+      setSameForWeekdays(false);
+      const updatedDays = {};
+      daysList.forEach((dayKey) => {
+        updatedDays[dayKey] = ruleDaysLower.has(dayKey)
+          ? { start: startVal, end: endVal }
+          : { start: null, end: null };
+      });
+      setTimeSchedule((prev) => ({
+        ...prev,
+        days: updatedDays,
+      }));
+    }
+
+    toast.info(
+      `Applied ${formatDaysSummary(ruleDays)} (${formatHHmmToAMPM(ruleItem.startTime)} – ${formatHHmmToAMPM(ruleItem.endTime)})`,
+    );
+  };
 
   const handleDayTimeChange = (day, field, value) => {
     setTimeSchedule((prev) => ({
@@ -473,8 +563,12 @@ const AddSchedule = ({
                         )}
                       /> */}
                       <Autocomplete
-                        options={officers || []}
-                        getOptionLabel={(option) => option.firstName || ""}
+                        options={(officers || []).filter(
+                          (o) =>
+                            o?.isActive !== false ||
+                            (editMode && o?._id === selectedOfficers),
+                        )}
+                        getOptionLabel={(option) => `${option?.firstName || ""} ${option?.lastName || ""}`.trim()}
                         getOptionKey={(option) => option?._id}
                         value={
                           officers?.find(
@@ -486,129 +580,43 @@ const AddSchedule = ({
                         onChange={(event, newValue) => {
                           setSelectedOfficers(newValue?._id || "");
                         }}
-                        renderOption={(props, option) => {
-                          const hrs = weeklyHoursMap[option._id];
-                          let hoursEl = null;
-                          if (weeklyHoursLoading && hrs === undefined) {
-                            hoursEl = <span style={{ color: "#aaa", fontSize: "11px" }}>...</span>;
-                          } else if (hrs === undefined) {
-                            hoursEl = (
-                              <span style={{ fontSize: "11px", color: "#aaa", fontStyle: "italic" }}>
-                                No data
+                        renderOption={(props, option) => (
+                          <div
+                            {...props}
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              width: "100%",
+                              gap: "8px",
+                            }}
+                          >
+                            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                              <span style={{ fontSize: "16px", color: "black" }}>
+                                {`${option?.firstName || ""} ${option?.lastName || ""}`.trim()}
                               </span>
-                            );
-                          } else {
-                            const rounded = hrs.toFixed(1);
-                            const badgeColor =
-                              hrs >= 40
-                                ? "#d32f2f"
-                                : hrs >= 32
-                                ? "#e6a800"
-                                : "#2e7d32";
-                            hoursEl = (
-                              <span
-                                style={{
-                                  display: "inline-block",
-                                  background: badgeColor,
-                                  color: "#fff",
-                                  borderRadius: "10px",
-                                  padding: "2px 8px",
-                                  fontSize: "11px",
-                                  fontWeight: "700",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
-                                {rounded} hrs
-                              </span>
-                            );
-                          }
 
-                          return (
-                            <div
-                              {...props}
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "space-between",
-                                width: "100%",
-                                gap: "8px",
-                              }}
-                            >
-                              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                                <span style={{ fontSize: "16px", color: "black" }}>
-                                  {option.firstName}
-                                </span>
-
-                                {option?.isArmed && (
-                                  <Chip
-                                    label="Armed"
-                                    size="small"
-                                    sx={{
-                                      backgroundColor: "#28a745",
+                              {option?.isArmed && (
+                                <Chip
+                                  label="Armed"
+                                  size="small"
+                                  sx={{
+                                    backgroundColor: "#28a745",
+                                    color: "#fff",
+                                    "& .MuiChip-label": {
                                       color: "#fff",
-                                      "& .MuiChip-label": {
-                                        color: "#fff",
-                                        fontWeight: 500,
-                                      },
-                                    }}
-                                  />
-                                )}
-                              </div>
-                              {hoursEl}
+                                      fontWeight: 500,
+                                    },
+                                  }}
+                                />
+                              )}
                             </div>
-                          );
-                        }}
+                          </div>
+                        )}
                         renderInput={(params) => {
                           const selected = officers?.find(
                             (o) => o._id === selectedOfficers,
                           );
-
-                          const hrs = selected ? weeklyHoursMap[selected._id] : undefined;
-                          let hoursBadge = null;
-                          if (selected) {
-                            if (weeklyHoursLoading && hrs === undefined) {
-                              hoursBadge = <span style={{ color: "#aaa", fontSize: "11px", marginRight: "8px" }}>...</span>;
-                            } else if (hrs !== undefined) {
-                              const rounded = hrs.toFixed(1);
-                              const badgeColor =
-                                hrs >= 40
-                                  ? "#d32f2f"
-                                  : hrs >= 32
-                                  ? "#e6a800"
-                                  : "#2e7d32";
-                              hoursBadge = (
-                                <span
-                                  title={`${rounded} hrs clocked in current week`}
-                                  style={{
-                                    display: "inline-block",
-                                    background: badgeColor,
-                                    color: "#fff",
-                                    borderRadius: "10px",
-                                    padding: "2px 8px",
-                                    fontSize: "11px",
-                                    fontWeight: "700",
-                                    whiteSpace: "nowrap",
-                                    marginRight: "8px",
-                                  }}
-                                >
-                                  {rounded} hrs
-                                </span>
-                              );
-                            } else {
-                              hoursBadge = (
-                                <span
-                                  style={{
-                                    fontSize: "11px",
-                                    color: "#aaa",
-                                    fontStyle: "italic",
-                                    marginRight: "8px",
-                                  }}
-                                >
-                                  No data
-                                </span>
-                              );
-                            }
-                          }
 
                           return (
                             <TextField
@@ -619,7 +627,6 @@ const AddSchedule = ({
                                 ...params.InputProps,
                                 endAdornment: (
                                   <>
-                                    {hoursBadge}
                                     {selected?.isArmed && (
                                       <Chip
                                         label="Armed"
@@ -643,24 +650,369 @@ const AddSchedule = ({
                           );
                         }}
                       />
-                      {/* Hours worked legend for ongoing week */}
-                      <div className="mt-1 d-flex flex-wrap gap-2 align-items-center" style={{ fontSize: "10px", lineHeight: "1.2", color: "#666", paddingLeft: "4px" }}>
-                        <span style={{ fontWeight: 600 }}>Hours (current week):</span>
-                        <span className="d-flex align-items-center gap-1">
-                          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#2e7d32", display: "inline-block" }} />
-                          <span>&lt;32h</span>
-                        </span>
-                        <span className="d-flex align-items-center gap-1">
-                          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#e6a800", display: "inline-block" }} />
-                          <span>32-39.9h</span>
-                        </span>
-                        <span className="d-flex align-items-center gap-1">
-                          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#d32f2f", display: "inline-block" }} />
-                          <span>40h+</span>
-                        </span>
-                      </div>
                     </div>
                   </div>
+
+                  {/* Site Schedule Requirements & Coverage */}
+                  {selectedOption && (
+                    <div
+                      className="p-3 mb-3 rounded border"
+                      style={{ backgroundColor: "#f8fafc", borderColor: "#cbd5e1" }}
+                    >
+                      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                          <span
+                            className="fw-bold"
+                            style={{ color: "#084e8a", fontSize: "13.5px" }}
+                          >
+                            <i className="fas fa-calendar-check me-2" />
+                            Site Schedule Requirements
+                          </span>
+                          {siteCoverage?.range?.startDate && siteCoverage?.range?.endDate && (
+                            <span className="text-muted ms-2" style={{ fontSize: "11.5px" }}>
+                              ({moment(siteCoverage.range.startDate).format("MMM D")} –{" "}
+                              {moment(siteCoverage.range.endDate).format("MMM D, YYYY")})
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="d-flex align-items-center gap-2 flex-wrap">
+                          {siteCoverage && (siteCoverage.dailyCoverage?.length || 0) > 0 && (
+                            <>
+                              <span
+                                className="badge"
+                                style={{
+                                  backgroundColor: "#e0f2fe",
+                                  color: "#0369a1",
+                                  fontSize: "11px",
+                                }}
+                              >
+                                Req: {siteCoverage.totals?.totalRequiredSlots || 0}
+                              </span>
+                              <span
+                                className="badge"
+                                style={{
+                                  backgroundColor: "#dcfce7",
+                                  color: "#15803d",
+                                  fontSize: "11px",
+                                }}
+                              >
+                                Assigned: {siteCoverage.totals?.totalAssignedSlots || 0}
+                              </span>
+                              <span
+                                className="badge"
+                                style={{
+                                  backgroundColor:
+                                    (siteCoverage.totals?.totalLeftSlots || 0) > 0
+                                      ? "#fee2e2"
+                                      : "#dcfce7",
+                                  color:
+                                    (siteCoverage.totals?.totalLeftSlots || 0) > 0
+                                      ? "#b91c1c"
+                                      : "#15803d",
+                                  fontSize: "11px",
+                                }}
+                              >
+                                {(siteCoverage.totals?.totalLeftSlots || 0) > 0
+                                  ? `${siteCoverage.totals.totalLeftSlots} officer-shift(s) left`
+                                  : "Fully Covered"}
+                              </span>
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-link p-0 text-decoration-none"
+                            style={{ fontSize: "11.5px", color: "#084e8a" }}
+                            onClick={() => setShowCoveragePanel((prev) => !prev)}
+                          >
+                            {showCoveragePanel ? "Hide" : "Show"}
+                          </button>
+                        </div>
+                      </div>
+
+                      {showCoveragePanel && (
+                        <div className="mt-2">
+                          {siteCoverageLoading ? (
+                            <div className="text-center py-2 text-muted small">
+                              <Spinner size="sm" /> Checking site requirements...
+                            </div>
+                          ) : !siteCoverage || (siteCoverage.ruleCoverage?.length || 0) === 0 ? (
+                            <p className="text-muted small mb-0 mt-1">
+                              No schedule requirements configured for this site in the selected date range.
+                            </p>
+                          ) : (
+                            <div style={{ maxHeight: "200px", overflowY: "auto" }}>
+                              {siteCoverage.ruleCoverage.map((ruleItem, idx) => (
+                                <div
+                                  key={`${ruleItem.startTime}-${ruleItem.endTime}-${idx}`}
+                                  className="p-2 mb-1 rounded bg-white border d-flex justify-content-between align-items-center flex-wrap gap-2"
+                                  style={{ fontSize: "12px" }}
+                                >
+                                  <div>
+                                    <div className="fw-semibold text-dark">
+                                      {formatDaysSummary(ruleItem.days)} &bull;{" "}
+                                      <span style={{ color: "#084e8a" }}>
+                                        {formatHHmmToAMPM(ruleItem.startTime)} –{" "}
+                                        {formatHHmmToAMPM(ruleItem.endTime)}
+                                      </span>
+                                    </div>
+                                    <div className="text-muted" style={{ fontSize: "11px" }}>
+                                      Required: <strong>{ruleItem.required}</strong> &bull; Assigned:{" "}
+                                      <strong>
+                                        {ruleItem.minAssigned === ruleItem.maxAssigned
+                                          ? ruleItem.maxAssigned
+                                          : `${ruleItem.minAssigned}–${ruleItem.maxAssigned}`}
+                                      </strong>
+                                      {ruleItem.assignedOfficers?.length > 0 && (
+                                        <span className="ms-1">
+                                          ({ruleItem.assignedOfficers.map((o) => o.name).join(", ")})
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  <div className="d-flex align-items-center gap-2">
+                                    <span
+                                      className="badge"
+                                      style={{
+                                        backgroundColor:
+                                          ruleItem.left > 0 ? "#fef3c7" : "#dcfce7",
+                                        color: ruleItem.left > 0 ? "#b45309" : "#15803d",
+                                        fontSize: "11px",
+                                        fontWeight: 700,
+                                        padding: "4px 8px",
+                                      }}
+                                    >
+                                      {ruleItem.left > 0
+                                        ? `${ruleItem.left} ${ruleItem.left === 1 ? "officer" : "officers"} left`
+                                        : "Covered"}
+                                    </span>
+                                    {ruleItem.left > 0 && (
+                                      <button
+                                        type="button"
+                                        className="btn btn-sm btn-outline-primary py-0 px-2"
+                                        style={{ fontSize: "11px" }}
+                                        onClick={() => handleApplyCoverageSlot(ruleItem)}
+                                      >
+                                        Use Shift
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Officer Workload & Week-by-Week Overview */}
+                  {selectedOfficers && (
+                    <div
+                      className="p-3 mb-3 rounded border"
+                      style={{ backgroundColor: "#f8fafc", borderColor: "#cbd5e1" }}
+                    >
+                      <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                          <span
+                            className="fw-bold"
+                            style={{ color: "#084e8a", fontSize: "13.5px" }}
+                          >
+                            <i className="fas fa-user-clock me-2" />
+                            Officer Working Records &amp; Weekly Overview
+                          </span>
+                          {officerWorkload?.week?.start && officerWorkload?.week?.end && (
+                            <span className="text-muted ms-2" style={{ fontSize: "11.5px" }}>
+                              ({moment(officerWorkload.week.start).format("MMM D")} –{" "}
+                              {moment(officerWorkload.week.end).format("MMM D, YYYY")})
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="d-flex align-items-center gap-2 flex-wrap">
+                          {officerWorkload && (
+                            <>
+                              <span
+                                className="badge"
+                                style={{
+                                  backgroundColor: "#dcfce7",
+                                  color: "#15803d",
+                                  fontSize: "11px",
+                                }}
+                              >
+                                Worked: {officerWorkload.attended?.hours || "0 hours 0 minutes"}
+                              </span>
+                              <span
+                                className="badge"
+                                style={{
+                                  backgroundColor: "#e0f2fe",
+                                  color: "#0369a1",
+                                  fontSize: "11px",
+                                }}
+                              >
+                                Scheduled: {officerWorkload.scheduled?.hours || "0 hours 0 minutes"}
+                              </span>
+                              <span
+                                className="badge"
+                                style={{
+                                  backgroundColor: "#0f172a",
+                                  color: "#ffffff",
+                                  fontSize: "11px",
+                                }}
+                              >
+                                Total: {officerWorkload.combinedHours || "0 hours 0 minutes"}
+                              </span>
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-link p-0 text-decoration-none"
+                            style={{ fontSize: "11.5px", color: "#084e8a" }}
+                            onClick={() => setShowOfficerWorkloadPanel((prev) => !prev)}
+                          >
+                            {showOfficerWorkloadPanel ? "Hide" : "Show"}
+                          </button>
+                        </div>
+                      </div>
+
+                      {showOfficerWorkloadPanel && (
+                        <div className="mt-2">
+                          {officerWorkloadLoading ? (
+                            <div className="text-center py-2 text-muted small">
+                              <Spinner size="sm" /> Loading officer working records...
+                            </div>
+                          ) : !officerWorkload?.weeklyBreakdown?.length ? (
+                            <p className="text-muted small mb-0 mt-1">
+                              No working or scheduled records found for this officer in the selected range.
+                            </p>
+                          ) : (
+                            <div style={{ maxHeight: "220px", overflowY: "auto" }}>
+                              {officerWorkload.weeklyBreakdown.map((wk, wIdx) => {
+                                const wkAttended = wk.attended?.shifts || [];
+                                const wkScheduled = wk.scheduled?.shifts || [];
+                                const totalDec = wk.combinedDecimalHours || 0;
+                                const wkBadgeBg =
+                                  totalDec >= 40
+                                    ? "#fee2e2"
+                                    : totalDec >= 32
+                                      ? "#fef3c7"
+                                      : "#dcfce7";
+                                const wkBadgeColor =
+                                  totalDec >= 40
+                                    ? "#b91c1c"
+                                    : totalDec >= 32
+                                      ? "#b45309"
+                                      : "#15803d";
+
+                                return (
+                                  <div
+                                    key={wIdx}
+                                    className="p-2 mb-2 rounded bg-white border"
+                                    style={{ fontSize: "12px" }}
+                                  >
+                                    <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
+                                      <strong style={{ color: "#0f172a" }}>
+                                        Week {wIdx + 1}: {wk.label}
+                                      </strong>
+                                      <span
+                                        className="badge"
+                                        style={{
+                                          backgroundColor: wkBadgeBg,
+                                          color: wkBadgeColor,
+                                          fontSize: "11px",
+                                          fontWeight: 700,
+                                          padding: "4px 8px",
+                                        }}
+                                      >
+                                        {wk.combinedHours}
+                                        {wk.isOvertime ? " (40h+)" : ""}
+                                      </span>
+                                    </div>
+
+                                    {wkAttended.length === 0 && wkScheduled.length === 0 ? (
+                                      <div className="text-muted" style={{ fontSize: "11px" }}>
+                                        No worked or scheduled shifts in this week.
+                                      </div>
+                                    ) : (
+                                      <div className="d-flex flex-column gap-1 mt-1">
+                                        {wkAttended.map((sh, sIdx) => (
+                                          <div
+                                            key={`att-${sIdx}`}
+                                            className="d-flex justify-content-between align-items-center px-2 py-1 rounded"
+                                            style={{
+                                              backgroundColor:
+                                                sh.status === "in-progress"
+                                                  ? "#f0fdfa"
+                                                  : "#f0fdf4",
+                                              fontSize: "11px",
+                                            }}
+                                          >
+                                            <span>
+                                              <strong
+                                                style={{
+                                                  color:
+                                                    sh.status === "in-progress"
+                                                      ? "#0f766e"
+                                                      : "#15803d",
+                                                }}
+                                              >
+                                                {sh.status === "in-progress"
+                                                  ? "Current Shift"
+                                                  : "Worked"}
+                                              </strong>{" "}
+                                              &bull; {sh.site?.name || "Site N/A"} &bull;{" "}
+                                              {moment
+                                                .parseZone(sh.startDateTime)
+                                                .format("ddd, MMM D · h:mm A")}{" "}
+                                              –{" "}
+                                              {moment
+                                                .parseZone(sh.endDateTime)
+                                                .format("h:mm A")}
+                                            </span>
+                                            <strong style={{ color: "#15803d" }}>
+                                              {sh.hours}
+                                            </strong>
+                                          </div>
+                                        ))}
+                                        {wkScheduled.map((sh, sIdx) => (
+                                          <div
+                                            key={`sch-${sIdx}`}
+                                            className="d-flex justify-content-between align-items-center px-2 py-1 rounded"
+                                            style={{
+                                              backgroundColor: "#eff6ff",
+                                              fontSize: "11px",
+                                            }}
+                                          >
+                                            <span>
+                                              <strong style={{ color: "#084e8a" }}>
+                                                Scheduled
+                                              </strong>{" "}
+                                              &bull; {sh.site?.name || "Site N/A"} &bull;{" "}
+                                              {moment
+                                                .parseZone(sh.startDateTime)
+                                                .format("ddd, MMM D · h:mm A")}{" "}
+                                              –{" "}
+                                              {moment
+                                                .parseZone(sh.endDateTime)
+                                                .format("h:mm A")}
+                                            </span>
+                                            <strong style={{ color: "#084e8a" }}>
+                                              {sh.hours}
+                                            </strong>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   <h6>Schedule Shift</h6>
 

@@ -210,6 +210,16 @@ const ScheduleList = () => {
     return `${hrs} hrs ${mins} mins`;
   };
 
+  const sumSlotMinutes = (slots = []) =>
+    (slots || []).reduce((acc, d) => {
+      const start = moment.utc(d?.startDateTime);
+      const end = moment.utc(d?.endDateTime);
+      if (!start.isValid() || !end.isValid()) return acc;
+      let diff = end.diff(start, "minutes");
+      if (diff < 0) diff += 24 * 60;
+      return acc + diff;
+    }, 0);
+
   const calcTotalHours = (dates) => {
     return formatMinutesToHrsMins(calcTotalMinutes(dates));
   };
@@ -1472,15 +1482,11 @@ const ScheduleList = () => {
                         })}
 
                         <td>
-                          {getWeekSlots(selectedEvent?.schedule?.dates)
-                            .reduce((acc, d) => {
-                              let start = moment.utc(d?.startDateTime);
-                              let end = moment.utc(d?.endDateTime);
-                              let diff = end?.diff(start, "hours", true);
-                              if (diff < 0) diff += 24;
-                              return acc + diff;
-                            }, 0)
-                            .toFixed(1)}
+                          {formatMinutesToHrsMins(
+                            sumSlotMinutes(
+                              getWeekSlots(selectedEvent?.schedule?.dates),
+                            ),
+                          )}
                         </td>
                       </tr>
                     </tbody>
@@ -1564,24 +1570,19 @@ const ScheduleList = () => {
                         })}
 
                         <td>
-                          {getWeekSlots(selectedEvent?.schedule?.dates)
-                            .filter(
-                              (d) =>
-                                moment
-                                  .utc(d?.startDateTime)
-                                  .isSame(selectedEvent?.start, "day") ||
-                                moment
-                                  .utc(d?.endDateTime)
-                                  .isSame(selectedEvent?.start, "day"),
-                            )
-                            .reduce((acc, d) => {
-                              let start = moment.utc(d?.startDateTime);
-                              let end = moment.utc(d?.endDateTime);
-                              let diff = end?.diff(start, "hours", true);
-                              if (diff < 0) diff += 24;
-                              return acc + diff;
-                            }, 0)
-                            .toFixed(1)}
+                          {formatMinutesToHrsMins(
+                            sumSlotMinutes(
+                              getWeekSlots(selectedEvent?.schedule?.dates).filter(
+                                (d) =>
+                                  moment
+                                    .utc(d?.startDateTime)
+                                    .isSame(selectedEvent?.start, "day") ||
+                                  moment
+                                    .utc(d?.endDateTime)
+                                    .isSame(selectedEvent?.start, "day"),
+                              ),
+                            ),
+                          )}
                         </td>
                       </tr>
                     </tbody>
@@ -1626,13 +1627,7 @@ const ScheduleList = () => {
 
                         if (!thisWeekDates?.length) return null;
 
-                        const totalHours = thisWeekDates?.reduce((acc, d) => {
-                          let start = moment.utc(d?.startDateTime);
-                          let end = moment.utc(d?.endDateTime);
-                          let diff = end.diff(start, "hours", true);
-                          if (diff < 0) diff += 24;
-                          return acc + diff;
-                        }, 0);
+                        const totalMinutes = sumSlotMinutes(thisWeekDates);
 
                         return (
                           <tr key={sched?._id}>
@@ -1693,7 +1688,7 @@ const ScheduleList = () => {
                               return <td key={d.date}>-</td>;
                             })}
 
-                            <td>{totalHours?.toFixed(1)}</td>
+                            <td>{formatMinutesToHrsMins(totalMinutes)}</td>
                           </tr>
                         );
                       })}
@@ -1706,35 +1701,30 @@ const ScheduleList = () => {
                           Total Hours
                         </td>
                         <td style={{ fontWeight: "bold" }}>
-                          {siteSchedules
-                            ?.map((sched) => {
-                              const thisWeekDates = (sched?.dates || []).filter(
-                                (d) => {
-                                  const dateStr = moment
-                                    .utc(d.date)
-                                    .format("YYYY-MM-DD");
-                                  const weekStartStr = moment(currentWeekStart).format(
-                                    "YYYY-MM-DD",
-                                  );
-                                  const weekEndStr = moment(currentWeekEnd).format(
-                                    "YYYY-MM-DD",
-                                  );
-                                  return (
-                                    dateStr >= weekStartStr &&
-                                    dateStr <= weekEndStr
-                                  );
-                                },
-                              );
-                              return thisWeekDates.reduce((acc, d) => {
-                                let start = moment.utc(d?.startDateTime);
-                                let end = moment.utc(d?.endDateTime);
-                                let diff = end?.diff(start, "hours", true);
-                                if (diff < 0) diff += 24;
-                                return acc + diff;
-                              }, 0);
-                            })
-                            .reduce((sum, h) => sum + h, 0)
-                            .toFixed(1)}
+                          {formatMinutesToHrsMins(
+                            (siteSchedules || [])
+                              .map((sched) => {
+                                const thisWeekDates = (sched?.dates || []).filter(
+                                  (d) => {
+                                    const dateStr = moment
+                                      .utc(d.date)
+                                      .format("YYYY-MM-DD");
+                                    const weekStartStr = moment(currentWeekStart).format(
+                                      "YYYY-MM-DD",
+                                    );
+                                    const weekEndStr = moment(currentWeekEnd).format(
+                                      "YYYY-MM-DD",
+                                    );
+                                    return (
+                                      dateStr >= weekStartStr &&
+                                      dateStr <= weekEndStr
+                                    );
+                                  },
+                                );
+                                return sumSlotMinutes(thisWeekDates);
+                              })
+                              .reduce((sum, m) => sum + m, 0),
+                          )}
                         </td>
                       </tr>
                     </tbody>

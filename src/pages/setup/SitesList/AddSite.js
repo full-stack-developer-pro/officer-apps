@@ -1,11 +1,19 @@
 import React, { useState, useRef, useEffect } from "react";
 import { GoogleMap, Marker, Circle } from "@react-google-maps/api";
 import { Autocomplete, TextField, Chip } from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
+import moment from "moment-timezone";
+import DateTimePicker from "../../../components/ResponsiveDateTimePicker";
 import DataService from "../../../services/data.service";
 import { useOfficerContext } from "../../../context/OfficerContext";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import "../../../customCss/Sites.css";
+import SiteScheduleRequirements, {
+  validateScheduleRequirements,
+} from "./SiteScheduleRequirements";
 
 const AddSite = ({ setAddSitePopUp }) => {
   const [activeTab, setActiveTab] = useState("Site Location");
@@ -14,6 +22,7 @@ const AddSite = ({ setAddSitePopUp }) => {
   const [reportDuration, setReportDuration] = useState("8_hours");
   const [selectedClientId, setSelectedClientId] = useState("");
   const [siteName, setSiteName] = useState("");
+  const [startDateTime, setStartDateTime] = useState("");
   const [loading, setLoading] = useState(false);
   const [landlineOnly, setLandlineOnly] = useState(false);
   const [phoneLandLineOne, setPhoneLandLineOne] = useState("");
@@ -52,6 +61,7 @@ const AddSite = ({ setAddSitePopUp }) => {
   const [newEquipmentInput, setNewEquipmentInput] = useState("");
   const [blockedOfficers, setBlockedOfficers] = useState([]);
   const [allOfficers, setAllOfficers] = useState([]);
+  const [scheduleRequirements, setScheduleRequirements] = useState([]);
 
   const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
 
@@ -149,6 +159,13 @@ const AddSite = ({ setAddSitePopUp }) => {
       return;
     }
 
+    const reqError = validateScheduleRequirements(scheduleRequirements);
+    if (reqError) {
+      toast.error(reqError);
+      setActiveTab("Schedule Requirements");
+      return;
+    }
+
     setBtnloading(true);
     const latitude = geofence.center?.lat;
     const longitude = geofence.center?.lng;
@@ -156,6 +173,13 @@ const AddSite = ({ setAddSitePopUp }) => {
     const data = {
       clientId: selectedClientId,
       siteName: siteName.trim(),
+      ...(startDateTime
+        ? {
+            startDateTime: moment
+              .tz(startDateTime, "YYYY-MM-DDTHH:mm", "America/Los_Angeles")
+              .toISOString(),
+          }
+        : {}),
       HIPAACompliant: true,
       checkForClockIn: checkForClockIn ? true : false,
       clockInWindowAfter: Number(afterStartTime),
@@ -194,6 +218,7 @@ const AddSite = ({ setAddSitePopUp }) => {
       excludeLunchBreakFromTimesheet: excludeLunchBreakFromTimesheet ? true : false,
       sitePost: sitePost,
       equipments: equipments,
+      scheduleRequirements,
       equipment: equipments,
       blockedOfficers: (blockedOfficers || [])
         .map((item) => (typeof item === "object" ? item?._id || item?.id : item))
@@ -425,6 +450,29 @@ const AddSite = ({ setAddSitePopUp }) => {
               </select>
             </div>
 
+            <div className="site-form-group full-width">
+              <label className="site-form-label">Start Date &amp; Time:</label>
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DateTimePicker
+                  value={startDateTime ? dayjs(startDateTime) : null}
+                  minDate={dayjs().subtract(1, "day").startOf("day")}
+                  onChange={(newVal) =>
+                    setStartDateTime(
+                      newVal ? dayjs(newVal).format("YYYY-MM-DDTHH:mm") : ""
+                    )
+                  }
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                      size: "small",
+                      className: "site-mui-picker",
+                    },
+                    field: { clearable: true },
+                  }}
+                />
+              </LocalizationProvider>
+            </div>
+
             {/* Site Posts */}
             <div className="site-form-group full-width">
               <label className="site-form-label">Site Posts / Options:</label>
@@ -639,6 +687,13 @@ const AddSite = ({ setAddSitePopUp }) => {
               onClick={() => setActiveTab("Smart Feature Settings")}
             >
               <i className="fas fa-sliders-h me-1"></i> Smart Features
+            </button>
+            <button
+              type="button"
+              className={`site-tab-btn ${activeTab === "Schedule Requirements" ? "active" : ""}`}
+              onClick={() => setActiveTab("Schedule Requirements")}
+            >
+              <i className="fas fa-calendar-check me-1"></i> Schedule Requirements
             </button>
           </div>
 
@@ -992,6 +1047,14 @@ const AddSite = ({ setAddSitePopUp }) => {
                 </div>
               </div>
             </div>
+          )}
+
+          {/* Tab 5: Schedule Requirements */}
+          {activeTab === "Schedule Requirements" && (
+            <SiteScheduleRequirements
+              value={scheduleRequirements}
+              onChange={setScheduleRequirements}
+            />
           )}
         </div>
 

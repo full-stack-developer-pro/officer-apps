@@ -150,6 +150,12 @@ const getAvailableSitePosts = (siteId, nearMinutes = 30) => {
     params: { nearMinutes },
   });
 };
+
+const getSiteScheduleCoverage = (siteId, params = {}) => {
+  return axios.get(`${API_URL}api/site/schedule-coverage/${siteId}`, {
+    params,
+  });
+};
 const updateSitesById = (id, data) => {
   return axios.put(API_URL + "api/site/update/" + id, data);
 };
@@ -1020,9 +1026,9 @@ const getAvailabilityScheduleById = (id) =>
 const getAvailabilityScheduleByOfficerId = (officerId) =>
   axios.get(API_URL + "api/availability-schedule/getByOfficeId/" + officerId);
 
-const getOfficerCurrentWeekAvailability = (officerId) =>
+const getOfficerCurrentWeekAvailability = (officerId, params = {}) =>
   axios.get(API_URL + "api/availability-schedule/current-week", {
-    params: { officerId },
+    params: { officerId, ...params },
   });
 
 const updateAvailabilitySchedule = (id, data) =>
@@ -1516,6 +1522,7 @@ const DataService = {
   deleteSiteMemoContent,
   getOfficersWithMemoContent,
   getAvailableSitePosts,
+  getSiteScheduleCoverage,
 };
 
 export default DataService;
