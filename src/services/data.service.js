@@ -55,6 +55,10 @@ const getClients = (filters = {}) => {
   if (typeof filters.isActive === "boolean") {
     params.push(`isActive=${filters.isActive}`);
   }
+
+  if (typeof filters.isVisited === "boolean") {
+    params.push(`isVisited=${filters.isVisited}`);
+  }
   if (params.length > 0) {
     url += `?${params.join("&")}`;
   }
@@ -132,6 +136,10 @@ const getSites = (filters = {}) => {
 
   if (typeof filters.isActive === "boolean") {
     params.push(`isActive=${filters.isActive}`);
+  }
+
+  if (typeof filters.isVisited === "boolean") {
+    params.push(`isVisited=${filters.isVisited}`);
   }
 
   if (params.length > 0) {

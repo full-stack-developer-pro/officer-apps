@@ -60,6 +60,7 @@ const Dashboard = () => {
   const [mapZoom, setMapZoom] = useState(8);
   const liveSocketRef = useRef(null);
   const [sitesData, setSitesData] = useState([]);
+  const [notVisitedSites, setNotVisitedSites] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [refreshingIndex, setRefreshingIndex] = useState(null);
   const [statsLoading, setStatsLoading] = useState(false);
@@ -91,9 +92,7 @@ const Dashboard = () => {
 
   useEffect(() => {
     document.title = "Dashboard || Officer Apps";
-    getSites();
     getStatistics();
-    getAdminNotes();
     window.scrollTo(0, 0);
   }, []);
 
@@ -209,9 +208,13 @@ const Dashboard = () => {
   };
 
   const getSites = () => {
-    DataService.getSites()
-      .then((data) => {
-        setSitesData(data?.data?.data);
+    Promise.all([
+      DataService.getSites({ isActive: true }),
+      DataService.getSites({ isActive: true, isVisited: false }),
+    ])
+      .then(([activeRes, notVisitedRes]) => {
+        setSitesData(activeRes?.data?.data || []);
+        setNotVisitedSites(notVisitedRes?.data?.data || []);
       })
       .catch((error) => {
         console.error("Failed to fetch sites", error);
@@ -221,6 +224,7 @@ const Dashboard = () => {
   const getStatistics = () => {
     setStatsLoading(true);
     getAdminNotes();
+    getSites();
     DataService.getStatistics()
       .then((res) => {
         if (res?.data?.success) {
@@ -335,7 +339,7 @@ const Dashboard = () => {
     },
     {
       key: "openShifts",
-      title: "Open Shifts",
+      title: "Ongoing Shifts",
       count: statisticsData?.openShiftCount || 0,
       img: OpenShifts,
     },
@@ -357,6 +361,18 @@ const Dashboard = () => {
       count: statisticsData?.clientStartDateReminderCount || 0,
       img: OpenShifts,
     },
+    {
+      key: "activeSites",
+      title: "Active Sites",
+      count: sitesData?.length || 0,
+      img: OpenShifts,
+    },
+    {
+      key: "notVisitedSites",
+      title: "Sites Not Visited",
+      count: notVisitedSites?.length || 0,
+      img: AdminNotesIcon,
+    },
   ];
 
   const sectionTitles = {
@@ -376,6 +392,8 @@ const Dashboard = () => {
     unsignedDisciplinary: "Unsigned Disciplinary Actions",
     unsignedSiteMemo: "Unsigned Site Memos",
     siteStartReminders: "Upcoming Site Starts (Next 3 Days)",
+    activeSites: "Active Sites",
+    notVisitedSites: "Sites Not Visited",
   };
 
   const viewAllConfig = {
@@ -394,7 +412,81 @@ const Dashboard = () => {
     unsignedDisciplinary: { label: "View All Disciplinary Actions", path: "/officers/disciplinary-action" },
     unsignedSiteMemo: { label: "View All Site Memo Reports", path: "/officers/site-memo-reports" },
     siteStartReminders: { label: "View All Sites", path: "/sites" },
+    activeSites: { label: "View All Active Sites", path: "/sites?active=true" },
+    notVisitedSites: { label: "View All Not Visited Sites", path: "/sites?visited=false" },
   };
+
+  const renderSiteListCards = (list, targetPath) =>
+    list?.length > 0 ? (
+      list.map((item, idx) => {
+        const address = [
+          item?.address1,
+          item?.city,
+          item?.state,
+          item?.postalCode,
+        ]
+          .filter(Boolean)
+          .join(", ");
+        const clientLabel =
+          item?.clientId?.companyName || item?.clientId?.clientName || "Client";
+        return (
+          <div
+            key={item?._id || idx}
+            className="officerCard p-3 mb-2 border rounded"
+          >
+            <div className="d-flex justify-content-between align-items-center mb-1">
+              <h6 className="mb-0">🏢 {item?.siteName || "N/A"}</h6>
+              <span
+                className="badge px-2 py-1"
+                style={{
+                  backgroundColor: "#e3f2fd",
+                  color: "#084e8a",
+                  fontSize: "11px",
+                  borderRadius: "4px",
+                }}
+              >
+                {clientLabel}
+              </span>
+            </div>
+            <p className="small mb-1">
+              📍 {address || "Address not available"}
+            </p>
+            <div className="d-flex justify-content-between align-items-center mt-2">
+              <span
+                className="badge px-2 py-1"
+                style={{
+                  backgroundColor: item?.siteVisited ? "#e8f5e9" : "#ffebee",
+                  color: item?.siteVisited ? "#2e7d32" : "#c62828",
+                  fontSize: "11px",
+                  borderRadius: "4px",
+                }}
+              >
+                {item?.siteVisited ? "Visited" : "Not Visited"}
+              </span>
+              <Button
+                variant="contained"
+                size="small"
+                sx={{
+                  fontSize: "12px",
+                  textTransform: "none",
+                  backgroundColor: "#084e8a",
+                  "&:hover": { backgroundColor: "#063b68" },
+                }}
+                onClick={() =>
+                  navigate(
+                    item?._id ? `/sites?siteId=${item._id}` : targetPath,
+                  )
+                }
+              >
+                View Site
+              </Button>
+            </div>
+          </div>
+        );
+      })
+    ) : (
+      <NoDataComp />
+    );
   const NoDataComp = () => (
     <div className="text-center mt-4">
       <img src={NoData} alt="noData" className="noData mb-2" />
@@ -525,7 +617,7 @@ const Dashboard = () => {
           </div>
 
           {/* --- Stat Cards Grid --- */}
-          <div className="row align-items-stretch g-3 row-cols-2 row-cols-md-3 row-cols-lg-5 mb-4">
+          <div className="row align-items-stretch g-2 row-cols-2 row-cols-md-3 row-cols-lg-5 row-cols-xl-6 mb-3">
             {countSec.map((countInner, index) => (
               <div className="col" key={index}>
                 <div
@@ -533,7 +625,7 @@ const Dashboard = () => {
                     }`}
                   onClick={() => setActiveTab(countInner.key)}
                 >
-                  <div className="d-flex align-items-center justify-content-between mb-3">
+                  <div className="d-flex align-items-center justify-content-between mb-1">
                     <h2 className="countText">{countInner.count}</h2>
                     <div className="count-icon-badge">
                       <img
@@ -1301,8 +1393,8 @@ const Dashboard = () => {
                             🕒{" "}
                             {item?.createdAt
                               ? moment(item.createdAt)
-                                  .tz("America/Los_Angeles")
-                                  .format("MMM D, YYYY, h:mm A")
+                                .tz("America/Los_Angeles")
+                                .format("MMM D, YYYY, h:mm A")
                               : "N/A"}
                           </p>
                         </div>
@@ -1638,8 +1730,8 @@ const Dashboard = () => {
                               🕒 Start:{" "}
                               {item?.startDateTime
                                 ? moment(item.startDateTime)
-                                    .tz("America/Los_Angeles")
-                                    .format("MMM D, YYYY, h:mm A")
+                                  .tz("America/Los_Angeles")
+                                  .format("MMM D, YYYY, h:mm A")
                                 : "N/A"}
                             </span>
                             <Button
@@ -1651,9 +1743,15 @@ const Dashboard = () => {
                                 backgroundColor: "#084e8a",
                                 "&:hover": { backgroundColor: "#063b68" },
                               }}
-                              onClick={() => navigate("/sites")}
+                              onClick={() =>
+                                navigate(
+                                  item?.siteId
+                                    ? `/sites?siteId=${item.siteId}`
+                                    : "/sites",
+                                )
+                              }
                             >
-                              View Sites
+                              View Site
                             </Button>
                           </div>
                         </div>
@@ -1662,6 +1760,12 @@ const Dashboard = () => {
                   ) : (
                     <NoDataComp />
                   ))}
+
+                {activeTab === "activeSites" &&
+                  renderSiteListCards(sitesData, "/sites?active=true")}
+
+                {activeTab === "notVisitedSites" &&
+                  renderSiteListCards(notVisitedSites, "/sites?visited=false")}
               </div>
             </div>
             <div className="col-12 col-lg-4">

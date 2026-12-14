@@ -45,11 +45,14 @@ const SitesList = () => {
   const searchParams = new URLSearchParams(location.search);
   const tempParam = searchParams.get("temp");
   const activeParam = searchParams.get("active");
+  const visitedParam = searchParams.get("visited");
 
   const isTemp =
     tempParam === "true" ? true : tempParam === "false" ? false : null;
   const isActive =
     activeParam === "true" ? true : activeParam === "false" ? false : null;
+  const isVisited =
+    visitedParam === "true" ? true : visitedParam === "false" ? false : null;
 
   useEffect(() => {
     const handleResize = () => {
@@ -153,6 +156,7 @@ const SitesList = () => {
     const filters = {};
     if (typeof isTemp === "boolean") filters.isTemp = isTemp;
     if (typeof isActive === "boolean") filters.isActive = isActive;
+    if (typeof isVisited === "boolean") filters.isVisited = isVisited;
     const apiCall = DataService.getSites(filters);
     apiCall
       .then((data) => {
@@ -169,7 +173,7 @@ const SitesList = () => {
 
   useEffect(() => {
     getAllSites();
-  }, [isTemp, isActive]);
+  }, [isTemp, isActive, isVisited]);
 
   const handleDeleteId = (item) => {
     setSiteToDelete(item._id);
@@ -233,6 +237,8 @@ const SitesList = () => {
   };
 
   const getPageTitle = () => {
+    if (isVisited === false) return "Sites Not Visited";
+    if (isVisited === true) return "Visited Sites";
     if (isTemp === null) {
       if (isActive === true) return "Active Sites";
       if (isActive === false) return "Inactive Sites";
