@@ -6,7 +6,13 @@ import "../../customCss/ManageOfficers.css";
 import DataService from "../../services/data.service";
 import { toast } from "react-toastify";
 import NotFound from "../../images/no-data-found.jpeg";
-import { TextField } from "@mui/material";
+import {
+  TextField,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+} from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import Pagination from "../../components/Pagination";
 
@@ -18,6 +24,7 @@ const TimeSheetsPdf = () => {
   const [allOfficers, setAllOfficers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [activeFilter, setActiveFilter] = useState("true");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
   const [totalRecords, setTotalRecords] = useState(0);
@@ -25,7 +32,7 @@ const TimeSheetsPdf = () => {
   useEffect(() => {
     document.title = "TimeSheet PDFs || Officer Apps";
     window.scrollTo(0, 0);
-    getAllOfficers(1, limit, "");
+    getAllOfficers(1, limit, "", "true");
   }, []);
 
   useEffect(() => {
@@ -49,12 +56,18 @@ const TimeSheetsPdf = () => {
     pageNumber = page,
     pageSize = limit,
     query = searchTerm,
+    activeStatus = activeFilter,
   ) => {
     ref.current.continuousStart();
     setLoading(true);
     const filters = { page: pageNumber, limit: pageSize };
     if (query && query.trim()) {
       filters.search = query.trim();
+    }
+    if (activeStatus === "true") {
+      filters.isActive = true;
+    } else if (activeStatus === "false") {
+      filters.isActive = false;
     }
     DataService.getOfficers(filters)
       .then((data) => {
@@ -79,8 +92,14 @@ const TimeSheetsPdf = () => {
     setPage(1);
     if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
     searchTimeoutRef.current = setTimeout(() => {
-      getAllOfficers(1, limit, value);
+      getAllOfficers(1, limit, value, activeFilter);
     }, 400);
+  };
+
+  const handleActiveFilterChange = (value) => {
+    setActiveFilter(value);
+    setPage(1);
+    getAllOfficers(1, limit, searchTerm, value);
   };
 
   return (
@@ -99,13 +118,31 @@ const TimeSheetsPdf = () => {
             toggleSidebar={toggleSidebar}
           />
           <div className="officersSec">
-            <div className="row align-items-center mb-3">
-              <div className="col-sm-6 col-6">
+            <div className="row align-items-center g-2 mb-3">
+              <div className="col-12 col-md-5">
                 <h3 className="colorHeadThree mb-0">
                   TimeSheet PDFs by Officers
                 </h3>
               </div>
-              <div className="col-sm-6 col-6 text-right">
+              <div className="col-12 col-md-7 d-flex flex-wrap justify-content-md-end gap-2">
+                <FormControl
+                  size="small"
+                  sx={{
+                    minWidth: { xs: "100%", sm: 170 },
+                    backgroundColor: "white",
+                  }}
+                >
+                  <InputLabel>Status</InputLabel>
+                  <Select
+                    value={activeFilter}
+                    label="Status"
+                    onChange={(e) => handleActiveFilterChange(e.target.value)}
+                  >
+                    <MenuItem value="true">Active Officers</MenuItem>
+                    <MenuItem value="false">Inactive Officers</MenuItem>
+                    <MenuItem value="">All Officers</MenuItem>
+                  </Select>
+                </FormControl>
                 <TextField
                   label="Search by name, username, email, phone"
                   placeholder="Search officer..."
@@ -114,7 +151,7 @@ const TimeSheetsPdf = () => {
                   value={searchTerm}
                   onChange={(e) => handleSearchChange(e.target.value)}
                   sx={{
-                    width: { xs: "100%", sm: 320 },
+                    width: { xs: "100%", sm: 300 },
                     backgroundColor: "white",
                   }}
                 />
@@ -156,9 +193,31 @@ const TimeSheetsPdf = () => {
                               <p className="tData">{item?.userName}</p>
                             </td>
                             <td>
-                              <p className="tData">
-                                {item?.firstName} {item?.lastName}
-                              </p>
+                              <div className="d-flex align-items-center gap-2">
+                                <p className="tData mb-0">
+                                  {item?.firstName} {item?.lastName}
+                                </p>
+                                <span
+                                  className="badge px-2 py-1"
+                                  style={{
+                                    backgroundColor:
+                                      item?.isActive !== false
+                                        ? "#dcfce7"
+                                        : "#fee2e2",
+                                    color:
+                                      item?.isActive !== false
+                                        ? "#15803d"
+                                        : "#b91c1c",
+                                    fontSize: "11px",
+                                    fontWeight: 600,
+                                    borderRadius: "12px",
+                                  }}
+                                >
+                                  {item?.isActive !== false
+                                    ? "Active"
+                                    : "Inactive"}
+                                </span>
+                              </div>
                             </td>
                             <td>
                               <p className="tData">{item?.emailAddress}</p>
