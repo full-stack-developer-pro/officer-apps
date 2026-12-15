@@ -57,6 +57,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
   const [isTemporary, setIsTemporary] = useState(false);
   const [isMultipleShifts, setIsMultipleShifts] = useState(false);
   const [excludeLunchBreakFromTimesheet, setExcludeLunchBreakFromTimesheet] = useState(false);
+  const [isSubContractorSite, setIsSubContractorSite] = useState(false);
   const [sitePost, setSitePost] = useState([]);
   const [newPostInput, setNewPostInput] = useState("");
   const [equipments, setEquipments] = useState([]);
@@ -222,6 +223,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
         setHourlyReportEmailEnabled(Boolean(siteData?.hourlyReportEmailEnabled));
         setIsMultipleShifts(Boolean(siteData?.isMultipleShifts));
         setExcludeLunchBreakFromTimesheet(Boolean(siteData?.excludeLunchBreakFromTimesheet));
+        setIsSubContractorSite(Boolean(siteData?.isSubContractorSite));
         setSitePost(Array.isArray(siteData?.sitePost) ? siteData.sitePost : []);
         setScheduleRequirements(
           normalizeScheduleRequirements(siteData?.scheduleRequirements),
@@ -339,6 +341,7 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
       hourlyReportEmailEnabled: hourlyReportEmailEnabled,
       scheduleRequirements,
       isTemporary,
+      isSubContractorSite,
       isMultipleShifts: isMultipleShifts,
       excludeLunchBreakFromTimesheet: excludeLunchBreakFromTimesheet ? true : false,
       sitePost: sitePost,
@@ -595,6 +598,27 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                   }}
                 />
               </LocalizationProvider>
+            </div>
+
+            <div className="site-form-group full-width">
+              <label
+                className="site-form-label"
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  cursor: "pointer",
+                  marginBottom: 0,
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={isSubContractorSite}
+                  onChange={(e) => setIsSubContractorSite(e.target.checked)}
+                  style={{ width: "16px", height: "16px", cursor: "pointer" }}
+                />
+                <span>Set as Sub-Contractor&apos;s Site</span>
+              </label>
             </div>
 
             {/* Site Posts */}

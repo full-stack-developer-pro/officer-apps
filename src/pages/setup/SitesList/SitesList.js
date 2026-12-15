@@ -376,28 +376,47 @@ const SitesList = () => {
                                   <span className="sites-name-title">
                                     {item?.siteName || "—"}
                                   </span>
-                                  {item?.siteVisited ? (
-                                    <span className="sites-visited-badge-yes">Visited</span>
-                                  ) : (
-                                    <span
-                                      className="sites-visited-badge-not"
-                                      style={{ cursor: "pointer" }}
-                                      title="Click to add site visit feedback"
-                                      onClick={() => {
-                                        setVisitPrefillData({
-                                          clientId:
-                                            item?.clientId?._id ||
-                                            item?.clientId ||
-                                            "",
-                                          siteId: item?._id || "",
-                                          visitDate: new Date(),
-                                        });
-                                        setAddSiteVisitPopup(true);
-                                      }}
-                                    >
-                                      Not Visited
-                                    </span>
-                                  )}
+                                  <div className="d-flex flex-wrap align-items-center gap-1">
+                                    {item?.siteVisited ? (
+                                      <span className="sites-visited-badge-yes">Visited</span>
+                                    ) : (
+                                      <span
+                                        className="sites-visited-badge-not"
+                                        style={{ cursor: "pointer" }}
+                                        title="Click to add site visit feedback"
+                                        onClick={() => {
+                                          setVisitPrefillData({
+                                            clientId:
+                                              item?.clientId?._id ||
+                                              item?.clientId ||
+                                              "",
+                                            siteId: item?._id || "",
+                                            visitDate: new Date(),
+                                          });
+                                          setAddSiteVisitPopup(true);
+                                        }}
+                                      >
+                                        Not Visited
+                                      </span>
+                                    )}
+                                    {item?.isSubContractorSite && (
+                                      <span
+                                        style={{
+                                          backgroundColor: "#e0f2fe",
+                                          color: "#084e8a",
+                                          border: "1px solid #bae6fd",
+                                          fontSize: "10px",
+                                          fontWeight: 700,
+                                          padding: "1px 7px",
+                                          borderRadius: "10px",
+                                          textTransform: "uppercase",
+                                          letterSpacing: "0.3px",
+                                        }}
+                                      >
+                                        Sub-Contractor
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
                               </td>
 
