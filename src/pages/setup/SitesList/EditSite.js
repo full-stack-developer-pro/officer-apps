@@ -710,6 +710,27 @@ const EditSite = ({ setEditSitePopUp, selectedSiteId }) => {
                 multiple
                 id="blocked-officers-select"
                 options={allOfficers || []}
+                getOptionKey={(option) =>
+                  typeof option === "object" ? option?._id || option?.id : option
+                }
+                renderOption={(props, option) => {
+                  const key =
+                    typeof option === "object" ? option?._id || option?.id : option;
+                  const name =
+                    typeof option === "object"
+                      ? `${option.firstName || ""} ${option.lastName || ""}`.trim()
+                      : String(option || "");
+                  return (
+                    <li {...props} key={key}>
+                      {name}
+                      {option?.badgeNumber
+                        ? ` (${option.badgeNumber})`
+                        : option?.userName
+                        ? ` (${option.userName})`
+                        : ""}
+                    </li>
+                  );
+                }}
                 getOptionLabel={(option) => {
                   if (!option) return "";
                   if (typeof option === "string") {

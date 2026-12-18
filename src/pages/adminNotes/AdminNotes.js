@@ -351,11 +351,19 @@ const AdminNotes = () => {
                 <Autocomplete
                   id="admin-notes-admin-select"
                   options={admins}
+                  getOptionKey={(opt) => opt?._id}
                   getOptionLabel={(opt) =>
                     opt?.firstName
                       ? `${opt.firstName} ${opt.lastName || ""}`.trim()
                       : opt?.userName || opt?._id || ""
                   }
+                  renderOption={(props, opt) => (
+                    <li {...props} key={opt?._id}>
+                      {opt?.firstName
+                        ? `${opt.firstName} ${opt.lastName || ""}`.trim()
+                        : opt?.userName || opt?._id || ""}
+                    </li>
+                  )}
                   value={noteAdminId}
                   onChange={(_, newValue) => setNoteAdminId(newValue)}
                   renderInput={(params) => (

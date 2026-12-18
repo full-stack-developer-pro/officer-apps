@@ -828,9 +828,16 @@ const ClockInOutTimesList = () => {
                     <label className="form-label fw-bold">Officer</label>
                     <Autocomplete
                       options={officerData || []}
+                      getOptionKey={(opt) => opt?._id}
                       getOptionLabel={(opt) =>
-                        `${opt?.firstName || ""} ${opt?.lastName || ""}`
+                        `${opt?.firstName || ""} ${opt?.lastName || ""}`.trim()
                       }
+                      renderOption={(props, opt) => (
+                        <li {...props} key={opt?._id}>
+                          {`${opt?.firstName || ""} ${opt?.lastName || ""}`.trim()}
+                          {opt?.userName ? ` (${opt.userName})` : ""}
+                        </li>
+                      )}
                       value={
                         officerData?.find((o) => o?._id === selectedOfficer) ||
                         null
@@ -2040,9 +2047,16 @@ const ClockInOutTimesList = () => {
                 <label className="form-label fw-bold">Officer*</label>
                 <Autocomplete
                   options={officerData || []}
+                  getOptionKey={(opt) => opt?._id}
                   getOptionLabel={(opt) =>
-                    `${opt?.firstName || ""} ${opt?.lastName || ""}`
+                    `${opt?.firstName || ""} ${opt?.lastName || ""}`.trim()
                   }
+                  renderOption={(props, opt) => (
+                    <li {...props} key={opt?._id}>
+                      {`${opt?.firstName || ""} ${opt?.lastName || ""}`.trim()}
+                      {opt?.userName ? ` (${opt.userName})` : ""}
+                    </li>
+                  )}
                   value={
                     officerData?.find((o) => o?._id === addOfficerId) || null
                   }

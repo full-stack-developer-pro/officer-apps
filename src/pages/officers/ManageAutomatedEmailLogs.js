@@ -267,7 +267,14 @@ const ManageAutomatedEmailLogs = () => {
                   <label className="form-label fw-bold" style={{ fontSize: "13px" }}>Officer</label>
                   <Autocomplete
                     options={officersList}
+                    getOptionKey={(opt) => opt?._id}
                     getOptionLabel={(opt) => `${opt.firstName || ""} ${opt.lastName || ""} (${opt.employeeNumber || ""})`.trim()}
+                    renderOption={(props, opt) => (
+                      <li {...props} key={opt?._id}>
+                        {`${opt.firstName || ""} ${opt.lastName || ""}`.trim()}
+                        {opt?.employeeNumber ? ` (${opt.employeeNumber})` : opt?.userName ? ` (${opt.userName})` : ""}
+                      </li>
+                    )}
                     value={selectedOfficer}
                     onChange={(e, newValue) => setSelectedOfficer(newValue)}
                     renderInput={(params) => (

@@ -396,20 +396,16 @@ const VacationRequestsList = () => {
 
   const getUniqueOfficers = (excludeUserId) => {
     if (!officers || !Array.isArray(officers)) return [];
-    const seenNames = new Set();
     const seenIds = new Set();
     const result = [];
 
     for (const o of officers) {
       const id = o?._id || o?.id;
-      const fullName = `${o?.firstName || ""} ${o?.lastName || ""}`.trim().toLowerCase();
 
       if (id && id === excludeUserId) continue;
       if (id && seenIds.has(id)) continue;
-      if (fullName && seenNames.has(fullName)) continue;
 
       if (id) seenIds.add(id);
-      if (fullName) seenNames.add(fullName);
       result.push(o);
     }
     return result;
@@ -435,16 +431,12 @@ const VacationRequestsList = () => {
   const { officers: cachedOfficers, fetchOfficers } = useOfficerContext();
 
   const deduplicateOfficers = (rawList) => {
-    const seenNames = new Set();
     const seenIds = new Set();
     const result = [];
     for (const o of rawList) {
       const id = o?._id || o?.id;
-      const fullName = `${o?.firstName || ""} ${o?.lastName || ""}`.trim().toLowerCase();
       if (id && seenIds.has(id)) continue;
-      if (fullName && seenNames.has(fullName)) continue;
       if (id) seenIds.add(id);
-      if (fullName) seenNames.add(fullName);
       result.push(o);
     }
     return result;
@@ -1086,9 +1078,16 @@ const VacationRequestsList = () => {
 
                 <Autocomplete
                   options={officers || []}
+                  getOptionKey={(opt) => opt?._id || opt?.id}
                   getOptionLabel={(opt) =>
                     opt ? `${opt?.firstName || ""} ${opt?.lastName || ""}`.trim() : ""
                   }
+                  renderOption={(props, opt) => (
+                    <li {...props} key={opt?._id || opt?.id}>
+                      {`${opt?.firstName || ""} ${opt?.lastName || ""}`.trim()}
+                      {opt?.userName ? ` (${opt.userName})` : ""}
+                    </li>
+                  )}
                   value={
                     officers?.find((o) => (o?._id || o?.id) === selectedOfficer) || null
                   }
@@ -1667,9 +1666,16 @@ const VacationRequestsList = () => {
                                   <Autocomplete
                                     options={getUniqueOfficers(vacationData?.userId?._id)}
                                     filterOptions={filterOfficerOptions}
+                                    getOptionKey={(option) => option?._id}
                                     getOptionLabel={(option) =>
                                       `${option?.firstName || ""} ${option?.lastName || ""}`.trim()
                                     }
+                                    renderOption={(props, option) => (
+                                      <li {...props} key={option?._id}>
+                                        {`${option?.firstName || ""} ${option?.lastName || ""}`.trim()}
+                                        {option?.userName ? ` (${option.userName})` : ""}
+                                      </li>
+                                    )}
                                     value={
                                       officers?.find(
                                         (o) => o._id === editOfficerId,
@@ -1865,9 +1871,16 @@ const VacationRequestsList = () => {
                           <Autocomplete
                             options={getUniqueOfficers(vacationData?.userId?._id)}
                             filterOptions={filterOfficerOptions}
+                            getOptionKey={(option) => option?._id}
                             getOptionLabel={(option) =>
                               `${option?.firstName || ""} ${option?.lastName || ""}`.trim()
                             }
+                            renderOption={(props, option) => (
+                              <li {...props} key={option?._id}>
+                                {`${option?.firstName || ""} ${option?.lastName || ""}`.trim()}
+                                {option?.userName ? ` (${option.userName})` : ""}
+                              </li>
+                            )}
                             value={globalOfficer}
                             onChange={(event, newValue) => handleGlobalOfficerChange(newValue)}
                             renderInput={(params) => (
@@ -1996,9 +2009,16 @@ const VacationRequestsList = () => {
                               <Autocomplete
                                 options={getUniqueOfficers(vacationData?.userId?._id)}
                                 filterOptions={filterOfficerOptions}
+                                getOptionKey={(option) => option?._id}
                                 getOptionLabel={(option) =>
                                   `${option?.firstName || ""} ${option?.lastName || ""}`.trim()
                                 }
+                                renderOption={(props, option) => (
+                                  <li {...props} key={option?._id}>
+                                    {`${option?.firstName || ""} ${option?.lastName || ""}`.trim()}
+                                    {option?.userName ? ` (${option.userName})` : ""}
+                                  </li>
+                                )}
                                 value={
                                   officers?.find(
                                     (o) => o._id === slot.officerId,
@@ -2243,9 +2263,16 @@ const VacationRequestsList = () => {
               <Autocomplete
                 options={getUniqueOfficers()}
                 filterOptions={filterOfficerOptions}
+                getOptionKey={(option) => option?._id}
                 getOptionLabel={(option) =>
                   `${option?.firstName || ""} ${option?.lastName || ""}`.trim()
                 }
+                renderOption={(props, option) => (
+                  <li {...props} key={option?._id}>
+                    {`${option?.firstName || ""} ${option?.lastName || ""}`.trim()}
+                    {option?.userName ? ` (${option.userName})` : ""}
+                  </li>
+                )}
                 value={officers.find((o) => o._id === addForm.userId) || null}
                 onChange={(e, newValue) =>
                   setAddForm({ ...addForm, userId: newValue?._id || "" })

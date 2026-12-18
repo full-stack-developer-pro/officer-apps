@@ -308,7 +308,14 @@ const DisciplinaryActionPopUp = ({
             <Grid item xs={12} md={4}>
               <Autocomplete
                 options={officers}
+                getOptionKey={(o) => o?._id}
                 getOptionLabel={(o) => `${o.firstName} ${o.lastName}`}
+                renderOption={(props, o) => (
+                  <li {...props} key={o?._id}>
+                    {`${o.firstName || ""} ${o.lastName || ""}`.trim()}
+                    {o?.userName ? ` (${o.userName})` : ""}
+                  </li>
+                )}
                 value={
                   officers.find(
                     (o) =>
