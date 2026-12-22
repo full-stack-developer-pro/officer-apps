@@ -41,6 +41,9 @@ const VacationRequestsList = () => {
   const [dataLoading, setDataLoading] = useState(false);
   const [assignLoading, setAssignLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [showLeaveBanner, setShowLeaveBanner] = useState(
+    typeof window !== "undefined" ? window.innerWidth >= 768 : true
+  );
   const [globalOfficer, setGlobalOfficer] = useState(null);
   const [assignedSchedules, setAssignedSchedules] = useState([]);
   const [editingSchedId, setEditingSchedId] = useState(null);
@@ -1133,43 +1136,102 @@ const VacationRequestsList = () => {
                   background: "linear-gradient(135deg, rgba(8, 78, 138, 0.05) 0%, rgba(8, 78, 138, 0.1) 100%)",
                   border: "1.5px solid rgba(8, 78, 138, 0.3)",
                   borderRadius: "10px",
-                  padding: "12px 18px",
+                  padding: "10px 14px",
                   marginBottom: "16px",
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: "12px",
                 }}
               >
-                <i
-                  className="fas fa-calendar-times"
-                  style={{ color: "rgb(8, 78, 138)", fontSize: "20px", marginTop: "2px", flexShrink: 0 }}
-                />
-                <div>
-                  <strong style={{ color: "rgb(8, 78, 138)", fontSize: "14px" }}>
-                    {upcomingWeekLeaves.length} officer{upcomingWeekLeaves.length > 1 ? "s" : ""} on approved leave in the current / upcoming week:
-                  </strong>
-                  <div style={{ marginTop: "6px", display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                    {upcomingWeekLeaves.map((item) => (
-                      <span
-                        key={item._id}
-                        style={{
-                          background: "rgb(8, 78, 138)",
-                          color: "#fff",
-                          borderRadius: "20px",
-                          padding: "3px 10px",
-                          fontSize: "12px",
-                          fontWeight: "600",
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {`${item?.userId?.firstName || ""} ${item?.userId?.lastName || ""}`.trim()}
-                        <span style={{ opacity: 0.85, fontWeight: 400, marginLeft: 5, color: "#fff" }}>
-                          ({moment(item.startDate).format("MMM D")} – {moment(item.endDate).format("MMM D")})
-                        </span>
-                      </span>
-                    ))}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "10px",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
+                    <i
+                      className="fas fa-calendar-times"
+                      style={{ color: "rgb(8, 78, 138)", fontSize: "16px", flexShrink: 0 }}
+                    />
+                    <strong style={{ color: "rgb(8, 78, 138)", fontSize: "13.5px", lineHeight: 1.3 }}>
+                      {upcomingWeekLeaves.length} officer{upcomingWeekLeaves.length > 1 ? "s" : ""} on approved leave in the current / upcoming week
+                    </strong>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowLeaveBanner((prev) => !prev)}
+                    style={{
+                      background: "#fff",
+                      border: "1px solid rgba(8, 78, 138, 0.35)",
+                      color: "rgb(8, 78, 138)",
+                      borderRadius: "14px",
+                      padding: "2px 10px",
+                      fontSize: "11.5px",
+                      fontWeight: 600,
+                      flexShrink: 0,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {showLeaveBanner ? "Hide" : "View"}
+                  </button>
                 </div>
+
+                {showLeaveBanner && (
+                  <div style={{ marginTop: "8px", display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                    {upcomingWeekLeaves.map((item) => {
+                      const relObj =
+                        typeof item?.relievingOfficerId === "object"
+                          ? item.relievingOfficerId
+                          : officers?.find(
+                            (o) => o?._id === item?.relievingOfficerId,
+                          );
+                      const coverageName = relObj
+                        ? `${relObj.firstName || ""} ${relObj.lastName || ""}`.trim()
+                        : "";
+                      return (
+                        <span
+                          key={item._id}
+                          onClick={() => handleActionClick(item)}
+                          title="Click to view or assign coverage officer"
+                          style={{
+                            background: "#ffffff",
+                            border: "1px solid #cbd5e1",
+                            borderRadius: "10px",
+                            padding: "6px 6px 6px 10px",
+                            fontSize: "12px",
+                            fontWeight: "600",
+                            maxWidth: "100%",
+                            cursor: "pointer",
+                            display: "inline-flex",
+                            flexWrap: "wrap",
+                            alignItems: "center",
+                            gap: "6px",
+                            boxShadow: "0 1px 2px rgba(15, 23, 42, 0.04)",
+                          }}
+                        >
+                          <span style={{ color: "#084e8a" }}>
+                            {`${item?.userId?.firstName || ""} ${item?.userId?.lastName || ""}`.trim()}
+                          </span>
+                          <span style={{ fontWeight: 400, color: "#64748b", fontSize: "11.5px" }}>
+                            ({moment(item.startDate).format("MMM D")} – {moment(item.endDate).format("MMM D")})
+                          </span>
+                          <span
+                            style={{
+                              background: coverageName ? "#dcfce7" : "#fef3c7",
+                              color: coverageName ? "#15803d" : "#b45309",
+                              borderRadius: "3px",
+                              padding: "1px 8px",
+                              fontSize: "11px",
+                              fontWeight: 600,
+                            }}
+                          >
+                            {coverageName ? `Coverage: ${coverageName}` : "No Coverage"}
+                          </span>
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -1219,18 +1281,18 @@ const VacationRequestsList = () => {
                             style={
                               isOfficerAccepted
                                 ? {
-                                    backgroundColor: "#fef9c3",
-                                    borderLeft: isLatest
-                                      ? "5px solid #10b981"
-                                      : isUpcomingLeave
-                                        ? "4px solid rgb(8, 78, 138)"
-                                        : "4px solid #eab308",
-                                  }
+                                  backgroundColor: "#fef9c3",
+                                  borderLeft: isLatest
+                                    ? "5px solid #10b981"
+                                    : isUpcomingLeave
+                                      ? "4px solid rgb(8, 78, 138)"
+                                      : "4px solid #eab308",
+                                }
                                 : isLatest
                                   ? {
-                                      backgroundColor: "rgba(16, 185, 129, 0.08)",
-                                      borderLeft: "5px solid #10b981",
-                                    }
+                                    backgroundColor: "rgba(16, 185, 129, 0.08)",
+                                    borderLeft: "5px solid #10b981",
+                                  }
                                   : isUpcomingLeave
                                     ? { backgroundColor: "rgba(8, 78, 138, 0.06)", borderLeft: "4px solid rgb(8, 78, 138)" }
                                     : isPast

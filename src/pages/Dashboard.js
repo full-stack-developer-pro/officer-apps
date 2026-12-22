@@ -790,9 +790,9 @@ const Dashboard = () => {
 
                           <p className="m-0 small text-end">
                             ⏰ Checked In:{" "}
-                            {item?.startDateTime
-                              ? moment
-                                .utc(item?.startDateTime)
+                            {item?.createdAt
+                              ? moment(item?.createdAt)
+                                .tz("America/Los_Angeles")
                                 .format("MMM D, YYYY, h:mm A")
                               : "N/A"}
                           </p>
