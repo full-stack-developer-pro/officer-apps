@@ -45,6 +45,7 @@ const VacationRequestsList = () => {
     typeof window !== "undefined" ? window.innerWidth >= 768 : true
   );
   const [globalOfficer, setGlobalOfficer] = useState(null);
+  const [selectedApplicant, setSelectedApplicant] = useState(null);
   const [assignedSchedules, setAssignedSchedules] = useState([]);
   const [editingSchedId, setEditingSchedId] = useState(null);
   const [editOfficerId, setEditOfficerId] = useState(null);
@@ -107,7 +108,9 @@ const VacationRequestsList = () => {
   };
 
   const getAcceptedByInfo = (item) => {
-    if (!item) return { isAccepted: false, isOfficerAccepted: false, type: null, text: "—", label: "—", at: null };
+    if (!item || item.vacationRequestStatus !== "Approved") {
+      return { isAccepted: false, isOfficerAccepted: false, type: null, text: "—", label: "—", at: null };
+    }
 
     // Only identify accepted-by info if the backend provided acceptedByType or acceptedBy (stored in new entries)
     // Older entries do not have this data, so we cannot know whether Admin or Officer accepted them.
@@ -277,6 +280,17 @@ const VacationRequestsList = () => {
   };
 
   const onApproveClick = () => {
+    if (
+      Array.isArray(vacationData?.coverageApplicants) &&
+      vacationData.coverageApplicants.length > 0
+    ) {
+      if (!selectedApplicant) {
+        toast.warning("Please select one officer to approve coverage.");
+        return;
+      }
+      openAssignFlow(selectedApplicant);
+      return;
+    }
     setShowAssignPrompt(true);
   };
 
@@ -342,18 +356,21 @@ const VacationRequestsList = () => {
     return assignments;
   };
 
-  const openAssignFlow = async () => {
+  const openAssignFlow = async (preselectedOfficer = null) => {
     if (!vacationData) {
       await getVacationRequestById(selectedEdit);
     }
     await getAllOfficers();
     setDateAssignments([]);
     setFilteredSchedules([]);
-    setGlobalOfficer(null);
+    setGlobalOfficer(preselectedOfficer || null);
     setShowAssignPrompt(false);
     setActionPopup(true);
     setShowAssignFlow(true);
     await fetchFilteredSchedules();
+    if (preselectedOfficer) {
+      handleGlobalOfficerChange(preselectedOfficer);
+    }
   };
 
   const handleUpdate = (status) => {
@@ -535,11 +552,13 @@ const VacationRequestsList = () => {
         );
       }
       setGlobalOfficer(null);
+      setSelectedApplicant(null);
     } catch (error) {
       console.error("Error filtering schedules:", error);
       const fallbackAssignments = generateFallbackAssignments();
       setDateAssignments(fallbackAssignments);
       setGlobalOfficer(null);
+      setSelectedApplicant(null);
     } finally {
       setDataLoading(false);
     }
@@ -559,6 +578,7 @@ const VacationRequestsList = () => {
     );
     if (field === "officerId") {
       setGlobalOfficer(null);
+      setSelectedApplicant(null);
     }
   };
 
@@ -691,6 +711,7 @@ const VacationRequestsList = () => {
       setDateAssignments([]);
       setFilteredSchedules([]);
       setGlobalOfficer(null);
+      setSelectedApplicant(null);
       setAssignedSchedules([]);
       getVacationsList();
     } catch (err) {
@@ -1398,6 +1419,15 @@ const VacationRequestsList = () => {
                                       ? "vac-badge-rejected"
                                       : "vac-badge-pending"
                                 }
+                                style={
+                                  item?.vacationRequestStatus === "Coverage Accepted"
+                                    ? {
+                                        background: "#e0f2fe",
+                                        color: "#0369a1",
+                                        border: "1px solid #bae6fd",
+                                      }
+                                    : undefined
+                                }
                               >
                                 {item?.vacationRequestStatus || "Pending"}
                               </span>
@@ -1438,7 +1468,9 @@ const VacationRequestsList = () => {
                             </td>
                             <td style={{ textAlign: "center" }}>
                               <div className="d-flex align-items-center justify-content-center gap-2 flex-nowrap">
-                                {item?.vacationRequestStatus === "Pending" && (
+                                {["Pending", "Coverage Accepted"].includes(
+                                  item?.vacationRequestStatus,
+                                ) && (
                                   <button
                                     type="button"
                                     className="vac-btn-review"
@@ -1888,6 +1920,67 @@ const VacationRequestsList = () => {
                     </div>
                   )}
 
+                  {Array.isArray(vacationData?.coverageApplicants) &&
+                    vacationData.coverageApplicants.length > 0 && (
+                      <div
+                        style={{
+                          background: "#e0f2fe",
+                          border: "1px solid #bae6fd",
+                          borderRadius: 8,
+                          padding: 12,
+                          marginBottom: 12,
+                        }}
+                      >
+                        <label
+                          style={{
+                            fontSize: 13,
+                            fontWeight: 600,
+                            display: "block",
+                            marginBottom: 6,
+                            color: "#0369a1",
+                          }}
+                        >
+                          <i className="fas fa-user-check me-1" /> Officers Who
+                          Accepted Coverage (Click to Select)
+                        </label>
+                        <div className="d-flex flex-wrap gap-2">
+                          {vacationData.coverageApplicants.map((app, idx) => {
+                            const appOfficer =
+                              typeof app?.officerId === "object"
+                                ? app.officerId
+                                : officers?.find((o) => o._id === app?.officerId);
+                            if (!appOfficer) return null;
+                            const appId = appOfficer._id;
+                            const isSelected = globalOfficer?._id === appId;
+                            return (
+                              <button
+                                key={appId || idx}
+                                type="button"
+                                onClick={() => handleGlobalOfficerChange(appOfficer)}
+                                style={{
+                                  background: isSelected ? "#084e8a" : "#ffffff",
+                                  color: isSelected ? "#ffffff" : "#084e8a",
+                                  border: "1px solid #084e8a",
+                                  borderRadius: "18px",
+                                  padding: "4px 12px",
+                                  fontSize: "12px",
+                                  fontWeight: 600,
+                                  cursor: "pointer",
+                                }}
+                              >
+                                <span style={{ color: isSelected ? "#ffffff" : "#084e8a" }}>
+                                  {`${appOfficer.firstName || ""} ${appOfficer.lastName || ""}`.trim()}
+                                  {appOfficer.employeeNumber
+                                    ? ` (${appOfficer.employeeNumber})`
+                                    : ""}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
                   {dateAssignments.length > 0 && (
                     <div
                       style={{
@@ -2215,16 +2308,96 @@ const VacationRequestsList = () => {
                 </div>
               ) : (
                 <div className="button_div">
+                  {Array.isArray(vacationData?.coverageApplicants) &&
+                    vacationData.coverageApplicants.length > 0 &&
+                    ["Pending", "Coverage Accepted"].includes(
+                      vacationData?.vacationRequestStatus,
+                    ) && (
+                      <div
+                        className="mb-3 p-3 rounded"
+                        style={{
+                          background: "#f0f9ff",
+                          border: "1px solid #bae6fd",
+                          fontSize: "12.5px",
+                          color: "#0369a1",
+                        }}
+                      >
+                        <strong style={{ display: "block", marginBottom: "8px" }}>
+                          <i className="fas fa-user-check me-1" />
+                          Select One Officer to Approve Coverage:
+                        </strong>
+                        <div className="d-flex flex-wrap gap-2">
+                          {vacationData.coverageApplicants.map((a, idx) => {
+                            const o =
+                              typeof a?.officerId === "object"
+                                ? a.officerId
+                                : officers?.find((x) => x._id === a?.officerId);
+                            if (!o) return null;
+                            const isPicked = selectedApplicant?._id === o._id;
+                            const fullName = `${o.firstName || ""} ${o.lastName || ""}`.trim();
+                            return (
+                              <button
+                                key={o._id || idx}
+                                type="button"
+                                onClick={() => setSelectedApplicant(o)}
+                                style={{
+                                  background: isPicked ? "#084e8a" : "#ffffff",
+                                  color: isPicked ? "#ffffff" : "#084e8a",
+                                  border: "1.5px solid #084e8a",
+                                  borderRadius: "18px",
+                                  padding: "4px 12px",
+                                  fontSize: "12px",
+                                  fontWeight: 600,
+                                  cursor: "pointer",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "6px",
+                                }}
+                              >
+                                <i
+                                  className={`fas ${isPicked ? "fa-check-circle" : "fa-circle"}`}
+                                  style={{ fontSize: "11px", color: isPicked ? "#ffffff" : "#084e8a" }}
+                                />
+                                <span style={{ color: isPicked ? "#ffffff" : "#084e8a" }}>
+                                  {fullName}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {!selectedApplicant && (
+                          <div className="mt-2 text-muted" style={{ fontSize: "11.5px" }}>
+                            Choose one officer above before clicking Approve.
+                          </div>
+                        )}
+                      </div>
+                    )}
                   <div className="d-flex justify-content-between">
                     <div>
-                      {vacationData?.vacationRequestStatus === "Pending" && (
+                      {["Pending", "Coverage Accepted"].includes(
+                        vacationData?.vacationRequestStatus,
+                      ) && (
                         <>
                           <button
                             onClick={() => handleUpdate("Approved")}
                             className="action-btn btn-approve ms-0"
-                            disabled={loading}
+                            disabled={
+                              loading ||
+                              (Array.isArray(vacationData?.coverageApplicants) &&
+                                vacationData.coverageApplicants.length > 0 &&
+                                !selectedApplicant)
+                            }
+                            style={
+                              Array.isArray(vacationData?.coverageApplicants) &&
+                              vacationData.coverageApplicants.length > 0 &&
+                              !selectedApplicant
+                                ? { opacity: 0.55, cursor: "not-allowed" }
+                                : undefined
+                            }
                           >
-                            Approve
+                            {selectedApplicant
+                              ? `Approve (${`${selectedApplicant.firstName || ""} ${selectedApplicant.lastName || ""}`.trim()})`
+                              : "Approve"}
                           </button>
 
                           <button
