@@ -185,9 +185,14 @@ export const getChatContacts = async (currentUserId) => {
       );
     });
 
+    const totalUnread = contacts.reduce(
+      (sum, c) => sum + (c.unreadCount || 0),
+      0,
+    );
+
     return {
       contacts,
-      totalUnread: unreadInfo?.totalUnread || 0,
+      totalUnread,
       unreadMap,
       conversations,
     };
