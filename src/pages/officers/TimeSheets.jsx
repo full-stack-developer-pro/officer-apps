@@ -5,6 +5,7 @@ import Sidebar from "../../sections/Sidebar";
 import "../../customCss/ManageOfficers.css";
 import DataService from "../../services/data.service";
 import Pagination from "../../components/Pagination";
+import OfficerTypeBadge from "../../components/OfficerTypeBadge";
 import { toast } from "react-toastify";
 import { Modal } from "react-bootstrap";
 import NotFound from "../../images/no-data-found.jpeg";
@@ -336,6 +337,9 @@ const TimeSheets = () => {
                                 >
                                   {item?.isActive !== false ? "Active" : "Inactive"}
                                 </span>
+                                <OfficerTypeBadge
+                                  organizationId={item?.organizationId}
+                                />
                               </div>
                             </td>
                             <td>

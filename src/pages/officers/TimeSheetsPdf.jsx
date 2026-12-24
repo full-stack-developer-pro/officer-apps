@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import Pagination from "../../components/Pagination";
+import OfficerTypeBadge from "../../components/OfficerTypeBadge";
 
 const TimeSheetsPdf = () => {
   const ref = useRef();
@@ -217,6 +218,9 @@ const TimeSheetsPdf = () => {
                                     ? "Active"
                                     : "Inactive"}
                                 </span>
+                                <OfficerTypeBadge
+                                  organizationId={item?.organizationId}
+                                />
                               </div>
                             </td>
                             <td>

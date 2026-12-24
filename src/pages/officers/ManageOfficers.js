@@ -6,6 +6,7 @@ import "../../customCss/ManageOfficers.css";
 import DataService from "../../services/data.service";
 import EmailThread from "../../components/EmailThread";
 import Pagination from "../../components/Pagination";
+import OfficerTypeBadge from "../../components/OfficerTypeBadge";
 import { toast } from "react-toastify";
 import { Modal } from "react-bootstrap";
 import NotFound from "../../images/no-data-found.jpeg";
@@ -839,9 +840,9 @@ const ManageOfficers = () => {
                               <p className="tData">{item?.phoneNumber}</p>
                             </td>
                             <td>
-                              <p className="tData">
-                                {item?.organizationId?.firstName || "-"}
-                              </p>
+                              <OfficerTypeBadge
+                                organizationId={item?.organizationId}
+                              />
                             </td>
                             <td>
                               {item?.notes ? (

@@ -10,6 +10,7 @@ import moment from "moment";
 import * as XLSX from "xlsx";
 import icon from "../../images/excel.png";
 import NotFound from "../../images/no-data-found.jpeg";
+import OfficerTypeBadge from "../../components/OfficerTypeBadge";
 
 const FiredOfficers = () => {
   const ref = useRef();
@@ -233,7 +234,11 @@ const FiredOfficers = () => {
                           </td>
                           <td>{item?.emailAddress || "-"}</td>
                           <td>{item?.phoneNumber || "-"}</td>
-                          <td>{item?.organizationId?.firstName || "-"}</td>
+                          <td>
+                            <OfficerTypeBadge
+                              organizationId={item?.organizationId}
+                            />
+                          </td>
                           <td>
                             {item?.hireDate
                               ? moment(item.hireDate).format("LL")
